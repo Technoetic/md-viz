@@ -51,7 +51,7 @@ def build_specs():
                 {"label": "EXTERNAL INSTALLS", "value": "0", "delta": "STDLIB", "note": "No npm, pip, or browser"},
                 {"label": "PURE-SVG TYPES", "value": "10", "delta": "IMG SAFE", "note": "Zero script / foreignObject"},
                 {"label": "SHOW TEMPO", "value": f"{cues['tempo']}", "delta": "BPM", "note": "Illustrative show.json"},
-                {"label": "NET SEATS SOLD", "value": f"{final_seats:,}", "delta": "-100", "note": f"From {tickets['start']:,} base seats"},
+                {"label": "AVAILABLE SEATS", "value": f"{final_seats:,}", "delta": f"{final_seats - tickets['start']:+,}", "note": f"From {tickets['start']:,} base seats"},
             ],
         },
         "bar": {
@@ -155,7 +155,7 @@ def build_gif_spec():
         "width": 760,
         "height": 196,
         "steps": 16,
-        "duration_ms": 220,
+        "duration_ms": round(60_000 / cues["tempo"]),
         "tracks": [
             {"label": "Wash", "color": "#00F5D4", "active": active_indices(cues["Wash"], 16)},
             {"label": "Beam", "color": "#FF2E93", "active": active_indices(cues["Beam"], 16)},

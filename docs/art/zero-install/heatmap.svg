@@ -16,18 +16,18 @@
   <rect x="233" y="88" width="96" height="44" rx="6" fill="#c234a7"/>
   <text x="281.0" y="115" text-anchor="middle" fill="#F8FAFC" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">62</text>
   <rect x="335" y="88" width="96" height="44" rx="6" fill="#ff5084"/>
-  <text x="383.0" y="115" text-anchor="middle" fill="#F8FAFC" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">81</text>
+  <text x="383.0" y="115" text-anchor="middle" fill="#0B0F1A" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">81</text>
   <rect x="437" y="88" width="96" height="44" rx="6" fill="#ff886b"/>
   <text x="485.0" y="115" text-anchor="middle" fill="#0B0F1A" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">91</text>
   <rect x="539" y="88" width="96" height="44" rx="6" fill="#d033a2"/>
-  <text x="587.0" y="115" text-anchor="middle" fill="#F8FAFC" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">65</text>
+  <text x="587.0" y="115" text-anchor="middle" fill="#000000" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">65</text>
   <rect x="641" y="88" width="96" height="44" rx="6" fill="#ffb557"/>
   <text x="689.0" y="115" text-anchor="middle" fill="#0B0F1A" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">99</text>
   <text x="119" y="165" text-anchor="end" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600">Floor R</text>
   <rect x="131" y="138" width="96" height="44" rx="6" fill="#8f3ab7"/>
   <text x="179.0" y="165" text-anchor="middle" fill="#F8FAFC" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">51</text>
   <rect x="233" y="138" width="96" height="44" rx="6" fill="#e8309b"/>
-  <text x="281.0" y="165" text-anchor="middle" fill="#F8FAFC" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">70</text>
+  <text x="281.0" y="165" text-anchor="middle" fill="#0B0F1A" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">70</text>
   <rect x="335" y="138" width="96" height="44" rx="6" fill="#ff7275"/>
   <text x="383.0" y="165" text-anchor="middle" fill="#0B0F1A" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">87</text>
   <rect x="437" y="138" width="96" height="44" rx="6" fill="#ff9963"/>
@@ -42,7 +42,7 @@
   <rect x="233" y="188" width="96" height="44" rx="6" fill="#9839b4"/>
   <text x="281.0" y="215" text-anchor="middle" fill="#F8FAFC" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">53</text>
   <rect x="335" y="188" width="96" height="44" rx="6" fill="#f62f96"/>
-  <text x="383.0" y="215" text-anchor="middle" fill="#F8FAFC" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">73</text>
+  <text x="383.0" y="215" text-anchor="middle" fill="#0B0F1A" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">73</text>
   <rect x="437" y="188" width="96" height="44" rx="6" fill="#ff7772"/>
   <text x="485.0" y="215" text-anchor="middle" fill="#0B0F1A" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">88</text>
   <rect x="539" y="188" width="96" height="44" rx="6" fill="#863bb6"/>
@@ -55,9 +55,9 @@
   <rect x="233" y="238" width="96" height="44" rx="6" fill="#7d3cb0"/>
   <text x="281.0" y="265" text-anchor="middle" fill="#F8FAFC" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">47</text>
   <rect x="335" y="238" width="96" height="44" rx="6" fill="#ec3099"/>
-  <text x="383.0" y="265" text-anchor="middle" fill="#F8FAFC" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">71</text>
+  <text x="383.0" y="265" text-anchor="middle" fill="#0B0F1A" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">71</text>
   <rect x="437" y="238" width="96" height="44" rx="6" fill="#ff5b7f"/>
-  <text x="485.0" y="265" text-anchor="middle" fill="#F8FAFC" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">83</text>
+  <text x="485.0" y="265" text-anchor="middle" fill="#0B0F1A" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">83</text>
   <rect x="539" y="238" width="96" height="44" rx="6" fill="#8a3ab9"/>
   <text x="587.0" y="265" text-anchor="middle" fill="#F8FAFC" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">50</text>
   <rect x="641" y="238" width="96" height="44" rx="6" fill="#ff9466"/>

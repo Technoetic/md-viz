@@ -79,6 +79,17 @@ def discover_node_roots(cwd):
     return roots
 
 
+def generator_status(path):
+    """Check local source without importing it or writing bytecode."""
+    if not path.is_file() or path.is_symlink():
+        return "missing"
+    try:
+        compile(path.read_bytes(), path.name, "exec")
+    except (SyntaxError, ValueError, OSError):
+        return "invalid"
+    return "ready"
+
+
 def inspect_environment(cwd=None):
     base = Path(cwd).resolve() if cwd else Path.cwd().resolve()
     node_roots = discover_node_roots(base)
@@ -90,14 +101,14 @@ def inspect_environment(cwd=None):
         {
             "script": name,
             "kind": kind,
-            "status": "ready" if (SCRIPT_DIR / name).is_file() else "missing",
+            "status": generator_status(SCRIPT_DIR / name),
             "dependencies": "Python 3 stdlib only (zero install)",
             "description": desc,
         }
         for name, kind, desc in ZERO_INSTALL_GENERATORS
     ]
     github_native = [
-        {"name": name, "kind": kind, "status": "ready", "description": desc}
+        {"name": name, "kind": kind, "status": "documented", "description": desc}
         for name, kind, desc in GITHUB_NATIVE_CAPABILITIES
     ]
 
@@ -163,6 +174,7 @@ def inspect_environment(cwd=None):
         "cwd": str(base),
         "python_version": python_version,
         "zero_install_ready": zero_install_ready,
+        "check_scope": "Local generator files and Python syntax only. GitHub rendering is untested.",
         "github_native_capabilities": github_native,
         "bundled_generators": bundled_scripts,
         "runtimes": runtimes,
@@ -190,13 +202,15 @@ def render_markdown(report):
         f"- **Python:** `{report['python_version']}` (stdlib only)",
         f"- **GitHub README Native Libraries:** `{s['github_native_libraries']}/25` (`Mermaid`, `MathJax`) + `GeoJSON` maps + Alerts 5/5 + Syntax Highlighting",
         "",
-        "### Bundled Zero-Install Generators (100% Python Stdlib)",
+        report["check_scope"],
+        "",
+        "### Bundled Zero-Install Generators (Python Stdlib)",
         "",
         "| Status | Script | Output | Description |",
         "|---|---|---|---|",
     ]
     for gen in report["bundled_generators"]:
-        st = "✅ ready" if gen["status"] == "ready" else "❌ missing"
+        st = "✅ ready" if gen["status"] == "ready" else "❌ " + gen["status"]
         lines.append(f"| {st} | `{gen['script']}` | `{gen['kind']}` | {gen['description']} |")
 
     lines.extend([
@@ -228,7 +242,8 @@ def main():
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:
         print(render_markdown(report), end="")
+    return 0 if report["zero_install_ready"] else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -56,7 +56,7 @@ def build_tree_rows(root, max_depth=3, roles=None, excludes=None):
             return
         entries = [
             p for p in directory.iterdir()
-            if p.name not in skip and not p.name.endswith(".pyc")
+            if p.name not in skip and not p.name.endswith(".pyc") and not _linked(p)
         ]
         entries.sort(key=lambda p: (not p.is_dir(), p.name.lower()))
         for idx, entry in enumerate(entries):
@@ -90,23 +90,112 @@ def render_tree_fence(root, max_depth=3, roles=None, excludes=None):
     return f"```text\n{body}\n```", len(rows)
 
 
-def update_readme_slot(readme_path, slot, snippet, append_if_missing=True):
-    if not SLOT_RE.fullmatch(slot):
+def _linked(path):
+    """Skip symbolic links and Windows reparse points, including junctions."""
+    import stat
+
+    mode = path.lstat()
+    return stat.S_ISLNK(mode.st_mode) or (
+        hasattr(mode, "st_file_attributes") and bool(mode.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+    )
+
+
+def _slots(lines):
+    """Collect standalone marker pairs outside CommonMark backtick/tilde fences."""
+    pairs = {}
+    active = fence = None
+    for i, raw in enumerate(lines):
+        line = raw.rstrip("\r\n")
+        if fence:
+            if fence.fullmatch(line):
+                fence = None
+            continue
+        opener = re.match(r"^ {0,3}(~~~+|```+)(.*)$", line)
+        if opener:
+            run, info = opener.groups()
+            if run[0] == "~" or "`" not in info:
+                fence = re.compile(r" {0,3}" + run[0] + "{" + str(len(run)) + r",}[ \t]*")
+            continue
+        if not re.match(r"^ {0,3}<!--[ \t]*md-viz:", line):
+            continue
+        marker = re.fullmatch(r" {0,3}<!-- md-viz:(start|end):([^ ]+) -->[ \t]*", line)
+        if not marker or not SLOT_RE.fullmatch(marker[2]):
+            raise ValueError(f"Malformed md-viz marker on line {i + 1}")
+        kind, key = marker.groups()
+        if kind == "start":
+            if active or key in pairs:
+                raise ValueError(f"Nested or duplicate md-viz slot on line {i + 1}")
+            active = key
+            begin = i
+        elif active != key:
+            raise ValueError(f"Unmatched md-viz end on line {i + 1}")
+        else:
+            pairs[key] = (begin, i)
+            active = None
+    if active or fence:
+        raise ValueError("Unclosed md-viz slot or Markdown code fence")
+    return pairs
+
+
+def prepare_readme_slot(readme_path, slot, append_if_missing=True, outputs=()):
+    """Validate before generating assets. The returned writer checks for competing edits."""
+    if not slot or not SLOT_RE.fullmatch(slot):
         raise ValueError(f"Invalid slot name {slot!r}")
     path = Path(readme_path)
-    text = path.read_text(encoding="utf-8") if path.is_file() else ""
-    start = f"<!-- md-viz:start:{slot} -->"
-    end = f"<!-- md-viz:end:{slot} -->"
-    block = f"{start}\n{snippet}\n{end}"
-    pat = re.compile(re.escape(start) + r".*?" + re.escape(end), re.DOTALL)
-    if pat.search(text):
-        path.write_text(pat.sub(lambda _: block, text, count=1), encoding="utf-8")
-        return "replaced"
-    if not append_if_missing:
+    if not path.parent.is_dir():
+        raise ValueError("README parent directory does not exist")
+    if path.is_symlink() or (path.exists() and _linked(path)):
+        raise ValueError("Refusing a linked README")
+    for out in outputs:
+        if path.resolve() == out.resolve() or (path.exists() and out.exists() and path.samefile(out)):
+            raise ValueError("An asset cannot overwrite the README")
+    original = path.read_bytes() if path.exists() else None
+    text = (original or b"").decode("utf-8")
+    bom = text[:1] if text.startswith("\ufeff") else ""
+    text = text[len(bom):]
+    lines = text.splitlines(keepends=True)
+    match = _slots(lines).get(slot)
+    if not match and not append_if_missing:
         raise ValueError(f"Slot {slot!r} not found in {path}")
-    sep = "" if not text else ("\n\n" if not text.endswith("\n") else ("\n" if not text.endswith("\n\n") else ""))
-    path.write_text(f"{text}{sep}{block}\n", encoding="utf-8")
-    return "appended"
+    if match:
+        begin, end = match
+        prefix, suffix = "".join(lines[:begin + 1]), "".join(lines[end:])
+        newline = "\r\n" if prefix.endswith("\r\n") else "\n"
+    else:
+        newline = "\r\n" if text.partition("\n")[0].endswith("\r") else "\n"
+        sep = ""
+        if text and not text.endswith(newline * 2):
+            sep = newline if text.endswith("\n") else newline * 2
+        prefix = f"{text}{sep}<!-- md-viz:start:{slot} -->{newline}"
+        suffix = f"<!-- md-viz:end:{slot} -->{newline}"
+
+    def write(snippet):
+        import tempfile
+
+        body = snippet.replace("\r\n", "\n").replace("\r", "\n").replace("\n", newline)
+        updated = bom + prefix + body + newline + suffix
+        _slots(updated[len(bom):].splitlines(keepends=True))
+        data = updated.encode("utf-8")
+        if data != original:
+            tmp = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
+            staged = Path(tmp.name)
+            try:
+                with tmp:
+                    tmp.write(data)
+                if path.is_symlink() or (path.read_bytes() if path.exists() else None) != original:
+                    raise ValueError("README changed since validation")
+                if original is not None:
+                    staged.chmod(path.stat().st_mode)
+                staged.replace(path)
+            finally:
+                staged.unlink(missing_ok=True)
+        return "replaced" if match else "appended"
+
+    return write
+
+
+def update_readme_slot(readme_path, slot, snippet, append_if_missing=True):
+    return prepare_readme_slot(readme_path, slot, append_if_missing)(snippet)
 
 
 def main():
@@ -122,6 +211,8 @@ def main():
     parser.add_argument("--no-append", action="store_true", help="Fail if slot is missing instead of appending")
     parser.add_argument("--json", action="store_true", help="Print JSON summary")
     args = parser.parse_args()
+    if not args.readme and (args.slot is not None or args.no_append):
+        parser.error("--slot and --no-append require --readme")
 
     roles = json.loads(args.roles.read_text(encoding="utf-8")) if args.roles else {}
     fence, count = render_tree_fence(args.root, max_depth=args.max_depth, roles=roles, excludes=args.exclude)
@@ -129,7 +220,7 @@ def main():
     if args.readme:
         if not args.slot:
             parser.error("--slot is required when --readme is set")
-        meta["readme_action"] = update_readme_slot(args.readme.resolve(), args.slot, fence, append_if_missing=not args.no_append)
+        meta["readme_action"] = update_readme_slot(args.readme, args.slot, fence, append_if_missing=not args.no_append)
         meta["readme"] = str(args.readme.resolve())
 
     if args.json:
@@ -139,4 +230,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (OSError, ValueError) as exc:
+        raise SystemExit(f"Error: {exc}")

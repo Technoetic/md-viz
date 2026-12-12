@@ -1,6 +1,6 @@
 ---
 name: md-viz
-description: 외부 패키지 설치 없이 GitHub README.md를 극단적으로 선명하고 강렬하게 시각화하는 전용 스킬. GitHub 네이티브 라이브 문법(Mermaid·MathJax·GeoJSON·알림 5종·<details>·<kbd>)과 번들 Python 3 표준 라이브러리 생성기 4종(네온 SVG 배지·GitHub <img> 안전 순수 SVG 차트 10종·순수 stdlib 루프 GIF89a+PNG·실제 저장소 정렬 트리)만으로 모든 PC에서 즉시 100% 동작한다.
+description: "Visualize or update a GitHub README using Mermaid, MathJax, GeoJSON, badges, SVG charts, GIF plus PNG, and directory trees. GitHub README.md 시각화와 기존 문서의 차트·배지·트리 갱신에 사용한다. Python 표준 라이브러리만 사용하고 입력값과 삽입 위치를 검증한다."
 ---
 
 # ⚡ 무설치 GitHub README.md 전용 시각화 (`md-viz` Zero-Install)
@@ -8,10 +8,12 @@ description: 외부 패키지 설치 없이 GitHub README.md를 극단적으로 
 호출 뒤에 적힌 파일 경로(기본 대상: 저장소의 `README.md`) 또는 제공된 본문을 대상으로 한다. 대상이 생략됐으면 현재 저장소의 `README.md` 또는 대화에서 명확히 가리키는 문서를 사용하고, 후보가 여럿이면 한 번만 묻는다.
 
 > **핵심 설계 원칙 (Zero-Install GitHub `README.md` First):**
-> GitHub `README.md`는 `<script>`와 외부 JS/CSS를 차단하므로, **네이티브 라이브 문법(`Mermaid`·`MathJax`·`GeoJSON`·알림 5종·구문 강조)** 과 **외부 설치 0개로 즉시 돌아가는 번들 Python 3 표준 라이브러리 생성기 4종(`badge.py` · `svg_chart.py` · `gif_anim.py` · `tree_gen.py`)** 만으로 모든 시각화를 완결한다. `npm install`·`pip install`·브라우저 캡처 없이 어떤 환경에서도 100% 재현된다.
+> GitHub가 렌더링하는 문법과 Python 표준 라이브러리 생성기 4종(`badge.py`, `svg_chart.py`, `gif_anim.py`, `tree_gen.py`)을 사용한다. 테스트 환경은 Python 3.12와 Windows·Ubuntu다. 생성 스크립트 실행, 정적 파일 검사와 실제 GitHub 렌더링을 구분해 보고한다.
 > *(단, 사용자가 `"Mermaid만"`, `"배지만"`, `"차분하게"`처럼 범위를 좁히면 그 지시를 최우선한다.)*
 
 ## 0단계 · 무설치 스택 점검 (`check_env.py`)
+
+아래 `scripts/` 경로는 스킬 폴더 기준이다. 실제 작업에서는 대상 저장소에서 번들 스크립트의 절대 경로로 실행하고, 입력과 출력은 대상 저장소 기준으로 지정한다.
 
 작업 시작 시 번들 [환경 점검 스크립트](scripts/check_env.py)를 실행해 4개 stdlib 생성기와 GitHub 네이티브 레이어 준비 상태를 확인한다.
 
@@ -19,7 +21,7 @@ description: 외부 패키지 설치 없이 GitHub README.md를 극단적으로 
 python scripts/check_env.py --json
 ```
 
-- `zero_install_ready: true`이면 외부 설치 없이 곧바로 1·2단계를 전량 실행한다.
+- `zero_install_ready: true`이면 생성기 파일과 구문 검사가 통과한 상태다. 문서 내용에 필요한 시각화만 선택한다. 링크·데이터가 없으면 꾸며내지 않는다.
 - 외부 패키지(`npm`, `pip`, `Rscript`, `d2`, `dot` 등)는 **설치하지 않고도** 모든 핵심 차트·배지·애니메이션·트리를 생성할 수 있다.
 
 ## 1단계 · GitHub `README.md` 네이티브 라이브 레이어 (이미지 불필요, GitHub 직접 렌더링)
@@ -83,6 +85,12 @@ python scripts/gif_anim.py --spec loop.json --out docs/art/pipeline-loop.gif --r
 ```sh
 python scripts/tree_gen.py --root . --max-depth 3 --roles roles.json --readme README.md --slot repo-tree
 ```
+
+### 원본과 수치 보호
+
+- 새 차트에는 고유한 `--slot`을 사용한다. 기존 영역만 갱신할 때는 `--no-append`를 추가한다. 마커가 중복되거나 짝이 맞지 않으면 원문을 보존하고 문제를 보고한다. 생성 후 변경 범위와 기존 링크를 대조한다.
+- 부호가 있는 증감은 영점이 보이는 막대 차트에 표시한다. 음수가 있으면 도넛을 사용하지 않는다. 행·열 길이와 수치의 유효성을 먼저 확인한다. 누락된 값을 임의로 0으로 바꾸지 않는다.
+- 트리의 공개 범위를 검토한다. 저장소 외부 링크를 따라가지 말고 로컬 전용 경로나 민감한 파일명이 포함되지 않았는지 검토한다.
 
 ## 3단계 · 고대비 비주얼 규격 & 사실 정직성 철칙
 

@@ -1,0 +1,10 @@
+{
+  "title": "Available seats by adjustment (illustrative example)",
+  "subtitle": "CHANGE IN SEATS",
+  "items": [
+    {"label": "Released", "value": 100},
+    {"label": "Sightline", "value": -160},
+    {"label": "Reserved", "value": -40},
+    {"label": "Other", "value": 0}
+  ]
+}

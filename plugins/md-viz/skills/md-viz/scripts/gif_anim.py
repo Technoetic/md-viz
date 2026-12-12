@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import struct
 import sys
+from urllib.parse import quote
 import zlib
 
 SLOT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
@@ -257,23 +258,16 @@ def build_sequencer_frames(spec):
     return frames, width, height
 
 
+def _prepare_slot(*args):
+    # Also works when a host loads this script by filename outside sys.path.
+    from runpy import run_path
+
+    shared = run_path(str(Path(__file__).with_name("tree_gen.py")))
+    return shared["prepare_readme_slot"](*args)
+
+
 def update_readme_slot(readme_path, slot, snippet, append_if_missing=True):
-    if not SLOT_RE.fullmatch(slot):
-        raise ValueError(f"Invalid slot name {slot!r}")
-    path = Path(readme_path)
-    text = path.read_text(encoding="utf-8") if path.is_file() else ""
-    start = f"<!-- md-viz:start:{slot} -->"
-    end = f"<!-- md-viz:end:{slot} -->"
-    block = f"{start}\n{snippet}\n{end}"
-    pat = re.compile(re.escape(start) + r".*?" + re.escape(end), re.DOTALL)
-    if pat.search(text):
-        path.write_text(pat.sub(lambda _: block, text, count=1), encoding="utf-8")
-        return "replaced"
-    if not append_if_missing:
-        raise ValueError(f"Slot {slot!r} not found in {path}")
-    sep = "" if not text else ("\n\n" if not text.endswith("\n") else ("\n" if not text.endswith("\n\n") else ""))
-    path.write_text(f"{text}{sep}{block}\n", encoding="utf-8")
-    return "appended"
+    return _prepare_slot(readme_path, slot, append_if_missing)(snippet)
 
 
 def generate_gif_pair(spec, out_gif):
@@ -314,12 +308,20 @@ def main():
     parser.add_argument("--no-append", action="store_true", help="Fail if slot is missing instead of appending")
     parser.add_argument("--json", action="store_true", help="Print JSON summary")
     args = parser.parse_args()
+    if not args.readme and (args.slot is not None or args.no_append):
+        parser.error("--slot and --no-append require --readme")
 
+    if args.spec.resolve() == args.out.resolve():
+        parser.error("The output cannot replace the input specification")
     spec = json.loads(args.spec.read_text(encoding="utf-8"))
+    if not isinstance(spec, dict):
+        parser.error("Expected a JSON object for --spec")
+    if args.readme:
+        write_slot = _prepare_slot(args.readme, args.slot, not args.no_append, (args.out, args.out.with_suffix(".png")))
     meta = generate_gif_pair(spec, args.out)
     base_dir = args.readme.resolve().parent if args.readme else Path.cwd().resolve()
-    rel_gif = Path(os.path.relpath(Path(meta["gif_path"]), start=base_dir)).as_posix()
-    rel_png = Path(os.path.relpath(Path(meta["png_path"]), start=base_dir)).as_posix()
+    rel_gif = quote(Path(os.path.relpath(Path(meta["gif_path"]), start=base_dir)).as_posix())
+    rel_png = quote(Path(os.path.relpath(Path(meta["png_path"]), start=base_dir)).as_posix())
     alt = str(args.alt or spec.get("title") or args.out.stem).replace("\n", " ").strip()
     snippet = (
         "<picture>\n"
@@ -329,9 +331,7 @@ def main():
     )
     meta["markdown"] = snippet
     if args.readme:
-        if not args.slot:
-            parser.error("--slot is required when --readme is set")
-        meta["readme_action"] = update_readme_slot(args.readme.resolve(), args.slot, snippet, append_if_missing=not args.no_append)
+        meta["readme_action"] = write_slot(snippet)
         meta["readme"] = str(args.readme.resolve())
 
     if args.json:
@@ -341,4 +341,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (OSError, ValueError) as exc:
+        raise SystemExit(f"Error: {exc}")
