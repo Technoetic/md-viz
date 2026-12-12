@@ -5,13 +5,13 @@
 <br>
 
 <p align="center">
-  <img src="docs/art/zero-install/hero.svg" width="1040" alt="MD-VIZ v0.4.0 Zero-Install GitHub README.md Visual Engine hero banner rendered with Python stdlib only.">
+  <img src="docs/art/zero-install/hero.svg" width="1040" alt="MD-VIZ v0.5.0 Zero-Install GitHub README.md Visual Engine hero banner rendered with Python stdlib only.">
 </p>
 
 <h1 align="center">⚡ md-viz · Zero-Install GitHub README.md Visual Engine</h1>
 
 <div align="center">
-  <a href="plugins/md-viz/plugin.json"><img src="docs/art/elements/release.svg" alt="Release v0.4.0 · Open plugin manifest"></a>
+  <a href="plugins/md-viz/plugin.json"><img src="docs/art/elements/release.svg" alt="Release v0.5.0 · Open plugin manifest"></a>
   <a href="LICENSE"><img src="docs/art/elements/license.svg" alt="MIT License · Read license"></a>
   <a href=".github/workflows/ci.yml"><img src="docs/art/elements/ci.svg" alt="CI Ubuntu + Windows · View workflow"></a>
   <a href="#-zero-install-svg--gif-visual-wall"><img src="docs/art/elements/renderers.svg" alt="Zero Dependencies · 10 Pure-SVG Charts + Stdlib GIF"></a>
@@ -37,7 +37,7 @@
   <kbd>/md-viz</kbd> + <kbd>0 External Installs</kbd> + <kbd>GitHub Native (Mermaid · MathJax · GeoJSON · 5 Alerts)</kbd> + <kbd>Python Stdlib (10 SVG Charts · Badges · GIF89a · Tree)</kbd>
 </p>
 
-**Designed exclusively for stunning GitHub `README.md` files with zero setup friction.** GitHub strips `<script>` and external JS/CSS inside `README.md`, meaning only **Mermaid** and **MathJax** (plus `GeoJSON` maps) run natively. `md-viz v0.4.0` turns that constraint into a superpower: it combines every GitHub-native live renderer with **4 bundled Python 3 standard-library generators** (`badge.py`, `svg_chart.py`, `gif_anim.py`, `tree_gen.py`) — **zero `npm install`, zero `pip install`, zero Pillow, zero browser capture** — so `/md-viz` works 100% out of the box on Windows, macOS, and Linux.
+**Give a GitHub README a visual overview without installing Python packages.** Use Mermaid, MathJax and GeoJSON directly in Markdown. For charts, badges, animated cues and directory trees, `md-viz v0.5.0` supplies four generators that use the Python standard library. CI runs on Ubuntu and Windows with Python 3.12.
 
 ---
 
@@ -101,7 +101,13 @@ flowchart TB
 </details>
 
 > [!CAUTION]
-> Running `python examples/zero_install_showcase.py` overwrites the tracked SVG/GIF/PNG files under `docs/art/zero-install/`. When experimenting with custom specs, write to a separate folder with `python plugins/md-viz/skills/md-viz/scripts/svg_chart.py --out preview/chart.svg`.
+> The showcase command replaces tracked files. To try a [signed bar chart](examples/data/seat-change.json) without changing the gallery, run this command at the repository root.
+
+```sh
+python plugins/md-viz/skills/md-viz/scripts/svg_chart.py --type bar --spec examples/data/seat-change.json --out preview/chart.svg
+```
+
+Negative bars extend left of zero. A zero has no bar. Donuts require nonnegative values and a positive total. A heatmap row must have one value per column. Invalid data stops generation before the SVG is replaced.
 
 ---
 
@@ -171,10 +177,12 @@ Explore copy-paste patterns in [**✨ GitHub Markdown Field Guide**](docs/github
 
 All three AI coding agents install the **exact same single-source plugin** (`plugins/md-viz/`, MIT licensed) with **5 stdlib-only Python scripts** (`badge.py`, `svg_chart.py`, `gif_anim.py`, `tree_gen.py`, `check_env.py`).
 
+[Download v0.5.0 and its SHA-256 checksum](https://github.com/Technoetic/md-viz/releases/tag/v0.5.0). The ZIP contains only the plugin. Claude Code and Codex use the marketplace in this repository.
+
 ### Antigravity CLI (`agy`)
 
 ```sh
-agy plugin install https://github.com/Technoetic/md-viz/tree/main/plugins/md-viz
+agy plugin install https://github.com/Technoetic/md-viz/tree/v0.5.0/plugins/md-viz
 ```
 
 > <kbd>/md-viz</kbd> `Upgrade README.md with zero-install GitHub visuals: live Mermaid, MathJax, 5 alerts, neon SVG badges, dark-neon SVG charts, animated GIF+PNG loop, and an aligned repo tree.`
@@ -204,10 +212,10 @@ python plugins/md-viz/skills/md-viz/scripts/check_env.py
 ```
 
 > [!IMPORTANT]
-> **Python 3 is the only prerequisite.** Every bundled generator (`badge.py`, `svg_chart.py`, `gif_anim.py`, `tree_gen.py`, `check_env.py`) uses 100% Python standard library modules — no `pip install`, no `npm install`, no headless browser required.
+> **Python 3.12 is the tested runtime.** The preflight checks generator files and Python syntax. Test your chart with the command above, then review the rendered README on GitHub.
 
 > [!TIP]
-> Pass `--readme README.md --slot <id>` to `svg_chart.py`, `gif_anim.py`, or `tree_gen.py` to insert or idempotently refresh `<!-- md-viz:start:<id> -->` blocks using verified relative POSIX paths.
+> Pass `--readme README.md --slot sales` to insert or refresh the `sales` section. Add `--no-append` to require an existing slot. Each marker must occupy a separate line. Duplicate, nested or unpaired markers stop the update. Code fences are left alone. Review the diff before committing.
 
 ---
 
@@ -245,7 +253,7 @@ md-viz/                              ← Repository root (MIT)
 │   └── workflows/                   ← GitHub Actions definitions
 │       └── ci.yml                   ← Ubuntu + Windows CI & ZIP check
 ├── plugins/md-viz/                  ← Slim installable 3-host plugin
-│   ├── plugin.json                  ← Antigravity manifest (v0.4.0)
+│   ├── plugin.json                  ← Antigravity manifest (v0.5.0)
 │   ├── LICENSE                      ← Bundled MIT license
 │   ├── README.md                    ← Plugin-local quick-start
 │   └── skills/md-viz/               ← Shared skill, patterns & tools
@@ -265,8 +273,20 @@ md-viz/                              ← Repository root (MIT)
 │   ├── zero_install_showcase.py     ← Regenerate 10 SVGs + GIF89a/PNG
 │   └── data/                        ← Show JSON & archive samples
 ├── tools/                           ← Release engineering helpers
-│   └── build_release_zip.py         ← Deterministic UTC slim ZIP
+│   ├── build_release_zip.py         ← Deterministic UTC slim ZIP
+│   └── verify_hosts.py              ← Disposable CLI installation checks
 └── tests/                           ← Unit, hygiene & release tests
 ```
 
-Regenerate all 20 SVG badges with `python examples/badges.py`, regenerate all 10 zero-install SVGs + GIF89a/PNG with `python examples/zero_install_showcase.py`, or build a deterministic slim plugin ZIP with `python tools/build_release_zip.py --version v0.4.0 --out dist`.
+## 🧪 Verify the release
+
+Run from a clean checkout of the tag. The default ZIP uses sorted entries, uncompressed file bytes and one fixed UTC timestamp. Leave `SOURCE_DATE_EPOCH` unset and omit `--epoch` to reproduce the published checksum. The builder rejects extra, missing or linked files. It ignores regular Python bytecode in `__pycache__`.
+
+```sh
+python -m unittest discover -s tests -v
+python tools/build_release_zip.py --version auto --out dist
+```
+
+With trusted CLIs installed, `python tools/verify_hosts.py` checks all three in temporary profiles. Pass `--claude`, `--codex` or `--agy` to select a subset, optionally followed by an executable path. A requested CLI must be available. Each result reports the registered version, enabled status and file matches. These checks do not start a model conversation.
+
+To refresh the tracked gallery, run `python examples/badges.py` and `python examples/zero_install_showcase.py`. Review the changes under `docs/art/`.

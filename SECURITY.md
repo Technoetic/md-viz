@@ -12,14 +12,16 @@
 
 ### Security Boundaries
 
-- **Pure GitHub-safe SVG generation (`badge.py`, `svg_chart.py`):** Validates strict 6-digit hex color values (`#RRGGBB`), XML-escapes all user text, validates slot identifiers (`^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`), rejects unsafe link schemes (`javascript:`, `data:`, `vbscript:`), and parses every emitted SVG to block `<script>`, `<foreignObject>`, `<iframe>`, `<embed>`, `<object>`, `javascript:`, and `on*=` event attributes.
+- **SVG output.** Use trusted local paths and review the generated diff. The badge and chart tools escape labels. The chart generator checks SVG structure before writing. Its `github_img_safe` flag describes that structural check only.
+- **Document updates.** Use a distinct slot per asset and keep the source under version control. Inspect the diff, especially when replacing an existing section.
+- **Release files.** The builder packages the 14 listed files and refuses unexpected files and linked paths. Keep generated output outside the plugin folder. The optional CLI verification tool is a maintainer utility and is excluded from the plugin.
 - **Pure-stdlib binary encoding (`gif_anim.py`):** Encodes indexed GIF89a and PNG files strictly with Python stdlib `struct` and `zlib` (no third-party image decoders or shell commands), validates hex colors and slot names, and HTML-escapes `<picture>` attributes.
 - **Filesystem tree & preflight (`tree_gen.py`, `check_env.py`):** Read-only inspection (except optional explicit `--readme --slot` replacement in `tree_gen.py`), excluding `.git`, `node_modules`, `__pycache__`, `.venv`, `venv`, and `dist`. Never installs packages and never makes network requests.
 - **Optional external renderers:** Third-party tools listed in the optional 25-engine reference archive run only if installed and explicitly invoked by the user in their own environment.
 
 ## Supported Versions
 
-Only the latest published minor/patch release (currently `0.4.x`) receives security fixes.
+Only the latest published minor/patch release (currently `0.5.x`) receives security fixes.
 
 ## Reporting a Vulnerability
 

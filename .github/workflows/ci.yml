@@ -36,14 +36,20 @@ jobs:
       - name: Run full unit test suite (Python stdlib only)
         run: python -m unittest discover -s tests -v
 
-      - name: Smoke test zero-install bundled scripts
+      - name: Check examples without site packages
         run: |
-          python plugins/md-viz/skills/md-viz/scripts/check_env.py --json > /dev/null
-          python plugins/md-viz/skills/md-viz/scripts/tree_gen.py --root . --max-depth 2 > /dev/null
+          python -B -S plugins/md-viz/skills/md-viz/scripts/check_env.py --json > /dev/null
+          python -B -S plugins/md-viz/skills/md-viz/scripts/tree_gen.py --root . --max-depth 2 > /dev/null
+          python -B -S examples/badges.py
+          python -B -S examples/zero_install_showcase.py
+          git diff --exit-code -- docs/art
         shell: bash
 
       - name: Build and verify deterministic slim plugin ZIP
         run: |
-          python tools/build_release_zip.py --version auto --out dist
+          version=auto
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then version="$GITHUB_REF_NAME"; fi
+          python tools/build_release_zip.py --version "$version" --out dist
+          (cd dist && sha256sum --check SHA256SUMS.txt)
           cat dist/SHA256SUMS.txt
         shell: bash

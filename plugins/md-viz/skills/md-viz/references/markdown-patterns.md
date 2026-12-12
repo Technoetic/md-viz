@@ -88,13 +88,13 @@ $$\Delta t_{\text{beat}} = \frac{60}{120\text{ BPM}} = 0.5\text{ s}, \qquad T_{8
 ## 5. 🏷️ 무설치 stdlib · 다중 줄 네온 SVG 배지 월 (`scripts/badge.py`)
 
 ```sh
-python scripts/badge.py RELEASE "V0.4.0" docs/art/release.svg --color "#2864BA"
+python scripts/badge.py RELEASE "V0.5.0" docs/art/release.svg --color "#2864BA"
 python scripts/badge.py ZERO-DEPS "PYTHON STDLIB" docs/art/zero-deps.svg --color "#00F5D4"
 ```
 
 ```html
 <div align="center">
-  <a href="plugins/md-viz/plugin.json"><img src="docs/art/release.svg" alt="Release v0.4.0"></a>
+  <a href="plugins/md-viz/plugin.json"><img src="docs/art/release.svg" alt="Release v0.5.0"></a>
   <a href="plugins/md-viz/skills/md-viz/SKILL.md"><img src="docs/art/zero-deps.svg" alt="Zero Dependencies Python Stdlib"></a>
 </div>
 ```

@@ -1,8 +1,8 @@
 {
   "name": "md-viz",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "license": "MIT",
-  "description": "Zero-install GitHub README.md visual engine: combines GitHub-native live Mermaid, MathJax, GeoJSON, and 5/5 alerts with Python-stdlib-only generators for 10 dark-neon pure SVG chart types, two-tone neon badges, animated GIF89a + reduced-motion PNG loops, and column-aligned repository trees.",
+  "description": "Create GitHub README visuals with Mermaid, MathJax, GeoJSON and Python standard-library tools. Generate badges, 10 SVG chart types, animated GIFs with a still PNG and annotated repository trees. Check values and preserve text outside named sections.",
   "author": {
     "name": "Technoetic"
   },
@@ -11,11 +11,11 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "MD-Viz",
-    "shortDescription": "Zero-install GitHub README.md visual engine (native + Python stdlib SVG/GIF/tree)",
+    "shortDescription": "GitHub README visuals with Python standard-library tools",
     "developerName": "Technoetic",
     "category": "Productivity",
     "defaultPrompt": [
-      "Visualize this GitHub README.md with zero external installs using md-viz (live Mermaid, MathJax, GeoJSON, 5/5 alerts, neon SVG badges, 10 pure-SVG chart types, stdlib animated GIF+PNG loop, and aligned directory tree)."
+      "Visualize this README with md-viz. Use only supported data, preserve existing text and links, and verify the generated files."
     ]
   }
 }
