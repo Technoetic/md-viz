@@ -342,6 +342,8 @@ class NumbersInTheText(unittest.TestCase):
         used, plain = means([r for r in self.last if r["repository"] != "karpathy/minbpe"], "facts")
         self.assertLess(used, plain)
         self.assertIn(f"Without minbpe the means are {used:.2f} and {plain:.2f}.", self.report)
+        drafts = (means([r for r in self.rows if r["trial"] == trial], "facts") for trial in ("first draft", "second draft"))
+        self.assertIn("behind in both drafts ({:.2f} against {:.2f}, {:.2f} against {:.2f})".format(*(value for draft in drafts for value in draft)), self.report)
         minutes = {r["page"]: r["minutes"] for r in json.loads(read("docs/evaluation/reports.json"))}
         new = [r for r in self.last if r["repository"] in ("karpathy/minbpe", "adnanh/webhook")]
         self.assertFalse({r["repository"] for r in new} & {r["repository"] for r in self.rows if r["trial"] in ("0.5.0", "first draft", "second draft")})
@@ -384,6 +386,7 @@ class NumbersInTheText(unittest.TestCase):
         minutes = [[reports[page]["minutes"] for page in {r["page"] for r in self.last if r["md_viz"] is used}] for used in (True, False)]
         used, plain = (f"{sum(part) / len(part):.1f}" for part in minutes)
         self.assertIn(f"the agents with md-viz took {used} minutes on average and the others {plain}", self.report)
+        self.assertIn(f"The agents without md-viz had taken {plain} in the main round", self.report)
 
     def test_no_judge_names_md_viz(self):
         self.assertIn("No judge mentions md-viz", self.report)

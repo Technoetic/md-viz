@@ -1,0 +1,39 @@
+name: Agents
+
+# Installs the plugin from this commit in Claude Code and Codex and compares the installed files. The profiles are temporary,
+# nobody is logged in and no model is used. Antigravity has no package for this, so step 3 of a release tries it by hand.
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agents-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  install:
+    name: Install in Claude Code and Codex
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Install both agents with the versions and hashes of tools/agents/package-lock.json
+        run: npm ci --prefix tools/agents --no-fund --no-audit
+
+      - name: Install the plugin and compare its files
+        run: |
+          python tools/verify_hosts.py --claude tools/agents/node_modules/.bin/claude --codex tools/agents/node_modules/.bin/codex

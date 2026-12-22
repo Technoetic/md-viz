@@ -45,7 +45,7 @@ agy plugin install https://github.com/Technoetic/md-viz/tree/v0.6.0/plugins/md-v
 이 README를 GitHub에서 한눈에 들어오게 시각화해 줘.
 ```
 
-스킬 이름을 직접 부르려면 Claude Code에서는 <kbd>/md-viz:md-viz</kbd>, Codex에서는 <kbd>$md-viz:md-viz</kbd>, Antigravity에서는 <kbd>/md-viz</kbd>를 입력합니다. 에이전트는 작업 폴더의 파일만 고치고 커밋하지 않습니다. 커밋하기 전에 바뀐 내용을 확인하세요.
+스킬 이름을 직접 부르려면 Claude Code에서는 <kbd>/md-viz:md-viz</kbd>, Codex에서는 <kbd>$md-viz:md-viz</kbd>, Antigravity에서는 <kbd>/md-viz</kbd>를 입력합니다. 에이전트는 작업 폴더의 파일만 고치고 커밋하지 않습니다. 커밋하기 전에 바뀐 내용을 확인하세요. 글을 그대로 두고 싶으면 요청에 "본문은 그대로 둬"를 덧붙이세요.
 
 <details>
 <summary>설치된 버전 보기, 업데이트, 한 버전에 머물기, 지우기</summary>
@@ -121,14 +121,12 @@ codex plugin marketplace upgrade technoetic-md-viz
 
 ## 아무 README나 검사하기
 
-검사는 에이전트 없이도, md-viz로 만들지 않은 페이지에도 쓸 수 있습니다. 검사할 프로젝트의 폴더에서 실행합니다.
+검사는 에이전트 없이도, md-viz로 만들지 않은 페이지에도 쓸 수 있습니다. 검사할 프로젝트의 폴더에서 실행합니다(macOS와 Linux에서는 명령 이름이 `python3`일 수 있습니다).
 
 ```sh
 git clone --depth 1 --branch v0.6.0 https://github.com/Technoetic/md-viz ../md-viz
 python ../md-viz/plugins/md-viz/skills/md-viz/scripts/readme_check.py README.md --since HEAD
 ```
-
-macOS와 Linux에서는 명령 이름이 `python3`일 수 있습니다.
 
 급하게 고친 페이지에는 이렇게 알려 줍니다.
 
@@ -157,7 +155,8 @@ README.md: 1 errors, 2 warnings; checked 1 links, 1 pictures, 0 web addresses (n
 
 `strict: true`를 넣으면 경고에도 실패로 끝납니다. 웹 주소는 열어 보지 않습니다. 그 일은 [lychee](https://github.com/lycheeverse/lychee)가 합니다. 제목으로 가는 링크를 판정하는 규칙은 GitHub의 실제 페이지와 견줘 보았습니다. [README 70개의 제목 3,328개에서 차이가 없었습니다](docs/evaluation.md#headings-and-links-compared-with-github) (영어).
 
-## 에이전트 없이 그리기
+<details>
+<summary>에이전트 없이 그리기</summary>
 
 `../md-viz` 폴더에서 아래 명령을 실행하면 위의 차트를 다시 그려 `preview/trial.svg`와 `preview/trial-dark.svg`에 저장하고, 페이지에 넣을 Markdown을 출력합니다.
 
@@ -166,6 +165,8 @@ python plugins/md-viz/skills/md-viz/scripts/svg_chart.py --type bar --spec docs/
 ```
 
 [모든 유형의 항목과 예제](plugins/md-viz/skills/md-viz/references/pictures.md) · [GitHub의 Mermaid, 수식, 지도, 접는 글](plugins/md-viz/skills/md-viz/references/markdown-patterns.md) (영어)
+
+</details>
 
 ## 다른 도구가 나은 경우
 

@@ -60,7 +60,7 @@ md-viz helped most where it should: the pictures say something, and a visitor un
 | webhook | 4.48 / 3.78 | 4.50 / 4.64 | 8.8 / 3.0 |
 <!-- md-viz:end:repositories -->
 
-Each cell holds the number with md-viz and the number without it. For the facts the pages with md-viz are behind in four of the six repositories. Without minbpe the means are 4.50 and 4.57. The minutes are the agents' own count.
+Each cell holds the number with md-viz and the number without it. For the facts the pages with md-viz are behind in four of the six repositories. Without minbpe the means are 4.50 and 4.57. They were also behind in both drafts (4.42 against 4.66, 4.51 against 4.67). The minutes are the agents' own count.
 
 ## What the judges criticized
 
@@ -94,7 +94,7 @@ After the main round two reviews led to corrections of the scripts. So six more 
 - **One question went the other way.** For "Facts kept and correct" the pages with md-viz got 4.35 and the others 4.58.
 - **Too much of the author's text was rewritten or cut.** That is the main criticism, for 5 of the 6 pages. In the main round it was named less often.
 - **New mistakes in the text.** [webhook-5](evaluation/pages/webhook-5/README.md) promises complete hooks for JIRA, but the linked page only names a guide. [minbpe-5](evaluation/pages/minbpe-5/README.md) says that `train.py` trains "the first two", which does not fit the order of its own table. [zbook-9](evaluation/pages/zbook-9/README.md) shows the output of a check that the agent ran on our computer, and a reader cannot find these numbers in the repository.
-- By their own count these six agents took 11.5 minutes on average.
+- By their own count these six agents took 11.5 minutes on average. The agents without md-viz had taken 5.6 in the main round.
 
 ## How it was done
 
@@ -205,6 +205,7 @@ The numbers are the mean overall ratings of that round.
 - The same family of models made and judged the pages. Models can like what models make. We have no ratings from people.
 - There are 12 pages with md-viz and 12 without in the main round, and six more with it in the repeat. That shows a clear difference for these six repositories, not an exact number for yours.
 - Four of the six repositories were also used while the text was being written.
+- md-viz was compared with an agent that has no skill, and not with another tool. Codex and Antigravity can use it, but we made no pages with them.
 - The agents with md-viz worked about three minutes longer. On minbpe and webhook, the two repositories that were new in the main round, it was five minutes, and there the lead was also larger: +0.69 against +0.43 on the other four. A part of the difference may come from the time.
 - The 96 comparisons are four pairs on each of 24 lists, so they are not independent of each other.
 - The picture files kept their names in the README text that the judges got, for example `idea-dark.svg`. Somebody who knows md-viz could have recognized its pages. No judge mentions md-viz.

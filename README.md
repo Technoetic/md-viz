@@ -45,7 +45,7 @@ Then start a new session in your repository and ask:
 Make this README easier to take in at a glance on GitHub: visualize it.
 ```
 
-To name the skill yourself, type <kbd>/md-viz:md-viz</kbd> in Claude Code, <kbd>$md-viz:md-viz</kbd> in Codex or <kbd>/md-viz</kbd> in Antigravity. The agent changes files in your working copy and does not commit. Look at the diff before you do.
+To name the skill yourself, type <kbd>/md-viz:md-viz</kbd> in Claude Code, <kbd>$md-viz:md-viz</kbd> in Codex or <kbd>/md-viz</kbd> in Antigravity. The agent changes files in your working copy and does not commit. Look at the diff before you do. If the words of the page should stay as they are, add "Keep the text" to the request.
 
 <details>
 <summary>See the version, update, stay on one version or remove md-viz</summary>
@@ -124,14 +124,12 @@ In 90 of 96 direct comparisons the page made with version 0.6.0 stood above the 
 
 ## Check any README
 
-The check works without an agent, also on pages that md-viz never touched. In the folder of your project:
+The check works without an agent, also on pages that md-viz never touched. In the folder of your project (on macOS and Linux the command may be `python3`):
 
 ```sh
 git clone --depth 1 --branch v0.6.0 https://github.com/Technoetic/md-viz ../md-viz
 python ../md-viz/plugins/md-viz/skills/md-viz/scripts/readme_check.py README.md --since HEAD
 ```
-
-On macOS and Linux the command may be `python3`.
 
 This is what it says about a page that was rewritten too quickly:
 
@@ -160,7 +158,8 @@ It ends with 1 when it finds an error. In GitHub Actions these lines run it, and
 
 `strict: true` also fails on warnings. The check does not open web addresses, [lychee](https://github.com/lycheeverse/lychee) does. We compared its rule for links to headings with GitHub's own pages: [3,328 headings in 70 README files, no difference](docs/evaluation.md#headings-and-links-compared-with-github).
 
-## Draw without an agent
+<details>
+<summary>Draw without an agent</summary>
 
 In the folder `../md-viz`, this draws the chart above again, as `preview/trial.svg` and `preview/trial-dark.svg`, and prints the Markdown for the page:
 
@@ -169,6 +168,8 @@ python plugins/md-viz/skills/md-viz/scripts/svg_chart.py --type bar --spec docs/
 ```
 
 [All types with their keys and an example](plugins/md-viz/skills/md-viz/references/pictures.md) · [Mermaid, formulas, maps and folded sections on GitHub](plugins/md-viz/skills/md-viz/references/markdown-patterns.md)
+
+</details>
 
 ## When something else fits better
 

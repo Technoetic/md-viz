@@ -298,7 +298,7 @@ class WorkflowTests(unittest.TestCase):
 
     def test_ci_can_only_read_and_every_job_ends(self):
         signing = ("    ", "", "      contents: read\n      id-token: write\n      attestations: write\n")
-        for file, names, more in (("ci.yml", ["verify", "versions", "markdown", "faults", "provenance"], [signing]), ("macos.yml", ["macos"], [])):
+        for file, names, more in (("ci.yml", ["verify", "versions", "markdown", "faults", "provenance"], [signing]), ("macos.yml", ["macos"], []), ("agents.yml", ["install"], [])):
             text = workflow(file)
             self.assertEqual(re.findall(r"^( *)permissions:(.*)\n((?:\1 +.*\n)*)", text, re.M), [("", "", "  contents: read\n"), *more])
             self.assertNotIn("pull_request_target", text)
@@ -360,9 +360,19 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual([line.partition("==")[0] for line in lines], ["markdown-it-py", "mdurl"])
         for line in lines:
             self.assertRegex(line, r"^[\w-]+==[\d.]+\s+--hash=sha256:[0-9a-f]{64}$")
+        self.assertIn("npm ci --prefix tools/agents ", workflow("agents.yml"))  # npm ci refuses a lock file that does not fit package.json.
+        wanted, lock = (json.loads((ROOT / "tools/agents" / name).read_text(encoding="utf-8")) for name in ("package.json", "package-lock.json"))
+        self.assertEqual(lock["packages"].pop("")["dependencies"], wanted["dependencies"])
+        self.assertEqual({name for name in wanted["dependencies"]}, {"@anthropic-ai/claude-code", "@openai/codex"})
+        for name, package in lock["packages"].items():
+            with self.subTest(package=name):
+                self.assertRegex(package["version"], r"^\d+\.\d+\.\d+(?:-[a-z0-9-]+)?$")
+                self.assertRegex(package["integrity"], r"^sha512-[\w+/]{86}==$")
+                self.assertTrue(package["resolved"].startswith("https://registry.npmjs.org/"))
 
     def test_files_that_ci_runs_exist(self):
-        files = set(re.findall(r"(?:tools|examples|tests|plugins)/[\w./-]+\.\w+", workflow()))
+        texts = "".join(path.read_text(encoding="utf-8") for path in sorted((ROOT / ".github/workflows").glob("*.y*ml")))
+        files = {name for name in re.findall(r"(?:tools|examples|tests|plugins)/[\w./-]+\.\w+", texts) if "node_modules" not in name}
         self.assertIn("tools/build_release_zip.py", files)
         for name in sorted(files):
             with self.subTest(file=name):
