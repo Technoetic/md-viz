@@ -100,7 +100,7 @@ Compare amounts. The bars start at zero.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="art/gallery/bar-dark.svg">
-  <img src="art/gallery/bar.svg" width="640" alt="The new parser is four times faster and needs more memory. Time to read 1 GB, old: 12.4 s; Time to read 1 GB, new: 3.1 s; Files read without an error, old: 480 of 500; Files read without an error, new: 496 of 500; Memory while reading, old: 48 MB; Memory while reading, new: 61 MB">
+  <img src="art/gallery/bar.svg" width="640" alt="The new parser is four times faster and needs more memory. Time to read 1 GB: shorter is better. Files read without an error: longer is better. Memory while reading: shorter is better. Time to read 1 GB, old: 12.4 s; Time to read 1 GB, new: 3.1 s; Files read without an error, old: 480 of 500; Files read without an error, new: 496 of 500; Memory while reading, old: 48 MB; Memory while reading, new: 61 MB">
 </picture>
 
 <details><summary>JSON of this picture</summary>
@@ -123,7 +123,7 @@ Compare amounts. The bars start at zero.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="art/gallery/bar-series-dark.svg">
-  <img src="art/gallery/bar-series.svg" width="640" alt="With a cache the second run takes a fifth of the time. build: first run 41 s, second run 7.9 s; test --all: first run 63.5 s, second run 12.8 s; deploy: first run 18.4 s, second run –">
+  <img src="art/gallery/bar-series.svg" width="640" alt="With a cache the second run takes a fifth of the time. Seconds, shorter is better. build: first run 41 s, second run 7.9 s; test --all: first run 63.5 s, second run 12.8 s; deploy: first run 18.4 s, second run –">
 </picture>
 
 <details><summary>JSON of this picture</summary>
@@ -150,7 +150,7 @@ A development over time.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="art/gallery/line-dark.svg">
-  <img src="art/gallery/line.svg" width="640" alt="Uptime passed 99 % in July. Jan: API 96%, Web 95.5%; Feb: API 97.1%, Web 96%; Mar: API 98.8%, Web 96.4%; Apr: API 98.2%, Web 97.2%; May: API 97.5%, Web 97%; Jun: API 98.9%, Web 97.3%; Jul: API 99.1%, Web 97.9%">
+  <img src="art/gallery/line.svg" width="640" alt="Uptime passed 99 % in July. The axis starts at 95 %. Jan: API 96%, Web 95.5%; Feb: API 97.1%, Web 96%; Mar: API 98.8%, Web 96.4%; Apr: API 98.2%, Web 97.2%; May: API 97.5%, Web 97%; Jun: API 98.9%, Web 97.3%; Jul: API 99.1%, Web 97.9%">
 </picture>
 
 <details><summary>JSON of this picture</summary>

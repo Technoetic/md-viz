@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="530" viewBox="0 0 640 530" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
 <!-- md-viz bar light -->
 <title>The new parser is four times faster and needs more memory</title>
-<desc>The new parser is four times faster and needs more memory. Time to read 1 GB, old: 12.4 s; Time to read 1 GB, new: 3.1 s; Files read without an error, old: 480 of 500; Files read without an error, new: 496 of 500; Memory while reading, old: 48 MB; Memory while reading, new: 61 MB</desc>
+<desc>The new parser is four times faster and needs more memory. Time to read 1 GB: shorter is better. Files read without an error: longer is better. Memory while reading: shorter is better. Time to read 1 GB, old: 12.4 s; Time to read 1 GB, new: 3.1 s; Files read without an error, old: 480 of 500; Files read without an error, new: 496 of 500; Memory while reading, old: 48 MB; Memory while reading, new: 61 MB</desc>
 <rect x="0.75" y="0.75" width="638.5" height="528.5" rx="12" fill="#ffffff"/>
 <text x="20" y="39.52" font-size="24" fill="#1f2328" font-weight="600">The new parser is four times faster and needs</text>
 <text x="20" y="69.52" font-size="24" fill="#1f2328" font-weight="600">more memory</text>

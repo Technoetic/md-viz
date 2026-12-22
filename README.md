@@ -79,7 +79,7 @@ Remove: `claude plugin uninstall md-viz@technoetic-md-viz`, `codex plugin remove
 - **Charts and diagrams where they help.** There are [12 types](docs/gallery.md) for comparisons, trends, steps and parts. For sequences, states and maps the agent uses the diagrams that GitHub already has.
 - **Light, dark and phone.** Every picture is a pair of SVG files in GitHub's own colors. The text of the charts is still 10 px high on a phone. For a drawing, a warning names every text that gets smaller than 9 px.
 - **A page in the right order.** What the project is, its main idea, the first command, then the details. Long output is folded.
-- **A list of what is gone.** A script compares the new page with the last commit and names every heading, link, number and line of code that is no longer there. The agent puts back what a reader needs.
+- **A list of what is gone.** A script compares the new page with the last commit and names the headings, links, numbers, commands and options that are no longer there. It also counts the sentences that changed. The agent puts back what a reader needs.
 - **Pictures that you can change.** A chart comes from a small JSON file in your repository, a drawing is a plain SVG. Change a number and run one command: the light and the dark picture and the text for screen readers are up to date again.
 
 An agent drew this one for [webhook](https://github.com/adnanh/webhook), a server that runs commands ([the whole page](docs/evaluation/pages/webhook-2/README.md)):
@@ -116,7 +116,7 @@ Agents reworked the README files of six repositories after the same request: 12 
 <!-- md-viz:start:trial -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/art/readme/trial-dark.svg">
-  <img src="docs/art/readme/trial.svg" width="640" alt="Version 0.5 fell behind pages made without it, version 0.6 is ahead. Version 0.5.0: with md-viz 3.56, without it 4.43; Version 0.6.0: with md-viz 4.42, without it 3.90">
+  <img src="docs/art/readme/trial.svg" width="640" alt="Version 0.5 fell behind pages made without it, version 0.6 is ahead. Rating by blind AI judges, 1 to 5. Longer is better. Version 0.5.0: with md-viz 3.56, without it 4.43; Version 0.6.0: with md-viz 4.42, without it 3.90">
 </picture>
 <!-- md-viz:end:trial -->
 

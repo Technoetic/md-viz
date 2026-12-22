@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 from urllib.parse import quote
@@ -449,7 +450,9 @@ class Anchors(CheckCase):
         self.expect(themed("latin.svg"), [(1, "latin.svg: The file is not saved as UTF-8 (line 1)")])
         page = self.folder / "latin.md"
         page.write_bytes(b"\xe9\n")
-        self.assertEqual(self.run_main(page), (1, "", f"Error: {page}: The file is not saved as UTF-8 (line 1). Save it again as UTF-8"))
+        code, out, err = self.run_main(page, self.folder / "README.md")  # It does not hide what the other page has.
+        self.assertEqual((code, err, out.splitlines()[0]), (1, "", f"{page}:1: error: The file is not saved as UTF-8 (line 1). Save it again as UTF-8"))
+        self.assertIn("README.md:1: error: latin.svg: The file is not saved", out)
 
     def test_link_to_the_top_of_the_page(self):
         # Browsers go to the start of the page for #top, and many READMEs end with such a link.
@@ -672,6 +675,33 @@ class CommandLine(CheckCase):
         self.expect('<img src="no1.png" alt="x">\n\n[x](no2.md)\n\n<a href="no3.md">x</a>\n\n[x](no4.md)\n',
                     [(1, "no1"), (3, "no2"), (5, "no3"), (7, "no4")])
 
+    def test_missing_file_and_folder_do_not_hide_the_others(self):
+        wrong, missing, folder = self.folder / "wrong.md", self.folder / "nofile.md", self.folder / "docs"
+        wrong.write_text("\n[x](no.md)\n", encoding="utf-8")
+        for options in ((), ("--since", wrong)):
+            code, out, err = self.run_main(missing, folder, wrong, *options)
+            self.assertEqual((code, err), (1, ""))
+            self.assertEqual([row for row in out.splitlines() if ": error: " in row], [
+                f"{missing}:1: error: This file does not exist. Correct its name",
+                f"{folder}:1: error: This is a folder. Name its files, for example {folder.as_posix()}/*.md",
+                f"{wrong}:2: error: The link 'no.md' does not exist"])
+        self.assertEqual([len(report["errors"]) for report in json.loads(self.run_main(missing, folder, wrong, "--json")[1])], [1, 1, 1])
+
+    def test_pattern_that_the_shell_did_not_expand(self):
+        (self.folder / "docs" / "deep.md").write_text("[x](no.md)\n", encoding="utf-8")
+        reports = json.loads(self.run_main(self.folder / "docs" / "*.md", "--json")[1])
+        self.assertEqual([Path(report["file"]).name for report in reports], sorted(p.name for p in (self.folder / "docs").glob("*.md")))
+        self.assertIn("deep.md", [Path(report["file"]).name for report in reports])
+        missing = self.folder / "nothing" / "*.md"
+        self.assertIn(f"{missing}:1: error: This file does not exist", self.run_main(missing)[1])
+
+    def test_file_that_cannot_be_opened(self):
+        page = self.folder / "wrong.md"
+        page.write_text("# T\n", encoding="utf-8")
+        with mock.patch.object(Path, "read_bytes", side_effect=PermissionError(13, "Permission denied")):
+            code, out, err = self.run_main(page)
+        self.assertEqual((code, out.splitlines()[0], err), (1, f"{page}:1: error: This file cannot be read. Permission denied", ""))
+
     def test_real_command_line(self):
         path = self.folder / "real.md"
         path.write_text("[x](없음.md)\n", encoding="utf-8")
@@ -681,8 +711,8 @@ class CommandLine(CheckCase):
         self.assertEqual((done.returncode, done.stderr), (1, b""))
         self.assertIn("real.md:1: error: The link '없음.md' does not exist", done.stdout.decode("utf-8"))
         done = subprocess.run([*command, "absent.md"], cwd=str(self.folder), capture_output=True, timeout=60)
-        self.assertEqual((done.returncode, done.stdout), (1, b""))
-        self.assertTrue(done.stderr.startswith(b"Error: "), done.stderr)
+        self.assertEqual((done.returncode, done.stderr), (1, b""))
+        self.assertIn(b"absent.md:1: error: This file does not exist", done.stdout)
         self.assertEqual(sorted(str(p) for p in self.folder.rglob("*")), before)
 
 
@@ -757,7 +787,7 @@ class Since(CheckCase):
         self.assertEqual(self.gone(table.format("https://a.b/c\\|d"), "Text.\n"), [("link", 3, "https://a.b/c|d")])
         self.OLD = table.format("`cat notes.txt \\| sort by name`")
         report, = json.loads(self.compare("Text.\n", "--json")[1])
-        self.assertEqual(report["reworded"], [{"section": "", "sentences": 1, "of": 1, "texts": ["cat notes.txt sort by name"]}])
+        self.assertEqual(report["reworded"], [{"section": "", "sentences": 4, "of": 4, "texts": ["a", "b", "sort", "cat notes.txt sort by name"]}])
 
     def test_text_between_the_signs_of_a_visible_comment_is_not_lost(self):
         old = "# T\n\nThe tool needs Python 3.12 and 4096 MB of memory.\n"
@@ -771,7 +801,7 @@ class Since(CheckCase):
     def test_heading_in_html(self):
         old = "# T\n\n<h2>Limits</h2>\n\n<h2 align=\"center\">\n  Known\n  <b>faults</b>\n</h2>\n\n<h3>Kept <i>one</i></h3>\n\n`<h2>code</h2>`\n\n## Usage\n\n## Other\n\n<h1><img src=\"p.png\" alt=\"\"></h1>\n"
         self.assertEqual(self.gone(old, "# T\n\n## Kept one\n\n<h2>Usage</h2>\n\n<h2>\n  Other\n</h2>\n\n![x](p.png)\n"),
-                         [("heading", 3, "Limits"), ("heading", 5, "Known faults")])
+                         [("heading", 3, "Limits"), ("heading", 5, "Known faults"), ("code", 12, "<h2>code</h2>")])
 
     def test_sentences_below_a_heading_in_html_belong_to_it(self):
         self.OLD = "<h2>Limits</h2>\n\nThis long sentence is not there any more.\n"
@@ -783,6 +813,72 @@ class Since(CheckCase):
         self.assertEqual(self.gone(old, "`pip install tool-extra`\n\n    tool --port 8080\n    ./tool --init\n    runs\n    pre-run\n    run.sh\n\nUse `kept --one`.\n"),
                          [("code", 2, "$ pip install tool"), ("code", 4, "tool --port 80"), ("code", 6, "tool --init"), ("code", 8, "run")])
 
+    def test_short_texts_are_named_and_counted(self):
+        self.OLD = ("# Tool\n\n| Option | Meaning |\n|---|---|\n| `--dry-run` | Shows it |\n| `--port` | 5 |\n\n"
+                    "- `--retry` tries again\n- **Never** use on `/etc`\n- Requires root\n- Works on Linux\n")
+        new = "# Tool\n\n| Option | Meaning |\n|---|---|\n| `--port` | 6 |\n\n- Works on Linux\n"
+        report, = json.loads(self.compare(new, "--json")[1])
+        self.assertEqual([(row["kind"], row["line"], row["text"]) for row in report["gone"]], [("code", 5, "--dry-run"), ("code", 8, "--retry"), ("code", 9, "/etc")])
+        self.assertEqual(report["reworded"], [{"section": "Tool", "sentences": 5, "of": 9, "texts": [
+            "--dry-run", "shows it", "--retry tries again", "never use on /etc", "requires root"]}])
+        shown = self.compare(new)[1]
+        self.assertIn("  line 5: code: --dry-run\n", shown)
+        self.assertIn("  reworded or gone: 5 of 9 sentences in 'Tool'\n", shown)
+
+    def reworded(self, old, new):
+        self.OLD = old
+        report, = json.loads(self.compare(new, "--json")[1])
+        return [text for row in report["reworded"] for text in row["texts"]]
+
+    def test_texts_that_only_look_different_are_not_lost(self):
+        (self.folder / "words.svg").write_bytes(svg('<style>.a { fill: none }</style><text font-size="14">Reads &lt;CSV&gt; files</text>').encode("utf-8"))
+        for old, new in (("Requires root", "It REQUIRES Root."), ("Fast - and small", "Fast \u2013 and small"), ("Never, ever", "**Never**, ever"), ("Don't \"stop\" it", "Don\u2019t \u201cstop\u201d it"),
+                         ("\uc11c\ubc84", "\uc11c\ubc84\ub97c \ucf20\ub2e4"), ("Reads CSV files", "![x](words.svg)")):
+            with self.subTest(old):
+                self.assertEqual(self.reworded(f"- {old}\n", f"{new}\n"), [])
+        for old, new in (("No", "Note"), ("Run", "Prune"), ("C++", "C"), ("None", "![x](words.svg)")):
+            with self.subTest(old):
+                self.assertEqual(self.reworded(f"- {old}\n", f"{new}\n"), [old.lower()])
+
+    def test_signs_that_change_the_meaning(self):
+        for old, new in (("Python >= 3.9", "Python < 3.9"), ("Python <= 3.9", "Python = 3.9"), ("It costs $500", "It costs \u20ac500"), ("From -10 degrees", "From 10 degrees"),
+                         ("10 degrees", "-10 degrees"), ("Set a == b", "Set a != b"), ("Set a = b", "Set a != b"), ("Use \u2265 5 GB", "Use \u2264 5 GB"),
+                         ("Never run it as root", "Do not use it, never. Run it as root"), ("Never run it", "Never! Run it"), ("Never run it", "- Never\n- Run it")):
+            with self.subTest(old=old, new=new):
+                self.assertNotEqual(self.reworded(f"{old}.\n", f"{new}.\n"), [])
+        for text in ("Fast - and small", "A <b", "Wait... then e.g. go on", "Really?! Yes", "a -- b --- c", "Runs in-memory", "Cost: ~5 $ / month"):
+            with self.subTest(text):
+                self.assertEqual(self.reworded(f"{text}.\n", f"Before. {text}\n\nAfter.\n"), [])
+
+    def test_code_in_the_text_that_is_still_there(self):
+        (self.folder / "words.svg").write_bytes(svg('<text font-size="14">tool --init &lt;name&gt;</text>').encode("utf-8"))
+        for old, new in (("--port", "```\ntool --port=80\n```"), ("--port", "| a |\n|---|\n| --port |"), ("--port", "![the option --port](p.png)"), ("--init <name>", "![x](words.svg)"),
+                         ("-o/--output <file>", "`-o`, `--output`"), ("--level=<n>", "`--level`"), ("a | b", "| x |\n|---|\n| `a \\| b` |"), ("--skip \"*.log\"", "`--skip '*.log'`"), ("find '*.log'", "`find \"*.log\"`"),
+                         ("Compression", "`diskv.compression`"), ("docs/", "`docs/a.md`"), ("a <b>", "a &lt;b&gt;"), ("-f /etc/x", "`-f /etc/x`"),
+                         ("--size=<w>x<h>", "`--size=<w>x<h>`"), ("--time=<min>m", "`--time 5m`"), ("-L<port>:host:<port>", "`-L 80:host:80`"), ("--<name>-file", "`--<name>-file`"),
+                         ("max_open_files", "max\\_open\\_files"), ("Ctrl+C", "<kbd>Ctrl</kbd>+<kbd>C</kbd>"), ("$ npm install", "`npm install`"), ("./app", "`app`")):
+            with self.subTest(old):
+                self.assertEqual(self.gone(f"Use `{old}`.\n", f"{new}\n"), [])
+
+    def test_code_in_the_text_that_is_gone(self):
+        for old, new in (("--<name>-file", "--file"), ("--size=<w>x<h>", "--sizes"), ("--dry", "--dry-run"), ("-v", "-V"), ("-n", "--n"), ("config", "config.yml"), ("port", "export"), ("/etc", "/etc/passwd"), ("-o/--output <file>", "-o")):
+            with self.subTest(old):
+                self.assertEqual(self.gone(f"Use\n`{old}` or `{old}`.\n", f"Use `{new}`.\n"), [("code", 2, old)])
+        self.assertEqual(self.gone("<p>Use <code>--a &lt;b&gt;</code></p>\n\n`x` <!-- `--c` -->\n", "Text.\n"), [("code", 1, "--a <b>")])
+        self.assertEqual(self.gone("## `--force`\n", "Text.\n"), [("heading", 1, "--force")])
+        self.assertEqual(self.gone('<code class="k">--gone</code>, <CODE>--big</CODE>, <code>--a <i>file</i></code>\n', "Text.\n"),
+                         [("code", 1, "--gone"), ("code", 1, "--big"), ("code", 1, "--a file")])
+
+    def test_code_in_a_quotation(self):
+        self.assertEqual(self.gone("> Use `git push\n> origin main` now.\n", "> Use `git push origin main` now.\n"), [])
+        self.assertEqual(self.gone("> Use `git push\n> origin main` now.\n", "Text.\n"), [("code", 1, "git push origin main")])
+
+    def test_long_page_does_not_take_long(self):
+        rows = "".join(f"- Sentence {k} says something about `part-{k}` and `--option-{k}` of the tool.\n" for k in range(4000))
+        self.OLD, start = rows, time.perf_counter()
+        self.assertEqual(json.loads(self.compare(rows, "--json")[1])[0]["reworded"], [])
+        self.assertLess(time.perf_counter() - start, 20)
+
     def test_numbers_of_one_digit_are_left_out_and_the_help_says_so(self):
         self.assertEqual(self.gone("It has 3 modes and 25 colors.\n", "It has modes.\n"), [("number", 1, "25")])
         self.assertIn("Numbers of one digit are left out", " ".join(self.run_main("--help")[1].split()))
@@ -793,7 +889,7 @@ class Since(CheckCase):
         self.assertEqual([row["text"] for row in report["gone"]], ["4096"])
 
     def test_same_page_has_no_reworded_sentences(self):
-        self.OLD = "# T\n\nThe browser skips everything after `<!--` there.\n\n```\na -->\n```\n\nWrite `a <b` first, and then c > d for the rest.\n"
+        self.OLD = "# T\n\nThe browser skips everything after `<!--` there.\n\n```\na -->\n```\n\nWrite `a <b` first, and then c > d for the rest.\n\nUse `x <y` here.\n\nThen z > w.\n\nUse `--size=<w>x<h>` and `--<name>-file`.\n"
         report, = json.loads(self.compare(self.OLD, "--json")[1])
         self.assertEqual((report["gone"], report["reworded"]), ([], []))
 

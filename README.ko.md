@@ -79,7 +79,7 @@ codex plugin marketplace upgrade technoetic-md-viz
 - **필요한 곳에만 넣는 차트와 도식.** 비교, 추세, 단계, 구성을 위한 [12가지 유형](docs/gallery.md)이 있습니다. 시퀀스 다이어그램, 상태도, 지도는 GitHub에 이미 있는 기능을 씁니다.
 - **밝은 화면, 어두운 화면, 휴대폰.** 그림마다 GitHub 색에 맞춘 SVG가 두 장씩 나옵니다. 차트의 글자는 휴대폰에서도 10px 이상이고, 직접 그린 그림에서 9px보다 작아지는 글자는 경고로 알려 줍니다.
 - **읽는 순서대로 놓인 페이지.** 무엇을 하는 프로젝트인지, 핵심이 무엇인지, 처음에 무엇을 입력하는지가 먼저 나오고 자세한 내용이 뒤따릅니다. 긴 출력은 접어 둡니다.
-- **사라진 내용의 목록.** 스크립트가 새 페이지를 마지막 커밋과 비교해 없어진 제목, 링크, 숫자, 코드를 모두 알려 줍니다. 에이전트는 그 가운데 독자에게 필요한 것을 되살립니다.
+- **사라진 내용의 목록.** 스크립트가 새 페이지를 마지막 커밋과 비교해 없어진 제목, 링크, 숫자, 명령, 옵션을 알려 주고, 바뀐 문장이 몇 개인지도 셉니다. 에이전트는 그 가운데 독자에게 필요한 것을 되살립니다.
 - **고칠 수 있는 그림.** 차트는 저장소 안의 작은 JSON 파일로, 직접 그린 그림은 평범한 SVG로 남습니다. 숫자를 고치고 명령을 한 번 실행하면 밝은 그림, 어두운 그림, 화면 낭독기용 설명이 함께 바뀝니다.
 
 아래는 노트북에서 로컬 AI 서버를 켜고 점검하는 [zbook-llm](https://github.com/Technoetic/zbook-llm-plugin)을 위해 에이전트가 그린 그림입니다([페이지 전체](docs/evaluation/pages/zbook-7/README.md)).
@@ -113,7 +113,7 @@ codex plugin marketplace upgrade technoetic-md-viz
 <!-- md-viz:start:trial -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/art/readme/trial-ko-dark.svg">
-  <img src="docs/art/readme/trial-ko.svg" width="640" alt="0.5 판은 md-viz 없이 만든 페이지에 뒤졌고, 0.6 판은 앞섭니다. 0.5.0 판: md-viz 사용 3.56, 사용 안 함 4.43; 0.6.0 판: md-viz 사용 4.42, 사용 안 함 3.90">
+  <img src="docs/art/readme/trial-ko.svg" width="640" alt="0.5 판은 md-viz 없이 만든 페이지에 뒤졌고, 0.6 판은 앞섭니다. 어느 쪽인지 모르고 매긴 AI 심사 점수(1~5). 길수록 좋습니다. 0.5.0 판: md-viz 사용 3.56, 사용 안 함 4.43; 0.6.0 판: md-viz 사용 4.42, 사용 안 함 3.90">
 </picture>
 <!-- md-viz:end:trial -->
 

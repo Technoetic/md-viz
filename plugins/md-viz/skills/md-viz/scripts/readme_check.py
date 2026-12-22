@@ -54,6 +54,16 @@ _DRAWN = ("geojson", "topojson", *_UNREAD)  # GitHub draws these code blocks.
 _CODE = {ord(sign): 0xE000 + number for number, sign in enumerate("<>&*_[]()!~\\`")}  # Signs that mean nothing in code.
 _SIGNS = {code: sign for sign, code in _CODE.items()}
 _OPEN = "\ufdd0"  # No page may hold this character.
+_QUOTES = dict.fromkeys(map(ord, "'\u2018\u2019\u201c\u201d\u201e\u00ab\u00bb"), '"')  # All count as the same sign.
+_MARK = re.compile(r"</?[A-Za-z][^<>]*>")  # A tag, also one that _TAG does not take apart.
+_HTML_CODE = re.compile(r"<code\b[^<>]*>((?:[^<]|<(?!/?code\b))*)</code>", re.I)
+# Words, and the signs that change what a text says. Others, such as quotation marks, do not count. A dot stands for the end of a sentence.
+_MEANS = r"\w+%=$\u20ac\u00a3\u00a5\u20a9\u2264\u2265\u2260\u00b1\u2212-"
+_PARTS = re.compile(rf"[{_MEANS}]+|[.!?\u3002](?=\s|\Z)|<(?=\s*[\d=])|!(?==)")
+# What may not stand before and after a text that is still there. After letters of other languages a word may go on: \uc11c\ubc84\ub97c.
+_NO_WORD = (re.compile(rf"[{_MEANS}]", re.A),) * 2
+_NO_LINE = re.compile(r"[\w./@:=+~\\-]"), re.compile(r"\w|[-./:=@+~\\]+\w")
+_NO_CODE = re.compile(r"[\w-]", re.A), re.compile(r"\w|[-./]\w", re.A)
 _PIPE = re.compile(r"(?<!\\)\|")  # Ends a cell of a table. There \| is the sign |, also in code.
 _FORMULA = re.compile(r"(?<![^\s(\0\1])\$\$(?![\s$])[^$\0\1]+\$\$(?!\w)", re.A)
 
@@ -62,6 +72,7 @@ class Report:
     def __init__(self, path):
         self.path, self.errors, self.warnings = path, [], []
         self.gone, self.reworded, self.note = [], [], ""  # Filled by compare().
+        self.unreadable = False  # Whether there is no page to check.
         self.drawings = set()  # SVG files of the repository that the page names.
         self.counts = {"links": 0, "pictures": 0, "web addresses (not opened)": 0}
         self.unread = {}  # {language: number of blocks} that nobody checked.
@@ -342,7 +353,18 @@ def check_ignored(report, root, present):
 
 
 def check(path):
-    report, page = Report(path), read_page(path)
+    report = Report(path)
+    try:
+        page = read(path)
+    except ValueError as exc:
+        report.unreadable = True
+        report.error(int(re.search(r"line (\d+)", str(exc))[1]), str(exc))
+        return report
+    except OSError as exc:
+        report.unreadable = True
+        report.error(1, f"This is a folder. Name its files, for example {path.as_posix()}/*.md" if path.is_dir()
+                     else f"This file cannot be read. {exc.strerror}" if path.exists() else "This file does not exist. Correct its name")
+        return report
     folder = path.resolve().parent
     top = core.git(folder, "rev-parse", "--show-toplevel")
     root = Path(os.fsdecode(top.strip())).resolve() if top else folder
@@ -797,14 +819,21 @@ def old_page(path, since):
 
 def plain(markdown):
     """The words of a text without comments: no markup, one space between them, small letters."""
-    text = re.sub(r"</?[A-Za-z][^<>]*>", " ", markdown)
+    text = _MARK.sub(" ", markdown)
     for _ in range(2):  # A link, and then a picture in its text.
         text = re.sub(rf"!?\[((?:[^\[\]]|\[[^\[\]]*\])*)\](?:{_TARGET}|\[[^\]]*\])", r"\1", text)
     return " ".join(re.sub(r"[`*_~#>|\\]+", " ", html.unescape(text)).split()).lower()
 
 
+def only_words(text):
+    """The text of plain() as words with a space between them, so that commas and other quotation marks make no difference."""
+    return " ".join("." if part in "!?\u3002" else part for part in _PARTS.findall(text) if part.strip("-"))
+
+
 def contents(page):
-    """Headings, sentences and lines of code as (kind, line, section, text). The section of a heading is the heading above its level."""
+    """Headings, sentences and lines of code as (kind, line, section, text). A table cell or a list item counts as a sentence.
+
+    The section of a heading is the heading above its level."""
     source = core.markdown_lines(page)
     scanned, still_open = core.scan_markdown(source)
     bodies = without_comments([line.body for line in scanned], scanned, still_open)
@@ -816,7 +845,7 @@ def contents(page):
 
     def close():
         for sentence in re.split(r"(?<=[.!?\u3002])\s+", plain(" ".join(words))):
-            if len(sentence) >= 20:
+            if re.search(r"[^\W\d_]", sentence):  # Numbers are compared on their own.
                 out.append(("sentence", first, section, sentence.rstrip(".!?:\u3002 ")))
         words.clear()
 
@@ -858,14 +887,64 @@ def contents(page):
     return out
 
 
+def stands(text, part, before, after):
+    """Whether a part stands in a text that begins with a space, and not inside of something longer.
+
+    before and after: what may not stand beside it. A regular expression that looks for the part and its sides is ten times slower.
+    """
+    at = text.find(part)
+    while at > 0:
+        end = at + len(part)
+        if not before.match(text, at - 1) and not (after and after.match(text, end, end + 40)):
+            return True
+        at = text.find(part, at + 1)
+    return False
+
+
 def has_whole(text, line):
     """Whether a line of code stands in the text, and not as a part of a longer word, number, path or option."""
-    at = text.find(line)
-    while at >= 0:
-        if not re.search(r"[\w./@:=+~\\-]$", text[max(0, at - 1):at]) and not re.match(r"\w|[-./:=@+~\\]+\w", text[at + len(line):at + len(line) + 40]):
-            return True
-        at = text.find(line, at + 1)
-    return False
+    return stands(text, line, *_NO_LINE)
+
+
+def has_words(text, words):
+    """Whether these words stand in the text, both from only_words()."""
+    return f" {words} " in text or stands(text, words, *_NO_WORD)
+
+
+def has_code(text, small, code):
+    """Whether a piece of code stands in the text. small: the text in small letters.
+
+    Of options such as -o/--output <file> every part may stand somewhere else, and the placeholder may have another name.
+    """
+    def there(part):
+        before, after = _NO_CODE
+        after = None if part.endswith("/") else after  # The files of a folder also name the folder.
+        exact = re.match(r"-\w", part)  # -v and -V are two options.
+        return stands(text if exact else small, part if exact else part.lower(), before, after)
+
+    code = re.sub(r"^(?:\$ |\./)+", "", code)
+    parts = re.split(r"[\s,|]+|/(?=-)", re.sub(r"[=:]?<[^<>]*>\S*", " ", code)) if code.startswith("-") else []
+    parts = [part for part in parts if re.search(r"\w", part)]
+    return there(code) or bool(parts) and all(map(there, parts))
+
+
+def shown_text(page):
+    """(the text of a page as it is written, without comments and the > of a quotation, and with | for the \\| of a table, scanned lines)"""
+    source = core.markdown_lines(page)
+    scanned, still_open = core.scan_markdown(source)
+    shown, tables = without_comments([row.rstrip("\r\n") for row in source], scanned, still_open), table_rows(scanned)
+    shown = [re.sub(r"^[ \t]*(?:>[ \t]?)+", "", row) if line.kind in ("text", "html") else row for row, line in zip(shown, scanned)]
+    return "\n".join(row.replace("\\|", "|") if number in tables else row for number, row in enumerate(shown)), scanned
+
+
+def inline_code(page):
+    """[(line, text)] of the code inside the text, such as options and file names. One sign alone is left out."""
+    shown, scanned = shown_text(page)
+    text = "\n".join(row if line.kind in ("text", "html") else "" for row, line in zip(shown.split("\n"), scanned))
+    found = [(m.start(), m[0].strip("`")) for m in _HIDDEN.finditer(text) if m[0][0] == "`"]
+    found += [(m.start(), html.unescape(_MARK.sub("", m[1]))) for m in _HTML_CODE.finditer(text)]
+    rows = [(text.count("\n", 0, offset) + 1, " ".join(code.split())) for offset, code in found]
+    return [(line, code) for line, code in rows if len(code) > 1]
 
 
 def linked(page):
@@ -926,15 +1005,14 @@ def compare(report, since):
     drawn = ""
     for file in report.drawings:  # Only what target() allowed.
         try:
-            drawn += " " + re.sub(rf"{_COMMENT}|<[^>]*>", " ", read(file), flags=re.S)
+            drawn += " " + re.sub(rf"{_COMMENT}|<style\b.*?</style>|<[^>]*>", " ", read(file), flags=re.S)
         except (OSError, ValueError):
             pass  # check_pictures() reports it.
-    source = core.markdown_lines(now)
-    scanned, still_open = core.scan_markdown(source)
-    shown, tables = without_comments([row.rstrip("\r\n") for row in source], scanned, still_open), table_rows(scanned)
-    entries, now_shown = contents(now), "\n".join(row.replace("\\|", "|") if number in tables else row for number, row in enumerate(shown))
-    letters = " ".join(now_shown.split())
-    words = " ".join([plain(now_shown)] + [value for kind, _, _, value in entries if kind == "sentence"])  # Code may hide parts from plain().
+    entries, now_shown = contents(now), shown_text(now)[0]
+    letters = f" {' '.join(now_shown.split())} "
+    apart = "\n".join(". " + _ITEM.sub("", row, count=1) if _ITEM.match(row) else row for row in now_shown.split("\n"))  # No text goes on in the next item.
+    parts = [plain(apart), plain(drawn)] + [value for kind, _, _, value in entries if kind == "sentence"]  # Code may hide parts from plain().
+    words = f" {only_words('. '.join(parts))} "
     figures = {f.replace(",", "") for f in _FIGURE.findall(f"{_ADDRESS.sub(' ', now_shown)} {drawn}")}
     sections, old_entries = {}, contents(before)
     lost = lost_headings(old_entries, entries, {name.strip("-") for name in own_names(visible_text(now)[0])})
@@ -942,7 +1020,7 @@ def compare(report, since):
         if kind == "sentence":
             missing, total = sections.setdefault(section, ([], []))
             total.append(value)
-            if value not in words:
+            if not has_words(words, only_words(value)):
                 missing.append(value)
         elif (kind, line, section, value) in lost:
             report.gone.append({"kind": "heading", "line": line, "text": value})
@@ -962,6 +1040,15 @@ def compare(report, since):
         if value and (kind, value) not in seen:
             seen.add((kind, value))
             report.gone.append({"kind": kind, "line": text.count("\n", 0, offset) + 1, "text": value})
+    # Code in the text, such as an option or a file name. It may also stand there without a mark of code, as in max\\_files or <kbd>Ctrl</kbd>+C.
+    views = dict.fromkeys([now_shown, _ESCAPE.sub(r"\1", now_shown), html.unescape(_MARK.sub("", now_shown)), html.unescape(drawn)])
+    everything = f" {' '.join(' '.join(views).split())} ".translate(_QUOTES)
+    small = everything.lower()
+    named = {entry["text"] for entry in report.gone}
+    for line, code in inline_code(before):
+        if code not in named and not has_code(everything, small, code.translate(_QUOTES)):
+            named.add(code)
+            report.gone.append({"kind": "code", "line": line, "lines": 1, "text": code})
     report.gone.sort(key=lambda entry: entry["line"])
     report.reworded = [{"section": name, "sentences": len(missing), "of": len(total), "texts": missing}
                        for name, (missing, total) in sections.items() if missing]
@@ -975,11 +1062,13 @@ def main():
     parser.add_argument("files", type=Path, nargs="+", help="Markdown files")
     parser.add_argument("--since", metavar="VERSION", help="List what the page lost since this commit, tag or copy, for example HEAD. Numbers of one digit are left out")
     parser.add_argument("--strict", action="store_true", help="Exit with 1 for warnings too")
-    parser.add_argument("--json", action="store_true", help="Print a JSON report. With --since it also holds the sentences that are reworded or gone")
+    parser.add_argument("--json", action="store_true", help="Print a JSON report. With --since it also holds the sentences, table cells and list items that are reworded or gone")
     args = parser.parse_args()
-    reports = [check(path) for path in args.files]
-    for report in reports if args.since else []:
-        compare(report, args.since)
+    # PowerShell and cmd hand over docs/*.md as it is.
+    reports = [check(path) for name in args.files for path in (sorted(name.parent.glob(name.name)) if "*" in name.name else []) or [name]]
+    for report in reports:
+        if args.since and not report.unreadable:
+            compare(report, args.since)
     if args.json:
         print(json.dumps([{"file": str(r.path), "errors": r.errors, "warnings": r.warnings, "checked": r.counts, "not_checked": r.unread,
                            **({"gone": r.gone, "reworded": r.reworded, "note": r.note} if args.since else {})} for r in reports], ensure_ascii=False, indent=2))

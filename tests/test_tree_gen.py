@@ -530,6 +530,12 @@ class Output(TreeCase):
         path.write_bytes(b"\xef\xbb\xbf" + '{"src": "한글"}'.encode("utf-8"))
         self.assertIn("src/  ← 한글\n", self.tree("--max-depth", "1", "--exclude", "문서", "--roles", path))
 
+    def test_a_file_with_roles_that_cannot_be_read_is_named(self):
+        path = self.tmp / "roles.json"
+        self.assertEqual(run("--root", repo, "--roles", path), (1, "", f"Error: {path} cannot be read: No such file or directory"))
+        path.write_text('{"src/": }', encoding="utf-8")
+        self.assertEqual(run("--root", repo, "--roles", path), (1, "", f"Error: {path} is not valid JSON. Expecting value: line 1, column 10"))
+
     def test_tree_in_a_folded_part_of_the_readme_is_a_code_block(self):
         readme = self.tmp / "README.md"
         above, below = b"# T\n\n<details><summary>Files</summary>\n<!-- md-viz:start:t -->\n", b"<!-- md-viz:end:t -->\n</details>\n"

@@ -382,7 +382,7 @@ class Refusals(GifCase):
             ("narrow", {"width": 320, "steps": 32, "tracks": [{"label": "abcdefghij", "active": [0]}]}, "32 steps are too narrow"),
             ("low", {**base, "height": 60, "tracks": [track] * 4}, "4 tracks do not fit into this height"),
             ("list", [1], "must be a JSON object"),
-            ("no JSON", "{", "Expecting property name"),
+            ("no JSON", "{", "spec.json is not valid JSON. Expecting property name enclosed in double quotes: line 1, column 2"),
         ):
             with self.subTest(name):
                 self.refused(spec, message)

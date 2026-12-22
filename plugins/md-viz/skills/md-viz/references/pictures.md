@@ -1,6 +1,6 @@
 # Pictures
 
-Every picture is made by one command. It writes a light and a dark SVG and prints the Markdown, or puts it into the README. `SCRIPTS` is the folder `scripts/` of this skill. Run the commands from the repository of the README.
+Every picture is made by one command. It writes a light and a dark SVG and prints the Markdown, or puts it into the README. `SCRIPTS` is the folder `scripts/` of this skill. Run the commands from the repository of the README. Where there is no `python`, the command is `python3`.
 
 ```sh
 python SCRIPTS/svg_chart.py --type TYPE --spec spec.json --out docs/name.svg --readme README.md --slot name
@@ -18,7 +18,7 @@ The main picture of a README shows the project at work on one small real example
 python SCRIPTS/svg_chart.py --type svg --spec docs/idea.svg --out docs/idea.svg --readme README.md --slot idea
 ```
 
-This writes `docs/idea-dark.svg` with the dark colors. It also names every text that is too small for a phone, leaves the picture or its box, or lies on other text. Run it again after each change.
+This writes `docs/idea-dark.svg` with the dark colors. It also names every text that is too small for a phone, leaves the picture or its box, or lies on other text. It cannot check the place of text that is turned, skewed, stretched, on a path or moved by CSS. One warning names such texts: look at the picture yourself. The place of text with `textLength` is not checked either. Run the command again after each change.
 
 The example shows what an invented log tool does with six lines:
 
@@ -59,7 +59,7 @@ When you draw:
 - A letter of 18 px is about 10 px wide, 11 px in a fixed-width font, 18 px in Korean, Chinese or Japanese. Leave 10 % room, because every computer has other fonts.
 - Everything is inside the file: no scripts, no web fonts, no external images. The command refuses them because GitHub blocks them.
 - Give every text and every shape a `fill`. Without one it is black in both pictures.
-- Use only these colors. Each has a partner for the dark theme:
+- Use only these colors. Each has a partner for the dark theme. Inside a `<mask>`, a color says how much shows and stays as it is, so write it there as an attribute and not in `<style>`:
 
 | Use | Light | Becomes dark |
 |---|---|---|
@@ -82,7 +82,7 @@ When you draw:
 |---|---|
 | `title` | The message of the picture as a short sentence. Up to 3 lines |
 | `show_title` | `false` keeps the title only in the alt text, for a picture below a sentence that says the same. Not for `hero`, which always shows it |
-| `subtitle` | How to read it: unit, direction ("shorter is better"), period. Up to 2 lines |
+| `subtitle` | How to read it: unit, direction ("shorter is better"), period. Up to 2 lines. Also part of the alt text |
 | `note` | Source, date or condition, below the picture. Up to 3 lines |
 | `accent` | Main color: a name (`blue`, `orange`, `teal`, `yellow`, `pink`, `green`, `purple`, `red`) or a hex color. `kpi` has no main color: there each card takes a `color` |
 
@@ -191,6 +191,8 @@ A development over time.
 
 The axis starts at zero unless you set `min`. When you do, say so in the subtitle. `"area": false` removes the light area below a single line. The name of a single line stands below the title; when there is a `subtitle`, it takes that place and the name is only in the alt text and the table.
 
+`null` is a value that was not measured. It leaves a gap in the line. The number at the end of the line is the last measured value.
+
 ## kpi
 
 Two to six numbers that belong together. A sentence is often better.
@@ -239,7 +241,7 @@ Where the high values are in a table of numbers.
 }
 ```
 
-`vmin` and `vmax` fix the ends of the color scale. With values below and above zero the scale has two colors and gray at zero.
+`vmin` and `vmax` fix the ends of the color scale. With values below and above zero the scale has two colors and gray at zero. `null` is a value that was not measured. Its cell is empty, with a "–" when there is room.
 
 ## waterfall
 
@@ -289,6 +291,8 @@ Parts of a whole, at most 8. For close values use `bar`.
   "items": [{"label": "Python", "value": 62}, {"label": "TypeScript", "value": 24}, {"label": "Shell", "value": 8}]
 }
 ```
+
+With `"unit": "%"` the command warns when the sum is not 100. Rounded values may miss it a little.
 
 ## radar
 

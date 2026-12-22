@@ -15,7 +15,7 @@ import sys
 sys.dont_write_bytecode = True  # Leave no cache files in the installed plugin.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mdviz_core as core  # noqa: E402
-from mdviz_core import (COLOR_NAMES, SMALL, THEMES, WIDTH, esc, exact, finite, number_text, prepare_readme_slot, px, text_width,  # noqa: E402,F401
+from mdviz_core import (COLOR_NAMES, SMALL, THEMES, WIDTH, esc, exact, number_text, prepare_readme_slot, px, text_width,  # noqa: E402,F401
                         update_readme_slot, verify_github_safe_svg)
 from svg_drawing import Drawing  # noqa: E402
 
@@ -46,6 +46,8 @@ ONE_TEXT = ("title subtitle note accent accent2 accent3 color label detail delta
             "orientation type").split()
 TEXT_LISTS = "labels rows columns axes x pills text".split()
 SWITCHES = "show_title arrows area highlight outside code".split()  # In a bar chart 'highlight' takes names.
+OTHER_NAMES = {"title": ["label"], "name": ["label"], "text": ["label"],  # What people write for a key of this script.
+               "data": ["value", "values"], "y": ["value", "values"], "count": ["value", "values"]}
 ACCENT_HINTS = {"kpi": "cards have no main color. Give the items a 'color'.",
                 "layers": "only a highlighted box or layer has the main color. Give one of them \"highlight\": true.",
                 "waterfall": "only an increase has the main color. Give the items a 'color'."}
@@ -69,6 +71,17 @@ BESIDE = re.compile(rf"(?:(?:{YEAR}|\d\d?(?:st|nd|rd|th)?)(?!\w|\.\d)|[\s,./:()\
 
 
 # --- Checks of the input -----------------------------------------------------------------------------------------
+def meant_key(key, row, allowed):
+    """The key that the writer of an unknown one probably meant, or None. A key that is there already is not meant."""
+    word = str(key).lower()
+    usual = [name for name in OTHER_NAMES.get(word, ()) if name in allowed]
+    if usual:
+        name = usual[-1] if isinstance(row[key], list) else usual[0]  # An item of a bar chart may have both. The list is 'values'.
+        return None if name in row else name
+    close = difflib.get_close_matches(word, allowed, 1, 0.5)
+    return close[0] if close and close[0] not in row else None
+
+
 def check_keys(row, allowed, where, lists=""):
     """A key that is spelled wrong must not be ignored in silence, and a list must not be drawn with its brackets."""
     if not isinstance(row, dict):
@@ -76,8 +89,8 @@ def check_keys(row, allowed, where, lists=""):
     allowed = allowed.split()
     for key in row:
         if key not in allowed:
-            close = difflib.get_close_matches(str(key).lower(), allowed, 1, 0.5)
-            hint = f" Did you mean {close[0]!r}?" if close else ""
+            meant = meant_key(key, row, allowed)
+            hint = f" Did you mean {meant!r}?" if meant else ""
             raise ValueError(f"Unknown key {key!r} in {where}.{hint} Known keys: {', '.join(allowed)}")
     for key, value in row.items():
         if key in SWITCHES and key not in lists.split() and value is not None and not isinstance(value, bool):
@@ -88,6 +101,13 @@ def check_keys(row, allowed, where, lists=""):
                 if (isinstance(entry, (bool, list, dict)) or (many and entry is None and key != "text")
                         or (isinstance(entry, float) and not math.isfinite(entry)) or (key == "unit" and isinstance(entry, (int, float)))):
                     raise ValueError(f"{key}{f'[{i}]' if many else ''} in {where} must be a text, not {json.dumps(entry, ensure_ascii=False)[:60]}")
+
+
+def finite(value, field="value"):
+    """The number. A missing one has the name that it has in JSON."""
+    if value is None:
+        raise ValueError(f"{field} must be a finite number, not null")
+    return core.finite(value, field)
 
 
 def rows_of(spec, key, where, *required):
@@ -352,8 +372,11 @@ class Canvas:
             frame, *self.shapes, "</svg>\n"]), self.width, height
 
     def describe(self, limit=None):
-        """Title and numbers in one line. A limited text ends at a whole entry."""
-        head = ". ".join(filter(None, (" ".join(text.split()) for text in (said(self.spec, "title"), self.about))))
+        """Title, subtitle and numbers in one line. A limited text ends at a whole entry. The subtitle does not count, so it takes no number away."""
+        subtitle = "" if self.kind == "hero" else said(self.spec, "subtitle")  # A hero has it in its rows.
+        about = [" ".join(text.split()).rstrip(".") for text in (said(self.spec, "title"), subtitle, self.about)]
+        head = ". ".join(dict.fromkeys(filter(None, about)))  # The same text is said once.
+        limit = limit and limit + len(head) - len(about[0])
         if limit and self.short:
             return ". ".join(part for part in (head, self.short) if part)
         parts = []
@@ -371,6 +394,8 @@ class Canvas:
 
 
 def unit_text(value, unit, sign=False):
+    if value is None:  # It was not measured.
+        return "–"
     text = number_text(value, sign)
     unit = str(unit or "")
     return f"{text} {unit}" if unit[:1].isascii() and unit[:1].isalpha() else text + unit
@@ -738,6 +763,7 @@ def draw_bar(c, spec):
             check_keys(item, KEYS["bar"][1]["items"], f"panels[{i}].items[{j}]")
         given += [(None, item.get("color")) for item in rows_of(panel, "items", "bar", "label")]
     panels = [read_bars(c, panel, given) for panel in spec["panels"]]
+    c.about = ". ".join(": ".join(filter(None, (said(panel, "title"), said(panel, "subtitle").rstrip(".")))) for panel in spec["panels"] if said(panel, "subtitle"))
     rooms = bar_rooms(c, panels)
     for i, (panel, bars) in enumerate(zip(spec["panels"], panels)):
         if i:
@@ -883,12 +909,28 @@ def vertical_bars(c, bars, y):
 
 
 def read_series(spec, count, kind):
+    """(name, numbers, row) of each series. In a line, None is a value that was not measured."""
     out = []
     for i, row in enumerate(rows_of(spec, "series", kind, "values")):
-        if not isinstance(row["values"], list) or len(row["values"]) != count:
+        values = row["values"]
+        if not isinstance(values, list) or len(values) != count:
             raise ValueError(f"series[{i}].values needs {count} numbers, one for each label")
-        out.append((f"Series {i + 1}" if row.get("name") is None else str(row["name"]), [finite(v, f"series[{i}].values") for v in row["values"]], row))
+        numbers = [None if v is None and kind == "line" else finite(v, f"series[{i}].values[{k}]") for k, v in enumerate(values)]
+        if all(v is None for v in numbers):
+            raise ValueError(f"series[{i}].values needs at least one number")
+        out.append((f"Series {i + 1}" if row.get("name") is None else str(row["name"]), numbers, row))
     return out
+
+
+def measured_parts(row):
+    """The positions of the numbers in a row, one list for each part between two gaps."""
+    parts = [[]]
+    for k, value in enumerate(row):
+        if value is None:
+            parts.append([])
+        else:
+            parts[-1].append(k)
+    return [part for part in parts if part]
 
 
 def move_apart(places, gap, low, high):
@@ -912,7 +954,7 @@ def draw_line(c, spec):
         raise ValueError("line needs at least two x labels")
     series = read_series(spec, len(labels), "line")
     unit = spec.get("unit", "")
-    values = [v for _, row, _ in series for v in row]
+    values = [v for _, row, _ in series for v in row if v is not None]
     low = finite(spec["min"], "min") if spec.get("min") is not None else min(0.0, min(values))
     high = finite(spec["max"], "max") if spec.get("max") is not None else max(max(values), 0.0 if low < 0 else low)
     if low > min(values) or high < max(values):
@@ -932,7 +974,9 @@ def draw_line(c, spec):
     else:
         c.about = said(series[0][2], "name") if said(series[0][2], "name") != said(spec, "title") else ""
     whole_ticks = [number_text(int(t) if float(t).is_integer() else t) + (str(unit) if str(unit) in ("%", "°") else "") for t in ticks]
-    last = [unit_text(row["values"][-1], unit) for _, _, row in series]
+    parts = [measured_parts(row) for _, row, _ in series]
+    ends = [part[-1][-1] for part in parts]  # The last measured point of each series.
+    last = [unit_text(row["values"][end], unit) for end, (_, _, row) in zip(ends, series)]
     left = PAD + max(text_width(t, SMALL) for t in whole_ticks) + 10
     right = c.width - PAD - max(text_width(t, LABEL, True) for t in last) - 12
     if right - left < 200:
@@ -949,19 +993,25 @@ def draw_line(c, spec):
     if len(series) > room:
         c.warn(f"The right edge has no room for the last value of {', '.join(repr(name) for name, _, _ in series[room:])}. "
                "Show fewer series, or add --table to give the values as text.")
-    order = sorted(range(min(room, len(series))), key=lambda i: at(series[i][1][-1]))
-    spots = dict(zip(order, move_apart([at(series[i][1][-1]) + 7 for i in order], 21, top + 11, top + height + 7)))
+    order = sorted(range(min(room, len(series))), key=lambda i: at(series[i][1][ends[i]]))
+    spots = dict(zip(order, move_apart([at(series[i][1][ends[i]]) + 7 for i in order], 21, top + 11, top + height + 7)))
     for i, (color, (_, row, _)) in enumerate(zip(colors, series)):
-        points = " ".join(f"{px(x)},{px(at(v))}" for x, v in zip(xs, row))
-        if len(series) == 1 and spec.get("area") is not False:
-            base = px(at(max(low, min(high, 0.0))))
-            c.add(f'<polygon points="{points} {px(xs[-1])},{base} {px(xs[0])},{base}" fill="{color}" fill-opacity="0.1"/>')
-        c.add(f'<polyline points="{points}" fill="none" stroke="{color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>')
-        for k, (x, v) in enumerate(zip(xs, row)):
-            if len(row) <= 20 or k == len(row) - 1:
-                c.add(f'<circle cx="{px(x)}" cy="{px(at(v))}" r="4.5" fill="{color}" stroke="{c.t["bg"]}" stroke-width="2"/>')
+        for part in parts[i]:  # A single point between two gaps has no line, only its dot.
+            points = " ".join(f"{px(xs[k])},{px(at(row[k]))}" for k in part)
+            if len(part) > 1 and len(series) == 1 and spec.get("area") is not False:
+                base = px(at(max(low, min(high, 0.0))))
+                c.add(f'<polygon points="{points} {px(xs[part[-1]])},{base} {px(xs[part[0]])},{base}" fill="{color}" fill-opacity="0.1"/>')
+            if len(part) > 1:
+                c.add(f'<polyline points="{points}" fill="none" stroke="{color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>')
+            for k in part:
+                if len(row) <= 20 or k == ends[i] or len(part) == 1:
+                    c.add(f'<circle cx="{px(xs[k])}" cy="{px(at(row[k]))}" r="4.5" fill="{color}" stroke="{c.t["bg"]}" stroke-width="2"/>')
         if i in spots:
-            c.text(right + 11, spots[i], last[i], LABEL, True)
+            inside = len(series) == 1 and ends[i] < len(labels) - 1  # Several lines have their numbers in one column.
+            beside = xs[ends[i]] if inside else right
+            if inside:  # No line of the grid crosses the number.
+                c.rect(beside + 8, spots[i] - 17, text_width(last[i], LABEL, True) + 6, 23, "bg")
+            c.text(beside + 11, spots[i], last[i], LABEL, True)
     more = spread_labels(c, xs, labels, top + height + 28, 4, c.width - 4)
     c.head = ["", *(name for name, _, _ in series)]
     c.rows = [[label, *(unit_text(row["values"][k], unit) for _, _, row in series)] for k, label in enumerate(labels)]
@@ -1053,8 +1103,10 @@ def draw_heatmap(c, spec):
     matrix = rows_of(spec, "matrix", "heatmap")
     if len(matrix) != len(rows) or any(not isinstance(r, list) or len(r) != len(cols) for r in matrix):
         raise ValueError(f"matrix needs {len(rows)} rows with {len(cols)} numbers each")
-    numbers = [[finite(v, "matrix cell") for v in r] for r in matrix]
-    given = sorted((v for r in matrix for v in r), key=float)
+    numbers = [[None if v is None else finite(v, f"matrix[{i}][{k}]") for k, v in enumerate(r)] for i, r in enumerate(matrix)]
+    given = sorted((v for r in matrix for v in r if v is not None), key=float)
+    if not given:
+        raise ValueError("matrix needs at least one number")
     ends = [spec[key] if spec.get(key) is not None else value for key, value in (("vmin", given[0]), ("vmax", given[-1]))]
     low, high = (finite(value, key) for key, value in zip(("vmin", "vmax"), ends))
     if high < low:
@@ -1094,6 +1146,11 @@ def draw_heatmap(c, spec):
         tall = max(36, 22 * len(lines) + 4)
         c.block(PAD, y + (tall - 22 * len(lines)) / 2 + 1, lines, SMALL, 22)
         for x, value, word in zip(xs, row, words):
+            if value is None:  # A frame without a color, so that it does not look like a number.
+                c.rect(x, y, cell, tall, "bg", "border", 4, line=1)
+                if text_width(word, SMALL) <= cell:
+                    c.text(x + cell / 2, y + tall / 2 + 6, word, SMALL, fill="muted", anchor="middle")
+                continue
             color = fill(value)
             c.rect(x, y, cell, tall, color, radius=4)
             if readable:
@@ -1278,6 +1335,9 @@ def draw_donut(c, spec):
                   f'L{px(points[2][0])} {px(points[2][1])}A{inner} {inner} 0 {large} 0 {px(points[3][0])} {px(points[3][1])}Z" fill="{color}"/>')
             angle = end
     number = sum(exact(it["value"]) for it in items)
+    decimals = [max(0, -exact(it["value"]).normalize().as_tuple().exponent) for it in items]
+    if unit == "%" and abs(number - 100) > sum(exact(0.5) / 10 ** count for count in decimals):  # 33, 33 and 33 are only rounded.
+        c.warn(f"The values are percentages, but their sum is {number_text(number)}% and not 100%. Correct them, or show them with the type bar.")
     label = c.fit(spec["center_label"], 2 * inner - 14, SMALL, lines=1) if said(spec, "center_label") else []
     whole_text, size = next(((t, s) for t in (unit_text(number, unit), number_text(number)) for s in (28, 24, 20, 18)
                              if text_width(t, s, True) <= 2 * inner - 8), ("", 18))
@@ -1419,6 +1479,9 @@ def markdown_table(canvas, summary):
     width = max(len(row) for row in canvas.rows)
     used = [i for i in range(width) if i == 0 or any(i < len(row) and str(row[i]).strip() for row in canvas.rows)]
     head = [cell(canvas.head[i]) if i < len(canvas.head) else "" for i in used]
+    if len(head) > 1 and not any(head):  # There is one value for each row, and no series that names it.
+        names = [said(canvas.spec, key) for key in ("subtitle", "title", "unit")]
+        head[2 if canvas.kind == "sankey" else 1] = next((cell(name) for name in names if name.strip()), "")
     numeric = [all(re.match(r"[-+\u2212\u2013]?[\d.]*", str(row[i]))[0] for row in canvas.rows if i < len(row) and str(row[i]).strip()) for i in used]
     lines = ["| " + " | ".join(h or " " for h in head) + " |", "|" + "|".join("--:" if n and i else ":--" for i, n in enumerate(numeric)) + "|"]
     lines += ["| " + " | ".join(cell(row[i]) if i < len(row) else "" for i in used) + " |" for row in canvas.rows]
@@ -1447,7 +1510,7 @@ def main():
     parser.add_argument("--readme", type=Path, help="README to put the picture into")
     parser.add_argument("--slot", help="Name of the place in the README: <!-- md-viz:start:NAME -->")
     parser.add_argument("--no-append", action="store_true", help="Fail if the slot is missing instead of adding it at the end")
-    parser.add_argument("--alt", default="", help="Text for readers who cannot see the picture (default: title and numbers)")
+    parser.add_argument("--alt", default="", help="Text for readers who cannot see the picture (default: title, subtitle and numbers)")
     parser.add_argument("--link", help="Address that opens when the picture is clicked")
     parser.add_argument("--table", nargs="?", const="Values", metavar="SUMMARY", help="Add the numbers as a folded table")
     parser.add_argument("--json", action="store_true", help="Print a JSON report instead of the Markdown")
@@ -1460,8 +1523,7 @@ def main():
     own = args.type == "svg" and args.theme in ("pair", "light")  # The light picture of an own drawing is its source.
     if (core.same_file(args.out, args.spec) and not own) or core.same_file(dark_path(args.out), args.spec):
         parser.error("The output cannot replace the input")
-    source = core.read_text(args.spec)
-    files, canvas, height = draw_files(args.type, source if args.type == "svg" else json.loads(source), args.out, args.theme)
+    files, canvas, height = draw_files(args.type, core.read_input(args.spec, as_json=args.type != "svg"), args.out, args.theme)
     write_readme = prepare_readme_slot(args.readme, args.slot, not args.no_append, tuple(files)) if args.readme else None
     base = args.readme.parent if args.readme else Path.cwd()
     alt = args.alt.strip() or canvas.describe(320) or args.out.stem

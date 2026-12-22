@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="289" viewBox="0 0 640 289" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
 <!-- md-viz bar light -->
 <title>0.5 판은 md-viz 없이 만든 페이지에 뒤졌고, 0.6 판은 앞섭니다</title>
-<desc>0.5 판은 md-viz 없이 만든 페이지에 뒤졌고, 0.6 판은 앞섭니다. 0.5.0 판: md-viz 사용 3.56, 사용 안 함 4.43; 0.6.0 판: md-viz 사용 4.42, 사용 안 함 3.90</desc>
+<desc>0.5 판은 md-viz 없이 만든 페이지에 뒤졌고, 0.6 판은 앞섭니다. 어느 쪽인지 모르고 매긴 AI 심사 점수(1~5). 길수록 좋습니다. 0.5.0 판: md-viz 사용 3.56, 사용 안 함 4.43; 0.6.0 판: md-viz 사용 4.42, 사용 안 함 3.90</desc>
 <rect x="0.75" y="0.75" width="638.5" height="287.5" rx="12" fill="#ffffff"/>
 <text x="20" y="39.52" font-size="24" fill="#1f2328" font-weight="600">0.5 판은 md-viz 없이 만든 페이지에 뒤졌고, 0.6 판은</text>
 <text x="20" y="69.52" font-size="24" fill="#1f2328" font-weight="600">앞섭니다</text>

@@ -21,8 +21,12 @@ _TAG = r"""<(?![!?])(?:[^<>"']|"[^"]*"|'[^']*')*>"""
 _ROOT = re.compile(rf"""(?:\s|<\?.*?\?>|<!--.*?-->|<!DOCTYPE(?:[^<>"']|"[^"]*"|'[^']*')*>)*{_TAG}""", re.S)
 _MARKUP = re.compile(rf"<!--.*?-->|<\?.*?\?>|<!\[CDATA\[.*?\]\]>|{_TAG}|[^<]+", re.S)
 # Comments, texts and addresses are passed over. What is left can be a color, or belongs to a selector when { comes before ; and }.
-_COLOR = re.compile(r"""/\*.*?(?:\*/|\Z)|"[^"]*"|'[^']*'|url\([^)]*|&\w+;|[{};]|((?<![&\w])#[0-9a-f]{3,8}\b|\b(?:rgb|hsl)a?\([^)]*\))"""
-                    r"""|\b(?:rgb|hsl)a?\([^)]*\Z""", re.I | re.S)
+# The word white is only a color in the value of a property that takes colors: it can also be the name of a font.
+_COLOR = re.compile(r"""/\*.*?(?:\*/|\Z)|"[^"]*"|'[^']*'|url\([^)]*|&\w+;|[{};]|(?<![\w-])(?P<key>[\w-]+)(?:\s|/\*(?:[^*]|\*(?!/))*\*/)*:|(?P<color>(?<![&\w])#[0-9a-f]{3,8}\b|\b(?:rgb|hsl)a?\([^)]*\))"""
+                    r"""|(?<![\w-])(?P<white>white)(?![\w-])|\b(?:rgb|hsl)a?\([^)]*\Z""", re.I | re.S)
+_TAKES_COLORS = re.compile(r"fill|stroke|filter|background|border[\w-]*|outline|[\w-]*color|[\w-]*shadow|--[\w-]+", re.I)
+_URL = re.compile(r"url\(\s*['\"]?#([^)'\"\s]+)")
+_ANIMATED = re.compile(r"""\sattributeName\s*=\s*["']\s*([\w-]+)""")
 _CSS_TEXT = r""""(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|\\."""  # A text in quotation marks, or a sign that stands for itself.
 _COMMENT = re.compile(rf"({_CSS_TEXT})|/\*.*?(?:\*/|\Z)", re.S)
 _FUNCTION = re.compile(r"\b(\w+)\s*\(([^()]*)\)")
@@ -31,14 +35,18 @@ _BRACE = re.compile(rf"{_CSS_TEXT}|([{{}};])", re.S)
 _DECLARATION = re.compile(rf"(?:{_CSS_TEXT}|[^;])+", re.S)
 
 
-def recolor(svg, change):
-    """The text of an SVG with change(color) for each color in a color attribute, in style="..." and in <style>."""
-    def colors(text):
+def recolor(svg, change, kept=()):
+    """The text of an SVG with change(color) for each color in a color attribute, in style="..." and in <style>.
+
+    Nothing changes in a <mask> and in the elements with the ids of kept.
+    """
+    def colors(text, key=""):  # key: the attribute or the CSS property that the text belongs to.
         out, end, waiting = [], 0, []  # waiting: places of colors that may still turn out to be a part of a selector.
         for found in _COLOR.finditer(text):
             out += text[end:found.start()], found[0]
             end = found.end()
-            if found[1]:
+            key = found["key"] or key
+            if found["color"] or found["white"] and _TAKES_COLORS.fullmatch(key):
                 waiting.append(len(out) - 1)
             elif found[0] in "{};":
                 for i in waiting if found[0] != "{" else ():
@@ -49,23 +57,47 @@ def recolor(svg, change):
         return "".join(out) + text[end:]
 
     def attribute(found):
-        if not found[2]:  # The name of the tag.
+        name = found[1]
+        if found[2] and name in ("from", "to", "by", "values"):
+            key = animated
+        elif found[2] and (name in COLOR_KEYS or name == "style"):
+            key = name
+        else:  # Also the name of the tag.
             return found[0]
-        held = found[1] in COLOR_KEYS or found[1] in ("style", "from", "to", "by", "values")
-        return f"{found[1]}{found[2]}{found[3]}{colors(found[4]) if held else found[4]}{found[3]}"
+        return f"{name}{found[2]}{found[3]}{colors(found[4], key)}{found[3]}"
 
     def part(found):
-        nonlocal in_style
+        nonlocal in_style, animated, depth
         text = found[0]
         if text.startswith(("<!--", "<?")):
+            return text
+        tag = re.match(r"<(/?)(?:[\w.-]+:)?([\w.-]+)", text)
+        name = re.search(r"""\sid\s*=\s*["']([^"']*)""", text) if tag else None
+        if depth or tag and (tag[2] == "mask" or name and name[1] in kept):
+            depth += 0 if not tag or text[-2] == "/" else -1 if tag[1] else 1
             return text
         if text[0] != "<" or text.startswith("<![CDATA["):
             return colors(text) if in_style else text
         if re.match(r"</?(?:[\w.-]+:)?style[\s/>]", text):
             in_style = text[1] != "/" and text[-2] != "/"
+        name = _ANIMATED.search(text)
+        animated = name[1] if name else ""
         return re.sub(r"""([^\s=]+)(?:(\s*=\s*)(["'])(.*?)\3)?""", attribute, text, flags=re.S)
-    in_style = False
+    in_style, animated, depth = False, "", 0  # animated: the attribute that an <animate> or <set> changes. depth: open elements that stay as they are.
     return _MARKUP.sub(part, svg)
+
+
+def long_hex(color):
+    """#rrggbb in small letters for a color written as #rgb, with full opacity, as rgb() with whole numbers or as white. Others only get small letters."""
+    color = color.lower()
+    numbers = re.fullmatch(r"rgb\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})\s*\)", color)
+    if numbers:
+        return "#" + "".join(f"{int(number):02x}" for number in numbers.groups())
+    if color == "white":
+        return "#ffffff"
+    if color[0] == "#" and len(color) in (4, 5):
+        color = "#" + "".join(2 * digit for digit in color[1:])
+    return color[:7] if color[0] == "#" and len(color) == 9 and color.endswith("ff") else color
 
 
 def declarations(css):
@@ -165,12 +197,39 @@ def fits(steps, node, parents):
     return bool(places)
 
 
+def no_turn(angle, whole=360.0):
+    """Whether a turn by this angle changes nothing. Drawing programs write rounding errors such as -2e-16."""
+    rest = angle % whole
+    return min(rest, whole - rest) < 1e-6
+
+
+def stays(value):
+    """Whether a CSS value such as none, 0px 0 or 360deg neither moves nor turns anything."""
+    for part in re.split(r"[\s,]+", value.strip().lower()):
+        found = re.fullmatch(rf"({_NUMBER})([a-z]*|%)", part)
+        whole = {"": 360, "deg": 360, "grad": 400, "turn": 1, "rad": 2 * math.pi}.get(found[2]) if found else None
+        if part != "none" and not (found and (float(found[1]) == 0 or whole and no_turn(float(found[1]), whole))):
+            return False
+    return True
+
+
+def simple_steps(steps):
+    """The steps of a transform without a turn by 0 or 360 degrees. A matrix that only moves and scales becomes these two steps."""
+    for kind, v in steps:
+        if kind == "matrix" and len(v) == 6 and v[0] > 0 and math.isclose(v[0], v[3], rel_tol=1e-6) and max(map(abs, v[1:3])) < 1e-6 * v[0]:
+            yield from (("translate", v[4:]), ("scale", v[:1]))
+        elif not (kind in ("rotate", "skewX", "skewY") and v and no_turn(v[0])):
+            yield kind, v
+
+
 def css_transform(value, size, rem):
     """A CSS transform as steps of the attribute (function, numbers). "turn" moves the place only. None: it may change the size and is not read."""
     steps, value = [], value.lower()
     if "(" not in value:  # none, initial
         return steps
     for kind, inside in _FUNCTION.findall(value):
+        if kind in _TURNS and stays(inside):
+            continue
         v = [length(part, size, rem, math.nan) for part in re.split(r"[\s,]+", inside.strip())]
         readable = all(number is not None and math.isfinite(number) for number in v)
         if kind in ("translate", "translatex", "translatey") and readable:
@@ -208,16 +267,15 @@ def view_box(node):
 
 def read_drawing(root):
     """What an SVG shows: lines (left, top, right, bottom, text, size), boxes (left, top, right, bottom), sizes (size, text), plain (no fill),
-    unread (what the check does not understand), scaled (what changes the size of a text and is not read).
-
-    Places are left out in turned or skewed parts, where only the size of the text is known.
+    unread (what the check does not understand), scaled (what changes the size of a text and is not read),
+    unplaced (texts in turned, skewed or stretched parts or on a path, where only the size is known: they are not in lines).
     """
     rules, unread = css_rules(root)
-    lines, boxes, sizes, plain, scaled, rem = [], [], [], {}, [], 16.0
+    lines, boxes, sizes, plain, scaled, unplaced, rem = [], [], [], {}, [], [], 16.0
     parents, ids, uses = {part: node for node in root.iter() for part in node}, {}, iter(range(10000))
     for node in root.iter():
         ids.setdefault(node.get("id"), node)
-    used = set(re.findall(r"url\(\s*['\"]?#([^)'\"\s]+)", " ".join([style_css(root), *(v for node in root.iter() for v in node.attrib.values())])))
+    used = set(_URL.findall(" ".join([style_css(root), *(v for node in root.iter() for v in node.attrib.values())])))
 
     def number(node, key, whole, style, default=0.0):
         """The (first) length of an attribute. What cannot be read has no place."""
@@ -259,6 +317,8 @@ def read_drawing(root):
             level = 1 if node is root else 2  # The whole picture turns around its middle.
         if steps is None:
             names.append(f"transform:{css}")
+        else:
+            steps = list(simple_steps(steps))
         names += [f"{key}:{style[key]}" for key in ("zoom", "scale") if style.get(key, "1").lower() not in ("1", "1 1", "100%", "none", "normal")]
         if names:  # Neither the size nor the place is known.
             level = 0
@@ -268,8 +328,7 @@ def read_drawing(root):
             level = 1 if names else level
         if node.get("textLength"):  # Without lengthAdjust only the space between the letters changes.
             names += ["textLength"] if node.get("lengthAdjust") == "spacingAndGlyphs" else []
-            level = min(level, 1)
-        if any(style.get(key, "none").lower() != "none" for key in ("translate", "rotate", "offset-path")):
+        if not all(stays(style.get(key, "none")) for key in ("translate", "rotate", "offset-path")):
             level = min(level, 1)
         style.update({":steps": steps or [], ":scaled": (*style[":scaled"], *names), ":level": min(level, style[":level"])})
 
@@ -299,6 +358,7 @@ def read_drawing(root):
                 level = min(level, look[":level"])
         if level < 1:
             return
+        own_width = any(part.get("textLength") for part in node.iter())  # The author has set the width, so it is not compared with a guess.
         x = y = 0.0
         for new_x, new_y, *runs in chunks:
             x, y, last = x if new_x is None else new_x, y if new_y is None else new_y, None
@@ -332,7 +392,9 @@ def read_drawing(root):
                 used_sizes = [size for text, size in parts if text.strip()]
                 high = max(used_sizes)
                 sizes.append((min(used_sizes) * scale, shown))
-                if level > 1 and math.isfinite(left + right + base):
+                if level < 2:
+                    unplaced.append(shown)
+                elif not own_width and math.isfinite(left + right + base):
                     lines.append((dx + scale * left, dy + scale * (base - high * 0.76), dx + scale * right, dy + scale * (base + high * 0.2),
                                   shown, high * scale))
 
@@ -403,13 +465,24 @@ def read_drawing(root):
     view = (view_box(root) or [0, 0, *(length(root.get(key, "")) or 0.0 for key in ("width", "height"))])[2:]
     walk(root, {}, 0.0, 0.0, 1.0, 2, view)
     return {"lines": lines, "boxes": boxes, "sizes": sizes, "plain": list(plain.values()), "unread": list(dict.fromkeys(unread)),
-            "scaled": list(dict.fromkeys(scaled))}
+            "scaled": list(dict.fromkeys(scaled)), "unplaced": unplaced}
 
 
-def named_colors(root):
-    """Colors such as black or white that a drawing uses in attributes, styles and CSS."""
+def mask_parts(root):
+    """(ids of the gradients and patterns that only masks use, all elements in them and in masks). There a color says how much shows."""
+    def uses(nodes):
+        return set(_URL.findall(" ".join(value for node in nodes for value in node.attrib.values())))
+    masked = {part for mask in root.iter(f"{SVG_NS}mask") for part in mask.iter()}
+    names = uses(masked) - uses(node for node in root.iter() if node not in masked) - set(_URL.findall(style_css(root)))
+    return names, masked | {part for node in root.iter() if node.get("id") in names for part in node.iter()}
+
+
+def named_colors(root, masked=()):
+    """Colors such as black or white that a drawing uses in attributes, styles and CSS, outside of masks."""
     used = [pair for block in re.findall(r"\{([^{}]*)\}", style_css(root)) for pair in declarations(block).items()]
     for node in root.iter():
+        if node in masked:
+            continue
         used += [*node.attrib.items(), *declarations(node.get("style", "")).items()]
     names = {value.partition("!")[0].strip().lower() for key, value in used if key in COLOR_KEYS}
     return {name for name in names if re.fullmatch("[a-z]+", name)} - {"none", "transparent", "inherit", "initial", "unset"}
@@ -431,17 +504,18 @@ class Drawing:
         said = [" ".join("".join(node.itertext()).split()).rstrip(".") for node in named if node is not None]
         self.about = ". ".join(text for text in said if text)
         known = {color.lower() for color in self.colors("light")}
-        written = set()
-        recolor(self.svg, lambda color: written.add(color.lower()) or color)
-        for color in sorted((written | named_colors(root)) - known):
-            self.warnings.append(f"{color} is not a color of the light theme, so it stays the same in the dark picture. See references/pictures.md")
+        written, (self.kept, masked) = set(), mask_parts(root)
+        recolor(self.svg, lambda color: written.add(color.lower()) or color, self.kept)
+        for color in sorted(color for color in written | named_colors(root, masked) if long_hex(color) not in known):
+            self.warnings.append(f"{color} is not a color of the light theme, so it stays the same in the dark picture, while a text on it may change. "
+                                 "See references/pictures.md")
         if any(node.get("href") or node.get("{http://www.w3.org/1999/xlink}href") for node in root.iter(f"{SVG_NS}a")):
             self.warnings.append("A link inside a picture does not work in a README. Take out <a> and use --link, which makes the whole picture a link.")
         self.inspect(root, box)
 
     def inspect(self, root, view):
         """Text that is too small for a phone, leaves the picture or its box, or lies on other text. Shapes that stay black."""
-        lines, boxes, sizes, plain, unread, scaled = read_drawing(root).values()
+        lines, boxes, sizes, plain, unread, scaled, unplaced = read_drawing(root).values()
         x0, y0, x1, y1 = view[0], view[1], view[0] + view[2], view[1] + view[3]
         found, phone = [], core.PHONE_WIDTH / view[2]
         if plain:
@@ -473,6 +547,10 @@ class Drawing:
                 if min(a[2], b[2]) - max(a[0], b[0]) > 2 and min(a[3], b[3]) - max(a[1], b[1]) > 2:
                     found.append(f"{a[4]!r} and {b[4]!r} overlap.")
         self.warnings += found[:8] + ([f"There are {len(found) - 8} more places like these."] if len(found) > 8 else [])
+        if unplaced:
+            self.warn(f"The place of {', '.join(map(repr, unplaced[:3]))}{f' and {len(unplaced) - 3} more' if len(unplaced) > 3 else ''} is not checked, "
+                      "because the text is turned, skewed, stretched, on a path or moved by CSS. "
+                      "Look at the picture: text may leave it or its box, or lie on other text.")
 
     @staticmethod
     def colors(theme):
@@ -482,7 +560,7 @@ class Drawing:
     def render(self, theme):
         table = dict(zip((c.lower() for c in self.colors("light")), self.colors(theme)))
         text = re.sub(r"\n?<!-- md-viz svg \w+ -->", "", self.svg, count=1)
-        text = recolor(text, lambda color: table.get(color.lower(), color))
+        text = recolor(text, lambda color: table.get(long_hex(color), color), self.kept)
         end = _ROOT.match(text).end()
         text = f"{text[:end]}\n<!-- md-viz svg {theme} -->{text[end:]}"
         verify_github_safe_svg(text)  # A damaged result must not replace the file of the user.

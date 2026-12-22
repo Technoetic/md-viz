@@ -279,7 +279,7 @@ def main():
     if args.readme and not args.slot:
         parser.error("--slot is required when --readme is set")
     write_readme = prepare_readme_slot(args.readme, args.slot, not args.no_append) if args.readme else None
-    roles = json.loads(core.read_text(args.roles)) if args.roles else None
+    roles = core.read_input(args.roles) if args.roles else None
     rows, warnings = collect(args.root, args.max_depth, roles, args.exclude, args.all, args.limit, args.name)
     if len(rows) > (LONG_LIST if args.format == "list" else LONG_TREE) and not args.fold:
         warnings.append(f"The {args.format} has {len(rows)} lines. Fold it with --fold SUMMARY, or use --max-depth, --exclude or --limit.")

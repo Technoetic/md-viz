@@ -1,5 +1,7 @@
 """Shared parts of the md-viz scripts: colors, text size, number format, README slots and safe files. Standard library only."""
+import base64
 import html
+import json
 import os
 from decimal import Decimal
 from pathlib import Path
@@ -8,7 +10,7 @@ import stat
 import subprocess
 import tempfile
 import unicodedata
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote, unquote_to_bytes, urlsplit
 import xml.etree.ElementTree as ET
 
 SLOT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
@@ -381,6 +383,17 @@ def read_text(path, data=None):
     return text
 
 
+def read_input(path, as_json=True):
+    """The content of a JSON file, or the text of another one, that a command was told to read."""
+    try:
+        text = read_text(path)
+        return json.loads(text) if as_json else text
+    except OSError as exc:
+        raise ValueError(f"{path} cannot be read: {exc.strerror or exc}") from None
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"{path} is not valid JSON. {exc.msg}: line {exc.lineno}, column {exc.colno}") from None
+
+
 def is_linked(path):
     """Symbolic links and Windows reparse points, including junctions."""
     mode = os.lstat(path)
@@ -703,6 +716,7 @@ def image_markdown(src, alt, link=None):
 
 
 FORBIDDEN_SVG_TAGS = {"script", "foreignobject", "iframe", "embed", "object", "audio", "video", "handler", "listener"}
+MAX_INNER_SVG = 3
 XML_NS, XHTML_NS = "{http://www.w3.org/XML/1998/namespace}", "{http://www.w3.org/1999/xhtml}"
 # The attributes in which url() works, and those with which an animation sets them.
 _CSS_ATTRIBUTES = {"style", "fill", "stroke", "filter", "clip-path", "mask", "marker", "marker-start", "marker-mid", "marker-end", "cursor",
@@ -761,8 +775,35 @@ def css_loads(css, one=True):
     return ""
 
 
-def verify_github_safe_svg(svg_text):
-    """Refuse what GitHub blocks or what would run or load something when the file is shown as an image or opened."""
+def data_svg(url):
+    """The text of an SVG in a data: address, as a browser reads it: without line breaks and without what follows a #."""
+    head, _, body = re.sub(r"[\t\r\n]", "", url).partition("#")[0].partition(",")
+    data = unquote_to_bytes(body)
+    if head.lower().replace(" ", "").endswith(";base64"):
+        data = b"".join(data.split()).rstrip(b"=")
+        data = base64.b64decode(data + b"=" * (-len(data) % 4), validate=True)
+    return data.decode("utf-8")
+
+
+def verify_inner_svg(url, depth):
+    """The same check for an SVG inside an SVG."""
+    if depth > MAX_INNER_SVG:
+        raise ValueError(f"The SVG holds more than {MAX_INNER_SVG} pictures inside each other. Draw them in one SVG")
+    try:
+        text = data_svg(url)
+    except ValueError:
+        raise ValueError("An SVG inside the SVG cannot be decoded. Write it as UTF-8 in base64") from None
+    try:
+        verify_github_safe_svg(text, depth)
+    except ValueError as exc:
+        raise ValueError(f"In an SVG inside the SVG: {exc}") from None
+
+
+def verify_github_safe_svg(svg_text, depth=0):
+    """Refuse what GitHub blocks or what would run or load something when the file is shown as an image or opened.
+
+    depth: how many other SVG files this one is inside of.
+    """
     # Without its DOCTYPE a file cannot use names such as &lpar; that a browser knows and this check would not see.
     text = _DOCTYPE.sub(lambda found: "\n" * found[0].count("\n"), svg_text, count=1)
     if re.search(r"<!(DOCTYPE|ENTITY)", text, re.I):
@@ -792,6 +833,8 @@ def verify_github_safe_svg(svg_text):
             elif (link and not low.startswith(("#", "data:image/") if local in ("image", "feimage") else "#")) \
                     or (name == "attributename" and low.endswith("href")):
                 raise ValueError(f"The SVG loads something from outside: {attr}={val[:60]!r}")
+            elif link and low.startswith("data:image/svg"):
+                verify_inner_svg(val, depth + 1)
             loaded = css_loads(val, name != "values") if name in _CSS_ATTRIBUTES else ""
             if loaded:
                 raise ValueError(f"The SVG loads something from outside: {loaded!r} in {attr}")

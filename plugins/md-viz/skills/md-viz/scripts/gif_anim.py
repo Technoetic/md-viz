@@ -265,7 +265,7 @@ def main():
     if not args.readme and (args.slot is not None or args.no_append):
         parser.error("--slot and --no-append require --readme")
     core.check_output(args.out, ".gif")
-    spec = checked(json.loads(core.read_text(args.spec)))
+    spec = checked(core.read_input(args.spec))
     paths, files, canvas, (width, height, count) = draw_files(spec, args.out, args.theme)
     if any(core.same_file(path, args.spec) for path in files):
         parser.error("The output cannot replace the input")

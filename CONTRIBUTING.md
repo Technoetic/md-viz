@@ -53,7 +53,7 @@ The three large scripts, from top to bottom. The tests of the first two are in `
 |---|---|
 | `recolor` | how the colors of a drawing are found and replaced |
 | `css_rules`, `read_drawing` | which text an SVG shows, how large and where |
-| `Drawing` | `--type svg`: the warnings and the dark version |
+| `mask_parts`, `Drawing` | `--type svg`: which colors stay, the warnings and the dark version |
 
 | `readme_check.py` | Go there to change |
 |---|---|
@@ -63,7 +63,7 @@ The three large scripts, from top to bottom. The tests of the first two are in `
 | `svg_facts`, `Picture` | how large a picture and its text are on a screen |
 | `check` | the order of all checks, and whether the target of a link exists |
 | `check_unread_links` to `check_shape` | one rule each |
-| `old_page`, `contents`, `linked`, `compare` | `--since`: what the page lost |
+| `old_page`, `contents`, `inline_code`, `linked`, `compare` | `--since`: what the page lost |
 
 ## Add a picture type
 

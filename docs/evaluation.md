@@ -7,7 +7,7 @@ A small [repeat with the corrected scripts](#once-more-with-the-corrected-script
 <!-- md-viz:start:trial -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="art/readme/trial-dark.svg">
-  <img src="art/readme/trial.svg" width="640" alt="Version 0.5 fell behind pages made without it, version 0.6 is ahead. Version 0.5.0: with md-viz 3.56, without it 4.43; Version 0.6.0: with md-viz 4.42, without it 3.90">
+  <img src="art/readme/trial.svg" width="640" alt="Version 0.5 fell behind pages made without it, version 0.6 is ahead. Rating by blind AI judges, 1 to 5. Longer is better. Version 0.5.0: with md-viz 3.56, without it 4.43; Version 0.6.0: with md-viz 4.42, without it 3.90">
 </picture>
 <!-- md-viz:end:trial -->
 
