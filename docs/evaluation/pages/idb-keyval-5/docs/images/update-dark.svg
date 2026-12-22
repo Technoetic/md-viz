@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 630" width="640" height="630" role="img" aria-labelledby="t">
+<title id="t">Two increments with get and set, and with update</title>
+<rect x="1" y="1" width="638" height="628" rx="10" fill="#0d1117" stroke="#3d444d" stroke-width="2"/>
+<g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="24" fill="#f0f6fc">
+<text font-weight="600" x="24" y="46">get, then set</text>
+<text font-size="22" fill="#9198a1" x="24" y="84">First call</text>
+<text font-size="22" fill="#9198a1" x="246" y="84">Second call</text>
+<text font-size="22" fill="#9198a1" x="468" y="84">Stored</text>
+<rect x="24" y="98" width="210" height="42" rx="6" fill="#151b23" stroke="#3d444d" stroke-width="2"/>
+<text font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="21" x="129" y="127" text-anchor="middle">get → undefined</text>
+<text font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="21" x="468" y="127">nothing</text>
+<rect x="246" y="150" width="210" height="42" rx="6" fill="#151b23" stroke="#3d444d" stroke-width="2"/>
+<text font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="21" x="351" y="179" text-anchor="middle">get → undefined</text>
+<text font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="21" x="468" y="179">nothing</text>
+<rect x="24" y="202" width="210" height="42" rx="6" fill="#151b23" stroke="#3d444d" stroke-width="2"/>
+<text font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="21" x="129" y="231" text-anchor="middle">set 1</text>
+<text font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="21" x="468" y="231">1</text>
+<rect x="246" y="254" width="210" height="42" rx="6" fill="#151b23" stroke="#3d444d" stroke-width="2"/>
+<text font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="21" x="351" y="283" text-anchor="middle">set 1</text>
+<text font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="21" x="468" y="283">1</text>
+<path d="M26 328l12 12m0 -12l-12 12" fill="none" stroke="#f85149" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-weight="600" x="54" y="342" fill="#f85149">One update is lost: the counter is 1</text>
+<path d="M24 370H616" stroke="#3d444d" stroke-width="2"/>
+<text font-weight="600" x="24" y="412">update</text>
+<text font-size="22" fill="#9198a1" x="24" y="450">First call</text>
+<text font-size="22" fill="#9198a1" x="246" y="450">Second call</text>
+<text font-size="22" fill="#9198a1" x="468" y="450">Stored</text>
+<rect x="24" y="464" width="210" height="42" rx="6" fill="#151b23" stroke="#3d444d" stroke-width="2"/>
+<text font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="21" x="129" y="493" text-anchor="middle">update → 1</text>
+<text font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="21" x="468" y="493">1</text>
+<rect x="246" y="516" width="210" height="42" rx="6" fill="#151b23" stroke="#3d444d" stroke-width="2"/>
+<text font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="21" x="351" y="545" text-anchor="middle">update → 2</text>
+<text font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="21" x="468" y="545">2</text>
+<path d="M25 596l6 7l11 -14" fill="none" stroke="#3fb950" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-weight="600" x="54" y="604" fill="#3fb950">Both updates count: the counter is 2</text>
+</g>
+</svg>

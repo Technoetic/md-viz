@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 276" font-size="20" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg light -->
+  <title>set puts a value under a key into IndexedDB, get reads it back</title>
+  <desc>set(123, 456) and set('hello', 'world') each add one row with a key and a value to the store. get('hello') finds the row by its key and gives back 'world'.</desc>
+  <rect width="640" height="276" rx="12" fill="#ffffff"/>
+  <g font-size="18" fill="#59636e"><text x="16" y="30">Your code</text><text x="392" y="30">IndexedDB in the browser</text></g>
+  <g fill="#f6f8fa" stroke="#d1d9e0"><rect x="16" y="46" width="284" height="48" rx="8"/><rect x="16" y="106" width="284" height="48" rx="8"/><rect x="16" y="190" width="284" height="70" rx="8"/></g>
+  <rect x="16" y="46" width="6" height="48" fill="#f47230"/><rect x="16" y="106" width="6" height="48" fill="#0969da"/><rect x="16" y="190" width="6" height="70" fill="#0969da"/>
+  <rect x="392" y="46" width="232" height="154" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
+  <g font-size="18" fill="#59636e"><text x="410" y="73">key</text><text x="520" y="73">value</text></g>
+  <rect x="400" y="86" width="216" height="46" rx="6" fill="#fff1e5" stroke="#f47230" stroke-width="1.5"/>
+  <rect x="400" y="142" width="216" height="46" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328">
+    <text x="36" y="77">set(123, 456)</text>
+    <text x="36" y="137">set('hello', 'world')</text>
+    <text x="36" y="219">get('hello')</text>
+    <text x="36" y="248" font-weight="600">'world'</text>
+    <text x="410" y="116">123</text><text x="520" y="116">456</text>
+    <text x="410" y="172">'hello'</text><text x="520" y="172">'world'</text>
+  </g>
+  <text x="130" y="248" font-size="18" fill="#59636e">comes back</text>
+  <g fill="none" stroke-width="2.5"><path d="M300 70C345 70 345 109 388 109" stroke="#f47230"/><path d="M300 130C345 130 345 158 388 158" stroke="#0969da"/><path d="M508 189V215Q508 241 482 241H312" stroke="#0969da"/></g>
+  <path d="M386 103L398 109L386 115Z" fill="#f47230"/><path d="M386 152L398 158L386 164Z" fill="#0969da"/><path d="M314 235L302 241L314 247Z" fill="#0969da"/>
+</svg>

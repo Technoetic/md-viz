@@ -435,7 +435,7 @@ class Output(TreeCase):
         readme.parent.mkdir()
         roles = self.roles({"src": "Code <b> [x]", "odd/a b.md": "Spaces"})
         code, out, err = run("--root", work, "--all", "--format", "list", "--roles", roles, "--readme", readme, "--slot", "files")
-        self.assertEqual((code, err), (0, ""))
+        self.assertEqual((code, err), (0, f"Warning: {readme} did not exist, so a new file was made.\n"))
         self.assertIn(out.strip(), readme.read_text(encoding="utf-8"))
         rows = [re.fullmatch(r"( *)- \[(`+) ?(.+?) ?\2\]\(([^()\s]+)\)(: .*)?", line) for line in out.splitlines()]
         self.assertTrue(all(rows), out)
@@ -467,6 +467,7 @@ class Output(TreeCase):
         blob = git(work, "hash-object", "-w", "a.txt").stdout.decode().strip()
         git(work, "update-index", "--add", "--cacheinfo", f"120000,{blob},shared")
         readme = work / "docs/README.md"
+        readme.write_bytes(b"")
         for options in ((), ("--all",)):
             with self.subTest(options):
                 code, out, err = run("--root", work, "--format", "list", "--exclude", "README.md", *options, "--readme", readme, "--slot", "t")

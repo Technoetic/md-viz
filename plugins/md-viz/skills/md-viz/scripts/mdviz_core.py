@@ -1,5 +1,9 @@
-"""Shared parts of the md-viz scripts: colors, text size, number format, README slots and safe files. Standard library only."""
+"""Shared parts of the md-viz scripts: colors, text size, number format, README slots and safe files.
+
+Standard library only.
+"""
 import base64
+from difflib import get_close_matches
 import html
 import json
 import os
@@ -8,6 +12,7 @@ from pathlib import Path
 import re
 import stat
 import subprocess
+import sys
 import tempfile
 import unicodedata
 from urllib.parse import quote, unquote_to_bytes, urlsplit
@@ -39,9 +44,23 @@ THEMES = {
              "tints": ("#39221a", "#0a2f2e", "#342a13", "#381d2e", "#0c3019", "#292942", "#392126")},
     "neon": {"bg": "#0B0F1A", "panel": "#131621", "border": "#27304A", "grid": "#1E293B", "text": "#F8FAFC",
              "muted": "#94A3B8", "rest": "#64748B", "accent": "#00F5D4", "tint": "#0E2A33", "good": "#C8FF00",
-             "warn": "#FFBB54", "bad": "#FF2E93", "low": "#141D38", "high": "#FF2E93", "zero": "#1E293B", "series": NEON,
+             "warn": "#FFBB54", "bad": "#FF2E93", "low": "#141D38", "high": "#FF2E93", "zero": "#1E293B",
+             "series": NEON,
              "tints": ("#39221a", "#0a2f2e", "#342a13", "#381d2e", "#0c3019", "#292942", "#392126")},
 }
+
+
+def luminance(color):
+    """How light a color is as WCAG 2 defines it, from 0 for black to 1 for white."""
+    parts = (int(color[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    linear = [part / 12.92 if part <= 0.04045 else ((part + 0.055) / 1.055) ** 2.4 for part in parts]
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+
+def contrast(one, other):
+    """The contrast of two colors as WCAG 2 defines it, from 1 to 21."""
+    dark, light = sorted((luminance(one), luminance(other)))
+    return (light + 0.05) / (dark + 0.05)
 
 
 def px(value):
@@ -75,9 +94,11 @@ def char_width(char, bold=False):
         return 0.0
     if unicodedata.east_asian_width(char) in ("W", "F"):
         return 1.35 if code >= 0x1F000 else 1.0
-    if 0x24EB <= code <= 0x24FF or 0x2776 <= code <= 0x2793 or char in "\u2030\u2116":  # Numbers in black circles, per mille, numero.
+    # Numbers in black circles, per mille, numero.
+    if 0x24EB <= code <= 0x24FF or 0x2776 <= code <= 0x2793 or char in "\u2030\u2116":
         return 1.35
-    if 0x2190 <= code <= 0x27BF or char in "\u2014\u2026\u2122\u00a9\u00ae\u00bc\u00bd\u00be":  # Arrows, signs, long dash, dots.
+    # Arrows, signs, long dash, dots.
+    if 0x2190 <= code <= 0x27BF or char in "\u2014\u2026\u2122\u00a9\u00ae\u00bc\u00bd\u00be":
         return 1.0
     if char.isupper():  # Greek, Cyrillic and Latin letters with accents.
         return 0.9 if bold else 0.85
@@ -85,9 +106,12 @@ def char_width(char, bold=False):
 
 
 def text_width(text, size, bold=False, mono=False):
-    """Width in px that is safe on Windows, macOS, Linux and phones for Latin, Greek, Cyrillic, Korean, Chinese and Japanese."""
+    """Width in px that is safe on Windows, macOS, Linux and phones.
+
+    It fits Latin, Greek, Cyrillic, Korean, Chinese and Japanese."""
     if mono:
-        return sum(1.0 if ord(c) > 0x2122 and char_width(c) >= 1 else 0.61 if char_width(c) else 0 for c in str(text)) * size
+        cells = (1.0 if ord(c) > 0x2122 and char_width(c) >= 1 else 0.61 if char_width(c) else 0 for c in str(text))
+        return sum(cells) * size
     return sum(char_width(c, bold) for c in str(text)) * size * 1.04
 
 
@@ -192,10 +216,10 @@ def esc(value):
 
 
 # --- Markdown lines ----------------------------------------------------------------------------------------------
-_HTML_BLOCK = ("address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|"
-               "dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|"
-               "link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|"
-               "tfoot|th|thead|title|tr|track|ul")
+_HTML_BLOCK = ("address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|"
+               "div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|"
+               "legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|summary|"
+               "table|tbody|td|tfoot|th|thead|title|tr|track|ul")
 _QUOTE = re.compile(r" {0,3}> ?")
 _ITEM = re.compile(r"( {0,3})([-+*]|\d{1,9}[.)])( +|$)")
 _FOOTNOTE = re.compile(r" {0,3}\[\^[^\]\s]+\]: *")
@@ -204,121 +228,156 @@ _FENCE = re.compile(r" {0,3}(`{3,}(?=[^`]*$)|~{3,}).*$")
 _HEADING = re.compile(r" {0,3}#{1,6}(?: |$)")
 _UNDERLINE = re.compile(r" {0,3}(?:=+|-+) *$")
 _RAW_START = re.compile(r" {0,3}<(?:(script|pre|style|textarea)(?:[ >]|$)|(!--)|(\?)|(!\[CDATA\[)|(![A-Za-z]))", re.I)
-_RAW_END = (re.compile(r"</(?:script|pre|style|textarea)>", re.I), re.compile("-->"), re.compile(r"\?>"),
-            re.compile(r"\]\]>"), re.compile(">"))
+_RAW_END = (re.compile(r"</(?:script|pre|style|textarea)>", re.I),
+            *(re.compile(re.escape(end)) for end in ("-->", "?>", "]]>", ">")))
 _TAG_LINE = re.compile(rf" {{0,3}}</?(?:{_HTML_BLOCK})(?: |/?>|$)", re.I)
 _ATTRIBUTE = r"""(?: +[A-Za-z_:][\w.:-]*(?: *= *(?:[^ "'=<>`]+|'[^']*'|"[^"]*"))?)*"""
 _LONE_TAG = re.compile(rf" {{0,3}}(?:<[A-Za-z][A-Za-z0-9-]*{_ATTRIBUTE} */?>|</[A-Za-z][A-Za-z0-9-]* *>) *$")
+_NEW_BLOCK = (_QUOTE, _FENCE, _HEADING, _RULE, _RAW_START, _TAG_LINE, _FOOTNOTE, _ITEM)  # They end a paragraph.
 
 
 class Line:
-    """One Markdown line: kind is text, blank, code, raw (comment, <pre>) or html. nested: inside a list, quotation or footnote.
+    """One Markdown line: kind is text, blank, code, raw (comment, <pre>) or html.
 
-    fence: opens or closes a code block. begins: the first line of a raw block, of a code block with a fence, or of a text such as a paragraph."""
+    nested: inside a list, quotation or footnote. fence: opens or closes a code block.
+    begins: the first line of a raw block, of a code block with a fence, or of a text such as a paragraph."""
     __slots__ = ("kind", "body", "nested", "fence", "begins")
 
     def __init__(self, kind, body, nested, fence=False, begins=False):
         self.kind, self.body, self.nested, self.fence, self.begins = kind, body, nested, fence, begins
 
 
-def scan_markdown(lines):
-    """Classify lines by the block rules of CommonMark. Returns the lines and what is still open at the end."""
-    out, stack = [], []  # The stack holds 0 for a quotation, the content offset for a list item and -4 for a footnote.
-    fence = raw = None   # (mark, length, first line) and (end pattern, first line)
-    tag = paragraph = hollow = False  # hollow: the line before opened a list item and had nothing in it.
-    for number, source in enumerate(lines, 1):
+class _Scanner:
+    """The lines that scan_markdown has classified, and what is open after the last of them."""
+
+    def __init__(self):
+        self.out = []
+        self.stack = []  # 0 for a quotation, the content offset for a list item and -4 for a footnote.
+        self.fence = None  # (mark, length, first line)
+        self.raw = None  # (end pattern, first line)
+        self.tag = self.paragraph = False
+        self.hollow = False  # The line before opened a list item and had nothing in it.
+
+    def add(self, kind, rest, fence=False, begins=False):
+        self.out.append(Line(kind, rest, bool(self.stack), fence, begins))
+
+    def scan(self, source, number):
+        """Classify the next line."""
+        rest, depth = self.inside_stack(source)
+        inside = depth == len(self.stack)
+        if not inside:
+            self.fence, self.raw, self.tag = None, None, False
+        if self.goes_on(rest):
+            return
+        if not rest.strip():
+            del self.stack[depth - (self.hollow and inside):]
+            self.paragraph = self.hollow = False
+            self.add("blank", rest)
+            return
+        self.hollow = False
+        if self.paragraph and inside and _UNDERLINE.match(rest):
+            self.paragraph = False
+            self.add("text", rest)
+            return
+        if not inside:
+            if self.paragraph and not any(pattern.match(rest) for pattern in _NEW_BLOCK):
+                self.add("text", rest)  # A lazy line continues the paragraph.
+                return
+            del self.stack[depth:]
+            self.paragraph = False
+        self.begin_block(self.open_stack(rest), number)
+
+    def inside_stack(self, source):
+        """The line without the signs and spaces of what is open, and how many of the open parts it belongs to."""
         rest = source.rstrip("\r\n").expandtabs(4)
-        depth = 0
-        for offset in stack:
+        for depth, offset in enumerate(self.stack):
             if offset:  # Only a line without any sign, also without spaces, goes on with a footnote.
-                if (rest.strip() if offset > 0 else source.strip("\r\n")) and len(rest) - len(rest.lstrip(" ")) < abs(offset):
-                    break
+                filled = rest.strip() if offset > 0 else source.strip("\r\n")
+                if filled and len(rest) - len(rest.lstrip(" ")) < abs(offset):
+                    return rest, depth
                 rest = rest[abs(offset):]
             else:
                 quoted = _QUOTE.match(rest)
                 if not quoted:
-                    break
+                    return rest, depth
                 rest = rest[quoted.end():]
-            depth += 1
-        inside = depth == len(stack)
-        if not inside:
-            fence, raw, tag = None, None, False
-        if fence:
+        return rest, len(self.stack)
+
+    def goes_on(self, rest):
+        """Whether the line belongs to a code block with a fence, a raw block or HTML that is open."""
+        if self.fence:
             closing = re.fullmatch(r" {0,3}(`{3,}|~{3,}) *", rest)
-            ends = bool(closing) and closing[1][0] == fence[0] and len(closing[1]) >= fence[1]
-            out.append(Line("code", rest, bool(stack), ends))
-            fence = None if ends else fence
-            continue
-        if raw:
-            out.append(Line("raw", rest, bool(stack)))
-            raw = None if raw[0].search(rest) else raw
-            continue
-        if tag and rest.strip():
-            out.append(Line("html", rest, bool(stack)))
-            continue
-        tag = False
-        if not rest.strip():
-            del stack[depth - (hollow and inside):]
-            paragraph = hollow = False
-            out.append(Line("blank", rest, bool(stack)))
-            continue
-        hollow = False
-        if paragraph and inside and _UNDERLINE.match(rest):
-            paragraph = False
-            out.append(Line("text", rest, bool(stack)))
-            continue
-        starts = (_QUOTE.match(rest) or _FENCE.match(rest) or _HEADING.match(rest) or _RULE.match(rest)
-                  or _RAW_START.match(rest) or _TAG_LINE.match(rest) or _FOOTNOTE.match(rest))
-        item = _ITEM.match(rest)
-        if item and paragraph and (not rest[item.end():].strip() or item[2] not in ("-", "+", "*", "1.", "1)")) and inside:
-            item = None  # Such an item cannot interrupt a paragraph.
-        if not inside:
-            if paragraph and not starts and not item:
-                out.append(Line("text", rest, True))  # A lazy line continues the paragraph.
-                continue
-            del stack[depth:]
-            paragraph = False
-        while True:
-            quoted = _QUOTE.match(rest)
+            ends = bool(closing) and closing[1][0] == self.fence[0] and len(closing[1]) >= self.fence[1]
+            self.add("code", rest, ends)
+            self.fence = None if ends else self.fence
+            return True
+        if self.raw:
+            self.add("raw", rest)
+            self.raw = None if self.raw[0].search(rest) else self.raw
+            return True
+        self.tag = self.tag and bool(rest.strip())
+        if self.tag:
+            self.add("html", rest)
+        return self.tag
+
+    def open_stack(self, rest):
+        """Open the quotations, list items and footnotes that begin here. Returns the rest of the line."""
+        while self.paragraph or not rest.startswith("    "):
+            quoted, note = _QUOTE.match(rest), _FOOTNOTE.match(rest)
             item = None if _RULE.match(rest) else _ITEM.match(rest)
-            if item and paragraph and (not rest[item.end():].strip() or item[2] not in ("-", "+", "*", "1.", "1)")):
-                item = None
-            if not paragraph and rest.startswith("    "):
-                break
-            note = _FOOTNOTE.match(rest)
+            filled = item and rest[item.end():].strip()
+            if item and self.paragraph and not (filled and item[2] in ("-", "+", "*", "1.", "1)")):
+                item = None  # Such an item cannot interrupt a paragraph.
             if quoted or note:
-                stack.append(0 if quoted else -4)
+                self.stack.append(0 if quoted else -4)
                 rest = rest[(quoted or note).end():]
             elif item:
                 spaces = len(item[3])
-                offset = len(item[1]) + len(item[2]) + (spaces if 1 <= spaces <= 4 and rest[item.end():].strip() else 1)
-                stack.append(offset)
+                offset = len(item[1]) + len(item[2]) + (spaces if 1 <= spaces <= 4 and filled else 1)
+                self.stack.append(offset)
                 rest = rest[offset:]
             else:
                 break
-            paragraph = False
+            self.paragraph = False
+        return rest
+
+    def begin_block(self, rest, number):
+        """Classify a line, or what stands behind the signs of its list or quotation, that no open block holds."""
         opener = _FENCE.match(rest)
         start = _RAW_START.match(rest)
         if not rest.strip():
-            hollow = bool(stack) and stack[-1] > 0
-            out.append(Line("blank", rest, bool(stack)))
-        elif not paragraph and rest.startswith("    "):
-            out.append(Line("code", rest, bool(stack)))
+            self.hollow = bool(self.stack) and self.stack[-1] > 0
+            self.add("blank", rest)
+        elif not self.paragraph and rest.startswith("    "):
+            self.add("code", rest)
         elif opener:
-            fence, paragraph = (opener[1][0], len(opener[1]), number), False
-            out.append(Line("code", rest, bool(stack), True, True))
+            self.fence, self.paragraph = (opener[1][0], len(opener[1]), number), False
+            self.add("code", rest, True, True)
         elif start:
             end = _RAW_END[next(i for i, group in enumerate(start.groups()) if group)]
-            raw, paragraph = None if end.search(rest) else (end, number), False  # The end may be on the first line, also in <!-->.
-            out.append(Line("raw", rest, bool(stack), begins=True))
-        elif _TAG_LINE.match(rest) or (not paragraph and _LONE_TAG.match(rest)):
-            tag, paragraph = True, False
-            out.append(Line("html", rest, bool(stack)))
+            # The end may be on the first line, also in <!-->.
+            self.raw, self.paragraph = None if end.search(rest) else (end, number), False
+            self.add("raw", rest, begins=True)
+        elif _TAG_LINE.match(rest) or (not self.paragraph and _LONE_TAG.match(rest)):
+            self.tag, self.paragraph = True, False
+            self.add("html", rest)
         else:
             alone = bool(_HEADING.match(rest) or _RULE.match(rest))
-            out.append(Line("text", rest, bool(stack), begins=alone or not paragraph))
-            paragraph = not alone
-    return out, (("code block", fence[2]) if fence else ("HTML comment or raw block", raw[1]) if raw else None)
+            self.add("text", rest, begins=alone or not self.paragraph)
+            self.paragraph = not alone
+
+
+def scan_markdown(lines):
+    """Classify lines by the block rules of CommonMark. Returns the lines and what is still open at the end."""
+    scanner = _Scanner()
+    for number, source in enumerate(lines, 1):
+        scanner.scan(source, number)
+    still_open = None
+    if scanner.fence:
+        still_open = "code block", scanner.fence[2]
+    elif scanner.raw:
+        still_open = "HTML comment or raw block", scanner.raw[1]
+    return scanner.out, still_open
 
 
 # --- README slots ------------------------------------------------------------------------------------------------
@@ -345,7 +404,8 @@ def find_slots(lines):
         if not marker or not SLOT_RE.fullmatch(marker[2]):
             raise ValueError(f"Malformed md-viz marker on line {i + 1}")
         if line.nested:
-            raise ValueError(f"The md-viz marker on line {i + 1} is inside a list, quotation or footnote. Move it to the left margin.")
+            raise ValueError(f"The md-viz marker on line {i + 1} is inside a list, quotation or footnote. "
+                             "Move it to the left margin.")
         kind, key = marker.groups()
         if kind == "start":
             if active or key in pairs:
@@ -362,7 +422,9 @@ def find_slots(lines):
 
 
 def indented_code(lines):
-    """The numbers of the lines that are code only because of the spaces at their start. Lists and quotations are Markdown on purpose."""
+    """The numbers of the lines that are code only because of the spaces at their start.
+
+    Lists and quotations are Markdown on purpose."""
     found, fenced = [], False
     for number, line in enumerate(lines):
         if line.fence and not line.nested:
@@ -397,7 +459,8 @@ def read_input(path, as_json=True):
 def is_linked(path):
     """Symbolic links and Windows reparse points, including junctions."""
     mode = os.lstat(path)
-    return stat.S_ISLNK(mode.st_mode) or bool(getattr(mode, "st_reparse_tag", 0) & 0x20000000)  # Tags of names for other places.
+    names_other_place = getattr(mode, "st_reparse_tag", 0) & 0x20000000
+    return stat.S_ISLNK(mode.st_mode) or bool(names_other_place)
 
 
 def check_writable(path):
@@ -423,6 +486,55 @@ def replace_bytes(path, data):
             staged.unlink()
 
 
+def meant_file(path):
+    """The Markdown file that somebody meant who typed the name of a missing one, or None.
+
+    That is a README for a name such as REDME.md, and the same name in other cases. Any other name that is like one of
+    a file, such as part-2.md or guides.md, may differ on purpose.
+    """
+    def parts(name):  # README.ko.md and README2.md are other files than README.md.
+        return re.split(r"(\d+|[\W_])", unicodedata.normalize("NFC", Path(name).stem).lower(), maxsplit=1)
+
+    word, *rest = parts(path.name)
+    mistyped = (word != "readme" and word[:1] == "r" and abs(len(word) - len("readme")) < 2
+                and get_close_matches(word, ["readme"], cutoff=0.82))
+    for file in sorted(path.parent.iterdir()):
+        same = file.name.lower() == path.name.lower() or mistyped and parts(file.name) == ["readme", *rest]
+        if same and file.suffix.lower() in (".md", ".markdown") and file.is_file():
+            return file.name
+    return None
+
+
+def check_outputs(readme, outputs):
+    """Refuse pictures that would replace the README or that it could not show on GitHub."""
+    top = repository(readme.parent) if outputs else None
+    for out in outputs:
+        if same_file(readme, out):
+            raise ValueError("An asset cannot overwrite the README")
+        if relative_path(out, readme.parent) is None:
+            raise ValueError(f"{out} is on another drive than the README")
+        if top and path_below(top, out) is None:
+            raise ValueError(f"{out} is outside the repository of the README. Choose another --out.")
+        inner = inner_repository(top, out) if top else None
+        if inner:
+            raise ValueError(f"{out} is outside the repository of the README, "
+                             f"because {inner} is a repository of its own. Choose another --out.")
+
+
+def slot_at_end(text, slot):
+    """What stands before and behind the content of a new slot at the end of a README, and the line end."""
+    newline = "\r\n" if text.partition("\n")[0].endswith("\r") else "\n"
+    sep = ""
+    if text and not text.endswith(newline * 2):
+        sep = newline if text.endswith("\n") else newline * 2
+    return f"{text}{sep}<!-- md-viz:start:{slot} -->{newline}", f"<!-- md-viz:end:{slot} -->{newline}", newline
+
+
+def breaks_in_html(line):
+    """Whether a line reads wrong when an HTML block above it swallows it, such as a heading or a list."""
+    return line.nested or line.kind == "code" or line.kind == "text" and _MARKDOWN.match(line.body)
+
+
 def prepare_readme_slot(readme_path, slot, append_if_missing=True, outputs=()):
     """Validate before generating assets. The returned writer refuses to overwrite a competing edit."""
     if not slot or not SLOT_RE.fullmatch(slot):
@@ -432,18 +544,12 @@ def prepare_readme_slot(readme_path, slot, append_if_missing=True, outputs=()):
         raise ValueError("README parent directory does not exist")
     if path.is_symlink() or (path.exists() and is_linked(path)):
         raise ValueError("Refusing a linked README")
+    other = None if path.exists() else meant_file(path)
+    if other:
+        raise ValueError(f"{path} does not exist. Did you mean {other}? "
+                         f"If you want a new file with the name {path.name}, make an empty one first.")
     check_writable(path)
-    top = repository(path.parent) if outputs else None
-    for out in outputs:
-        if same_file(path, out):
-            raise ValueError("An asset cannot overwrite the README")
-        if relative_path(out, path.parent) is None:
-            raise ValueError(f"{out} is on another drive than the README")
-        if top and path_below(top, out) is None:
-            raise ValueError(f"{out} is outside the repository of the README. Choose another --out.")
-        inner = inner_repository(top, out) if top else None
-        if inner:
-            raise ValueError(f"{out} is outside the repository of the README, because {inner} is a repository of its own. Choose another --out.")
+    check_outputs(path, outputs)
     original = path.read_bytes() if path.exists() else None
     text = read_text(path, original or b"")
     bom = "\ufeff" if (original or b"").startswith(b"\xef\xbb\xbf") else ""
@@ -467,12 +573,7 @@ def prepare_readme_slot(readme_path, slot, append_if_missing=True, outputs=()):
     else:
         if still_open:
             raise ValueError(f"The {still_open[0]} that opens on line {still_open[1]} never closes. Close it first.")
-        newline = "\r\n" if text.partition("\n")[0].endswith("\r") else "\n"
-        sep = ""
-        if text and not text.endswith(newline * 2):
-            sep = newline if text.endswith("\n") else newline * 2
-        prefix = f"{text}{sep}<!-- md-viz:start:{slot} -->{newline}"
-        suffix = f"<!-- md-viz:end:{slot} -->{newline}"
+        prefix, suffix, newline = slot_at_end(text, slot)
 
     def write(snippet):
         body = snippet.replace("\r\n", "\n").replace("\r", "\n")
@@ -486,26 +587,28 @@ def prepare_readme_slot(readme_path, slot, append_if_missing=True, outputs=()):
             lines = markdown_lines(updated)
             return updated, lines, scan_markdown(lines)[0][len(lines) - len(rest):]
 
-        def lost(line):
-            return line.nested or line.kind == "code" or line.kind == "text" and _MARKDOWN.match(line.body)
-
         updated, new_lines, below = page(f"\n{body}\n" if apart else body)
-        if not apart and any(new.kind == "html" and (lost(old) or lost(alone)) for new, old, alone in zip(below, rest, plain)):
+        swallowed = any(new.kind == "html" and (breaks_in_html(old) or breaks_in_html(alone))
+                        for new, old, alone in zip(below, rest, plain))
+        if swallowed and not apart:
             updated, new_lines, below = page(body + "\n")  # The HTML of the slot ends before the Markdown below it.
         after, open_after = find_slots(new_lines)
         if set(after) != set(slots) | {slot}:
             raise ValueError("The new content would break the md-viz markers")
         if match and open_after and not still_open:
-            raise ValueError(f"The {open_after[0]} that opens on line {open_after[1] - after[slot][1] + end} never closes. Close it first.")
+            line = open_after[1] - after[slot][1] + end
+            raise ValueError(f"The {open_after[0]} that opens on line {line} never closes. Close it first.")
         for number in indented_code(below):
             if rest[number].kind == "html":
-                raise ValueError(f"GitHub would show line {end + 2 + number} as code, because it is indented below the Markdown of slot {slot!r}. "
-                                 "Remove the spaces at its start.")
+                raise ValueError(f"GitHub would show line {end + 2 + number} as code, because it is indented below "
+                                 f"the Markdown of slot {slot!r}. Remove the spaces at its start.")
         data = (bom + updated).encode("utf-8")
         if data != original:
             if path.is_symlink() or (path.read_bytes() if path.exists() else None) != original:
                 raise ValueError("README changed since validation")
             replace_bytes(path, data)
+        if original is None:
+            print(f"Warning: {path} did not exist, so a new file was made.", file=sys.stderr)
         return "replaced" if match else "appended"
 
     return write
@@ -517,7 +620,9 @@ def update_readme_slot(readme_path, slot, snippet, append_if_missing=True):
 
 # --- Files, links and pictures -----------------------------------------------------------------------------------
 def git_program():
-    """The full path of git. For the bare name, Windows would first start a git.exe in the current folder, which may be a download."""
+    """The full path of git.
+
+    For the bare name, Windows would first start a git.exe in the current folder, which may be a download."""
     for folder in os.environ.get("PATH", "").split(os.pathsep):
         program = os.path.join(folder.strip('"'), "git.exe" if os.name == "nt" else "git")
         if os.path.isabs(program) and os.path.isfile(program) and os.access(program, os.X_OK):
@@ -526,10 +631,13 @@ def git_program():
 
 
 def git(folder, *args, data=b""):
-    """Output of a read-only git command, or None without git, a repository or an answer. data goes to its standard input."""
+    """Output of a read-only git command, or None without git, a repository or an answer.
+
+    data goes to its standard input."""
     # Variables of a running hook would point to another repository.
     env = {k: v for k, v in os.environ.items() if k not in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_PREFIX")}
-    # .git/config can name programs: fsmonitor, and the ones that fetch missing files of a partial clone. None of them is started.
+    # .git/config can name programs: fsmonitor, and the ones that fetch missing files of a partial clone.
+    # None of them is started.
     env.update(GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="none")
     program = git_program()
     try:
@@ -541,7 +649,9 @@ def git(folder, *args, data=b""):
 
 
 def repository(folder):
-    """The top folder of the repository that holds this folder, or None. .git/config may name a folder in another place."""
+    """The top folder of the repository that holds this folder, or None.
+
+    .git/config may name a folder in another place."""
     top = git(folder, "rev-parse", "--show-toplevel")
     top = Path(os.fsdecode(top).rstrip("\r\n")) if top else None
     return top if top and path_below(top, folder) is not None else None
@@ -555,8 +665,16 @@ def ignored_by_git(*paths):
     return [names[name] for name in map(os.fsdecode, listed.split(b"\0")) if name in names]
 
 
+def same_name(name, names):
+    """Those of the names that differ from a name only in case or in the form of their letters."""
+    wanted = unicodedata.normalize("NFC", name).lower()
+    return [n for n in names if unicodedata.normalize("NFC", n).lower() == wanted]
+
+
 def disk_path(path):
-    """The same path with the names that the disk has: Windows and macOS also find Flow.gif as flow.gif. New names stay as they are."""
+    """The same path with the names that the disk has: Windows and macOS also find Flow.gif as flow.gif.
+
+    New names stay as they are."""
     path = Path(path)
     found = Path(path.anchor)
     for part in path.parts[1 if path.anchor else 0:]:
@@ -565,8 +683,7 @@ def disk_path(path):
         except OSError:
             names = [part]
         if part not in names:
-            same = [n for n in names if unicodedata.normalize("NFC", n).lower() == unicodedata.normalize("NFC", part).lower()]
-            part = min(same, key=lambda n: n.lower() != part.lower(), default=part)
+            part = min(same_name(part, names), key=lambda n: n.lower() != part.lower(), default=part)
         found = found / part
     return found
 
@@ -586,7 +703,8 @@ def same_file(one, other):
 
 def path_below(folder, path):
     """The way from a folder to a path, or None when the path is outside. A link on the way keeps its own name."""
-    for full in dict.fromkeys((full_path(path), Path(os.path.realpath(path)))):  # The second one for a link that leads into the folder.
+    # The second one is for a link that leads into the folder.
+    for full in dict.fromkeys((full_path(path), Path(os.path.realpath(path)))):
         for parent in reversed((full, *full.parents)):
             if same_file(parent, folder):
                 return full.relative_to(parent)
@@ -594,10 +712,14 @@ def path_below(folder, path):
 
 
 def inner_repository(top, path):
-    """The way to the repository inside another one, such as a submodule, that holds a path. None when it belongs to the outer one."""
+    """The way to the repository inside another one, such as a submodule, that holds a path.
+
+    None when the path belongs to the outer one."""
     way = path_below(top, path)
-    folders = (way, *way.parents) if way else ()
-    return next((folder.as_posix() for folder in folders if folder.parts and os.path.lexists(top / folder / ".git")), None)
+    for folder in (way, *way.parents) if way else ():
+        if folder.parts and os.path.lexists(top / folder / ".git"):
+            return folder.as_posix()
+    return None
 
 
 def relative_path(path, base):
@@ -628,8 +750,9 @@ def find_file(root, path):
         except OSError:
             return None, "does not exist"
         if part not in names:
-            other = next((n for n in names if unicodedata.normalize("NFC", n).lower() == unicodedata.normalize("NFC", part).lower()), None)
-            return None, f"does not exist. There is {other!r}, and GitHub treats these as different names" if other else "does not exist"
+            other = next(iter(same_name(part, names)), None)
+            hint = f". There is {other!r}, and GitHub treats these as different names" if other else ""
+            return None, "does not exist" + hint
         current = current / part
     return current, ""
 
@@ -644,7 +767,8 @@ def check_output(path, *suffixes):
 def check_link(url):
     parts = urlsplit(url)
     if re.search(r"[\s<>\"'`\\]", url) or parts.scheme.lower() not in ("", "http", "https", "mailto"):
-        raise ValueError(f"Unsafe link: {url!r}. Use https, mailto, a relative path or #heading, and write spaces as %20.")
+        raise ValueError(f"Unsafe link: {url!r}. Use https, mailto, a relative path or #heading, "
+                         "and write spaces as %20.")
     return url
 
 
@@ -719,23 +843,31 @@ FORBIDDEN_SVG_TAGS = {"script", "foreignobject", "iframe", "embed", "object", "a
 MAX_INNER_SVG = 3
 XML_NS, XHTML_NS = "{http://www.w3.org/XML/1998/namespace}", "{http://www.w3.org/1999/xhtml}"
 # The attributes in which url() works, and those with which an animation sets them.
-_CSS_ATTRIBUTES = {"style", "fill", "stroke", "filter", "clip-path", "mask", "marker", "marker-start", "marker-mid", "marker-end", "cursor",
-                   "from", "to", "by", "values"}
-_DOCTYPE = re.compile(r"""<!DOCTYPE\s+[\w:.-]+(?:\s+(?:SYSTEM|PUBLIC\s+(?:"[^"]*"|'[^']*'))\s+["']https?://www\.w3\.org/[^"'<>]*["'])?\s*>""")
+_CSS_ATTRIBUTES = {"style", "fill", "stroke", "filter", "clip-path", "mask", "cursor",
+                   "marker", "marker-start", "marker-mid", "marker-end", "from", "to", "by", "values"}
+_DOCTYPE = re.compile(r"""<!DOCTYPE\s+[\w:.-]+(?:\s+(?:SYSTEM|PUBLIC\s+(?:"[^"]*"|'[^']*'))"""
+                      r"""\s+["']https?://www\.w3\.org/[^"'<>]*["'])?\s*>""")
 _CSS_ESCAPE = re.compile(r"\\(?:([0-9a-f]{1,6})(?:\r\n|[ \t\r\n\f])?|(.))", re.I | re.S)
-# Comments, url(...) and texts. Alone at the end: a mark that begins one of them, or a backslash, where the reading is not certain.
-_CSS_PART = re.compile(r"""/\*.*?\*/|url\((?:[ \t\r\n\f]*(?:"[^"\\\r\n\f]*"|'[^'\\\r\n\f]*')|[^"'()\\*]*\))|"[^"\\\r\n\f]*"|'[^'\\\r\n\f]*'"""
+# Comments, url(...) and texts. Alone at the end: a mark that begins one of them, or a backslash, where the reading
+# is not certain.
+_CSS_PART = re.compile(r"""/\*.*?\*/|url\((?:[ \t\r\n\f]*(?:"[^"\\\r\n\f]*"|'[^'\\\r\n\f]*')|[^"'()\\*]*\))"""
+                       r"""|"[^"\\\r\n\f]*"|'[^'\\\r\n\f]*'"""
                        r"""|(/\*|url\(|["'\\])""", re.I | re.S)
 _CSS_LOADS = re.compile(r"@import|\b(?:image|image-set|src)\(|(url\([ \t\r\n\f]*['\"]?[ \t\r\n\f]*)", re.I)
 _CSS_INSIDE = re.compile(r"#|data:(?:image/(?!svg)|font/|application/(?:octet-stream|[\w.-]*font))", re.I)
 
-_ESCAPED = r"\\(?:(?:[0-9a-f]{6}|[0-9a-f]{1,5}(?![0-9a-f]))(?:[ \t\r\n\f]|(?![ \t\r\n\f]))|[^0-9a-f\r\n\f])"  # A space behind it is a part of it.
+# A space behind an escape is a part of it.
+_ESCAPED = r"\\(?:(?:[0-9a-f]{6}|[0-9a-f]{1,5}(?![0-9a-f]))(?:[ \t\r\n\f]|(?![ \t\r\n\f]))|[^0-9a-f\r\n\f])"
 _SPACE, _GAP = r"[ \t\r\n\f]", r"(?:[ \t\r\n\f]|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)"
-_QUOTED = "(?:" + "|".join(rf"{mark}(?:[^{mark}\\\r\n\f]|{_ESCAPED}|\\(?:\r\n|[\r\n\f]))*{mark}" for mark in "\"'") + ")"
-_ADDRESS = rf"""(?:{_QUOTED}|(?<=[ \t\r\n\f/])url\({_SPACE}*(?:(?:{_QUOTED}|(?:[^"'()\\\x00-\x20\x7f]|{_ESCAPED})+){_SPACE}*)?\))"""
+_QUOTED = "|".join(rf"{mark}(?:[^{mark}\\\r\n\f]|{_ESCAPED}|\\(?:\r\n|[\r\n\f]))*{mark}" for mark in "\"'")
+_QUOTED = f"(?:{_QUOTED})"
+_BARE = rf"""(?:[^"'()\\\x00-\x20\x7f]|{_ESCAPED})+"""
+_ADDRESS = rf"(?:{_QUOTED}|(?<=[ \t\r\n\f/])url\({_SPACE}*(?:(?:{_QUOTED}|{_BARE}){_SPACE}*)?\))"
 _PREFIX = rf"""(?:{_GAP}+(?:[a-z0-9_-]|[^\x00-\x7f]|{_ESCAPED})+(?={_GAP}|["']))?"""
-# The @namespace rules at the start of a style sheet, the only place where CSS allows them. Their address is a name that nobody loads.
-_CSS_NAMESPACES = re.compile(rf"""\A(?:@charset "[^"\\\r\n\f]*";)?(?:{_GAP}*@namespace{_PREFIX}{_GAP}*{_ADDRESS}{_GAP}*(?:;|\Z))+""", re.I | re.A)
+# The @namespace rules at the start of a style sheet, the only place where CSS allows them.
+# Their address is a name that nobody loads.
+_NAMESPACE = rf"{_GAP}*@namespace{_PREFIX}{_GAP}*{_ADDRESS}{_GAP}*(?:;|\Z)"
+_CSS_NAMESPACES = re.compile(rf"""\A(?:@charset "[^"\\\r\n\f]*";)?(?:{_NAMESPACE})+""", re.I | re.A)
 
 
 def style_text(elem):
@@ -744,7 +876,9 @@ def style_text(elem):
 
 
 def css_code(css):
-    """CSS with spaces for its comments and texts, as a browser reads it from left to right. None when something in it is unusual."""
+    """CSS with spaces for its comments and texts, as a browser reads it from left to right.
+
+    None when something in it is unusual."""
     out, end = [], 0
     for found in _CSS_PART.finditer(css):
         if found[1]:
@@ -755,8 +889,9 @@ def css_code(css):
 
 
 def css_loads(css, one=True):
-    """What CSS loads from outside, or an empty text. In unusual CSS, and in a list of values (not one), comments and texts count too.
+    """What CSS loads from outside, or an empty text.
 
+    In unusual CSS, and in a list of values (not one), comments and texts count too.
     Escapes are read there first: u\\72l( is url( and @\\69mport is @import.
     """
     def char(found):
@@ -765,9 +900,11 @@ def css_loads(css, one=True):
         return "\ufffd" if value in ("'", '"') else value  # An escaped quotation mark does not begin or end a text.
     code = css_code(css) if one else None
     readings = [(code, css)]  # (what is judged, what the message shows)
-    # A backslash before a line break joins the lines of a text. Outside of a text the line break still separates two names.
+    # A backslash before a line break joins the lines of a text. Outside of a text the line break still separates
+    # two names.
     if code is None:
-        readings = [(text, text) for text in (_CSS_ESCAPE.sub(char, css), _CSS_ESCAPE.sub(char, css.replace("\\\n", "\n")))]
+        plain = [_CSS_ESCAPE.sub(char, text) for text in (css, css.replace("\\\n", "\n"))]
+        readings = [(text, text) for text in plain]
     for text, shown in readings:
         for found in _CSS_LOADS.finditer(text):
             if not (found[1] and _CSS_INSIDE.match(text, found.end())):
@@ -776,7 +913,7 @@ def css_loads(css, one=True):
 
 
 def data_svg(url):
-    """The text of an SVG in a data: address, as a browser reads it: without line breaks and without what follows a #."""
+    """The text of an SVG in a data: address, as a browser reads it: without line breaks and what follows a #."""
     head, _, body = re.sub(r"[\t\r\n]", "", url).partition("#")[0].partition(",")
     data = unquote_to_bytes(body)
     if head.lower().replace(" ", "").endswith(";base64"):
@@ -807,7 +944,8 @@ def verify_github_safe_svg(svg_text, depth=0):
     # Without its DOCTYPE a file cannot use names such as &lpar; that a browser knows and this check would not see.
     text = _DOCTYPE.sub(lambda found: "\n" * found[0].count("\n"), svg_text, count=1)
     if re.search(r"<!(DOCTYPE|ENTITY)", text, re.I):
-        raise ValueError("The SVG has a DOCTYPE or ENTITY declaration that defines or loads something. Remove it: a drawing works without")
+        raise ValueError("The SVG has a DOCTYPE or ENTITY declaration that defines or loads something. "
+                         "Remove it: a drawing works without")
     if re.search(r"<\?xml-stylesheet", text, re.I):
         raise ValueError("The SVG loads a style sheet from outside")
     try:
@@ -825,13 +963,15 @@ def verify_github_safe_svg(svg_text, depth=0):
         for attr, val in elem.attrib.items():
             name, low = attr.rsplit("}", 1)[-1].lower(), re.sub(r"[\s\x00-\x1f]", "", val).lower()
             link = name in ("href", "src", "ping")
-            if re.fullmatch("on[a-z]{3,}", name) or attr == f"{XML_NS}base" or ("javascript:" in low and (link or name in _CSS_ATTRIBUTES)):
+            inside = low.startswith(("#", "data:image/") if local in ("image", "feimage") else "#")
+            script = "javascript:" in low and (link or name in _CSS_ATTRIBUTES)
+            if re.fullmatch("on[a-z]{3,}", name) or attr == f"{XML_NS}base" or script:
                 raise ValueError(f"Forbidden SVG attribute: {attr.replace(XML_NS, 'xml:')}")
             if name == "href" and local == "a":
                 if not low.startswith(("#", "http://", "https://", "mailto:")):
-                    raise ValueError(f"The link {val[:60]!r} in the SVG must begin with https://, http://, mailto: or #")
-            elif (link and not low.startswith(("#", "data:image/") if local in ("image", "feimage") else "#")) \
-                    or (name == "attributename" and low.endswith("href")):
+                    raise ValueError(f"The link {val[:60]!r} in the SVG must begin with "
+                                     "https://, http://, mailto: or #")
+            elif (link and not inside) or (name == "attributename" and low.endswith("href")):
                 raise ValueError(f"The SVG loads something from outside: {attr}={val[:60]!r}")
             elif link and low.startswith("data:image/svg"):
                 verify_inner_svg(val, depth + 1)

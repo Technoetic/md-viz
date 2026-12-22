@@ -1,0 +1,13 @@
+{
+  "title": "With an index, these commands take less than half the time",
+  "subtitle": "Seconds for 1,000,000 rows, shorter is better",
+  "note": "Very basic and unscientific, on an Intel i7-6900K. Creating the index took 0.12 s. All values: BENCHMARKS.md",
+  "unit": "s",
+  "series": ["without index", "with index"],
+  "highlight": "with index",
+  "items": [
+    {"label": "stats --everything", "values": [1.94, 0.93]},
+    {"label": "stats", "values": [1.09, 0.15]},
+    {"label": "slice (one row)", "values": [0.08, 0.01]}
+  ]
+}

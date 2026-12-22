@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 350" font-size="20" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg light -->
+  <title>Two calls add 1 to the same counter: get and set end at 1, update ends at 2</title>
+  <desc>With get and set, both calls read undefined before either writes, so both write 1. With update, the second call waits for the first and turns 1 into 2.</desc>
+  <rect width="640" height="350" rx="12" fill="#ffffff"/>
+  <text x="20" y="30" fill="#1f2328" font-weight="600">get, then set</text>
+  <text x="516" y="30" fill="#59636e" font-size="18">counter</text>
+  <rect x="60" y="44" width="440" height="56" rx="6" fill="#f6f8fa"/>
+  <text x="20" y="78" fill="#59636e" font-size="18">1st</text>
+  <rect x="60" y="106" width="440" height="56" rx="6" fill="#f6f8fa"/>
+  <text x="20" y="140" fill="#59636e" font-size="18">2nd</text>
+  <rect x="60" y="44" width="106" height="56" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+  <text x="113.0" y="67" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">get</text>
+  <text x="113.0" y="90" fill="#1f2328" font-size="18" text-anchor="middle">undefined</text>
+  <rect x="170" y="106" width="106" height="56" rx="6" fill="#fff1e5" stroke="#f47230" stroke-width="1.5"/>
+  <text x="223.0" y="129" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">get</text>
+  <text x="223.0" y="152" fill="#1f2328" font-size="18" text-anchor="middle">undefined</text>
+  <rect x="280" y="44" width="106" height="56" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+  <text x="333.0" y="67" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">set</text>
+  <text x="333.0" y="90" fill="#1f2328" font-size="18" text-anchor="middle">1</text>
+  <rect x="390" y="106" width="106" height="56" rx="6" fill="#fff1e5" stroke="#f47230" stroke-width="1.5"/>
+  <text x="443.0" y="129" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">set</text>
+  <text x="443.0" y="152" fill="#1f2328" font-size="18" text-anchor="middle">1</text>
+  <text x="516" y="110" fill="#cf222e" font-size="48" font-weight="600">1</text>
+  <text x="516" y="144" fill="#cf222e" font-size="18">one is lost</text>
+  <text x="500" y="30" fill="#59636e" font-size="18" text-anchor="end">time →</text>
+  <path d="M20 173H620" stroke="#d1d9e0" fill="none"/>
+  <text x="20" y="202" fill="#1f2328" font-weight="600">update</text>
+  <text x="516" y="202" fill="#59636e" font-size="18">counter</text>
+  <rect x="60" y="216" width="440" height="56" rx="6" fill="#f6f8fa"/>
+  <text x="20" y="250" fill="#59636e" font-size="18">1st</text>
+  <rect x="60" y="278" width="440" height="56" rx="6" fill="#f6f8fa"/>
+  <text x="20" y="312" fill="#59636e" font-size="18">2nd</text>
+  <rect x="60" y="216" width="216" height="56" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+  <text x="168.0" y="239" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">update</text>
+  <text x="168.0" y="262" fill="#1f2328" font-size="18" text-anchor="middle">undefined → 1</text>
+  <rect x="280" y="278" width="216" height="56" rx="6" fill="#fff1e5" stroke="#f47230" stroke-width="1.5"/>
+  <text x="388.0" y="301" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">update</text>
+  <text x="388.0" y="324" fill="#1f2328" font-size="18" text-anchor="middle">1 → 2</text>
+  <text x="516" y="282" fill="#1a7f37" font-size="48" font-weight="600">2</text>
+  <text x="516" y="316" fill="#1a7f37" font-size="18">both count</text>
+</svg>

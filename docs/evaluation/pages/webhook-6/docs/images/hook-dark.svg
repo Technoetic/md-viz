@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+  <title>What each line of the hook redeploy-webhook decides</title>
+  <desc>The id becomes the end of the address, http://yourserver:9000/hooks/redeploy-webhook. The execute-command /var/scripts/redeploy.sh is what runs, and the command-working-directory /var/webhook is the folder it runs in.</desc>
+  <rect width="640" height="330" rx="12" fill="#0d1117"/>
+  <text x="20" y="28" fill="#9198a1">hooks.json</text>
+  <rect x="16" y="40" width="608" height="116" rx="8" fill="#151b23" stroke="#3d444d"/>
+  <g><rect x="86" y="52" width="196" height="28" rx="5" fill="#172840"/><rect x="220" y="84" width="280" height="28" rx="5" fill="#39221a"/><rect x="334" y="116" width="150" height="28" rx="5" fill="#0a2f2e"/></g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">
+    <text x="28" y="72">"id"</text><text x="94" y="72">redeploy-webhook</text>
+    <text x="28" y="104">"execute-command"</text><text x="228" y="104">/var/scripts/redeploy.sh</text>
+    <text x="28" y="136">"command-working-directory"</text><text x="342" y="136">/var/webhook</text>
+  </g>
+  <text x="20" y="196" fill="#9198a1">A request to this address</text>
+  <rect x="312" y="206" width="196" height="28" rx="5" fill="#172840"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc"><text x="308" y="226" text-anchor="end">yourserver:9000/hooks/</text><text x="320" y="226">redeploy-webhook</text></g>
+  <text x="20" y="270" fill="#9198a1">runs this command in this folder</text>
+  <rect x="68" y="282" width="280" height="28" rx="5" fill="#39221a"/><rect x="394" y="282" width="150" height="28" rx="5" fill="#0a2f2e"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc"><text x="76" y="302">/var/scripts/redeploy.sh</text><text x="402" y="302">/var/webhook</text></g>
+  <text x="371" y="302" text-anchor="middle" fill="#9198a1">in</text>
+</svg>

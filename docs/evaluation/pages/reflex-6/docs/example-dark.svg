@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 316" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+  <title>reflex runs make when a saved file matches the pattern</title>
+  <desc>Saving main.c runs make. Saving notes.txt does not match \.c$ and nothing runs. Saving main.c and util.c together runs make once.</desc>
+  <rect width="640" height="316" rx="12" fill="#0d1117"/>
+  <g fill="#9198a1"><text x="20" y="30">You save</text><text x="315" y="30" text-anchor="middle">Does it match?</text><text x="460" y="30">reflex runs</text></g>
+  <rect x="250" y="46" width="130" height="254" rx="8" fill="#151b23" stroke="#3d444d"/>
+  <g fill="none" stroke-width="2.5">
+    <path d="M160 70H440" stroke="#4493f8"/>
+    <path d="M160 142H296" stroke="#767e89" stroke-dasharray="5 4"/><path d="M302 134L318 150M318 134L302 150" stroke="#767e89"/>
+    <path d="M160 226H290C340 226 345 246 380 246H440" stroke="#4493f8"/>
+    <path d="M160 276H290C340 276 345 256 380 256H440" stroke="#e76624"/>
+  </g>
+  <path d="M438 63L450 70L438 77ZM438 243L450 251L438 259Z" fill="#9198a1"/>
+  <rect x="258" y="86" width="114" height="32" rx="6" fill="#0d1117" stroke="#3d444d"/>
+  <g stroke-width="1.5"><rect x="20" y="50" width="140" height="40" rx="6" fill="#172840" stroke="#4493f8"/><rect x="20" y="122" width="140" height="40" rx="6" fill="#151b23" stroke="#767e89"/><rect x="20" y="206" width="140" height="40" rx="6" fill="#172840" stroke="#4493f8"/><rect x="20" y="256" width="140" height="40" rx="6" fill="#39221a" stroke="#e76624"/></g>
+  <text x="20" y="196" fill="#9198a1">both at once</text>
+  <g fill="#151b23" stroke="#3d444d"><rect x="460" y="50" width="160" height="40" rx="6"/><rect x="460" y="231" width="160" height="40" rx="6"/></g>
+  <rect x="460" y="50" width="6" height="40" fill="#4493f8"/><rect x="460" y="231" width="6" height="20" fill="#4493f8"/><rect x="460" y="251" width="6" height="20" fill="#e76624"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">
+    <text x="32" y="76">main.c</text><text x="32" y="232">main.c</text><text x="32" y="282">util.c</text>
+    <text x="32" y="148" fill="#9198a1">notes.txt</text>
+    <text x="315" y="108" text-anchor="middle">'\.c$'</text>
+    <g font-weight="600"><text x="482" y="76">make</text><text x="482" y="257">make</text></g>
+  </g>
+  <g fill="#9198a1"><text x="460" y="148">nothing</text><text x="544" y="257">once</text></g>
+</svg>

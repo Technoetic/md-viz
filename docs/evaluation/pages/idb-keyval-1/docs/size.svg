@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="245" viewBox="0 0 640 245" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz bar light -->
+<title>Size of idb-keyval and the two alternatives</title>
+<desc>Size of idb-keyval and the two alternatives. Shorter is better. idb-keyval, get and set: 295 bytes; idb-keyval, all methods: 573 bytes; IDB: 1k; localForage: ~7k</desc>
+<rect x="0.75" y="0.75" width="638.5" height="243.5" rx="12" fill="#ffffff"/>
+<text x="20" y="34.64" font-size="18" fill="#59636e">Shorter is better</text>
+<text x="239.86" y="74" font-size="20" fill="#1f2328" text-anchor="end">idb-keyval, get and set</text>
+<path data-from="253.86" data-to="264.74" d="M253.86 57H260.74Q264.74 57 264.74 61V73Q264.74 77 260.74 77H253.86Z" fill="#0969da"/>
+<text x="272.74" y="74" font-size="20" fill="#1f2328" font-weight="600">295 bytes</text>
+<text x="239.86" y="111" font-size="20" fill="#1f2328" text-anchor="end">idb-keyval, all methods</text>
+<path data-from="253.86" data-to="274.99" d="M253.86 94H270.99Q274.99 94 274.99 98V110Q274.99 114 270.99 114H253.86Z" fill="#0969da"/>
+<text x="282.99" y="111" font-size="20" fill="#1f2328" font-weight="600">573 bytes</text>
+<text x="239.86" y="148" font-size="20" fill="#1f2328" text-anchor="end">IDB</text>
+<path data-from="253.86" data-to="290.74" d="M253.86 131H286.74Q290.74 131 290.74 135V147Q290.74 151 286.74 151H253.86Z" fill="#8c959f"/>
+<text x="298.74" y="148" font-size="20" fill="#1f2328" font-weight="600">1k</text>
+<text x="239.86" y="185" font-size="20" fill="#1f2328" text-anchor="end">localForage</text>
+<path data-from="253.86" data-to="512.03" d="M253.86 168H508.03Q512.03 168 512.03 172V184Q512.03 188 508.03 188H253.86Z" fill="#8c959f"/>
+<text x="520.03" y="185" font-size="20" fill="#1f2328" font-weight="600">~7k</text>
+<line x1="253.86" y1="53" x2="253.86" y2="196" stroke="#8c959f" stroke-width="1.5"/>
+<text x="20" y="224.64" font-size="18" fill="#59636e">295 and 573 bytes are brotli&#x27;d. 1k and ~7k are rounded.</text>
+</svg>

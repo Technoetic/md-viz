@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 376" width="720" height="376" role="img">
+<title>Three files change together: a command without {} runs once, a command with {} runs once per file</title>
+<text x="1" y="28" fill="#1f2328" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="27" font-weight="600" text-anchor="start" xml:space="preserve">Three files change in one burst</text>
+<rect x="1" y="46" width="226" height="58" rx="8" fill="#f6f8fa" stroke="#818b98" stroke-width="2"/>
+<text x="114.0" y="84" fill="#1f2328" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="26" font-weight="400" text-anchor="middle" xml:space="preserve">a.txt</text>
+<rect x="247" y="46" width="226" height="58" rx="8" fill="#f6f8fa" stroke="#818b98" stroke-width="2"/>
+<text x="360.0" y="84" fill="#1f2328" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="26" font-weight="400" text-anchor="middle" xml:space="preserve">b.txt</text>
+<rect x="493" y="46" width="226" height="58" rx="8" fill="#f6f8fa" stroke="#818b98" stroke-width="2"/>
+<text x="606.0" y="84" fill="#1f2328" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="26" font-weight="400" text-anchor="middle" xml:space="preserve">c.txt</text>
+<text x="1" y="162" fill="#1f2328" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="27" font-weight="400" text-anchor="start" xml:space="preserve">reflex make</text>
+<text x="719" y="162" fill="#59636e" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="26" font-weight="400" text-anchor="end" xml:space="preserve">without {}: one run</text>
+<rect x="1" y="180" width="718" height="58" rx="8" fill="#0969da" stroke="none" stroke-width="2"/>
+<text x="360" y="218" fill="#ffffff" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="26" font-weight="600" text-anchor="middle" xml:space="preserve">make</text>
+<text x="1" y="298" fill="#1f2328" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="27" font-weight="400" text-anchor="start" xml:space="preserve">reflex echo {}</text>
+<text x="719" y="298" fill="#59636e" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="26" font-weight="400" text-anchor="end" xml:space="preserve">with {}: one run per file</text>
+<rect x="1" y="316" width="226" height="58" rx="8" fill="#0969da" stroke="none" stroke-width="2"/>
+<text x="114.0" y="354" fill="#ffffff" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="26" font-weight="600" text-anchor="middle" xml:space="preserve">echo a.txt</text>
+<rect x="247" y="316" width="226" height="58" rx="8" fill="#0969da" stroke="none" stroke-width="2"/>
+<text x="360.0" y="354" fill="#ffffff" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="26" font-weight="600" text-anchor="middle" xml:space="preserve">echo b.txt</text>
+<rect x="493" y="316" width="226" height="58" rx="8" fill="#0969da" stroke="none" stroke-width="2"/>
+<text x="606.0" y="354" fill="#ffffff" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="26" font-weight="600" text-anchor="middle" xml:space="preserve">echo c.txt</text>
+</svg>

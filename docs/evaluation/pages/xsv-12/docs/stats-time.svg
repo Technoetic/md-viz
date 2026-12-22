@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz bar light -->
+<title>Statistics of 3 million rows take seconds with xsv</title>
+<desc>Statistics of 3 million rows take seconds with xsv. Same data set, shorter is better. xsv stats, with index: about 8 s; xsv stats: about 12 s; another toolkit: about 2 min</desc>
+<rect x="0.75" y="0.75" width="638.5" height="260.5" rx="12" fill="#ffffff"/>
+<text x="20" y="39.52" font-size="24" fill="#1f2328" font-weight="600">Statistics of 3 million rows take seconds with xsv</text>
+<text x="20" y="64.64" font-size="18" fill="#59636e">Same data set, shorter is better</text>
+<text x="211.15" y="104" font-size="20" fill="#1f2328" text-anchor="end">xsv stats, with index</text>
+<path data-from="225.15" data-to="242.85" d="M225.15 87H238.85Q242.85 87 242.85 91V103Q242.85 107 238.85 107H225.15Z" fill="#0969da"/>
+<text x="250.85" y="104" font-size="20" fill="#1f2328" font-weight="600">about 8 s</text>
+<text x="211.15" y="141" font-size="20" fill="#1f2328" text-anchor="end">xsv stats</text>
+<path data-from="225.15" data-to="251.7" d="M225.15 124H247.7Q251.7 124 251.7 128V140Q251.7 144 247.7 144H225.15Z" fill="#0969da"/>
+<text x="259.7" y="141" font-size="20" fill="#1f2328" font-weight="600">about 12 s</text>
+<text x="211.15" y="178" font-size="20" fill="#1f2328" text-anchor="end">another toolkit</text>
+<path data-from="225.15" data-to="490.61" d="M225.15 161H486.61Q490.61 161 490.61 165V177Q490.61 181 486.61 181H225.15Z" fill="#8c959f"/>
+<text x="498.61" y="178" font-size="20" fill="#1f2328" font-weight="600">about 2 min</text>
+<line x1="225.15" y1="83" x2="225.15" y2="189" stroke="#8c959f" stroke-width="1.5"/>
+<text x="20" y="217.64" font-size="18" fill="#59636e">Rough times on the author&#x27;s machine. Creating the index takes less</text>
+<text x="20" y="241.64" font-size="18" fill="#59636e">than 2 seconds.</text>
+</svg>

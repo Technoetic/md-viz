@@ -1,32 +1,50 @@
 {
-  "title": "0.5 판은 md-viz 없이 만든 페이지에 뒤졌고, 0.6 판은 앞섭니다",
-  "subtitle": "어느 쪽인지 모르고 매긴 AI 심사 점수(1~5). 길수록 좋습니다",
-  "max": 5,
-  "series": [
-    "md-viz 사용",
-    "사용 안 함"
-  ],
-  "items": [
+  "title": "md-viz를 쓰면 점수는 높아지지만 글도 많이 바뀝니다",
+  "panels": [
     {
-      "label": "0.5.0 판",
-      "values": [
-        3.56,
-        4.43
-      ],
-      "text": [
-        "3.56",
-        "4.43"
+      "title": "어느 쪽인지 모르고 매긴 AI 심사 점수",
+      "subtitle": "1~5점, 길수록 좋습니다",
+      "max": 5,
+      "highlight": "md-viz",
+      "items": [
+        {
+          "label": "md-viz",
+          "value": 4.51,
+          "text": "4.51"
+        },
+        {
+          "label": "md-viz, “본문은 그대로 둬”",
+          "value": 3.92,
+          "text": "3.92"
+        },
+        {
+          "label": "md-viz 없이",
+          "value": 4.05,
+          "text": "4.05"
+        }
       ]
     },
     {
-      "label": "0.6.0 판",
-      "values": [
-        4.42,
-        3.9
-      ],
-      "text": [
-        "4.42",
-        "3.90"
+      "title": "바뀌거나 빠진 저자의 문장",
+      "subtitle": "짧을수록 좋습니다",
+      "max": 100,
+      "highlight": "md-viz",
+      "items": [
+        {
+          "label": "md-viz",
+          "value": 65.0,
+          "text": "65%"
+        },
+        {
+          "label": "md-viz, “본문은 그대로 둬”",
+          "value": 0.4,
+          "text": "0.4%"
+        },
+        {
+          "label": "md-viz 없이",
+          "value": 11.5,
+          "text": "11%"
+        }
       ]
     }
   ]

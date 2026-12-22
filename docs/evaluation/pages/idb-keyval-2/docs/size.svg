@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="275" viewBox="0 0 640 275" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz bar light -->
+<title>All methods are 573 bytes, localForage is ~7k</title>
+<desc>All methods are 573 bytes, localForage is ~7k. Library size, shorter is better. idb-keyval: get/set: 295 bytes; idb-keyval: all: 573 bytes; IDB on NPM: 1k; localForage: ~7k</desc>
+<rect x="0.75" y="0.75" width="638.5" height="273.5" rx="12" fill="#ffffff"/>
+<text x="20" y="39.52" font-size="24" fill="#1f2328" font-weight="600">All methods are 573 bytes, localForage is ~7k</text>
+<text x="20" y="64.64" font-size="18" fill="#59636e">Library size, shorter is better</text>
+<text x="197.22" y="104" font-size="20" fill="#1f2328" text-anchor="end">idb-keyval: get/set</text>
+<path data-from="211.22" data-to="223.89" d="M211.22 87H219.89Q223.89 87 223.89 91V103Q223.89 107 219.89 107H211.22Z" fill="#0969da"/>
+<text x="231.89" y="104" font-size="20" fill="#1f2328" font-weight="600">295 bytes</text>
+<text x="197.22" y="141" font-size="20" fill="#1f2328" text-anchor="end">idb-keyval: all</text>
+<path data-from="211.22" data-to="235.84" d="M211.22 124H231.84Q235.84 124 235.84 128V140Q235.84 144 231.84 144H211.22Z" fill="#0969da"/>
+<text x="243.84" y="141" font-size="20" fill="#1f2328" font-weight="600">573 bytes</text>
+<text x="197.22" y="178" font-size="20" fill="#1f2328" text-anchor="end">IDB on NPM</text>
+<path data-from="211.22" data-to="254.19" d="M211.22 161H250.19Q254.19 161 254.19 165V177Q254.19 181 250.19 181H211.22Z" fill="#8c959f"/>
+<text x="262.19" y="178" font-size="20" fill="#1f2328" font-weight="600">1k</text>
+<text x="197.22" y="215" font-size="20" fill="#1f2328" text-anchor="end">localForage</text>
+<path data-from="211.22" data-to="512.03" d="M211.22 198H508.03Q512.03 198 512.03 202V214Q512.03 218 508.03 218H211.22Z" fill="#8c959f"/>
+<text x="520.03" y="215" font-size="20" fill="#1f2328" font-weight="600">~7k</text>
+<line x1="211.22" y1="83" x2="211.22" y2="226" stroke="#8c959f" stroke-width="1.5"/>
+<text x="20" y="254.64" font-size="18" fill="#59636e">Sizes as given on this page, idb-keyval brotli&#x27;d</text>
+</svg>

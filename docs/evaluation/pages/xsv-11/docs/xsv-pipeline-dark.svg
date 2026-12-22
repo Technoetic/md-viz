@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 448" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+  <title>xsv turns 3,173,958 rows with 7 columns into 10 readable rows with 3 columns</title>
+  <desc>Five rows of worldcitiespop.csv, two of them without a population. xsv search keeps the 47,980 rows with a population, xsv select keeps the columns Country, AccentCity and Population, xsv sample 10 draws ten random rows and xsv table aligns them. Moosburg, Decs and Ólafsvík are three of the ten.</desc>
+  <rect width="640" height="448" rx="12" fill="#0d1117"/>
+  <text x="20" y="28" font-size="20" font-weight="600" fill="#f0f6fc">worldcitiespop.csv</text><text x="620" y="28" text-anchor="end" fill="#9198a1">3,173,958 rows, 7 columns</text>
+  <rect x="20" y="40" width="600" height="166" rx="8" fill="#151b23" stroke="#3d444d"/>
+  <text x="34" y="62" font-size="18" font-weight="600" fill="#f0f6fc">Country</text>
+  <text x="110" y="62" font-size="18" fill="#767e89">City</text>
+  <text x="160" y="62" font-size="18" font-weight="600" fill="#f0f6fc">AccentCity</text>
+  <text x="274" y="62" font-size="18" fill="#767e89">Region</text>
+  <text x="348" y="62" font-size="18" font-weight="600" fill="#f0f6fc">Population</text>
+  <text x="446" y="62" font-size="18" fill="#767e89">Latitude</text>
+  <text x="526" y="62" font-size="18" fill="#767e89">Longitude</text>
+  <path d="M20 71H620" stroke="#3d444d"/>
+  <text x="34" y="92" fill="#767e89">za</text><text x="160" y="92" fill="#767e89">Klipdrift</text>
+  <text x="436" y="92" text-anchor="end" fill="#767e89">empty</text>
+  <rect x="110" y="82" width="30" height="7" rx="3" fill="#3d444d"/>
+  <rect x="274" y="82" width="22" height="7" rx="3" fill="#3d444d"/>
+  <rect x="446" y="82" width="56" height="7" rx="3" fill="#3d444d"/>
+  <rect x="526" y="82" width="60" height="7" rx="3" fill="#3d444d"/>
+  <rect x="20" y="102" width="6" height="22" fill="#4493f8"/>
+  <text x="34" y="119" fill="#f0f6fc">at</text><text x="160" y="119" fill="#f0f6fc">Moosburg</text>
+  <text x="436" y="119" text-anchor="end" fill="#f0f6fc">4602</text>
+  <rect x="110" y="109" width="36" height="7" rx="3" fill="#3d444d"/>
+  <rect x="274" y="109" width="22" height="7" rx="3" fill="#3d444d"/>
+  <rect x="446" y="109" width="56" height="7" rx="3" fill="#3d444d"/>
+  <rect x="526" y="109" width="60" height="7" rx="3" fill="#3d444d"/>
+  <text x="34" y="146" fill="#767e89">fr</text><text x="160" y="146" fill="#767e89">Les Gravues</text>
+  <text x="436" y="146" text-anchor="end" fill="#767e89">empty</text>
+  <rect x="110" y="136" width="34" height="7" rx="3" fill="#3d444d"/>
+  <rect x="274" y="136" width="22" height="7" rx="3" fill="#3d444d"/>
+  <rect x="446" y="136" width="56" height="7" rx="3" fill="#3d444d"/>
+  <rect x="526" y="136" width="60" height="7" rx="3" fill="#3d444d"/>
+  <rect x="20" y="156" width="6" height="22" fill="#e76624"/>
+  <text x="34" y="173" fill="#f0f6fc">hu</text><text x="160" y="173" fill="#f0f6fc">Decs</text>
+  <text x="436" y="173" text-anchor="end" fill="#f0f6fc">4210</text>
+  <rect x="110" y="163" width="26" height="7" rx="3" fill="#3d444d"/>
+  <rect x="274" y="163" width="22" height="7" rx="3" fill="#3d444d"/>
+  <rect x="446" y="163" width="56" height="7" rx="3" fill="#3d444d"/>
+  <rect x="526" y="163" width="60" height="7" rx="3" fill="#3d444d"/>
+  <rect x="20" y="183" width="6" height="22" fill="#00a888"/>
+  <text x="34" y="200" fill="#f0f6fc">is</text><text x="160" y="200" fill="#f0f6fc">Ólafsvík</text>
+  <text x="436" y="200" text-anchor="end" fill="#f0f6fc">992</text>
+  <rect x="110" y="190" width="32" height="7" rx="3" fill="#3d444d"/>
+  <rect x="274" y="190" width="22" height="7" rx="3" fill="#3d444d"/>
+  <rect x="446" y="190" width="56" height="7" rx="3" fill="#3d444d"/>
+  <rect x="526" y="190" width="60" height="7" rx="3" fill="#3d444d"/>
+  <text x="20" y="236" font-size="20" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">xsv search</text><text x="196" y="236" fill="#9198a1">only rows with a population</text>
+  <text x="620" y="236" text-anchor="end" font-size="20" fill="#f0f6fc">47,980 rows</text>
+  <text x="20" y="265" font-size="20" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">xsv select</text><text x="196" y="265" fill="#9198a1">only the columns you name</text>
+  <text x="620" y="265" text-anchor="end" font-size="20" fill="#f0f6fc">3 columns</text>
+  <text x="20" y="294" font-size="20" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">xsv sample 10</text><text x="196" y="294" fill="#9198a1">random rows</text>
+  <text x="620" y="294" text-anchor="end" font-size="20" fill="#f0f6fc">10 rows</text>
+  <text x="20" y="323" font-size="20" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">xsv table</text><text x="196" y="323" fill="#9198a1">aligned for reading</text>
+  <path d="M472 317V332M464 325L472 333L480 325" fill="none" stroke="#9198a1" stroke-width="2"/>
+  <rect x="20" y="340" width="600" height="96" rx="8" fill="#151b23" stroke="#3d444d"/>
+  <text x="40" y="362" font-size="18" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#f0f6fc">Country</text>
+  <text x="150" y="362" font-size="18" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#f0f6fc">AccentCity</text>
+  <text x="350" y="362" font-size="18" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#f0f6fc">Population</text>
+  <rect x="20" y="368" width="6" height="20" fill="#4493f8"/>
+  <text x="40" y="384" font-size="18" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">at</text>
+  <text x="150" y="384" font-size="18" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">Moosburg</text>
+  <text x="350" y="384" font-size="18" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">4602</text>
+  <rect x="20" y="391" width="6" height="20" fill="#e76624"/>
+  <text x="40" y="407" font-size="18" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">hu</text>
+  <text x="150" y="407" font-size="18" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">Decs</text>
+  <text x="350" y="407" font-size="18" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">4210</text>
+  <rect x="20" y="414" width="6" height="20" fill="#00a888"/>
+  <text x="40" y="430" font-size="18" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">is</text>
+  <text x="150" y="430" font-size="18" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">Ólafsvík</text>
+  <text x="350" y="430" font-size="18" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">992</text>
+  <text x="604" y="384" text-anchor="end" fill="#9198a1">3 of the 10</text>
+</svg>

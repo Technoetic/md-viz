@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 394" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Malgun Gothic', sans-serif">
+<!-- md-viz svg light -->
+  <title>The transform function decides where the file of a key is stored</title>
+  <desc>An empty path puts the key abcabc into the base directory. Splitting every 3 characters puts it into abc/abc/. After that the key abc fails, because base/abc/abc is a directory. AdvancedTransform stores alpha/beta/gamma as alpha/beta/gamma.txt.</desc>
+  <rect width="640" height="394" rx="12" fill="#ffffff"/>
+  <text x="20" y="30" fill="#59636e">Key</text>
+  <text x="258" y="30" fill="#59636e">File on the disk</text>
+  <text x="20" y="66" fill="#1f2328" font-weight="600">Transform returns an empty path</text>
+  <rect x="20" y="80" width="84" height="36" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+  <text x="62.0" y="104" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">abcabc</text>
+  <path d="M110 98H243" stroke="#59636e" stroke-width="2.5" fill="none"/>
+  <path d="M252 98l-11 -6v12z" fill="#59636e"/>
+  <rect x="258" y="80" width="69" height="36" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="292.5" y="104" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">base/</text>
+  <rect x="332" y="80" width="80" height="36" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+  <text x="372.0" y="104" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">abcabc</text>
+  <text x="20" y="150" fill="#1f2328" font-weight="600">Transform splits every 3 characters</text>
+  <rect x="20" y="164" width="84" height="36" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+  <text x="62.0" y="188" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">abcabc</text>
+  <path d="M110 182H243" stroke="#59636e" stroke-width="2.5" fill="none"/>
+  <path d="M252 182l-11 -6v12z" fill="#59636e"/>
+  <rect x="258" y="164" width="69" height="36" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="292.5" y="188" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">base/</text>
+  <rect x="332" y="164" width="58" height="36" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="361.0" y="188" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">abc/</text>
+  <rect x="395" y="164" width="58" height="36" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="424.0" y="188" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">abc/</text>
+  <rect x="458" y="164" width="80" height="36" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+  <text x="498.0" y="188" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">abcabc</text>
+  <text x="20" y="234" fill="#1f2328" font-weight="600">The same Transform, then a shorter key</text>
+  <rect x="20" y="248" width="51" height="36" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+  <text x="45.5" y="272" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">abc</text>
+  <path d="M77 266H243" stroke="#59636e" stroke-width="2.5" fill="none"/>
+  <path d="M252 266l-11 -6v12z" fill="#59636e"/>
+  <rect x="258" y="248" width="69" height="36" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="292.5" y="272" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">base/</text>
+  <rect x="332" y="248" width="58" height="36" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="361.0" y="272" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">abc/</text>
+  <rect x="395" y="248" width="47" height="36" rx="6" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+  <text x="418.5" y="272" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">abc</text>
+  <text x="452" y="272" fill="#cf222e">error: a directory</text>
+  <text x="20" y="318" fill="#1f2328" font-weight="600">AdvancedTransform also sets the file name</text>
+  <rect x="20" y="332" width="194" height="36" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+  <text x="117.0" y="356" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">alpha/beta/gamma</text>
+  <path d="M220 350H243" stroke="#59636e" stroke-width="2.5" fill="none"/>
+  <path d="M252 350l-11 -6v12z" fill="#59636e"/>
+  <rect x="258" y="332" width="69" height="36" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="292.5" y="356" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">base/</text>
+  <rect x="332" y="332" width="80" height="36" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="372.0" y="356" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">alpha/</text>
+  <rect x="417" y="332" width="69" height="36" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="451.5" y="356" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">beta/</text>
+  <rect x="491" y="332" width="113" height="36" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+  <text x="547.5" y="356" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">gamma.txt</text>
+</svg>

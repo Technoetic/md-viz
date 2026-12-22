@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 384" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+<title>xsv search keeps the rows with a population, xsv select keeps three columns, xsv table lines them up</title>
+<desc>Of five cities in worldcitiespop.csv, the three without a population are left out, and so is the Latitude column. Livezile with 1985 and Zvishavane with 79876 remain.</desc>
+<rect width="640" height="384" rx="12" fill="#0d1117"/>
+<text x="20" y="32" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">worldcitiespop.csv</text>
+<rect x="20" y="46" width="468" height="180" rx="8" fill="#151b23" stroke="#3d444d"/>
+<rect x="364" y="47" width="123" height="178" fill="#262c36"/>
+<text x="32" y="70" fill="#9198a1" font-weight="600">Country</text>
+<text x="122" y="70" fill="#9198a1" font-weight="600">AccentCity</text>
+<text x="252" y="70" fill="#9198a1" font-weight="600">Population</text>
+<text x="376" y="70" fill="#767e89" font-weight="600">Latitude</text>
+<text x="32" y="100" fill="#767e89">fr</text>
+<text x="122" y="100" fill="#767e89">Lissac</text>
+<rect x="252" y="85" width="70" height="19" rx="3" fill="none" stroke="#767e89" stroke-dasharray="4 3"/>
+<text x="500" y="100" fill="#9198a1">no population</text>
+<text x="376" y="100" fill="#767e89">45.103094</text>
+<text x="32" y="129" fill="#767e89">lk</text>
+<text x="122" y="129" fill="#767e89">Miriswatte</text>
+<rect x="252" y="114" width="70" height="19" rx="3" fill="none" stroke="#767e89" stroke-dasharray="4 3"/>
+<text x="500" y="129" fill="#9198a1">no population</text>
+<text x="376" y="129" fill="#767e89">7.2333333</text>
+<rect x="21" y="138" width="343" height="28" fill="#172840"/><rect x="20" y="138" width="6" height="28" fill="#4493f8"/>
+<text x="32" y="158" fill="#f0f6fc">ro</text>
+<text x="122" y="158" fill="#f0f6fc">Livezile</text>
+<text x="252" y="158" fill="#f0f6fc">1985</text>
+<text x="376" y="158" fill="#767e89">44.512222</text>
+<text x="32" y="187" fill="#767e89">zw</text>
+<text x="122" y="187" fill="#767e89">Zimbabwe</text>
+<rect x="252" y="172" width="70" height="19" rx="3" fill="none" stroke="#767e89" stroke-dasharray="4 3"/>
+<text x="500" y="187" fill="#9198a1">no population</text>
+<text x="376" y="187" fill="#767e89">-20.2666667</text>
+<rect x="21" y="196" width="343" height="28" fill="#39221a"/><rect x="20" y="196" width="6" height="28" fill="#e76624"/>
+<text x="32" y="216" fill="#f0f6fc">zw</text>
+<text x="122" y="216" fill="#f0f6fc">Zvishavane</text>
+<text x="252" y="216" fill="#f0f6fc">79876</text>
+<text x="376" y="216" fill="#767e89">-20.3333333</text>
+<text x="376" y="32" fill="#9198a1">not selected</text>
+<path d="M192 236V262M184 254L192 263L200 254" fill="none" stroke="#9198a1" stroke-width="2.5"/>
+<text x="212" y="256" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">search | select | table</text>
+<rect x="20" y="274" width="344" height="94" rx="8" fill="#151b23" stroke="#3d444d"/>
+<text x="32" y="298" fill="#9198a1" font-weight="600">Country</text>
+<text x="122" y="298" fill="#9198a1" font-weight="600">AccentCity</text>
+<text x="252" y="298" fill="#9198a1" font-weight="600">Population</text>
+<rect x="21" y="308" width="342" height="28" fill="#172840"/><rect x="20" y="308" width="6" height="28" fill="#4493f8"/>
+<text x="32" y="328" fill="#f0f6fc">ro</text>
+<text x="122" y="328" fill="#f0f6fc">Livezile</text>
+<text x="252" y="328" fill="#f0f6fc">1985</text>
+<rect x="21" y="337" width="342" height="28" fill="#39221a"/><rect x="20" y="337" width="6" height="28" fill="#e76624"/>
+<text x="32" y="357" fill="#f0f6fc">zw</text>
+<text x="122" y="357" fill="#f0f6fc">Zvishavane</text>
+<text x="252" y="357" fill="#f0f6fc">79876</text>
+</svg>

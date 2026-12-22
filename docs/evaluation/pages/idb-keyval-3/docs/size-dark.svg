@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="275" viewBox="0 0 640 275" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz bar dark -->
+<title>All 11 methods of idb-keyval fit in 573 bytes</title>
+<desc>All 11 methods of idb-keyval fit in 573 bytes. Library size, shorter is better. idb-keyval, get and set: 295 bytes; idb-keyval, all methods: 573 bytes; idb: ~1k; localForage: ~7k</desc>
+<rect x="0.75" y="0.75" width="638.5" height="273.5" rx="12" fill="#0d1117"/>
+<text x="20" y="39.52" font-size="24" fill="#f0f6fc" font-weight="600">All 11 methods of idb-keyval fit in 573 bytes</text>
+<text x="20" y="64.64" font-size="18" fill="#9198a1">Library size, shorter is better</text>
+<text x="239.86" y="104" font-size="20" fill="#f0f6fc" text-anchor="end">idb-keyval, get and set</text>
+<path data-from="253.86" data-to="264.74" d="M253.86 87H260.74Q264.74 87 264.74 91V103Q264.74 107 260.74 107H253.86Z" fill="#4493f8"/>
+<text x="272.74" y="104" font-size="20" fill="#f0f6fc" font-weight="600">295 bytes</text>
+<text x="239.86" y="141" font-size="20" fill="#f0f6fc" text-anchor="end">idb-keyval, all methods</text>
+<path data-from="253.86" data-to="274.99" d="M253.86 124H270.99Q274.99 124 274.99 128V140Q274.99 144 270.99 144H253.86Z" fill="#4493f8"/>
+<text x="282.99" y="141" font-size="20" fill="#f0f6fc" font-weight="600">573 bytes</text>
+<text x="239.86" y="178" font-size="20" fill="#f0f6fc" text-anchor="end">idb</text>
+<path data-from="253.86" data-to="290.74" d="M253.86 161H286.74Q290.74 161 290.74 165V177Q290.74 181 286.74 181H253.86Z" fill="#767e89"/>
+<text x="298.74" y="178" font-size="20" fill="#f0f6fc" font-weight="600">~1k</text>
+<text x="239.86" y="215" font-size="20" fill="#f0f6fc" text-anchor="end">localForage</text>
+<path data-from="253.86" data-to="512.03" d="M253.86 198H508.03Q512.03 198 512.03 202V214Q512.03 218 508.03 218H253.86Z" fill="#767e89"/>
+<text x="520.03" y="215" font-size="20" fill="#f0f6fc" font-weight="600">~7k</text>
+<line x1="253.86" y1="83" x2="253.86" y2="226" stroke="#767e89" stroke-width="1.5"/>
+<text x="20" y="254.64" font-size="18" fill="#9198a1">idb-keyval: compressed with brotli. The other two are approximate.</text>
+</svg>

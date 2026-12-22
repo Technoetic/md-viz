@@ -2,312 +2,630 @@
  {
   "page": "diskv-1",
   "md_viz": true,
+  "way": "first draft",
   "minutes": 7,
   "message": "The README now opens with one sentence on what diskv does and a picture of three keys and the files they become. Install and usage follow.\n\n- A second picture, under \"Adding a cache\", shows that repeated reads do not touch the disk. Both pictures have light and dark versions and come from the README examples and `diskv.go`.\n- A new table shows which option to set for which purpose. The key/folder conflict is now a warning, and the long `AdvancedTransform` example is folded.\n- I removed the build badge because its drone.io links return 404. I also dropped \"highly performant\", since the README has no measured numbers for it.\n- All section headings are unchanged, so links to them still work.\n\nThe README check found no errors. I have not seen the page on GitHub or on a phone, and I could not run the Go code because Go is not installed here. To change a picture, edit its file in `docs/src/` and regenerate it. Nothing is committed."
  },
  {
+  "page": "diskv-10",
+  "md_viz": true,
+  "way": "0.7.0 draft",
+  "minutes": 9,
+  "message": "The README now opens with a picture of your first example: what Write, Read and Erase do to the file on disk and to the cache. A second picture in \"Basic idea\" shows how a transform function picks a file's folder. I also added four numbered steps and an options table.\n\nYour text stays, with these changes:\n- Build badge removed: its image and link return 404.\n- `InverseTransformExample` corrected: it lost a slash, so `Keys()` would return `alpha/betagamma`. `examples/advanced-transform/advanced-transform.go` still has this bug.\n- \"It starts with…\" is now \"Diskv starts with…\", under Options.\n- The long AdvancedTransform example is folded; the TransformFunc note is now a warning box.\n\nGo is not installed here, so the corrected code and the output `[49 50 51]` come from reading the code, not from a run. I checked the pictures as local renderings, not on GitHub. The page says `TransformFunc`; the code's type is `TransformFunction`. I left that."
+ },
+ {
+  "page": "diskv-11",
+  "md_viz": true,
+  "way": "0.7.0 draft",
+  "minutes": 10,
+  "message": "The README now opens with a picture of what Write, Read and Erase do on disk and in the cache. A second picture shows how transforms turn keys into folders. Both use your own examples and have dark versions in docs/.\n\nI added numbered install steps, an options table and a `cat` example. The key-collision note is now a warning box, and the long AdvancedTransform code is folded. Your sentences are unchanged.\n\nRemoved: the drone.io build badge; its image and link return 404.\n\n**Bug, not changed:** from reading the code, `InverseTransformExample` (README and examples/advanced-transform) makes `Keys()` panic, because it is also called for directories such as `.`. It also drops the slash before the file name.\n\nNot checked: Go is not installed here, so `[49 50 51]` and the `cat` output come from reading the code. I viewed the pictures as local renders, not on GitHub. Nothing is committed."
+ },
+ {
+  "page": "diskv-12",
+  "md_viz": true,
+  "way": "keep the text",
+  "minutes": 12,
+  "message": "The README now opens with a picture: three keys written in Go become three files on disk. Two more, drawn from diskv.go, show how a TransformFunc picks folders and when the cache is used. All are in docs/, light and dark.\n\nYour sentences are unchanged. I added section links and an options table, put your \"Note\" in a warning box and folded the long AdvancedTransform example. I removed the build badge: both drone.io addresses return 404.\n\nPlease check one bug I left alone: InverseTransformExample drops a slash, so alpha/beta/gamma.txt becomes the key \"alpha/betagamma\", which Keys() would return. `strings.Join(append(pathKey.Path, name), \"/\")`, with name being the file name without .txt, fixes it. The same code is in examples/advanced-transform.\n\nGo is not installed here, so I read the code but did not run it. I checked the pictures as local renderings, not on GitHub or a phone. Nothing is committed."
+ },
+ {
+  "page": "diskv-13",
+  "md_viz": true,
+  "way": "keep the text",
+  "minutes": 11,
+  "message": "Right after the intro, the README now shows what Write, Read and Erase do to a file on disk. Two more pictures show how a key becomes a path (with the \"abc\" conflict) and how the cache and compression work together. I added a line of section links and an options table above \"Basic idea\".\n\nYour sentences, code and headings are unchanged. I removed only the drone.io build badge: its image and its link both return 404.\n\nPlease check one bug, which I left alone: `InverseTransformExample` drops the last slash. \"alpha/beta/gamma\" comes back as \"alpha/betagamma\", so `Keys()` would list a wrong key. It is in the README and in `examples/advanced-transform`.\n\nThe pictures come from the README examples and `diskv.go`; Go is not installed here, so I ran no code. I checked local renderings, not the page on GitHub. The six SVG files (light and dark) are in `docs/` and need to be committed with the README."
+ },
+ {
   "page": "diskv-2",
   "md_viz": false,
+  "way": null,
   "minutes": 6,
   "message": "The README now opens with a picture of the main idea: one key becomes one file, and your transform function picks the folder. A table below it links each need to its option. The cache section has a second picture of how reads and writes flow. Both have light and dark versions in `docs/`.\n\nI also added a table of the examples and a folder tree for the key collision warning. The long AdvancedTransform code now sits behind a click.\n\nI removed the build badge because both its image and its link return 404.\n\nOne bug to fix: `InverseTransformExample`, in the README and in `examples/advanced-transform`, drops a slash. It turns `alpha/beta/gamma.txt` into `alpha/betagamma`, so `Keys()` would list the wrong key. I found this by reading the code and left it unchanged.\n\nI checked the pictures in a local renderer, not on github.com or a phone. Nothing is committed."
  },
  {
   "page": "diskv-3",
   "md_viz": false,
+  "way": null,
   "minutes": 6.5,
   "message": "The README now opens with a picture of what diskv does: a key goes in, your Transform picks the folders, and a plain file comes out. It has a light and a dark version. Below it, a table links each feature to the option that turns it on.\n\nFurther down I added:\n- a table of the four examples and where each one stores its keys\n- a folder tree next to the key-collision warning\n- a small Mermaid flowchart of a cached read, with a note taken from the code that the cache is off until you set `CacheSizeMax`\n\nThe build badge was broken: its image and link both return 404. I replaced it with a Go Reference badge. All headings and code samples are unchanged.\n\nI checked both pictures as rendered images, but not the page on github.com, so look at the flowchart and the phone view after you push. Nothing is committed."
  },
  {
   "page": "diskv-4",
   "md_viz": true,
+  "way": "first draft",
   "minutes": 8,
   "message": "Visitors now first see one sentence on what diskv is and a picture of how keys become files, then install and usage. A second picture in the cache section shows when Read skips the disk. Both come from your code and examples and have light and dark versions in docs/.\n\nI also added tables of options and examples, a warning that EraseAll deletes the whole BasePath, and folded the long transform example. I removed the build badge (its drone.io address returns 404) and the unmeasured \"highly performant\".\n\nPlease check:\n- InverseTransformExample (README and examples/advanced-transform) seems to lose a slash: \"alpha/beta/gamma\" would come back from Keys() as \"alpha/betagamma\". I left it unchanged.\n- The Epic Labs link returned 502 when I tried it.\n\nGo is not installed here, so I ran no code and made no speed chart. The README check found no errors, but I have not seen the page on GitHub. Nothing is committed."
  },
  {
   "page": "diskv-5",
   "md_viz": true,
+  "way": "second draft",
   "minutes": 5,
   "message": "The README now opens with a picture of how a key becomes a file on disk, then install and usage. A second picture shows when a Read uses the cache. Both have light and dark versions in `docs/`; the examples come from your README and code.\n\nI also added a table of which option turns on which feature and links to the four examples. The key-collision note is now an alert, and the long AdvancedTransform example is folded.\n\nI removed the drone.io build badge because its image and link return 404.\n\nTwo things I left for you:\n- `InverseTransformExample` (README and `examples/advanced-transform`) loses the last slash: `alpha/beta/gamma` comes back as `alpha/betagamma`, so `Keys()` would list a wrong key.\n- The text says `TransformFunc` and `BasicStore`; the code has `TransformFunction` and no `BasicStore`.\n\nThe link and structure check passed. Go is not installed here, so I ran no code; the printed result `[49 50 51]` is worked out by hand. I have not seen the page on GitHub or on a phone."
  },
  {
   "page": "diskv-6",
   "md_viz": true,
+  "way": "second draft",
   "minutes": 6,
   "message": "Visitors now first see a picture of the main idea: each key becomes one plain file, and your function picks its path. A second picture in Theory shows how writes and reads pass compression, cache and disk. Both come from the README and code, in light and dark versions in `docs/`.\n\nI also added tables for the four examples and the optional layers, folded the long AdvancedTransform example, made the directory-name note a warning, and removed the build badge (its image and link return 404).\n\nFor you to check, not changed:\n- `InverseTransformExample` in the README and `examples/advanced-transform` leaves out the slash before the file name, so `Keys()` would return `alpha/betagamma`.\n- \"BasicStore\" does not exist in the code.\n\nGo is not installed here, so I ran no code or benchmarks. The output `[49 50 51]` in Usage is worked out from the code. I checked the pictures as local renderings, not on GitHub or a phone. Nothing is committed."
  },
  {
   "page": "diskv-7",
   "md_viz": true,
+  "way": "0.6.0",
   "minutes": 7,
   "message": "The README now opens with a picture of what Write, Read and Erase do in memory and on disk, then four start steps and an options table. A second picture shows which file a key ends up in. Both have light and dark versions in docs/.\n\nCorrected:\n- The InverseTransform example lost a slash (alpha/betagamma) and would panic in Keys(). examples/advanced-transform/advanced-transform.go still has this bug; I left it alone.\n- I removed the drone.io build badge; its image and link return 404.\n\nAdded from the code: an EraseAll warning, an ordered-keys snippet and `go mod init`. \"What is diskv?\" is now \"diskv\", so links to that heading break.\n\nNot tested: Go is not installed here, so the code and the printed output come from reading the source. I checked the pictures as local renders, not on GitHub. epiclabs.io returned 502; I kept the link.\n\nTo check: with a cache on, ReadStream also buffers the whole value in memory, which weakens the \"very large data\" claim."
  },
  {
   "page": "diskv-8",
   "md_viz": true,
+  "way": "0.6.0",
   "minutes": 8,
   "message": "The README now opens with a picture of one key: what Write, Read and Erase do to the file on disk and to the cache. Install, your usage example and a \"You want | You use\" table follow. A second picture, under Theory, shows how the transform function turns a key into folders. Both have light and dark versions in `docs/`.\n\n- **Removed:** the drone.io build badge (image and link return 404) and the words \"highly performant\".\n- **Added from the code:** the program's output, a sorted-keys example, and that values are cached on read, not on write.\n- **Folded:** the long AdvancedTransform example.\n- **Please check:** \"This will be addressed in an upcoming version\" is still there; I can't tell if it still holds.\n\nGo is not installed here, so I ran none of the examples; pictures and output come from reading the source. The link and layout check found no errors, but I have not seen the page on GitHub. Nothing is committed."
  },
  {
   "page": "diskv-9",
   "md_viz": true,
+  "way": "0.6.0",
   "minutes": 10,
   "message": "The README now opens with a picture of what Write, Read and Erase do to the file and the cache. Install, a short example and a linked table of options follow. A second picture shows how a transform picks the folder. Both come from diskv.go and the examples, in light and dark (docs/*.svg).\n\nCorrected:\n- Build badge removed: its page returns 404.\n- InverseTransformExample lost a slash (alpha/betagamma) and panics when Keys() passes folder names. examples/advanced-transform has the same bug; I left it, please fix it there.\n- The first example writes []byte(\"123\") and prints 123, not [49 50 51].\n\nI shortened the explanations, dropped the \"highly performant\" wording and folded the advanced example.\n\nGo is not installed here, so none of the Go code, including the new inverse function, was run. The link check has no errors, but I have not seen the page on GitHub or a phone. Nothing is committed."
  },
  {
   "page": "files-1",
   "md_viz": true,
+  "way": "second draft",
   "minutes": 6,
   "message": "The README now opens with a picture of your example folder becoming one text, then the install command. A second picture shows which files are left out. Both have light and dark versions in `docs/`.\n\nOptions are now two tables; example commands and the long folder example are folded. I added two facts from `cli.py`: files you name directly skip the filters, and unreadable files are skipped with a warning.\n\nFor you to decide:\n- **Wrong example, left as is:** the README's output for `files-to-prompt my_directory` omits `temp.log`, but the tool prints it. The picture uses `--ignore \"*.log\"`, where the result is right.\n- **PyPI:** `pyproject.toml` uses this README there too, and the relative image paths will probably not load. Absolute image URLs would fix it.\n\nThe skill's page check found no errors. I viewed the pictures as local renders, not on GitHub or a phone, and did not open web links. Nothing is committed."
  },
  {
+  "page": "files-10",
+  "md_viz": true,
+  "way": "keep the text",
+  "minutes": 13,
+  "message": "The README now opens with a picture: a small folder on the left, the prompt it becomes on the right. All your text is still there.\n\nAdded:\n- the command from the picture, ready to copy, and a line of section links\n- a picture of one file in the default, --markdown and --cxml formats\n- a \"You want | You use\" table above the options list\n\nThe example is invented; I ran the tool on it. The pictures are in docs/, light and dark.\n\nFor you to decide, since you asked to keep the text:\n- Two sample outputs under \"Example\" are wrong: `files-to-prompt my_directory` and `--ignore \"sub*\"` also print temp.log.\n- The default-format samples there lack the blank line before each closing ---.\n\nPyPI shows the same README, and the relative picture paths will probably not load there. Full web addresses would fix that after a push.\n\nThe link and phone-size check found no errors. I have not seen the page on GitHub or opened the web links. Nothing is committed."
+ },
+ {
+  "page": "files-11",
+  "md_viz": true,
+  "way": "keep the text",
+  "minutes": 12,
+  "message": "The README now opens with a picture: the files of `my_directory` become one prompt, with the skipped files in gray. Below it are the command and links to the sections. A second picture compares default, `--cxml` and `--markdown` output, and a table sums up the options. No existing line was changed or removed.\n\nI ran the commands behind both pictures. The check script found no errors, but I have not seen the page on GitHub or a phone.\n\n**Your decision:** two outputs under \"Example\" are wrong. `files-to-prompt my_directory` and `--ignore \"sub*\"` also print `temp.log`, which the README omits. You asked to keep the text, so I left them. Shall I add `temp.log` there?\n\n- The tool prints an empty line before each closing `---`; the README examples don't show it.\n- PyPI uses this README too, and the relative picture paths will probably not load there.\n\nThe pictures are in `docs/` (`example.svg`, `formats.svg`, each with a `-dark` version). Nothing is committed."
+ },
+ {
   "page": "files-2",
   "md_viz": true,
+  "way": "second draft",
   "minutes": 7,
   "message": "Visitors to the README now first see a picture of a small folder becoming one text, then the install command. A second picture shows which files four options add or leave out. Both come from real runs on a made-up folder, `app/`.\n\nThe option list is now three short tables. The example commands and the long `my_directory` outputs are folded; all commands and headings remain.\n\nTwo things for you to decide:\n- **Wrong example:** the README's plain `files-to-prompt my_directory` output omits `temp.log`, but the tool prints it. It also omits the blank line before each closing `---`. I left the text as it was.\n- **PyPI:** `pyproject.toml` uses this README there too, and the relative picture paths probably won't load. Absolute image URLs would fix that.\n\nI checked both pictures as light and dark renderings, but not the page on GitHub or on a phone. Nothing is committed. The pictures are `docs/overview.svg` and `docs/filters.svg`, each with a `-dark` version."
  },
  {
   "page": "files-3",
   "md_viz": false,
+  "way": null,
   "minutes": 7,
   "message": "The README now opens with a picture of what the tool does: a folder goes in, one prompt comes out, and hidden and .gitignore files are left out. Under Options, a second picture shows the four checks that decide which files get in, followed by a short table of all options. The Example section has a table of which file each option keeps. The long option examples and sample outputs are still there, folded.\n\nI also corrected one thing: two sample outputs left out temp.log, but the tool includes it, so I added it.\n\nBoth pictures have light and dark versions in docs/. I checked them only as local previews, not on github.com, so look at the page on a phone before you merge. The image paths are relative, so PyPI, which uses the same README, will probably show the alt text instead of the pictures. Absolute image URLs would fix that. Nothing is committed."
  },
  {
   "page": "files-4",
   "md_viz": false,
+  "way": null,
   "minutes": 7,
   "message": "The README now opens with a picture of what the tool does: a small folder becomes one prompt. A second picture shows the same file in the three output formats. Both have a light and a dark version and lettering sized for phones.\n\nTwo short tables cover the rest: which option does what, and how options change the files in your example. The option details and four long sample outputs are now folded under them; none of your text was removed.\n\nI corrected one thing: two sample outputs left out `temp.log`, but the tool prints it when I run it, so I added it.\n\nI checked the pictures as rendered images, but have not seen the page on github.com. PyPI uses this README too, and the pictures will not load there because their paths are relative. If that matters, switch them to absolute URLs once the files are on GitHub. Nothing is committed."
  },
  {
   "page": "files-5",
   "md_viz": true,
+  "way": "0.6.0",
   "minutes": 10,
   "message": "The README now opens with one command and a picture of what it does to a small folder. A second picture shows which files four of the options let in. Both come from real runs. A table lists all options, and the page is 168 lines instead of 271.\n\nCorrected after running the tool:\n- The old example left `temp.log` out of the plain output, but the tool prints it. A new example replaces it.\n- `.md` files get no `markdown` tag with `--markdown`.\n- `find . -mtime -1` also lists folders, so files were added repeatedly. It now has `-type f`.\n\nThe \"Example\" heading is gone, so links to `#example` no longer jump there.\n\n**Before a release:** PyPI uses this README too, and the relative picture paths will probably not load there. Absolute URLs would fix that.\n\nNot checked: the page on GitHub or in a browser, the web links, and the test suite (pytest is not installed here). Nothing is committed. The pictures are in `docs/`: `idea.svg`, `choose.svg` and a dark version of each."
  },
  {
   "page": "files-6",
   "md_viz": true,
+  "way": "0.6.0",
   "minutes": 8,
   "message": "The README now opens with a picture of a small folder becoming one prompt, then three steps to start and one table of all options. A second picture shows which files each option lets through. Both have light and dark versions in `docs/`, and their contents come from running the tool on your example folder.\n\nI corrected four examples that did not match the tool:\n- `temp.log` is in the default output, and a blank line precedes each closing `---`.\n- `find . -mtime -1` can output files more than once, so it now has `-type f`.\n- The `-n` example shows the current first lines of `cli.py`.\n- `.md` files get no language tag with `--markdown`.\n\nLong example outputs are folded, and the background link moved near the end. The README checker found no errors. I have not seen the page on GitHub or a phone, and did not open the web links. The `--help` text still shows an outdated `--cxml` format; I left the code alone."
  },
  {
   "page": "files-7",
   "md_viz": true,
+  "way": "0.6.0",
   "minutes": 9,
   "message": "The README now opens with a picture of your `my_directory` example: which files go in, which are left out, and the text that comes out. Below are install, three steps and a linked options table. A second picture shows which files each option includes. Both have light and dark versions in `docs/`.\n\nI ran the tool and corrected the page where it differed:\n- `temp.log` was missing from two example outputs.\n- The `-n` example showed old code.\n- `.md` files get no `markdown` tag with `--markdown`.\n- `find . -mtime -1` can list directories, which pulls in all their files, so I added `-type f`.\n\nNot changed: `--help` shows an XML layout that `--cxml` does not print.\n\nThe link checker found no errors, but it did not open web addresses or badges, and I have not seen the page on GitHub. PyPI uses the same README, and the relative picture paths will probably not load there; absolute URLs would fix that. Nothing is committed."
  },
  {
+  "page": "files-8",
+  "md_viz": true,
+  "way": "0.7.0 draft",
+  "minutes": 9,
+  "message": "The README now opens with a picture of one command turning a folder into one prompt; that command follows, ready to copy. A second picture, under Example, shows which files come out with four option settings. Both come from your `my_directory` example, which I ran.\n\nThe option list is now a table with your wording. The option commands and three of the long outputs are folded. The background link moved below Usage.\n\nI corrected outputs that did not match the tool:\n- `temp.log` was missing from the plain run and from `--ignore \"sub*\"`.\n- The blank line before each closing `---` was missing.\n- The `-n` sample lacked `import sys`.\n\nThe link and size check has no errors. I viewed local renders of the pictures, not the page on GitHub, and did not open web links or badges. PyPI uses this README too, and the relative picture paths will probably not load there; absolute URLs would fix that after you push. Nothing is committed. New files: `docs/one-prompt.svg`, `docs/which-files.svg` and their `-dark` versions."
+ },
+ {
+  "page": "files-9",
+  "md_viz": true,
+  "way": "0.7.0 draft",
+  "minutes": 14,
+  "message": "Visitors now first see a picture of your `my_directory` example: the files on the left, the resulting prompt on the right. A second picture under Options shows which files four commands include. Both are based on real runs and have light and dark versions.\n\nThe options list is now a table in your words. The example commands and three longer outputs are folded, and the background link moved to Development. No sentence was dropped.\n\nI corrected examples that differ from what the tool does:\n- `temp.log` was missing from two outputs.\n- The blank line before the closing `---` was missing.\n- `.md` files get no `markdown` language tag.\n- The `-n` sample lacked `import sys`.\n\nIf `temp.log` was meant to be skipped by default, the code does not do that.\n\nThe link check found no errors, but I did not open web addresses or view the page on GitHub or a phone. Nothing is committed. The new files are in `docs/`: `idea.svg`, `idea-dark.svg`, `options.svg`, `options-dark.svg`."
+ },
+ {
+  "page": "idb-keyval-1",
+  "md_viz": true,
+  "way": "0.7.0 draft",
+  "minutes": 12,
+  "message": "The README now opens with a picture of two pairs being stored and read back, then a two-step quick start and a table linking every method.\n\nTwo more pictures:\n- Sizes: your README's own numbers (295 bytes, 573 bytes, 1k, ~7k).\n- `update`: why `get` then `set` loses a count.\n\nAll your sentences are kept. The build list and the IE10/11 note are now folded. I made one correction: the \"Don't do this\" example had a `;` inside `.then(...)`, a syntax error, so it is now a comma.\n\nPlease check:\n- I couldn't rebuild the library to confirm the sizes. The README doesn't say how 1k and ~7k were measured, so that comparison is approximate.\n- \"orders of magnitude bigger\" is your wording; ~7k is about 12 to 24 times.\n- The unfolded page is somewhat longer than before.\n\nThe link and layout check found no errors; web addresses weren't opened. I viewed the pictures as local renderings, not on GitHub or a phone. Nothing is committed. New files are in `docs/`."
+ },
+ {
+  "page": "idb-keyval-2",
+  "md_viz": true,
+  "way": "0.7.0 draft",
+  "minutes": 10,
+  "message": "The README now opens with your intro and a picture of `set` and `get` on a small store, then three steps to run it and a table linking to every method.\n\n- **Other pictures:** a size chart using the README's own numbers, and why two `get`/`set` increments end at 1 while `update` ends at 2.\n- **Folded, wording unchanged:** the IE10/11 notes and the bundle list.\n- **Corrected in `update`:** the \"Don't do this\" code had a syntax error (`;` inside `.then(...)`), and \"`update` set the\" is now \"sets the\".\n\n**Please check:**\n- \"Orders of magnitude bigger (~7k)\" looks too strong: 7k is about 12 to 24 times your sizes. I left it.\n- I did not re-measure any sizes. The README doesn't say how the IDB and localForage sizes were compressed.\n\nThe link and page check passes. I viewed the pictures as local renders, not on GitHub or a phone. I did not run the library; the picture results come from the README and source. Nothing is committed; the images are in `docs/`."
+ },
+ {
+  "page": "idb-keyval-3",
+  "md_viz": true,
+  "way": "0.6.0",
+  "minutes": 8.5,
+  "message": "The README now opens with a picture of `set` and `get` at work, then install steps with the same example. I made three pictures in `docs/`, light and dark: the main one, a size comparison, and why `update` beats `get` + `set`. A linked table lists all methods; bundle paths are folded near the end.\n\nCorrected:\n- The \"Don't do this\" code had a syntax error (`;` inside `.then(...)`).\n- I dropped \"orders of magnitude bigger\" for localForage: your own sizes give about 12 to 24 times.\n\nAdded: the UMD example shows the global `idbKeyval` (from `rollup.config.js`).\nRemoved: the \"Instead of\" code for `setMany`, `getMany` and `delMany`; the text still says they are faster.\n\nPlease check: all sizes come from the old README. I did not rebuild to measure them, and it doesn't say how the ~1k and ~7k were compressed. I did not run the examples or view the page on GitHub. Nothing is committed."
+ },
+ {
+  "page": "idb-keyval-4",
+  "md_viz": false,
+  "way": null,
+  "minutes": 5.5,
+  "message": "The README now has two pictures and two tables; nothing is committed.\n\n- **Size chart**, under the intro: idb-keyval next to IDB and localForage, bars to scale.\n- **Methods table**, before Installing: all 11 methods, each linked to its section.\n- **Bundles table**: replaces the two lists of files.\n- **Step-by-step picture under `update`**: why two get-then-set increments end at 1 and two `update` calls end at 2.\n\nThe pictures come in light and dark versions, in `docs/images/`. I checked them as rendered images, but not on github.com or on a phone.\n\nThe sizes are the ones your README already states; I did not measure them again. If they change, edit both `size-*.svg` files and the picture's alt text too.\n\nI left one existing mistake alone: the \"Don't do this\" example under `update` has a semicolon inside `.then(...)`, so it is a syntax error if someone copies it."
+ },
+ {
+  "page": "idb-keyval-5",
+  "md_viz": false,
+  "way": null,
+  "minutes": 7,
+  "message": "The README now has two pictures, a method table and a short example at the top. All your original text is still there.\n\n- **Top:** a four-line set/get example and links to install, methods and custom stores.\n- **Size chart:** 295 and 573 bytes next to IDB (about 1k) and localForage (about 7k), with bars to scale.\n- **Usage:** a table of all 11 methods, by one key, many keys or whole store. Each name links to its section.\n- **`update`:** a picture of why two get/set increments end at 1, while two `update` calls end at 2.\n\nThe pictures are SVG files in `docs/images`, in light and dark versions. I checked them at phone width in a local renderer, but not on github.com. If a size changes, edit both `size-*.svg` files, the image's alt text and the paragraph above it.\n\nI left one existing slip alone: the \"Don't do this\" example under `update` has a stray `;` inside `.then(...)`, so it is not valid JavaScript.\n\nNothing is committed."
+ },
+ {
+  "page": "idb-keyval-6",
+  "md_viz": true,
+  "way": "keep the text",
+  "minutes": 6,
+  "message": "I added three pictures to the README, in light and dark versions. All your text is unchanged; I only added to it.\n\n- **Top:** what `set` and `get` do to the store, then the same code to copy and a line of links.\n- **Before Installing:** a size chart with your README's own numbers. I did not measure them again.\n- **Under `update`:** why two get-then-set calls end at 1 and two `update` calls end at 2.\n- **Under Usage:** a table of all methods, linked to their sections.\n\nThe link check found no errors. I have not seen the page on GitHub or run the examples.\n\nI left two things in your text for you to decide:\n- The \"Don't do this\" example under `update` has a `;` inside `.then(...)`, so it is a syntax error if copied.\n- \"Orders of magnitude bigger (~7k)\" is about 12 to 24 times by your own numbers.\n\nThe pictures are in `docs/`. Nothing is committed."
+ },
+ {
+  "page": "idb-keyval-7",
+  "md_viz": true,
+  "way": "keep the text",
+  "minutes": 11,
+  "message": "The README now opens with a picture of two `set` calls, the rows they store and what `get`, `keys` and `values` return. Below it are the same code to copy, a table of all methods and a line of links.\n\nAll your text is still there, unchanged. I added one heading, \"Size and alternatives\", and two more pictures: library sizes, using the README's numbers, and why two `get`/`set` increments lose one while `update` keeps both. The pictures are in `docs/`, each in a light and a dark version.\n\n**Please check:**\n- The \"Don't do this\" example under `update` has a syntax error: a `;` after `set(...)` inside `.then(...)`. I left it because you asked to keep the text.\n- The README doesn't say whether the 1k and ~7k sizes are compressed like yours; the chart notes this only briefly.\n\nThe link check found no errors, but it doesn't open web addresses. I didn't run the new code example, re-measure the sizes or view the page on GitHub. Nothing is committed."
+ },
+ {
   "page": "minbpe-1",
   "md_viz": true,
+  "way": "0.6.0",
   "minutes": 9,
   "message": "The README now opens with a picture of your quick-start example: `aaabdaaabac` shrinking from 11 tokens to 5 in three merges. Below it are three start steps and a table for choosing a tokenizer. A second picture compares Basic and Regex tokens for one phrase. Both are in `assets/`, light and dark.\n\nCorrected against the code:\n- Token 257 is `aaa`, not Wikipedia's `ab`.\n- `allowed_special` takes a set; a list raises an error.\n- `import minbpe` always needs `regex` and `tiktoken`.\n\nBPE history and the Wikipedia comparison are folded; the two training examples are now one.\n\nNot checked: `regex`, `tiktoken` and pytest are not installed here. The Regex tokens come from your code with Python's `re` standing in for `regex`. I did not rerun the GPT-4 outputs or the tests. I viewed the pictures as local renders, not on GitHub. Nothing is committed."
  },
  {
   "page": "minbpe-2",
   "md_viz": true,
+  "way": "0.6.0",
   "minutes": 8.5,
   "message": "The README now opens with a picture of your quick start example: `aaabdaaabac` shrinks from 11 bytes to 5 tokens in three merges. Three start steps and a table of which tokenizer to use follow. A second picture shows how `RegexTokenizer` splits text. Both are in `docs/`, light and dark.\n\nI corrected these against the code:\n- The second merge is `aa`+`a`, not `ab`. The final ids are the same.\n- `allowed_special` takes a set; a list raises an error. The default also raises one if the text has a special token.\n- The files have no usage example at the bottom.\n- Even the quick start needs `regex` and `tiktoken`.\n\nBackground moved down, and the special-token comparison is folded. I ran the quick start, but not the pytest suite or the GPT-4 comparison, because those two libraries aren't installed here. I checked the split with a stand-in for `regex`. I haven't seen the page on GitHub. Nothing is committed."
  },
  {
   "page": "minbpe-3",
   "md_viz": false,
+  "way": null,
   "minutes": 5,
   "message": "The README now opens with a picture of BPE at work: `aaabdaaabac` going from 11 tokens to 5 in three merges. Below it are a short guide and table for choosing a tokenizer. The special tokens section has a second picture showing the id ranges. Both have light and dark versions.\n\nI also added section links, an install step, the GPT-4 split shown as chunks, and the exercise steps. Your text is kept; the file descriptions are now in a fold-out.\n\nI checked the pictures as local renders, including at phone width, but not on github.com. Nothing is committed.\n\nTwo places where your text and the code differ:\n- **Second merge:** the text says 257 is `ab`, but the code makes `aaa`. The final ids are the same. The picture follows the code, and I added a note.\n- **`allowed_special`:** the text says it accepts a list, but the code accepts only a set and raises an error for a list. I left this for you to correct."
  },
  {
   "page": "minbpe-4",
   "md_viz": false,
+  "way": null,
   "minutes": 4,
   "message": "The README now opens with a picture of BPE at work: \"aaabdaaabac\" shrinking from 11 tokens to 5 in three merges. Below it are jump links and a table comparing the three tokenizers. Two more pictures show the regex split and the token id ranges. All have light and dark versions.\n\nYour text is almost unchanged. The file-by-file list is now collapsed, training has subheadings, and the special-token caution is a warning box. Nothing is committed, and I haven't seen the page on github.com.\n\nTwo things to check in your text:\n- It says token 257 is \"ab\". When I ran the code, 257 was \"aaa\", because two pairs tie and minbpe picks the other one. The final output is the same. The picture follows your text, and I added a short note about the tie.\n- \"`RegexTokenizer` (2, above)\" should probably say 3. I left it as is."
  },
  {
   "page": "minbpe-5",
   "md_viz": true,
+  "way": "0.6.0",
   "minutes": 11,
   "message": "The README now opens with a picture of three merges turning \"aaabdaaabac\" into 5 tokens, then the quick start and a table for choosing a tokenizer. A second picture shows BasicTokenizer and RegexTokenizer on \"in May, 2023\". The numbers come from running your code; `regex` was missing here, so I used an equivalent pattern in Python's `re`.\n\nCorrected:\n- Token 257 in the toy example is \"aaa\", not \"ab\"; the result is unchanged.\n- `allowed_special` takes a set; a list raises an error.\n- The install step now comes first, because any import needs `regex` and `tiktoken`.\n- I removed \"usage example on the bottom of the file\": there are none in `minbpe/`.\n\nI also merged repeated code and moved the file list and history down.\n\nNot checked: the GPT-4 token lists and the tests (`tiktoken` is not installed), the web links, and the look on GitHub itself. The pictures, light and dark, are in `assets/`. Nothing is committed."
  },
  {
+  "page": "minbpe-6",
+  "md_viz": true,
+  "way": "0.7.0 draft",
+  "minutes": 12,
+  "message": "The README now opens with a picture of your `aaabdaaabac` example (ids from a real `BasicTokenizer` run), then two start steps and a table for choosing a tokenizer. A second picture shows how `RegexTokenizer` splits text.\n\nThe Wikipedia explanation and file list are folded; the history paragraph is now under \"background\".\n\nI corrected four statements the code contradicts:\n- Token 257 is `aaa`, not Y=`ab`; the final ids are the same.\n- `allowed_special` takes a set; a list raises an error.\n- `RegexTokenizer` is item 3 in the file list, not 2.\n- I removed \"contain a usage example on the bottom of the file\": no file in `minbpe/` has one.\n\nNot checked: the GPT-4 outputs and tests, because `regex` and `tiktoken` are missing here; web links; the page on GitHub or a phone. I left small typos, such as \"you'd simple do\".\n\nThe four SVGs (light and dark) are in `assets/`. Nothing is committed."
+ },
+ {
+  "page": "minbpe-7",
+  "md_viz": true,
+  "way": "0.7.0 draft",
+  "minutes": 12,
+  "message": "The README now opens with a picture of your `aaabdaaabac` example: three merges, then encode and decode. Install step, example and a \"which tokenizer\" table follow. A second picture shows how the Basic and Regex tokenizers cut one date.\n\nThree sentences corrected against the code:\n- `allowed_special` takes a set; a list raises ValueError.\n- \"(2, above)\" is now \"(3, above)\".\n- Removed \"usage example on the bottom of the file\": no file has one.\n\nI added a note under the Wikipedia paragraph: minbpe's token 257 is \"aaa\", not \"ab\"; the result is the same.\n\nFile list and history moved down; the second tiktoken example is folded. The page is longer than before.\n\nNot checked: the tiktoken ids, the web links, and the page on GitHub. `regex` is not installed here, so I ran the code with a small stand-in for it.\n\nNew files: `docs/merges.svg`, `docs/categories.svg` and their `-dark` versions. Nothing is committed."
+ },
+ {
+  "page": "minbpe-8",
+  "md_viz": true,
+  "way": "keep the text",
+  "minutes": 10,
+  "message": "The README now opens with a picture of your quick start example: 11 bytes become 5 tokens in three merges. Two more show how the three tokenizers treat one text, and where a special token's id goes. All your text is unchanged and in order. I added short lead-ins, a link line, the install command and one note.\n\nPlease check:\n- The quick start says Y=ab becomes 257. The code makes 257 `aaa`, because of a tie; the final ids are the same. The picture shows the code's result and the note explains it.\n- The README allows a list for `allowed_special`, but `encode` accepts only a set and raises ValueError for a list. I left that sentence.\n\nI ran `BasicTokenizer`. The GPT-4 ids come from your README, and the regex cuts from an ASCII stand-in, because `regex` and `tiktoken` are not installed here. I checked rendered images, not the page on GitHub. The pictures are in `assets/`, light and dark. Nothing is committed."
+ },
+ {
+  "page": "minbpe-9",
+  "md_viz": true,
+  "way": "keep the text",
+  "minutes": 7,
+  "message": "The README now opens with a picture of your quick start example: `aaabdaaabac` shrinking from 11 bytes to 5 tokens. Below it are three steps to run it and a table for choosing a tokenizer. Two more pictures show the GPT-4 split and the special token ids. All are in `assets/`, light and dark.\n\nAll your text is still there, in the same order. I found three mistakes and left them in:\n- Token 257 is `aaa` in your code, not `ab` as the quick start says. The final ids are the same. The picture follows the code, and I added a note.\n- `allowed_special` needs a set; a list raises an error.\n- The `gpt4.py` entry points to item 2, but `RegexTokenizer` is item 3.\n\nI ran the quick start example. I did not run the GPT-4 example because tiktoken is not installed: its ids are from your README, and I matched them to the pieces by reasoning. I have not seen the page on GitHub or on a phone. Nothing is committed."
+ },
+ {
+  "page": "reflex-1",
+  "md_viz": true,
+  "way": "0.7.0 draft",
+  "minutes": 11,
+  "message": "The README now opens with a picture of what runs when you save files: a plain rerun, one run per file with `{}`, and a server restart with `-s`. Below it are three first steps and a table linking to each feature. A second picture under Patterns shows which files `-r` and `-R` select.\n\nBoth pictures are examples drawn from the code, not recorded runs; Go is not installed here. Files are in `docs/`, light and dark.\n\nYour text stays, except one typo (\"the the batching\"). The `reflex -h` output is folded, and the infinite-loop paragraph is now a warning box.\n\nPlease check: the README says SIGINT, then SIGKILL after 1 second. The code sends Ctrl+C, then SIGINT after `--shutdown-timeout` (500ms), then SIGKILL after another 500ms. I left your sentence as it is.\n\nThe link check found no errors, but web links were not opened and I have not seen the page on GitHub or a phone. Nothing is committed."
+ },
+ {
+  "page": "reflex-2",
+  "md_viz": true,
+  "way": "0.7.0 draft",
+  "minutes": 11,
+  "message": "The README now opens with your two sentences and a picture of which saves run the command: plain, with {}, and with -s. Three steps and a \"You want / You use\" table follow. A second picture in Patterns shows which files each pattern picks. Both are examples drawn from the code, not recorded runs.\n\nYour text stays, except:\n- \"Go 1.13+\" and \"Go 1.16 or later\" now say 1.24, because go.mod requires 1.24.0.\n- \"the the batching\" is fixed.\n\nI folded the reflex -h text, the sample outputs, Batching and Argument list splitting. Some tips moved to their topics; the cp loop is now a warning, and \"only tested on Linux and macOS\" is a note at the top.\n\nNot checked: the page on GitHub or in a browser, the web links, and running reflex (no Go here). The code also refuses -s together with {}, and -e without -c; the README doesn't mention the first.\n\nNew files: docs/idea.svg and docs/patterns.svg, each with a -dark version. Nothing is committed."
+ },
+ {
+  "page": "reflex-3",
+  "md_viz": true,
+  "way": "0.6.0",
+  "minutes": 9,
+  "message": "A visitor now first sees what reflex does, then a time line of three commands on the same saved files: run once, once per file, restart. Four first steps and a \"You want to / You use\" table follow. The picture (docs/idea.svg, docs/idea-dark.svg) is an example drawn from the code, not a measurement.\n\nCorrected from the code:\n- Building needs Go 1.24, not 1.13 (go.mod).\n- Stopping a service takes three steps and depends on --shutdown-timeout.\n\nAdded from the code: -s does not work with {}, flags allowed next to -c, `*` in a glob does not match `/`, the 300 ms batching wait.\n\nThe -h text and the --sequential example are folded; the loop warning is now an alert.\n\nNot checked: I could not run reflex (no Go here), so the -h text is unchanged and unverified. Web links were not opened, and I have not seen the page on GitHub or in a browser. Nothing is committed."
+ },
+ {
+  "page": "reflex-4",
+  "md_viz": false,
+  "way": null,
+  "minutes": 7,
+  "message": "The README now opens with a picture of what Reflex does. Two more pictures show what `-s` changes and when `{}` causes one run per file. I also added a table from goal to flag, and a small table of which changed files trigger a run. The `reflex -h` output is now folded; the rest of your text is unchanged.\n\nThe pictures are SVG files in `docs/`, each in a light and a dark version. I checked local renderings, including one at phone width, but have not seen the page on GitHub. Nothing is committed.\n\nTwo statements in your text disagree with the code. I left them for you to decide:\n- Installation says Go 1.13+, but `go.mod` requires 1.24.0.\n- Notes says SIGINT, then SIGKILL after 1 second. The code sends Ctrl-C first, then SIGINT after the `--shutdown-timeout` (500ms by default), then SIGKILL after the same wait again."
+ },
+ {
+  "page": "reflex-5",
+  "md_viz": false,
+  "way": null,
+  "minutes": 9,
+  "message": "The README now opens with a picture of what reflex does, then a short \"Which flag do I need?\" table. Three more pictures show how often a command runs (plain, `{}`, `-s`), how a running process is stopped, and what `--sequential` changes.\n\nThe full `reflex -h` output and the sample terminal output are now folded. The infinite-loop note is a warning box, and the other tips are a labelled list.\n\nI checked links, files and both colour versions locally, but not on github.com or a phone. Nothing is committed.\n\nPlease check two things:\n- **Stopping a process:** the old text said SIGINT, then SIGKILL after 1 second. The code sends Ctrl-C, SIGINT after 500 ms, then SIGKILL after another 500 ms, so the README now shows that.\n- **Go version:** the README still says Go 1.13+ is enough to compile, but `go.mod` says 1.24.0. I left that for you to decide."
+ },
+ {
+  "page": "reflex-6",
+  "md_viz": true,
+  "way": "keep the text",
+  "minutes": 12,
+  "message": "The README now has three pictures, and every line of your text is still there, in the same order.\n\n- **Top:** your `make` example as a picture, showing which saves run it and which don't.\n- **Overview:** when a plain command, `{}` and `-s` run.\n- **--sequential:** your two-command example, side by side and one after the other.\n\nI also added a line of section links and a \"You want to / You use\" table. The `reflex -h` output is now folded, and the platform note and the infinite-loop warning are alert boxes. The pictures are in `docs/`, each in light and dark.\n\nThey follow the README and the code; I did not run reflex because Go is not installed here. I have not seen the page on GitHub or a phone. Nothing is committed.\n\n**Please check:** the README says compiling needs Go 1.13+, but `go.mod` says `go 1.24.0`. I left the sentence as it is because you asked to keep the text."
+ },
+ {
+  "page": "reflex-7",
+  "md_viz": true,
+  "way": "keep the text",
+  "minutes": 10,
+  "message": "The README now has three pictures, each in light and dark, and your wording is unchanged.\n\n- **Below the first example:** what `reflex -r '\\.c$' make` does when files change.\n- **Overview:** the same change with a plain command, with `{}` and with `-s`.\n- **Patterns:** your `-r foo -r bar -R baz -G x/*/y` example on four files.\n\nI also added a line of section links and a \"You want to / You use\" table. The `reflex -h` output is now folded. The Linux/macOS note and the infinite-loop warning are now highlighted boxes.\n\nThe pictures are drawn from the README and the Go code. I could not run reflex here (no Go), and the file names in them are examples. The skill's page check found no errors, but I have not seen the page on GitHub or a phone. I did not open the web links; the regex syntax link points to code.google.com and may be out of date.\n\nThe pictures are in `docs/`. Nothing is committed."
+ },
+ {
   "page": "webhook-1",
   "md_viz": true,
+  "way": "0.6.0",
   "minutes": 9,
   "message": "README.md now opens with one picture (light and dark): a request URL picks the hook, passes its rule and becomes a command, while a wrong token runs nothing. Four steps to set up that hook follow, then a \"You want to / You use\" table.\n\n- **Changed:** the first example now has a token rule and an argument. Building is now clone + `go build`, because the old command should fail outside a clone. I also fixed the contributors link.\n- **Moved or folded:** alternatives (Hookdoo, Hookdeck) moved down, 18 guides folded, license text replaced by a link to LICENSE. Some headings changed, so old links to #configuration or #ubuntu no longer jump.\n- **Not checked:** Go is not installed here, so I read the example's behavior from the code and did not run it. I did not open web links or view the page on GitHub.\n- **For you:** the Hookdeck logo never had a link. Which address should it get?\n\nNew files: images/request-to-command.svg and images/request-to-command-dark.svg. Nothing is committed."
  },
  {
   "page": "webhook-2",
   "md_viz": true,
+  "way": "0.6.0",
   "minutes": 8.5,
   "message": "The README now opens with one picture (docs/images/idea.svg, plus a dark version): a push to master runs redeploy.sh, a push to dev runs nothing. Below it are four steps with that hook, a \"You want | You use\" table, and shorter sections.\n\nFixed: the contributors link, a stray </a>, an undefined [webhook][h] link, and the build step, which now says to run it in a clone.\n\nNot tested: Go is not installed here, so I checked the hook and its replies against the code, not by running them. I did not open web links or view the page on GitHub.\n\nPlease check:\n- \"Not what you're looking for?\" (hookdoo, hookdeck) moved from near the top to below \"Need help?\". Move it back if that place was promised.\n- The hookdeck logo has no link; its address is not in the repository.\n- Some old heading links changed, e.g. \"What is webhook?\" and the Docker one.\n- The MIT text is now a link to LICENSE.\n\nNothing is committed."
  },
  {
   "page": "webhook-3",
   "md_viz": false,
+  "way": null,
   "minutes": 3,
   "message": "The README now opens with a picture of how webhook handles a request: receive, parse, check rules, then run the command or not. A second picture shows which setting controls each part of the hook URL. Both have light and dark versions.\n\nInstallation is now one table, configuration is four numbered steps with a warning about hooks without a rule, and two new tables cover common options and the docs pages. The guides list and the YAML example are collapsed.\n\nI replaced the full license text with a link to `LICENSE` (same text), swapped the Snap badge for a text link, and fixed a broken `[webhook][h]` link. The old `#ubuntu`, `#debian`, `#freebsd` and `#snap-store` anchors are gone.\n\nI checked local links and looked at the pictures at desktop and phone size, but have not seen the page on github.com. The existing logo is dark on transparent, so it is hard to see in dark mode; I left it as is. Nothing is committed."
  },
  {
   "page": "webhook-4",
   "md_viz": false,
+  "way": null,
   "minutes": 3,
   "message": "The README now opens with a picture of what webhook does: receive, parse, check rules, run your command. It has light, dark and phone versions, with jump links below.\n\nFurther down:\n- The package installs are one table, and the first hook's keys are explained in another.\n- The open-endpoint risk is a warning box.\n- A flowchart, checked against `webhook.go`, shows when a caller gets 404 or 405 and when the command runs.\n- A short table lists the common options.\n- The guide list and licence text are folded.\n\nI also fixed the step numbering (3, 3) and a broken `[webhook][h]` link. The separate Snap, Ubuntu, Debian and FreeBSD headings are gone, so outside links to them no longer jump there.\n\nI previewed the pictures locally, but not the page or the flowchart on GitHub. Check both there, on a desktop and a phone, before merging. Nothing is committed."
  },
  {
   "page": "webhook-5",
   "md_viz": true,
+  "way": "0.6.0",
   "minutes": 14,
   "message": "The README now opens with a picture of one hook: the request with the right secret runs redeploy.sh, the one without it is refused. Four steps below it build that hook, and a table links to every option.\n\n- **Your example changed:** it now has a secret, a branch argument and a reply text. I checked it by reading the code; Go is not installed here, so I did not run it.\n- **Shortened:** installation is one table, the 18 guides are folded, and the license text is now a link to LICENSE.\n- **Fixed:** the broken contributors link and an undefined [webhook][h] link.\n- **Please check:** the Hookdeck logo has no link (it had none before). `go build github.com/adnanh/webhook` may only work inside a checkout.\n\nI did not open the web addresses or view the page on GitHub. Nothing is committed. The picture is in docs/how-it-works.svg and docs/how-it-works-dark.svg."
  },
  {
+  "page": "webhook-6",
+  "md_viz": true,
+  "way": "0.7.0 draft",
+  "minutes": 11,
+  "message": "The README now opens with what webhook does, then a picture: three requests reach one hook, and only the signed push to master runs redeploy.sh. Four first steps and a \"You want / You use\" table follow. A second picture under Configuration shows what each line of hooks.json decides. The commit ids are made up.\n\nYour text is moved, not rewritten. The guides and the license text are folded, the logo is smaller, and the \"...\" after the guides is gone. I fixed two links: contributors, and one [webhook][h] with no target.\n\nNot checked: the new hooks.json in step 4 was compared with the code but not run (no Go here), nor were web links and install commands. The page was not viewed on GitHub or in a browser.\n\nPlease check: \"Not what you're looking for?\" now stands below the steps and the table. `go build github.com/adnanh/webhook` may fail outside a clone on current Go versions.\n\nNew files: docs/images/rules.svg, rules-dark.svg, hook.svg, hook-dark.svg. Nothing is committed."
+ },
+ {
+  "page": "webhook-7",
+  "md_viz": true,
+  "way": "0.7.0 draft",
+  "minutes": 12,
+  "message": "The README now opens with what webhook does and a picture: three requests reach one hook, and only the signed push to master runs redeploy.sh. Four first steps follow, ending with that hook's config, then a table of the other features. A small diagram shows why `ip-whitelist` fails behind a proxy.\n\nYour sentences are kept, mostly moved; the guides and MIT text are folded. I fixed two broken links: `[webhook][h]` and `graphs/contributors`.\n\nPlease check:\n- \"Not what you're looking for?\" now sits lower, after \"How it works\".\n- `go build github.com/adnanh/webhook` may fail outside a checkout; I left it as is.\n- For step 4, GitHub must send `application/json`; the page doesn't say so.\n\nGo isn't installed here, so I checked step 4 and its output against the code and docs, not by running them. I haven't seen the page on GitHub. Nothing is committed. New files: `docs/images/hook.svg` and `docs/images/hook-dark.svg`."
+ },
+ {
+  "page": "webhook-8",
+  "md_viz": true,
+  "way": "keep the text",
+  "minutes": 12,
+  "message": "The README now has two pictures, with light and dark versions in docs/images/. All your text is still there.\n\n- After the intro: a push to master runs redeploy.sh, a push to another branch runs nothing. The commit ids are made up.\n- Under Configuration: which value in hooks.json becomes the URL, the command and its folder.\n\nI also added a sentence with links to installation and the first hook, and a \"You want | You use\" table before \"Not what you're looking for?\". The security paragraph and the ip-whitelist note are now alerts, same wording.\n\nI fixed two links: `[webhook][h]` had no target, and the contributors link did not work from the README.\n\nNot checked: the page on GitHub or in a browser, external links and images, and whether `go build github.com/adnanh/webhook` works outside a checkout (Go is not installed here). The Hookdeck logo has a closing link tag but no link; I left it because I don't know the address. Nothing is committed."
+ },
+ {
+  "page": "webhook-9",
+  "md_viz": true,
+  "way": "keep the text",
+  "minutes": 12,
+  "message": "The README now opens with a picture: a push to master runs your script, a push to another branch runs nothing. A second one, under Configuration, shows how hooks.json becomes the URL and the command. Each has a light and a dark file in docs/.\n\nYour wording is all still there. I added a line of links, a four-step example and a \"You want / You use\" table. The security sentence is now a warning box, and the 18 guides are folded.\n\nI fixed three errors: a broken [webhook][h] link, a stray </a>, and the contributors link, which led nowhere.\n\nNot tested: I had no Go here, so the four-step example is checked against the code but not run. I have not seen the page on GitHub or opened the web links. Please check whether \"go build github.com/adnanh/webhook\" works outside a checkout; I left it as it was.\n\nNothing is committed."
+ },
+ {
   "page": "xsv-1",
   "md_viz": true,
+  "way": "first draft",
   "minutes": 8,
   "message": "Visitors now first see what xsv does, the unmaintained notice, and a picture of a real pipeline: 3,173,958 rows in, 10 out. Three copyable steps follow.\n\nA second picture shows that an index makes `stats` 2 to 7 times faster (from BENCHMARKS.md). Pipeline numbers come from your tour; I calculated 47,980.\n\nThe 20 commands are grouped by task. Long outputs are folded, and Motivation is shorter.\n\nPlease check:\n- I removed the three badges: Travis and crates.io return 404; AppVeyor I dropped as a build status of little use here.\n- I removed `brew install xsv`: Homebrew has disabled the formula.\n- The clone address now uses https, and the tour now creates `sample.csv`, which it used without explaining.\n- The old top heading is now a notice, so links to it only open the page.\n\nI did not run xsv (not installed here) or view the page on GitHub. I checked the pictures as local renders in light and dark. Nothing is committed. New files are in `docs/`; edit the JSON there to update a picture."
  },
  {
+  "page": "xsv-10",
+  "md_viz": true,
+  "way": "0.7.0 draft",
+  "minutes": 14,
+  "message": "The README now opens with what xsv does, your unmaintained notice, and a picture of `search`, `select` and `join` on four cities from your tour. Copyable steps and a table of all 20 commands follow.\n\n- **Second picture:** the gain from an index, with numbers from BENCHMARKS.md.\n- **Your text:** kept. The command list, the long `frequency` output and the last join are folded; the tour has subheadings.\n- **Removed:** the Travis and meritbadge badges (both 404). A shields.io badge now links to crates.io.\n- **Changed:** `git clone git://` is now `https://`; `git://` timed out here and `https://` answered.\n\nNot checked: I had no xsv or Rust, so the new steps were not run; the results in the picture follow from the code and your examples. I looked at the pictures only as local renderings, not on GitHub or a phone.\n\nFor you to fix: the tour uses `sample.csv` but never creates it.\n\nNew files are in `docs/`. Nothing is committed."
+ },
+ {
+  "page": "xsv-11",
+  "md_viz": true,
+  "way": "0.7.0 draft",
+  "minutes": 9,
+  "message": "Visitors now first see what xsv does, the unmaintained notice, and a picture of four commands turning your 3,173,958-row file into 10 readable rows. Three first steps and a grouped command table follow.\n\nThe Benchmarks section has a new chart of times with and without an index, from BENCHMARKS.md. The tour has subheadings, and two long parts are folded.\n\nYour wording is kept, some of it moved. I changed:\n- Removed the Travis and crates.io badges: both images return 404. A crates.io link remains.\n- Clone address is now `https://`; `git://` gave no answer here.\n\nPlease check:\n- The tour joins `sample.csv` but never creates it.\n- The tour's index speedup (12 to 8 s) is smaller than the chart's, which uses 1,000,000 rows.\n- The example download is about 151 MB; the page doesn't say so.\n\nI didn't run xsv or view the page on GitHub or a phone. Nothing is committed. New files are in `docs/`."
+ },
+ {
+  "page": "xsv-12",
+  "md_viz": true,
+  "way": "keep the text",
+  "minutes": 10,
+  "message": "The README now has three pictures, each in light and dark, and all your sentences are still there.\n\n- **Top:** the unmaintained notice is an alert. Below the intro, a short command and a picture show `search`, `select` and `table` on five rows from your tour. A line of section links follows.\n- **Available commands:** nine commands sketched on the same small table, above your full list.\n- **Tour:** a bar chart of your times: about 8 s, 12 s and 2 min.\n\nTwo badge images returned 404. The Linux one is now a text link, and crates.io has a local v0.13.0 badge (from `Cargo.toml`).\n\n**Please check:** the list says `split` makes \"files of N chunks\", but `src/cmd/split.rs` writes N records per file. I left your sentence; the picture says \"files of N rows\".\n\nI did not run xsv (no Rust here), so the first picture is put together from your printed rows. I checked the pictures as local renderings, not on GitHub. Nothing is committed; the new files are in `docs/`."
+ },
+ {
+  "page": "xsv-13",
+  "md_viz": true,
+  "way": "keep the text",
+  "minutes": 13,
+  "message": "Visitors now see the unmaintained notice as an alert, your intro, then a picture of `search`, `select`, `stats` and `join` on one three-city file, with commands to copy.\n\nAlso new:\n- Two charts: csvkit vs `xsv` (tour times), and with/without an index (BENCHMARKS.md).\n- Section links, tour subheadings.\n- The 20 commands as a table grouped by task.\n\nYour sentences are unchanged. I removed the Travis and crates.io badge images (both 404); the crates.io link stays as text, the Travis link is gone.\n\nNot tested: `xsv` isn't installed here, so I worked out the example results from the source. I haven't seen the page on GitHub.\n\nLeft for you to check:\n- The tour's `stats` output lacks the `sum` column the code now prints.\n- `git clone git://…` probably fails, as GitHub dropped that protocol.\n\nNew files are in `docs/`; nothing is committed."
+ },
+ {
   "page": "xsv-2",
   "md_viz": false,
+  "way": null,
   "minutes": 6,
   "message": "The README now opens with the unmaintained notice as a warning box, then a row of links and three pictures:\n\n- **Pipeline:** four commands cut 3,173,958 rows down to 10.\n- **Commands:** small tables show what eight of the commands do.\n- **Index speed:** a bar chart uses your BENCHMARKS.md times.\n\nThe 20 commands are now in tables grouped by task, with your descriptions unchanged. The tour keeps its text and has a heading for each step; only the long `frequency` output is folded.\n\nEach picture has a light and a dark version, in `docs/images/`. I checked them as local previews, not on github.com, so look at the page once on a phone. Nothing is committed.\n\nI left three things for you to check:\n- The build and crate badges may no longer load.\n- The tour joins `sample.csv` but never creates it.\n- GitHub no longer accepts the `git://` clone address."
  },
  {
   "page": "xsv-3",
   "md_viz": true,
+  "way": "first draft",
   "minutes": 10,
   "message": "The README now opens with the unmaintained warning (qsv, xan), one sentence, and a picture of a real pipeline: 3,173,958 rows in, 10 out. A quick start follows, then the 20 commands grouped by task.\n\nTwo charts under Benchmarks compare xsv with csvkit and show what an index gains. Numbers come from your README and BENCHMARKS.md; 47,980 rows is computed from them. Each picture has light and dark versions, with its data as JSON in `assets/`.\n\nPlease check:\n- The title is now `xsv`, so links to the old \"now unmaintained\" heading break.\n- I removed three badges: two return 404, AppVeyor says \"unknown\".\n- The clone command uses https, because GitHub no longer serves `git://`.\n- The tour now creates `sample.csv`, which it used without making. Two long outputs and the unfiltered join are folded.\n\nI did not run xsv (no Rust here), test the Nix command, or view the page on GitHub or a phone. Nothing is committed."
  },
  {
   "page": "xsv-4",
   "md_viz": false,
+  "way": null,
   "minutes": 7,
   "message": "The README now opens with the unmaintained warning, then a picture of all 20 commands grouped by task. Phones get a narrower version, and every picture has a light and a dark version.\n\n- **Pictures:** three more show the `stats` timing, one pipeline step by step, and what an index saves.\n- **Text:** the command list and install options are now tables. The tour has a question for each step, and its two longest outputs are folded.\n- **Title:** it is now \"xsv\"; the notice moved into the warning box.\n- **Badges:** the Travis and crates.io badge images both returned 404. I removed the first and replaced the second with a working one.\n\nI checked the pictures as local renders, not on github.com, so look at the page once after you push. Nothing is committed.\n\nI left the `git clone git://…` line as it was. As far as I know, GitHub no longer accepts that protocol, so you may want `https://` there."
  },
  {
   "page": "xsv-5",
   "md_viz": true,
+  "way": "second draft",
   "minutes": 6,
   "message": "README.md now opens with your unmaintained notice, one sentence and a picture of a real pipeline: 3,173,958 rows in, 10 out. Two charts show stats times (csvkit, xsv, xsv with an index) and the index gain from BENCHMARKS.md. Installation moved up, the 20 commands are a grouped table, the tour has subheadings and three long outputs are folded. Sources and light/dark SVGs are in docs/.\n\nI removed the Travis and crates.io badges (their images return 404) and kept a text link to crates.io.\n\nLeft as they were, for you to decide:\n- Homebrew has disabled the xsv formula (since 2026-04-27), so `brew install xsv` should fail.\n- GitHub no longer accepts `git://` clone addresses.\n- The tour joins `sample.csv` but never creates it.\n- The AppVeyor badge shows \"build unknown\".\n\nI did not run xsv or view the page on GitHub or a phone; I checked the pictures only as rendered previews. Nothing is committed."
  },
  {
   "page": "xsv-6",
   "md_viz": true,
+  "way": "second draft",
   "minutes": 6,
   "message": "Visitors now see the unmaintained notice, one sentence on what xsv does, then a picture of your tour's pipeline: 3,173,958 rows in, 10 readable rows out. Installation follows.\n\n- A second picture shows what an index gains, from BENCHMARKS.md.\n- The 20 commands are grouped by task, wording unchanged.\n- The tour has subheadings, and commands copy without the `$`. The long frequency output and the build from this repository are folded.\n- 47,980 rows is computed from your counts; I did not run xsv.\n- I removed the Travis and meritbadge badges because their images return 404.\n\nFor you to decide (not changed):\n- `git clone git://github.com/...` probably fails, as GitHub dropped that protocol.\n- The join example reads `sample.csv`, which no step creates.\n\nThe link check has no errors. I viewed the pictures in light and dark, but not the page on GitHub or a phone. New files are in `docs/`; nothing is committed."
  },
  {
   "page": "xsv-7",
   "md_viz": true,
+  "way": "0.6.0",
   "minutes": 10,
   "message": "The README now opens with what xsv does, the unmaintained warning, and a picture of four commands on the same four cities (rows from your tour). Next come four copyable steps and a table of all 20 commands. A chart of times with and without an index uses BENCHMARKS.md.\n\nCorrected: `git://` clone address (timed out) is now `https://`; Homebrew is marked as disabled since 2026-04-27; `stats` also prints `sum`.\n\nRemoved: the Travis and crates.io badges (404) and the AppVeyor badge, which still loads. The heading \"`xsv` is now unmaintained\" became \"xsv\", so links to the old one break. Long tour output is folded, and one repeated table is cut to three rows.\n\nNot checked: xsv and cargo are not installed here, so the new example commands and the output in step 4 come from reading the source. Please run them once. I have not seen the page on GitHub. New files are in `docs/`; nothing is committed."
  },
  {
   "page": "xsv-8",
   "md_viz": true,
+  "way": "0.6.0",
   "minutes": 10,
   "message": "The README now opens with the unmaintained notice, two sentences on xsv, and a picture of four piped commands turning a five-row CSV into a sorted table. The steps to repeat it follow, then all 20 commands by task. A second chart shows index speed, from BENCHMARKS.md. Long tour outputs are folded.\n\nCorrected:\n- `brew install xsv` is gone: Homebrew disabled the formula in April 2026.\n- The clone address is now `https://`; `git://` no longer answers.\n- The Travis and crates.io badges returned 404. I removed them, and the AppVeyor badge, which still loads.\n- The tour's `stats` output lacks the `sum` column that the code prints; a note says so.\n\nNot checked: xsv could not be run here, so the picture's result comes from the source code and your tour output. MacPorts and Nix installs are untested. I viewed the pictures in light and dark, but not the page on GitHub or a phone. Nothing is committed. New files are in `docs/`."
  },
  {
   "page": "xsv-9",
   "md_viz": true,
+  "way": "0.6.0",
   "minutes": 15,
   "message": "The README now opens with what xsv does, the unmaintained notice, a picture of three piped commands on a five-row table, and steps to repeat it. I worked out that output from the source; xsv is not installed here.\n\nA task table replaces the command list. A chart shows the gain from an index (numbers from BENCHMARKS.md). The tour has headings and two folded parts.\n\nCorrected:\n- Removed the Travis and crates.io badges (404) and AppVeyor (\"build unknown\").\n- Homebrew disabled its xsv formula on 2026-04-27; the README says so.\n- The clone URL is now https; git:// timed out here.\n- The tour notes that 0.13.0 `stats` also prints `sum`.\n\nPlease check: the title is now \"xsv\", so links to the old \"unmaintained\" heading no longer jump there. I did not test the MacPorts and Nix commands, or view the page on GitHub. New files are in docs/. Nothing is committed."
  },
  {
   "page": "xsv-old-1",
   "md_viz": true,
+  "way": "0.5.0",
   "minutes": 6,
   "message": "I made the README easier to scan and kept your wording, links and code blocks. Nothing is committed, and I haven't seen it on github.com. I viewed the chart locally, but not the Mermaid diagram.\n\n- **Top:** the qsv/xan recommendation is now a warning box, followed by jump links.\n- **Diagram:** one pipeline from your tour, from 3,173,958 rows down to 10.\n- **Commands:** a table groups all 20 by task, above your full list. A tip says when an index helps.\n- **Tour:** eight numbered headings.\n- **Benchmarks:** a chart of `stats` and `slice` times with and without an index, from BENCHMARKS.md.\n\nThe 47,980 rows in the diagram are my subtraction: total rows minus the rows with no population in your `frequency` output.\n\nI left the existing build and crates.io badges alone and did not check that they still load.\n\nSkill scoreboard: native layers 3/6 (Mermaid, alerts, code highlighting); generators 1/4 (bar chart); alert types 2/5; one SVG, which passed the generator's safety check."
  },
  {
   "page": "xsv-old-2",
   "md_viz": false,
+  "way": null,
   "minutes": 9,
   "message": "The README now has three pictures, each in a light and a dark version: a pipeline that takes 3,173,958 rows down to 10, the time for full statistics (csvkit, xsv, xsv with an index), and seconds per command from BENCHMARKS.md.\n\nThe 20 commands are in tables grouped by task, with your descriptions unchanged. The tour has eight numbered steps, and its long outputs are folded. The unmaintained notice stays at the top, now as a warning box.\n\nI checked the pictures at desktop and phone width, but I have not seen the page on github.com. Nothing is committed.\n\n- **Badges:** the Travis and crates.io badge images return 404, so I replaced them with text links.\n- **Clone command, not changed:** it uses `git://`, which GitHub no longer accepts. Do you want me to change it to `https://`?"
  },
  {
   "page": "xsv-old-3",
   "md_viz": true,
+  "way": "0.5.0",
   "minutes": 9,
   "message": "The README is now easier to scan, and none of your text was removed. I haven't seen it on GitHub: check the diagram there after you push.\n\n- **Top:** the unmaintained notice is a highlighted box, followed by jump links.\n- **Diagram:** one pipeline from your tour, from 3,173,958 rows to 10. The 47,980 in it is my subtraction of the empty population counts.\n- **Commands:** a \"You want to\" table leads to the 20 commands, now in six groups instead of one list.\n- **Tour:** eight subheadings, with a table of questions that links to them.\n- **Charts:** your rough 2 minutes / 12 s / 8 s comparison, and the index effect from `BENCHMARKS.md`.\n\nPlease check the Travis and meritbadge badges. I left them, but those services may be gone.\n\nSkill scoreboard:\n- Native features: 3/6 (Mermaid, alert, tables)\n- Generators: 1/4 (`svg_chart.py`, bar)\n- Alert types: 1/5\n- Assets: 2 SVGs in `docs/art/`, safety check passed. No map, formulas, animation, new badges or file tree: they would not help here."
  },
  {
   "page": "xsv-old-4",
   "md_viz": false,
+  "way": null,
   "minutes": 6,
   "message": "The README now shows at a glance what xsv does. Nothing is committed.\n\n- **Top:** the qsv/xan advice is a warning box, followed by jump links and a picture of one pipeline from your tour: 3,173,958 rows become 10.\n- **Commands:** the 20 commands are in one table, grouped by task, with your descriptions unchanged.\n- **Tour:** it has subheadings and a bar chart of the statistics times (2 min, 12 s, 8 s). The long frequency output is folded, with its main result above it.\n- **Benchmarks:** a small table shows times with and without an index, from BENCHMARKS.md.\n\nThe pictures have light and dark versions. I checked them as rendered images, one at phone width, but have not seen the page on github.com.\n\nPlease check one change: the Travis and crates.io badge images returned 404, so I replaced them with text links to the same pages."
  },
  {
   "page": "zbook-1",
   "md_viz": false,
+  "way": null,
   "minutes": 5,
   "message": "README를 그림 중심으로 다시 정리했습니다. 커밋은 하지 않았습니다.\n\n- 맨 위 그림: Claude Code·Codex가 부르는 스킬 세 개와 각각이 다루는 대상\n- `llm-check` 흐름도: 세 단계와 종료코드 0~3 (GitHub Mermaid)\n- 4B·9B 비교 막대그래프: 정답률과 지연 중앙값\n- 설치 명령은 바로 보이게 두고, 세부 설명은 접이식으로 옮겼습니다. 제목은 그대로라 기존 링크가 유지되고, 기존 수치도 모두 남아 있습니다.\n\n그림은 넓은 화면·휴대폰, 밝은·어두운 테마용이 따로 있습니다. 값이 바뀌면 `docs/images/make_images.py`의 숫자를 고쳐 `python docs/images/make_images.py`로 다시 만드세요. README 본문과 그림 설명(alt)의 숫자는 따로 고쳐야 합니다.\n\nSVG는 PNG로 바꿔 확인했지만 실제 GitHub 화면과 Mermaid 렌더링은 보지 못했습니다. 올린 뒤 PC와 휴대폰에서 한 번씩 확인해 주세요. 저장소 테스트는 실행하지 않았습니다."
  },
  {
+  "page": "zbook-10",
+  "md_viz": true,
+  "way": "0.7.0 draft",
+  "minutes": 9,
+  "message": "README 첫 화면에 소개 한 문장, 설치 패키지 전제, 세 명령을 그린 그림, 설치 단계가 차례로 나옵니다.\n\n- 그림 2개(밝은·어두운 테마, `docs/images/`): 명령 그림은 `scripts/*.ps1`의 동작, 4B·9B 비교 차트는 README의 측정값으로 그렸습니다.\n- 옮긴 것: Claude Code 설치를 Codex보다 앞에 두고 단계로 나눴습니다. 업데이트·로컬 설치·내부 구조·테스트 설명은 접었습니다.\n- 고친 문장: `llm-up`의 중단 문구를 실제 출력대로 `설치 폴더(<드라이브>:\\LLM)를 찾지 못했다.`로 바꿨습니다. 종료코드 목록은 '할 일' 칸을 더한 표로 바꿨습니다. GitHub에서 별표가 그대로 보일 굵은 글씨 3곳도 고쳤습니다.\n\n링크·그림 검사는 오류 0건입니다. GitHub 화면과 휴대전화에서는 보지 못했고, 설치 명령·플러그인·테스트는 실행하지 않았습니다. 커밋하지 않았습니다. 종료코드 3의 '할 일'(출력의 이유와 서버 로그 확인)은 제가 쓴 안내이니 확인해 주세요."
+ },
+ {
+  "page": "zbook-11",
+  "md_viz": true,
+  "way": "0.7.0 draft",
+  "minutes": 9,
+  "message": "README 첫 화면이 소개 한 문장, 선행 설치 안내, 세 명령(llm-up, llm-check, vgm-check)이 하는 일을 그린 그림, 설치 단계 순으로 바뀌었습니다. 모델 절에는 4B와 9B의 정답률·지연 차트를 넣었습니다. 수치는 저장소 문서와 테스트 자료에서 가져왔고, 두 그림 모두 밝은·어두운 판이 있습니다.\n\n원문은 대부분 그대로 옮겼고, 드문 내용은 접었습니다. 고친 곳은 셋입니다.\n- `[중단] 설치 폴더를…` 문구를 스크립트의 실제 출력에 맞췄습니다.\n- 종료코드 목록을 표로 바꾸고 '할 일' 칸을 더했습니다. 0과 3의 할 일은 제가 정했으니 확인해 주세요.\n- GitHub에서 별표가 그대로 보이던 굵은 글씨 세 곳을 고쳤습니다.\n\nREADME 검사는 오류와 경고가 0건입니다. GitHub 화면과 휴대폰에서는 보지 못했고, 설치 명령과 실제 서버도 실행하지 않았습니다. 커밋은 하지 않았습니다. 그림은 `docs/images/`에 있습니다."
+ },
+ {
+  "page": "zbook-12",
+  "md_viz": true,
+  "way": "keep the text",
+  "minutes": 6,
+  "message": "README에 그림 3장을 넣었고, 기존 본문은 한 글자도 바꾸지 않았습니다(추가 21줄, 삭제 0줄).\n\n1. 소개 문단 바로 아래: `llm-up`·`llm-check`·`vgm-check`가 각각 하는 일과 먼저 필요한 설치 패키지. 내용은 스크립트 코드에서 확인했습니다.\n2. 모델 선택: 4B와 9B의 정답 수·지연 비교. 수치는 README에 있는 측정값입니다.\n3. 공통 실행부: 두 클라이언트가 같은 스킬과 스크립트를 쓰는 구조.\n\n그림마다 밝은 화면용과 어두운 화면용이 있고, 파일은 `docs/images/`에 있습니다. PNG로 바꿔 모양을 확인했지만 GitHub 화면과 휴대폰에서는 보지 못했습니다. 커밋은 하지 않았습니다.\n\n본문에서 고치면 좋을 곳: 3·81·83행(수정 후 기준)의 굵은 글씨 세 군데는 닫는 괄호 바로 뒤에 `**`와 조사가 붙어 있어, GitHub에서 굵게 되지 않고 별표가 그대로 보입니다. 본문을 그대로 두라고 하셔서 고치지 않았습니다. 고칠까요?"
+ },
+ {
+  "page": "zbook-13",
+  "md_viz": true,
+  "way": "keep the text",
+  "minutes": 11,
+  "message": "README에 그림 세 장을 넣었고 본문은 한 글자도 바꾸지 않았습니다(추가 21줄, 삭제 0줄).\n\n1. 소개 문단 바로 아래: `llm-up`·`llm-check`·`vgm-check`가 각각 하는 일\n2. 모델 선택 목록 아래: 네 가지 상황에서 쓰는 모델(3GB·8GB는 예시 값)\n3. 측정 문단 아래: 9B와 4B의 정답 수·지연 비교(README 수치 그대로)\n\n그림은 `docs/images/`에 라이트·다크용으로 있습니다. 링크 검사 오류는 0건이고, GitHub 화면과 휴대폰에서는 아직 보지 않았습니다. 커밋도 하지 않았습니다.\n\n본문을 두라고 하셔서 고치지 않은 것:\n- 3·81·90행: 굵은 글씨의 `**`가 GitHub에서 별표 그대로 보일 수 있습니다. 닫는 `**`가 괄호와 조사 사이에 있어서입니다.\n- 설치 폴더 오류 문구가 `llm-up.ps1`의 실제 출력과 조금 다릅니다.\n- README는 `vgm-32gb`가 제거됐다고 하지만 `plugins/zbook-llm/docs/vgm-32gb.md`는 아직 쓸 수 있는 별칭이라고 설명합니다."
+ },
+ {
   "page": "zbook-2",
   "md_viz": true,
+  "way": "first draft",
   "minutes": 6,
   "message": "README를 그림 2개 중심으로 다시 정리했습니다. 방문자는 한 문장 소개, 구조 그림, \"설치 패키지가 먼저 필요하다\"는 안내, 번호가 붙은 설치 단계를 차례로 봅니다.\n\n- 구조 그림: 두 앱이 함께 쓰는 명령 3개와 각각이 다루는 대상\n- 모델 비교 차트: 9B는 정확도(32/36), 4B는 속도(1.58초). 수치는 model-policy-16gb.md에서 가져왔습니다.\n\n종료코드는 할 일을 적은 표로 바꾸고, 개발본 설치·측정 조건·저장소 구조·테스트 범위는 접었습니다. 소수 넷째 자리 지연값은 정책 문서에만 남습니다. 그림은 docs/readme/에 있고, 같은 폴더의 JSON을 고쳐 다시 만들 수 있습니다.\n\n링크·그림 검사는 오류 0건입니다. GitHub 화면과 휴대폰 크기는 직접 보지 못했고, 플러그인 명령과 테스트도 실행하지 않았습니다.\n\n확인할 점: docs/vgm-32gb.md는 `/vgm-32gb` 별칭이 아직 있다고 적어, 0.5.0에서 제거됐다는 README와 다릅니다. 그 파일은 고치지 않았습니다."
  },
  {
   "page": "zbook-3",
   "md_viz": false,
+  "way": null,
   "minutes": 8,
   "message": "README를 그림과 표 중심으로 다시 짰습니다. GitHub 화면에서는 아직 확인하지 못했으니, 올린 뒤 데스크톱과 휴대폰에서 한 번 봐 주세요. 커밋은 하지 않았습니다.\n\n- 맨 위: 구성도(Claude Code·Codex → 스킬 3개 → 내 PC의 서버·BIOS), \"서버는 별도 설치\" 안내, 바로 가기 링크\n- 사용 순서: llm-check 종료코드에 따라 다음에 할 일을 보여 주는 흐름도(새로 추가)\n- 모델 비교: 4B와 9B의 정확도·속도 막대그래프. 그림의 1.58초·2.84초는 반올림이고 원래 값은 접힌 글에 있습니다.\n- 모델 선택 순서와 종료코드는 표로 바꾸고, 업데이트 방법·측정 조건·저장소 구조·테스트 범위는 접었습니다.\n\n두 그림은 밝은 화면용과 어두운 화면용이 따로 있으며 `docs/images/`에 있습니다. 측정값이 바뀌면 SVG 두 장과 README의 그림 설명·본문도 함께 고쳐야 합니다. 기존 테스트 45개는 통과했습니다."
  },
  {
   "page": "zbook-4",
   "md_viz": true,
+  "way": "first draft",
   "minutes": 6,
   "message": "README를 그림 두 개와 짧은 시작 순서 중심으로 다시 정리했습니다. 커밋은 하지 않았습니다.\n\n- 맨 위: 한 문장 소개, 구조 그림(앱 → 스킬 3개 → llama-server·HP BIOS), \"설치 패키지가 먼저 필요하다\"는 안내, 3단계 시작 순서가 차례로 나옵니다.\n- 모델 비교 그림: 9B는 36건 중 32건, 4B는 27건을 맞혔고 지연은 2.84초와 1.58초입니다. 수치는 `model-policy-16gb.md`의 측정표에서 가져왔습니다.\n- 종료코드는 표로 바꾸고, 업데이트 명령·측정 조건·저장소 구조·테스트 범위는 접었습니다.\n\n링크와 그림 검사는 오류 0건입니다. 그림은 밝은 판과 어두운 판을 PNG로 바꿔 확인했고, GitHub 화면과 휴대폰에서는 보지 못했습니다.\n\n확인할 점: `docs/vgm-32gb.md`는 `/vgm-32gb`가 아직 별칭으로 동작한다고 적혀 있지만, README와 `vgm-16gb.md`에는 0.5.0에서 제거됐다고 되어 있습니다. 이 문서는 고치지 않았습니다.\n\n그림을 고치려면 `docs/readme/`의 JSON을 수정하고 md-viz로 다시 만드세요."
  },
  {
   "page": "zbook-5",
   "md_viz": true,
+  "way": "second draft",
   "minutes": 6,
   "message": "README를 고쳤습니다. 방문자는 한 줄 소개와 구조 그림을 먼저 보고, 전제 조건 → 설치 → 첫 확인 순으로 읽습니다.\n\n- 그림 2개(밝은·어두운 테마): 두 앱·스킬 3개·로컬 서버의 관계, 4B와 9B의 정답률·지연 비교. 수치는 기존 README와 모델 운영 정책 문서의 값입니다.\n- `llm-check` 통과 출력은 테스트용 모의 서버로 실행한 예시라고 적었습니다. 종료코드는 표로 바꾸고, Codex 업데이트와 로컬 설치는 접었습니다.\n- 첫 문장 등 두 곳은 굵은 글씨 표시(`**`)가 GitHub에서 그대로 보일 수 있는 위치라 옮겼습니다.\n\n확인 필요: `docs/vgm-32gb.md`는 `/vgm-32gb`가 아직 동작한다고 하지만, README는 0.5.0에서 제거됐다고 합니다. 이 문서는 고치지 않았습니다.\n\n링크·그림 검사는 오류 0건입니다. GitHub 화면과 휴대폰 폭에서는 보지 못했고, 실제 서버로도 실행하지 않았습니다. 커밋하지 않았습니다. 그림은 `docs/images/`에 있습니다."
  },
  {
   "page": "zbook-6",
   "md_viz": true,
+  "way": "second draft",
   "minutes": 7,
   "message": "README 맨 위에 구조 그림을 넣고, 전제 조건 → 설치 → 연결 확인 순으로 다시 배열했습니다.\n\n- 구조 그림: 스킬 세 개가 다루는 것과 따로 설치할 것(점선)\n- 막대 그림: 9B 32/36·2.8379초, 4B 27/36·1.5767초. 기존 README의 측정값입니다.\n- `llm-check`를 이 PC에서 한 번 실행한 출력(PASS, 추론 12.1초)을 예시로 넣었습니다.\n- 종료코드는 표로 바꾸고, 업데이트·로컬 설치·저장소 구조·테스트 범위는 접었습니다.\n- GitHub에서 별표가 그대로 보일 굵은 글씨 두 곳을 고쳤습니다.\n\n링크 검사는 오류 0건입니다. GitHub 화면과 휴대폰 폭은 보지 못했고, 설치 명령과 외부 링크 2개는 확인하지 않았습니다. 커밋하지 않았습니다.\n\n확인 필요: `docs/vgm-32gb.md`(플러그인 폴더)는 `/vgm-32gb`가 아직 동작한다고 하지만, README는 0.5.0에서 제거했다고 합니다. 그 문서는 고치지 않았습니다.\n\n그림과 원본 JSON은 `docs/readme/`에 있습니다."
  },
  {
   "page": "zbook-7",
   "md_viz": true,
+  "way": "0.6.0",
   "minutes": 7,
   "message": "README 첫 화면을 두 문장 소개, 설치 패키지가 먼저 필요하다는 알림, 세 명령이 하는 일을 그린 그림, 4단계 시작하기 순으로 바꿨습니다.\n\n- 그림은 2개이고 밝은·어두운 테마용이 따로 있습니다. `docs/skills.svg`는 세 명령의 동작, `docs/models.svg`는 4B·9B의 정답 수와 지연입니다. 수치는 저장소의 정책 문서와 기존 README에서 가져왔습니다.\n- 종료코드는 할 일을 붙인 표로 바꾸고, 측정 조건·저장소 구조·테스트 설명은 접었습니다.\n- `llm-up` 중단 메시지를 스크립트의 실제 문구로 고쳤습니다. 제목 `zbook-llm`은 없앴습니다.\n\n확인할 것: `docs/vgm-32gb.md`는 `/vgm-32gb`가 아직 별칭이라고 적지만 0.5.0에서 제거된 명령입니다. 이 파일은 고치지 않았습니다.\n\n링크 검사는 오류 0건입니다. 실제 서버 기동, 설치 명령, 외부 링크 2개, GitHub 화면은 확인하지 못했습니다. 커밋하지 않았습니다."
  },
  {
   "page": "zbook-8",
   "md_viz": true,
+  "way": "0.6.0",
   "minutes": 9,
   "message": "README 첫 화면에 한 줄 소개, \"서버를 먼저 설치해야 한다\"는 안내, 세 명령(`llm-up`·`llm-check`·`vgm-check`)이 하는 일을 그린 그림이 차례로 나옵니다. 그 아래는 설치 4단계와 \"하고 싶은 일 → 명령\" 표입니다.\n\n- 그림은 2개이고 밝은·어두운 테마용이 따로 있습니다. 4B/9B 비교 차트와 RAM 수치는 `plugins/zbook-llm/docs/`의 측정값입니다.\n- 종료코드는 \"할 일\"까지 적은 표로 모았고, 측정 조건·설계 이유·테스트 설명은 접어 두었습니다. `llm-check` 3의 \"서버 로그 확인\"은 제가 붙인 조치이니 맞는지 봐 주세요.\n- `[중단]` 안내 문구를 스크립트의 실제 출력에 맞게 고쳤습니다.\n- `docs/vgm-32gb.md`는 0.5.0에서 제거된 `/vgm-32gb`가 아직 동작한다고 적고 있습니다. 이 파일은 고치지 않았습니다.\n\n링크 검사는 오류 0건입니다. 외부 링크 2개는 열어 보지 않았고, 실제 서버 실행과 GitHub 화면도 확인하지 못했습니다. 커밋은 하지 않았습니다. 새 파일은 `docs/images/`에 있습니다."
  },
  {
   "page": "zbook-9",
   "md_viz": true,
+  "way": "0.6.0",
   "minutes": 10,
   "message": "README를 다시 짰습니다. 방문자는 한 줄 소개, 설치 패키지가 먼저 필요하다는 안내, 명령 세 개의 그림, 시작 4단계를 차례로 봅니다.\n\n- 그림 2개(밝은·어두운 테마): 명령별 동작(스크립트와 실제 실행 결과), 4B·9B의 정답률과 지연(모델 운영 정책 문서의 측정값).\n- 종료코드는 '할 일'이 있는 표로 바꾸고, 측정 조건·저장소 구조·테스트 설명은 접었습니다. 표와 출력 예가 늘어 파일은 전보다 깁니다.\n- 고친 것: `llm-up`의 설치 폴더 오류 문구를 스크립트의 실제 출력에 맞췄습니다.\n- 확인 필요: `plugins/zbook-llm/docs/vgm-32gb.md`는 0.5.0에서 제거된 `/vgm-32gb`를 아직 쓸 수 있다고 적고 있습니다. 고치지 않았습니다.\n\n링크 검사는 오류·경고 0건입니다. 외부 링크 2개는 열지 않았고, 설치 명령과 `llm-up`은 실행하지 않았으며, GitHub 화면으로도 보지 못했습니다. 커밋하지 않았습니다. 그림은 `docs/images/`에 있습니다."
  },
  {
   "page": "zbook-old-1",
   "md_viz": false,
+  "way": null,
   "minutes": 4,
   "message": "README를 그림 중심으로 다시 구성했습니다. 커밋은 하지 않았습니다.\n\n- **첫 화면:** 구조 그림 1장과 \"설치 패키지가 먼저 필요하다\"는 안내, 바로 가기 링크를 두었습니다.\n- **4B와 9B 비교:** 정답률과 지연을 막대그래프로 그렸습니다. 수치는 기존 README 값 그대로입니다.\n- **모델 선택 순서:** Mermaid 흐름도로 바꾸고, 원래 글은 접어 두었습니다.\n- **종료코드:** 표로 바꾸고 \"먼저 할 일\" 칸을 더했습니다.\n- **순서와 접기:** 전제 조건을 설치 앞으로 옮기고, 업데이트·로컬 설치·내부 구조·테스트 범위는 접었습니다.\n\n그림은 밝은 화면용과 어두운 화면용이 따로 있고, 휴대폰에서도 읽히도록 글자를 크게 잡았습니다. SVG 4장은 이미지로 바꿔 눈으로 확인했고, 문서 안 링크와 파일 경로도 검사했습니다. GitHub에서 실제로 보이는 모습과 Mermaid 흐름도는 확인하지 못했으니, 올린 뒤 휴대폰에서 한 번 봐 주세요."
  },
  {
   "page": "zbook-old-2",
   "md_viz": true,
+  "way": "0.5.0",
   "minutes": 8,
   "message": "README를 시각화했습니다. 커밋은 하지 않았습니다.\n\n- 맨 위: 배지 4개, 구성 그림, \"설치 패키지가 먼저 필요함\" 안내, 바로 가기\n- 스킬 표: 휴대폰에서도 설명이 보이도록 3열을 2열로 변경\n- 모델 선택: 4B·9B의 정답률과 지연 시간 비교 차트\n- 문제 해결: `llm-check` 3단계와 종료코드 그림\n- 실행부: 주요 폴더 트리\n\n기존 제목·링크·명령 블록은 그대로이고, 머리말은 문단과 목록으로 나눴습니다. GitHub에서 굵은 글씨가 풀려 `**`가 보일 세 곳도 고쳤습니다.\n\n링크·앵커와 SVG 구문은 검사했습니다. 그림 두 개(Mermaid)와 배지는 GitHub 화면으로 확인하지 못했으니, 올린 뒤 한 번 봐 주세요.\n\n스킬 집계: 네이티브 3/6(Mermaid·알림·코드 블록), 생성기 2/4(배지·트리 초안), 알림 2/5(IMPORTANT·WARNING), 자산은 `docs/art/`의 SVG 5개. 수식·지도·GIF는 맞는 내용이 없어 뺐고, 차트는 직접 그렸습니다."
  },
  {
   "page": "zbook-old-3",
   "md_viz": false,
+  "way": null,
   "minutes": 9,
   "message": "README를 첫 화면에서 용도와 시작 방법이 보이도록 바꿨습니다. 커밋은 하지 않았습니다.\n\n- **그림 3개:** 맨 위에 전체 구성도, 모델 절에 `llm-up`의 모델 선택 순서도(Mermaid)와 9B·4B 비교 막대그래프를 넣었습니다. 구성도와 그래프는 밝은 화면용과 어두운 화면용이 따로 있습니다.\n- **순서:** \"처음 쓰는 순서\" 4단계를 추가하고, 전제 조건을 설치 앞으로 옮겼습니다.\n- **표:** 스킬 표는 휴대폰 폭에 맞게 2열로 줄였고, 종료코드는 단계별로 할 일을 적은 표로 바꿨습니다.\n- **접은 내용:** Codex 업데이트, 서버 기동 방식, 저장소 구조, 테스트 범위는 펼쳐 보게 했습니다. 측정 한계와 주의 사항은 그대로 보입니다.\n- **함께 고친 것:** GitHub에서 별표가 그대로 보일 수 있는 굵은 글씨 두 곳을 고쳤습니다.\n\n그림은 이미지로 변환해 확인했지만 실제 GitHub 화면은 보지 못했습니다. 올린 뒤 순서도와 휴대폰 화면을 한 번 확인해 주세요. 그래프 수치를 바꿀 때는 두 색상 파일과 본문, 대체 텍스트를 함께 고쳐야 합니다."
  },
  {
   "page": "zbook-old-4",
   "md_viz": true,
+  "way": "0.5.0",
   "minutes": 9,
   "message": "README 첫 화면에서 플러그인이 하는 일이 보이도록 바꿨습니다. GitHub 화면에서는 아직 확인하지 못했으니, 올린 뒤 Mermaid 그림 3개를 봐 주세요.\n\n- 첫 화면: 설치 바로가기 배지, 구성 그림, 설치 패키지가 먼저 필요하다는 안내\n- 모델: 선택 흐름 그림, 9B·4B 정답률과 지연 막대 차트, 측정·일반 기동 조건 비교표\n- 문제 해결: llm-check 세 단계와 종료코드 그림\n- 저장소 구조: 짧은 폴더 트리\n\n기존 설명은 유지했고 일부 문장만 목록·표·알림으로 옮겼습니다. GitHub에서 굵은 글씨가 풀릴 표기 두 곳도 고쳤습니다. 커밋은 하지 않았습니다.\n\n1. GitHub 네이티브 레이어: 3/6 (Mermaid, 알림, 코드 블록)\n2. 생성기: 2/4 (badge.py, svg_chart.py[bar])\n3. 알림: 3/5 (IMPORTANT, TIP, WARNING)\n4. 자산: docs/art/의 SVG 6개. XML 구문과 README 내부 링크·이미지 경로 정상. 수식·지도·GIF는 담을 내용이 없어 뺐고, 트리는 생성 결과가 길어 직접 줄였습니다."
  }

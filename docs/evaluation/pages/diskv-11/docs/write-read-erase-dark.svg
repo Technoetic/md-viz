@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 372" font-size="20" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+  <title>What Write, Read and Erase of the key alpha do to the disk and to the cache</title>
+  <desc>Write puts the value 123 into the file my-data-dir/alpha. Read returns it and keeps a copy in the memory cache. Erase removes the file and the copy.</desc>
+  <rect width="640" height="372" rx="12" fill="#0d1117"/>
+  <g font-size="18" fill="#9198a1">
+    <text x="20" y="28">Your code</text>
+    <text x="276" y="28">On disk</text><text x="456" y="28">In memory</text>
+    <text x="276" y="52" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">my-data-dir/</text><text x="456" y="52">cache, up to 1 MB</text>
+  </g>
+  <g fill="#151b23" stroke="#3d444d" stroke-width="1.5">
+    <rect x="276" y="66" width="164" height="90" rx="8"/><rect x="276" y="166" width="164" height="90" rx="8"/><rect x="276" y="266" width="164" height="90" rx="8"/>
+    <rect x="456" y="66" width="164" height="90" rx="8"/><rect x="456" y="166" width="164" height="90" rx="8"/><rect x="456" y="266" width="164" height="90" rx="8"/>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#f0f6fc">
+    <text x="20" y="105">d.Write("alpha", …)</text><text x="20" y="205">d.Read("alpha")</text><text x="20" y="305">d.Erase("alpha")</text>
+  </g>
+  <g font-size="18" fill="#9198a1">
+    <text x="20" y="133">puts 123 into a file</text><text x="20" y="233">returns 123, keeps a copy</text><text x="20" y="333">removes file and copy</text>
+  </g>
+  <g fill="#172840" stroke="#4493f8" stroke-width="2" stroke-linejoin="round">
+    <path d="M288 82H324L338 96V140H288Z"/><path d="M288 182H324L338 196V240H288Z"/>
+    <rect x="468" y="192" width="50" height="38" rx="8"/>
+  </g>
+  <g fill="none" stroke="#4493f8" stroke-width="2" stroke-linejoin="round"><path d="M324 82V96H338"/><path d="M324 182V196H338"/></g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">
+    <g font-size="18"><text text-anchor="middle" x="313" y="124">123</text><text text-anchor="middle" x="313" y="224">123</text><text text-anchor="middle" x="493" y="217">123</text></g>
+    <text x="350" y="118">alpha</text><text x="350" y="218">alpha</text><text x="530" y="218">alpha</text>
+  </g>
+  <g font-size="18" fill="#9198a1"><text text-anchor="middle" x="538" y="117">empty</text><text text-anchor="middle" x="358" y="317">empty</text><text text-anchor="middle" x="538" y="317">empty</text></g>
+</svg>

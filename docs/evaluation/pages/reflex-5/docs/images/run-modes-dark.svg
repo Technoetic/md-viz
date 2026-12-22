@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="492" viewBox="0 0 640 492" role="img">
+  <title>What runs when three files are saved together</title>
+  <g font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="20" fill="#f0f6fc">
+  <rect x="1" y="1" width="638" height="490" rx="10" fill="#151b23" stroke="#3d444d"/>
+  <text x="20" y="40" font-weight="600">Three files are saved together</text>
+  <text x="620" y="40" fill="#9198a1" text-anchor="end">time →</text>
+  <text x="20" y="84" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-weight="600">make</text>
+  <text x="20" y="112" fill="#9198a1">One run for the whole batch</text>
+  <path d="M20 148H620" fill="none" stroke="#3d444d" stroke-width="2"/>
+  <path d="M190 124V172" fill="none" stroke="#9198a1" stroke-width="2" stroke-dasharray="5 5"/>
+  <rect x="222" y="128" width="118" height="40" rx="6" fill="#12361f" stroke="#3fb950" stroke-width="2"/>
+  <text x="281" y="155" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" text-anchor="middle">make</text>
+  <text x="20" y="216" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-weight="600">echo {}</text>
+  <text x="20" y="244" fill="#9198a1">One run per changed file, one after another</text>
+  <path d="M20 280H620" fill="none" stroke="#3d444d" stroke-width="2"/>
+  <path d="M190 256V304" fill="none" stroke="#9198a1" stroke-width="2" stroke-dasharray="5 5"/>
+  <rect x="222" y="260" width="118" height="40" rx="6" fill="#12361f" stroke="#3fb950" stroke-width="2"/>
+  <text x="281" y="287" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" text-anchor="middle">echo a.c</text>
+  <rect x="354" y="260" width="118" height="40" rx="6" fill="#12361f" stroke="#3fb950" stroke-width="2"/>
+  <text x="413" y="287" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" text-anchor="middle">echo b.c</text>
+  <rect x="486" y="260" width="118" height="40" rx="6" fill="#12361f" stroke="#3fb950" stroke-width="2"/>
+  <text x="545" y="287" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" text-anchor="middle">echo c.c</text>
+  <text x="20" y="348" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-weight="600">-s ./server</text>
+  <text x="20" y="376" fill="#9198a1">Starts with reflex, restarts after a change</text>
+  <rect x="20" y="392" width="186" height="40" rx="6" fill="#132e52" stroke="#4493f8" stroke-width="2"/>
+  <path d="M190 388V436" fill="none" stroke="#9198a1" stroke-width="2" stroke-dasharray="5 5"/>
+  <text x="100" y="419" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" text-anchor="middle">./server</text>
+  <rect x="222" y="392" width="398" height="40" rx="6" fill="#132e52" stroke="#4493f8" stroke-width="2"/>
+  <text x="421" y="419" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" text-anchor="middle">./server (new process)</text>
+  <path d="M28 450V478" fill="none" stroke="#9198a1" stroke-width="2" stroke-dasharray="5 5"/>
+  <text x="42" y="471" fill="#9198a1">files saved</text>
+  </g>
+</svg>

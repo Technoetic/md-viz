@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 336" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg light -->
+  <title>The id becomes the end of the URL, execute-command is what runs, command-working-directory is where it runs</title>
+  <desc>A request to http://yourserver:9000/hooks/redeploy-webhook runs /var/scripts/redeploy.sh in the folder /var/webhook.</desc>
+  <rect width="640" height="336" rx="12" fill="#ffffff"/>
+  <text x="20" y="30" fill="#59636e">In hooks.json</text>
+  <rect x="20" y="42" width="600" height="112" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328">
+    <text x="36" y="74">"id": <tspan fill="#0969da" font-weight="600">"redeploy-webhook"</tspan></text>
+    <text x="36" y="104">"execute-command": <tspan fill="#6a4ce2" font-weight="600">"/var/scripts/redeploy.sh"</tspan></text>
+    <text x="36" y="134">"command-working-directory": <tspan fill="#008a17" font-weight="600">"/var/webhook"</tspan></text>
+  </g>
+  <path d="M320 162V178" fill="none" stroke="#59636e" stroke-width="2.5"/>
+  <path d="M312 176L320 188L328 176Z" fill="#59636e"/>
+  <text x="20" y="196" fill="#59636e">What happens</text>
+  <rect x="20" y="208" width="600" height="112" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
+  <g fill="#59636e"><text x="36" y="240">call</text><text x="36" y="270">runs</text><text x="36" y="300">in</text></g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328">
+    <text x="88" y="240">http://yourserver:9000/hooks/<tspan fill="#0969da" font-weight="600">redeploy-webhook</tspan></text>
+    <text x="88" y="270" fill="#6a4ce2" font-weight="600">/var/scripts/redeploy.sh</text>
+    <text x="88" y="300" fill="#008a17" font-weight="600">/var/webhook</text>
+  </g>
+</svg>

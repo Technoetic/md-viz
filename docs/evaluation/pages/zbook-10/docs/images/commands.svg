@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 446" font-size="20" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Malgun Gothic', sans-serif">
+<!-- md-viz svg light -->
+  <title>세 명령이 하는 일: 서버 켜기, 응답 검증, GPU 메모리 확인</title>
+  <desc>llm-up은 설치된 모델 중 9B를 골라 127.0.0.1:8080에 서버를 켭니다. llm-check는 준비 상태 ok, 올바른 키 허용, 키 없음과 틀린 키 거부, 1+1의 답 2를 모두 확인해야 PASS를 냅니다. vgm-check는 BIOS의 GPU 메모리가 16 GB인지 읽기만 합니다.</desc>
+  <rect width="640" height="446" rx="12" fill="#ffffff"/>
+  <g fill="#f6f8fa" stroke="#d1d9e0"><rect x="10" y="10" width="620" height="140" rx="8"/><rect x="10" y="160" width="620" height="176" rx="8"/><rect x="10" y="346" width="620" height="90" rx="8"/></g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328"><text x="26" y="40">/zbook-llm:llm-up</text><text x="26" y="190">/zbook-llm:llm-check</text><text x="26" y="376">/zbook-llm:vgm-check</text></g>
+  <g fill="#1f2328"><text x="614" y="40" text-anchor="end">서버 켜기</text><text x="614" y="190" text-anchor="end">정말 답하는지 검증</text><text x="614" y="376" text-anchor="end">GPU 메모리 읽기만</text></g>
+
+  <rect x="26" y="56" width="222" height="36" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+  <rect x="26" y="102" width="222" height="36" rx="6" fill="#ffffff" stroke="#d1d9e0"/>
+  <g font-size="18" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"><text x="38" y="80" fill="#1f2328">Qwen3.5-9B-Q8_0</text><text x="38" y="126" fill="#59636e">Qwen3.5-4B-Q8_0</text></g>
+  <text x="260" y="126" font-size="18" fill="#59636e">9B가 없을 때</text>
+  <path d="M256 74H420M411 67L421 74L411 81" fill="none" stroke="#0969da" stroke-width="2.5"/>
+  <rect x="430" y="56" width="184" height="82" rx="6" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+  <text x="522" y="81" font-size="18" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328">127.0.0.1:8080</text>
+  <rect x="446" y="94" width="152" height="34" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+  <text x="522" y="118" text-anchor="middle" fill="#1f2328">9B 켜짐</text>
+
+  <g fill="#1f2328"><text x="26" y="226">서버 준비됐나?</text><text x="26" y="258">올바른 키</text><text x="26" y="290">키 없음 · 틀린 키</text><text x="26" y="322">1+1=?</text></g>
+  <path d="M202 219H254M247 213L255 219L247 225M202 251H254M247 245L255 251L247 257M202 283H254M247 277L255 283L247 289M202 315H254M247 309L255 315L247 321" fill="none" stroke="#59636e" stroke-width="2"/>
+  <g fill="#1f2328" font-weight="600"><text x="270" y="226">ok</text><text x="270" y="258">허용</text><text x="270" y="290">거부</text><text x="270" y="322">2</text></g>
+  <path d="M330 212H344V322H330M344 267H420M411 260L421 267L411 274" fill="none" stroke="#59636e" stroke-width="2"/>
+  <text x="382" y="252" font-size="18" text-anchor="middle" fill="#59636e">모두</text>
+  <rect x="430" y="240" width="184" height="54" rx="6" fill="#ffffff" stroke="#1a7f37" stroke-width="2"/>
+  <text x="522" y="275" font-size="24" font-weight="600" text-anchor="middle" fill="#1a7f37">PASS</text>
+
+  <g fill="#1f2328"><text x="26" y="415">HP BIOS 설정</text><text x="270" y="415" font-weight="600">16 GB</text></g>
+  <path d="M202 408H254M247 402L255 408L247 414M344 408H420M411 401L421 408L411 415" fill="none" stroke="#59636e" stroke-width="2"/>
+  <rect x="430" y="388" width="184" height="40" rx="6" fill="#ffffff" stroke="#1a7f37" stroke-width="2"/>
+  <text x="522" y="416" font-size="24" font-weight="600" text-anchor="middle" fill="#1a7f37">PASS</text>
+</svg>

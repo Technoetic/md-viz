@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="380" viewBox="0 0 640 380" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz bar dark -->
+<title>On 1,000,000 rows, an index more than halves these times</title>
+<desc>On 1,000,000 rows, an index more than halves these times. Seconds for one command, shorter is better. stats --everything: without index 1.94 s, with index 0.93 s; stats: without index 1.09 s, with index 0.15 s; slice -i 500000: without index 0.08 s, with index 0.01 s</desc>
+<rect x="0.75" y="0.75" width="638.5" height="378.5" rx="12" fill="#0d1117"/>
+<text x="20" y="39.52" font-size="24" fill="#f0f6fc" font-weight="600">On 1,000,000 rows, an index more than halves</text>
+<text x="20" y="69.52" font-size="24" fill="#f0f6fc" font-weight="600">these times</text>
+<text x="20" y="94.64" font-size="18" fill="#9198a1">Seconds for one command, shorter is better</text>
+<rect x="20" y="118" width="14" height="14" fill="#767e89" rx="3"/>
+<text x="41" y="132" font-size="18" fill="#9198a1">without index</text>
+<rect x="178.38" y="118" width="14" height="14" fill="#4493f8" rx="3"/>
+<text x="199.38" y="132" font-size="18" fill="#9198a1">with index</text>
+<text x="188.48" y="181" font-size="20" fill="#f0f6fc" text-anchor="end">stats --everything</text>
+<path data-from="202.48" data-to="550.51" d="M202.48 151H546.51Q550.51 151 550.51 155V167Q550.51 171 546.51 171H202.48Z" fill="#767e89"/>
+<text x="558.51" y="168" font-size="20" fill="#f0f6fc" font-weight="600">1.94 s</text>
+<path data-from="202.48" data-to="369.32" d="M202.48 177H365.32Q369.32 177 369.32 181V193Q369.32 197 365.32 197H202.48Z" fill="#4493f8"/>
+<text x="377.32" y="194" font-size="20" fill="#f0f6fc" font-weight="600">0.93 s</text>
+<text x="188.48" y="244" font-size="20" fill="#f0f6fc" text-anchor="end">stats</text>
+<path data-from="202.48" data-to="398.02" d="M202.48 214H394.02Q398.02 214 398.02 218V230Q398.02 234 394.02 234H202.48Z" fill="#767e89"/>
+<text x="406.02" y="231" font-size="20" fill="#f0f6fc" font-weight="600">1.09 s</text>
+<path data-from="202.48" data-to="229.39" d="M202.48 240H225.39Q229.39 240 229.39 244V256Q229.39 260 225.39 260H202.48Z" fill="#4493f8"/>
+<text x="237.39" y="257" font-size="20" fill="#f0f6fc" font-weight="600">0.15 s</text>
+<text x="188.48" y="307" font-size="20" fill="#f0f6fc" text-anchor="end">slice -i 500000</text>
+<path data-from="202.48" data-to="216.83" d="M202.48 277H212.83Q216.83 277 216.83 281V293Q216.83 297 212.83 297H202.48Z" fill="#767e89"/>
+<text x="224.83" y="294" font-size="20" fill="#f0f6fc" font-weight="600">0.08 s</text>
+<path data-from="202.48" data-to="204.27" d="M202.48 303H203.38Q204.27 303 204.27 303.9V322.1Q204.27 323 203.38 323H202.48Z" fill="#4493f8"/>
+<text x="212.27" y="320" font-size="20" fill="#f0f6fc" font-weight="600">0.01 s</text>
+<line x1="202.48" y1="147" x2="202.48" y2="331" stroke="#767e89" stroke-width="1.5"/>
+<text x="20" y="359.64" font-size="18" fill="#9198a1">Very basic and unscientific, from BENCHMARKS.md</text>
+</svg>

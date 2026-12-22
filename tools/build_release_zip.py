@@ -33,6 +33,7 @@ PLUGIN_FILES = frozenset({
     "skills/md-viz/scripts/gif_anim.py",
     "skills/md-viz/scripts/mdviz_core.py",
     "skills/md-viz/scripts/readme_check.py",
+    "skills/md-viz/scripts/svg_canvas.py",
     "skills/md-viz/scripts/svg_chart.py",
     "skills/md-viz/scripts/svg_drawing.py",
     "skills/md-viz/scripts/tree_gen.py",
@@ -207,7 +208,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", required=True, help="auto, a release version, or a v-prefixed tag")
     parser.add_argument("--out", type=Path, default=ROOT / "dist", help="Output directory")
-    parser.add_argument("--epoch", type=int, default=None, help="UTC Unix timestamp for the files (default: SOURCE_DATE_EPOCH, or the date in CHANGELOG.md)")
+    parser.add_argument("--epoch", type=int, default=None, help="UTC Unix timestamp for the files "
+                        "(default: SOURCE_DATE_EPOCH, or the date in CHANGELOG.md)")
     args = parser.parse_args()
     result = build_zip(args.version, args.out, epoch=args.epoch)
     print(json.dumps(result, ensure_ascii=False, indent=2))

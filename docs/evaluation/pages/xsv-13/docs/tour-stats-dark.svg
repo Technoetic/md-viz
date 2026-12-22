@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="232" viewBox="0 0 640 232" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz bar dark -->
+<title>Statistics on 3 million rows: about 2 minutes with csvkit, about 8 seconds with xsv and an index</title>
+<desc>Statistics on 3 million rows: about 2 minutes with csvkit, about 8 seconds with xsv and an index. Seconds for the statistics command, shorter is better. csvkit: about 2 min; xsv: about 12 s; xsv, indexed: about 8 s</desc>
+<rect x="0.75" y="0.75" width="638.5" height="230.5" rx="12" fill="#0d1117"/>
+<text x="20" y="34.64" font-size="18" fill="#9198a1">Seconds for the statistics command, shorter is better</text>
+<text x="137.94" y="74" font-size="20" fill="#f0f6fc" text-anchor="end">csvkit</text>
+<path data-from="151.94" data-to="490.61" d="M151.94 57H486.61Q490.61 57 490.61 61V73Q490.61 77 486.61 77H151.94Z" fill="#767e89"/>
+<text x="498.61" y="74" font-size="20" fill="#f0f6fc" font-weight="600">about 2 min</text>
+<text x="137.94" y="111" font-size="20" fill="#f0f6fc" text-anchor="end">xsv</text>
+<path data-from="151.94" data-to="185.8" d="M151.94 94H181.8Q185.8 94 185.8 98V110Q185.8 114 181.8 114H151.94Z" fill="#767e89"/>
+<text x="193.8" y="111" font-size="20" fill="#f0f6fc" font-weight="600">about 12 s</text>
+<text x="137.94" y="148" font-size="20" fill="#f0f6fc" text-anchor="end">xsv, indexed</text>
+<path data-from="151.94" data-to="174.51" d="M151.94 131H170.51Q174.51 131 174.51 135V147Q174.51 151 170.51 151H151.94Z" fill="#4493f8"/>
+<text x="182.51" y="148" font-size="20" fill="#f0f6fc" font-weight="600">about 8 s</text>
+<line x1="151.94" y1="53" x2="151.94" y2="159" stroke="#767e89" stroke-width="1.5"/>
+<text x="20" y="187.64" font-size="18" fill="#9198a1">worldcitiespop.csv, on the author&#x27;s machine. Creating the index takes</text>
+<text x="20" y="211.64" font-size="18" fill="#9198a1">less than 2 seconds more.</text>
+</svg>

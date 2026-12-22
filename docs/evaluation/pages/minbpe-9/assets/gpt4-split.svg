@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 362" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Malgun Gothic', sans-serif">
+<!-- md-viz svg light -->
+  <title>The GPT-4 pattern splits hello123!!!? (안녕하세요!) 😉 into 7 pieces, which become 12 tokens</title>
+  <desc>Letters, numbers and punctuation are separated first. Merges happen only inside a piece: hello is 15339, 123 is 4513, 안녕하세요 needs five tokens.</desc>
+  <rect width="640" height="362" rx="12" fill="#ffffff"/>
+  <text x="20" y="32" fill="#59636e">1. split the text</text>
+  <text x="290" y="32" fill="#59636e">2. merge inside each piece</text>
+  <text x="20" y="69" fill="#59636e">letters</text>
+  <rect x="140" y="46" width="75" height="33" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+  <text x="150" y="69" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600">hello</text>
+  <rect x="290" y="46" width="69" height="33" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+  <text x="324.5" y="69" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">15339</text>
+  <text x="20" y="109" fill="#59636e">numbers</text>
+  <rect x="140" y="86" width="53" height="33" rx="6" fill="#fff1e5" stroke="#f47230" stroke-width="2"/>
+  <text x="150" y="109" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600">123</text>
+  <rect x="290" y="86" width="58" height="33" rx="6" fill="#fff1e5" stroke="#f47230" stroke-width="1.5"/>
+  <text x="319" y="109" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">4513</text>
+  <text x="20" y="149" fill="#59636e">punctuation</text>
+  <rect x="140" y="126" width="64" height="33" rx="6" fill="#d6f6ee" stroke="#00b894" stroke-width="2"/>
+  <text x="150" y="149" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600">!!!?</text>
+  <rect x="290" y="126" width="69" height="33" rx="6" fill="#d6f6ee" stroke="#00b894" stroke-width="1.5"/>
+  <text x="324.5" y="149" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">12340</text>
+  <rect x="365" y="126" width="36" height="33" rx="6" fill="#d6f6ee" stroke="#00b894" stroke-width="1.5"/>
+  <text x="383" y="149" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">30</text>
+  <text x="20" y="189" fill="#59636e">punctuation</text>
+  <rect x="140" y="166" width="42" height="33" rx="6" fill="#d6f6ee" stroke="#00b894" stroke-width="2"/>
+  <path d="M150 185v5h9v-5" fill="none" stroke="#59636e" stroke-width="1.5"/>
+  <text x="163" y="189" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600">(</text>
+  <rect x="290" y="166" width="47" height="33" rx="6" fill="#d6f6ee" stroke="#00b894" stroke-width="1.5"/>
+  <text x="313.5" y="189" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">320</text>
+  <text x="20" y="229" fill="#59636e">letters</text>
+  <rect x="140" y="206" width="110" height="33" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+  <text x="150" y="229" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600">안녕하세요</text>
+  <rect x="290" y="206" width="69" height="33" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+  <text x="324.5" y="229" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">31495</text>
+  <rect x="365" y="206" width="47" height="33" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+  <text x="388.5" y="229" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">230</text>
+  <rect x="418" y="206" width="69" height="33" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+  <text x="452.5" y="229" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">75265</text>
+  <rect x="493" y="206" width="47" height="33" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+  <text x="516.5" y="229" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">243</text>
+  <rect x="546" y="206" width="69" height="33" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+  <text x="580.5" y="229" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">92245</text>
+  <text x="20" y="269" fill="#59636e">punctuation</text>
+  <rect x="140" y="246" width="42" height="33" rx="6" fill="#d6f6ee" stroke="#00b894" stroke-width="2"/>
+  <text x="150" y="269" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600">!)</text>
+  <rect x="290" y="246" width="69" height="33" rx="6" fill="#d6f6ee" stroke="#00b894" stroke-width="1.5"/>
+  <text x="324.5" y="269" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">16715</text>
+  <text x="20" y="309" fill="#59636e">emoji</text>
+  <rect x="140" y="286" width="53" height="33" rx="6" fill="#d6f6ee" stroke="#00b894" stroke-width="2"/>
+  <path d="M150 305v5h9v-5" fill="none" stroke="#59636e" stroke-width="1.5"/>
+  <text x="163" y="309" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600">😉</text>
+  <rect x="290" y="286" width="69" height="33" rx="6" fill="#d6f6ee" stroke="#00b894" stroke-width="1.5"/>
+  <text x="324.5" y="309" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">57037</text>
+  <path d="M20 339v5h9v-5" fill="none" stroke="#59636e" stroke-width="1.5"/>
+  <text x="36" y="344" fill="#59636e">is a space</text>
+</svg>

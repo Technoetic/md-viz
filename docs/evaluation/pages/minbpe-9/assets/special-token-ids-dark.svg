@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 170" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Malgun Gothic', sans-serif">
+<!-- md-viz svg dark -->
+  <title>With vocab_size 32768 the first special token gets the id 32768</title>
+  <desc>Ids 0 to 255 are raw bytes, 256 to 32767 are merge tokens, and the special token comes right after them. The boxes are not to scale.</desc>
+  <rect width="640" height="170" rx="12" fill="#0d1117"/>
+  <text x="219" y="28" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">vocab_size = 32768</text>
+  <path d="M21 50v-10H417v10" fill="none" stroke="#9198a1" stroke-width="1.5"/>
+  <rect x="20" y="58" width="140" height="96" rx="6" fill="#151b23" stroke="#3d444d" stroke-width="2"/>
+  <text x="90" y="86" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">0 – 255</text>
+  <text x="90" y="113" fill="#f0f6fc" text-anchor="middle">raw bytes</text>
+  <text x="90" y="139" fill="#9198a1" text-anchor="middle">256 ids</text>
+  <rect x="168" y="58" width="250" height="96" rx="6" fill="#172840" stroke="#4493f8" stroke-width="2"/>
+  <text x="293" y="86" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">256 – 32767</text>
+  <text x="293" y="113" fill="#f0f6fc" text-anchor="middle">merge tokens</text>
+  <text x="293" y="139" fill="#9198a1" text-anchor="middle">32,512 ids</text>
+  <rect x="442" y="58" width="178" height="96" rx="6" fill="#39221a" stroke="#e76624" stroke-width="2"/>
+  <text x="531" y="86" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">32768</text>
+  <text x="531" y="113" fill="#f0f6fc" text-anchor="middle">special token</text>
+  <text x="531" y="139" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">&lt;|endoftext|&gt;</text>
+</svg>

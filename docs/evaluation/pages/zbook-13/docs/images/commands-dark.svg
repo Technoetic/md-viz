@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 444" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Malgun Gothic', sans-serif">
+<!-- md-viz svg dark -->
+  <title>llm-up은 서버를 켜고, llm-check는 켜진 서버를 검사하고, vgm-check는 GPU 메모리를 조회한다</title>
+  <desc>예: llm-up은 설치된 9B 모델로 127.0.0.1:8080에 llama-server를 켠다. llm-check는 준비 상태, API 키 인증, 1+1의 정답 2를 차례로 확인한다. vgm-check는 GPU 메모리가 16GB인지 읽기만 한다.</desc>
+  <rect width="640" height="444" rx="12" fill="#0d1117"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#f0f6fc"><text x="20" y="32">llm-up</text><text x="20" y="174">llm-check</text><text x="20" y="352">vgm-check</text></g>
+  <g fill="#9198a1"><text x="150" y="32">설치된 모델로 서버를 켠다</text><text x="150" y="174">켜진 서버를 세 단계로 검사한다</text><text x="150" y="352">GPU 메모리가 16GB인지 읽기만 한다</text></g>
+  <path d="M20 142H620M20 320H620" stroke="#3d444d" stroke-width="1.5" fill="none"/>
+
+  <rect x="20" y="48" width="256" height="34" rx="6" fill="#172840" stroke="#4493f8" stroke-width="1.5"/>
+  <rect x="20" y="90" width="256" height="34" rx="6" fill="#151b23" stroke="#3d444d"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"><text x="32" y="71" fill="#f0f6fc">Qwen3.5-9B-Q8_0.gguf</text><text x="32" y="113" fill="#9198a1">Qwen3.5-4B-Q8_0.gguf</text></g>
+  <path d="M284 65C336 65 336 82 380 82M370 75L381 82L370 89" fill="none" stroke="#4493f8" stroke-width="2.5"/>
+  <text x="333" y="116" text-anchor="middle" fill="#9198a1">9B가 먼저</text>
+  <rect x="390" y="48" width="230" height="76" rx="8" fill="#172840" stroke="#4493f8" stroke-width="1.5"/>
+  <circle cx="410" cy="73" r="6" fill="#3fb950"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc"><text x="426" y="79" font-weight="600">llama-server</text><text x="426" y="107">127.0.0.1:8080</text></g>
+
+  <g fill="#151b23" stroke="#3d444d"><rect x="20" y="190" width="184" height="112" rx="8"/><rect x="228" y="190" width="184" height="112" rx="8"/><rect x="436" y="190" width="184" height="112" rx="8"/></g>
+  <path d="M208 246H222M217 240L223 246L217 252M416 246H430M425 240L431 246L425 252" fill="none" stroke="#9198a1" stroke-width="2"/>
+  <g fill="#9198a1"><text x="34" y="215">1 준비 상태</text><text x="242" y="215">2 API 키</text><text x="450" y="215">3 실제 추론</text></g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc"><text x="34" y="249">/health</text><text x="242" y="243">ns-local</text><text x="450" y="249">1+1=?</text></g>
+  <g fill="#f0f6fc"><text x="242" y="267">키 없음</text><text x="242" y="291">틀린 키</text></g>
+  <g fill="#3fb950" font-weight="600"><text x="34" y="283" font-size="22">ok</text><text x="450" y="283" font-size="22">2</text><text x="398" y="243" text-anchor="end">허용</text></g>
+  <g fill="#3fb950" font-weight="600"><text x="398" y="267" text-anchor="end">거부</text><text x="398" y="291" text-anchor="end">거부</text></g>
+
+  <rect x="20" y="368" width="600" height="34" rx="6" fill="#262c36"/>
+  <rect x="20" y="368" width="150" height="34" rx="6" fill="#292942" stroke="#9887ef" stroke-width="2"/>
+  <text x="95" y="391" text-anchor="middle" font-weight="600" fill="#f0f6fc">GPU 16GB</text>
+  <path d="M20 408V416H620V408" fill="none" stroke="#767e89" stroke-width="1.5"/>
+  <text x="320" y="437" text-anchor="middle" fill="#9198a1">설치 RAM 64GiB인 장비의 예</text>
+</svg>

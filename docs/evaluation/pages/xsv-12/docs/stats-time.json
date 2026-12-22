@@ -1,0 +1,12 @@
+{
+  "title": "Statistics of 3 million rows take seconds with xsv",
+  "subtitle": "Same data set, shorter is better",
+  "unit": "s",
+  "highlight": ["xsv stats", "xsv stats, with index"],
+  "items": [
+    {"label": "xsv stats, with index", "value": 8, "text": "about 8 s"},
+    {"label": "xsv stats", "value": 12, "text": "about 12 s"},
+    {"label": "another toolkit", "value": 120, "text": "about 2 min"}
+  ],
+  "note": "Rough times on the author's machine. Creating the index takes less than 2 seconds."
+}

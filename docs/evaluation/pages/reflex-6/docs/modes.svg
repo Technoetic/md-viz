@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 432" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg light -->
+  <title>What runs when main.c and util.c change together, for three kinds of command</title>
+  <desc>A plain command, make, runs once for both files. A command with {} runs once for each file: cc -c main.c, then cc -c util.c. With -s the command runs from the start and is restarted after the change.</desc>
+  <rect width="640" height="432" rx="12" fill="#ffffff"/>
+  <g fill="#1f2328" font-weight="600"><text x="20" y="78">Plain command: one run for all changes</text><text x="20" y="202">With {}: one run for each file</text><text x="20" y="326">With -s: runs from the start, then restarts</text></g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#59636e"><text x="20" y="104">reflex -r '\.c$' make</text><text x="20" y="228">reflex -r '\.c$' -- cc -c {}</text><text x="20" y="352">reflex -r '\.c$' -s -- sh -c 'make &amp;&amp; ./app'</text></g>
+  <g fill="#e6eaef"><rect x="20" y="132" width="600" height="4"/><rect x="20" y="256" width="600" height="4"/><rect x="20" y="380" width="600" height="4"/></g>
+  <path fill="none" d="M236 40V56M236 114V154M236 238V278" stroke="#59636e" stroke-width="2" stroke-dasharray="5 4"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"><rect x="152" y="8" width="80" height="30" rx="6" fill="#ddf4ff" stroke="#0969da"/><rect x="240" y="8" width="80" height="30" rx="6" fill="#fff1e5" stroke="#f47230"/><g fill="#1f2328"><text text-anchor="middle" x="192" y="29">main.c</text><text text-anchor="middle" x="280" y="29">util.c</text></g></g>
+  <text x="332" y="29" fill="#59636e">change together</text>
+  <g stroke-width="1.5"><rect x="260" y="116" width="100" height="36" rx="6" fill="#f6f8fa" stroke="#8c959f"/><rect x="260" y="240" width="160" height="36" rx="6" fill="#ddf4ff" stroke="#0969da"/><rect x="428" y="240" width="160" height="36" rx="6" fill="#fff1e5" stroke="#f47230"/><rect x="20" y="364" width="232" height="36" rx="6" fill="#f6f8fa" stroke="#8c959f"/><rect x="260" y="364" width="360" height="36" rx="6" fill="#f6f8fa" stroke="#8c959f"/></g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328"><text text-anchor="middle" x="310" y="140">make</text><text text-anchor="middle" x="340" y="264">cc -c main.c</text><text text-anchor="middle" x="508" y="264">cc -c util.c</text><text text-anchor="middle" x="124" y="388">make &amp;&amp; ./app</text><text text-anchor="middle" x="440" y="388">make &amp;&amp; ./app</text></g>
+  <path fill="none" d="M236 358V406" stroke="#59636e" stroke-width="2" stroke-dasharray="5 4"/>
+  <g fill="#59636e"><text x="620" y="422" text-anchor="end">time</text><path d="M20 415H562V411L572 416L562 421V417H20Z"/></g>
+</svg>

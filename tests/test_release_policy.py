@@ -84,7 +84,7 @@ class ReleasePolicyTests(unittest.TestCase):
         epoch = self.builder.release_epoch(self.version)
         released = time.gmtime(epoch)
         payload = self.builder.read_payload()
-        self.assertEqual(len(payload), 18)
+        self.assertEqual(len(payload), 19)
         self.assertEqual(set(payload), self.builder.PLUGIN_FILES)
         names = ["md-viz/" + key for key in sorted(payload)]
         self.assertEqual(meta, {
@@ -298,7 +298,8 @@ class WorkflowTests(unittest.TestCase):
 
     def test_ci_can_only_read_and_every_job_ends(self):
         signing = ("    ", "", "      contents: read\n      id-token: write\n      attestations: write\n")
-        for file, names, more in (("ci.yml", ["verify", "versions", "markdown", "faults", "provenance"], [signing]), ("macos.yml", ["macos"], []), ("agents.yml", ["install"], [])):
+        for file, names, more in (("ci.yml", ["verify", "versions", "markdown", "faults", "provenance"], [signing]), ("macos.yml", ["macos"], []), ("agents.yml", ["install"], []),
+                                  ("codeql.yml", ["codeql"], [("    ", "", "      contents: read\n      security-events: write\n")])):
             text = workflow(file)
             self.assertEqual(re.findall(r"^( *)permissions:(.*)\n((?:\1 +.*\n)*)", text, re.M), [("", "", "  contents: read\n"), *more])
             self.assertNotIn("pull_request_target", text)
@@ -339,13 +340,18 @@ class WorkflowTests(unittest.TestCase):
         for name in needs:
             self.assertNotIn("macos-", jobs[name], name)
 
-    def test_the_action_is_tried_with_good_pages_and_with_a_broken_one(self):
+    def test_the_action_checks_the_pages_of_this_repository(self):
         job = workflow_jobs()["verify"]
-        self.assertEqual(job.count("        uses: ./\n"), 2)
+        self.assertEqual(job.count("        uses: ./\n"), 1)
         self.assertIn("          files: |\n            README.md\n            README.ko.md\n            docs/*.md\n", job)
-        self.assertEqual(job.count("continue-on-error"), 1)
-        self.assertIn("        id: broken\n        uses: ./\n        continue-on-error: true\n", job)
-        self.assertIn("          OUTCOME: ${{ steps.broken.outcome }}\n        run: test \"$OUTCOME\" = failure\n", job)
+        self.assertNotIn("continue-on-error", workflow())  # A step that may fail puts a red note on a green run.
+
+    def test_every_package_that_ci_uses_is_looked_after(self):
+        text = (ROOT / ".github/dependabot.yml").read_text(encoding="utf-8")
+        found = re.findall(r"- package-ecosystem: ([\w-]+)\n    directory: (\S+)\n    schedule:\n      interval: monthly\n", text)
+        self.assertEqual(found, [("github-actions", "/"), ("npm", "/tools/agents"), ("pip", "/tests")])
+        for _, folder in found[1:]:
+            self.assertTrue((ROOT / folder.strip("/")).is_dir(), folder)
 
     def test_the_oldest_supported_python_is_tested_on_every_system(self):
         rows = re.findall(r"- \{ os: (\w+)-[\w.]+, python: '([\d.]+)' \}", workflow() + workflow("macos.yml"))
@@ -480,14 +486,14 @@ class DocumentedGuaranteeTests(unittest.TestCase):
         self.assertEqual(starts, [("mdviz_core.py", "subprocess.run", "[program")])
         program = next(node for node in self.trees["mdviz_core.py"].body if isinstance(node, ast.FunctionDef) and node.name == "git_program")
         self.assertEqual({node.value for node in ast.walk(program) if isinstance(node, ast.Constant) and "git" in str(node.value)},
-                         {ast.get_docstring(program), "git", "git.exe"})
+                         {ast.get_docstring(program, clean=False), "git", "git.exe"})
         self.assertEqual(set(re.findall(r"`git ([\w-]+)`", self.security)), used)
 
     def test_scripts_import_nothing_that_opens_a_connection_or_needs_an_installation(self):
         # A new name in this list needs a look at what SECURITY.md says.
         allowed = set("argparse ast base64 bisect collections datetime decimal difflib fnmatch html importlib itertools json math os pathlib re shutil stat struct subprocess sys "
-                      "tempfile unicodedata urllib.parse xml.etree.ElementTree xml.sax.saxutils zlib".split())
-        self.assertEqual(len(self.trees), 8)
+                      "tempfile typing unicodedata urllib.parse xml.etree.ElementTree xml.sax.saxutils zlib".split())
+        self.assertEqual(len(self.trees), 9)
         for name, tree in self.trees.items():
             found = set()
             for node in ast.walk(tree):

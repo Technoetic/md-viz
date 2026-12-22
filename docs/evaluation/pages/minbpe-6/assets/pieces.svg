@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 244" font-size="20" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Malgun Gothic', sans-serif">
+<!-- md-viz svg light -->
+  <title>RegexTokenizer splits the text into seven pieces before it merges</title>
+  <desc>BasicTokenizer takes hello123!!!? (안녕하세요!) 😉 as one piece and may merge any neighbors. RegexTokenizer first splits it into letters, numbers and punctuation, and merges only inside a piece.</desc>
+  <rect width="640" height="244" rx="12" fill="#ffffff"/>
+  <text x="20" y="34" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">BasicTokenizer</tspan><tspan fill="#59636e" font-size="18">  merges anywhere in the text</tspan></text>
+  <rect x="20" y="48" width="350" height="42" rx="6" fill="#f6f8fa" stroke="#8c959f" stroke-width="2"/>
+  <text x="195" y="76" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328">hello123!!!? (안녕하세요!) 😉</text>
+  <text x="20" y="130" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">RegexTokenizer</tspan><tspan fill="#59636e" font-size="18">  merges only inside a piece</tspan></text>
+  <rect x="20" y="144" width="80" height="42" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+  <text x="60" y="172" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328">hello</text>
+  <rect x="110" y="144" width="56" height="42" rx="6" fill="#fff1e5" stroke="#f47230" stroke-width="2"/>
+  <text x="138" y="172" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328">123</text>
+  <rect x="176" y="144" width="68" height="42" rx="6" fill="#d6f6ee" stroke="#00b894" stroke-width="2"/>
+  <text x="210" y="172" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328">!!!?</text>
+  <rect x="254" y="144" width="44" height="42" rx="6" fill="#d6f6ee" stroke="#00b894" stroke-width="2"/>
+  <text x="276" y="172" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328">(</text>
+  <rect x="308" y="144" width="120" height="42" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+  <text x="368" y="172" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328">안녕하세요</text>
+  <rect x="438" y="144" width="44" height="42" rx="6" fill="#d6f6ee" stroke="#00b894" stroke-width="2"/>
+  <text x="460" y="172" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328">!)</text>
+  <rect x="492" y="144" width="58" height="42" rx="6" fill="#d6f6ee" stroke="#00b894" stroke-width="2"/>
+  <text x="521" y="172" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328">😉</text>
+  <rect x="20" y="207" width="14" height="14" rx="3" fill="#0969da"/><text x="42" y="221" font-size="18" fill="#59636e">letters</text>
+  <rect x="131.5" y="207" width="14" height="14" rx="3" fill="#f47230"/><text x="153.5" y="221" font-size="18" fill="#59636e">numbers</text>
+  <rect x="243.0" y="207" width="14" height="14" rx="3" fill="#00b894"/><text x="265.0" y="221" font-size="18" fill="#59636e">punctuation and symbols</text>
+</svg>

@@ -22,7 +22,7 @@ import readme_check  # noqa: E402
 
 
 def svg(body="", height=100):
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 {height}">{body}</svg>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 {height}" fill="#777777">{body}</svg>'
 
 
 FILES = {
@@ -116,7 +116,7 @@ class Links(CheckCase):
                  "docs/a%20b.md", "docs/a(1).md", "docs/%EC%84%A4%EB%AA%85.md", "docs/설명.md", "docs/guide.md?x=1#two", "./src/../p.png",
                  "https://example.com/no.md", "//example.com/no.md", "mailto:a@example.com", "#", ""]
         report = self.expect("\n".join(f"[x]({link})  " for link in links) + "\n[x](<docs/a b.md>) [x](src/app.py \"title\") [x](src/app.py 'title')\n")
-        self.assertEqual(report["checked"], {"links": 21, "pictures": 0, "web addresses (not opened)": 2})
+        self.assertEqual(report["checked"], {"links": 19, "pictures": 0, "web addresses (not opened)": 4})
 
     def test_root_path_query_and_encoding_are_checked_too(self):
         self.expect("[x](/src/no.py)\n[x](src/no.py?plain=1#L3)\n[x](docs/a%20c.md)\n[x](<docs/a c.md>)\n[x](src/no.py \"title\")\n[x](docs/b(1).md)\n[x](docs/no/)\n",
@@ -271,6 +271,57 @@ class Links(CheckCase):
             *((n, "has a backslash. Write / in every address") for n in (3, 4, 5))])
 
 
+class Above(CheckCase):
+    """Addresses that lead above the top folder. GitHub reads them below github.com/OWNER/REPO/blob/BRANCH/."""
+
+    @staticmethod
+    def forms(what, addresses):
+        return "\n".join(f"{'!' * (what == 'picture')}[x]({address})  " for address in addresses)
+
+    def expect_from_git(self, what, name, fine=(), wrong=(), unknown=()):
+        """With an answer of git. fine: not opened. wrong: an error. unknown: not opened, with a warning. None of them counts as checked."""
+        def git(folder, *args, **options):
+            return {"rev-parse": os.fsencode(str(self.folder)), "ls-files": b""}.get(args[0])
+
+        message = "leads out of the repository and does not work on GitHub. Use a path inside the repository"
+        with mock.patch.object(readme_check.core, "git", git):
+            report = self.expect(self.forms(what, [*fine, *wrong, *unknown]), [
+                (number, f"The {what} {address!r} {message}") for number, address in enumerate(wrong, len(fine) + 1)], [
+                (number, f"The {what} {address!r} leads out of the repository, and md-viz knows no page {address.split('/')[2]!r} of a repository on GitHub")
+                for number, address in enumerate(unknown, len(fine) + len(wrong) + 1)], name=name)
+        self.assertEqual(report["checked"], {"links": 0, "pictures": 0, "web addresses (not opened)": len(fine) + len(unknown)})
+
+    def test_one_step_up_is_the_name_of_a_branch(self):
+        self.expect_from_git("link", "README.md", ["../main/p.png", "../main/docs/guide.md#two", "../v1/docs", "/../main/p.png"],
+                             ["../nothing-there.md", "..", "../", "../main", "../main/no.md", "../docs/guide.md", "/../p.png",
+                              "../main/C:/Windows"])
+        self.expect_from_git("picture", "README.md", ["../main/p.png"], ["../out.png", "../main/no.png"])
+
+    def test_a_folder_with_the_name_of_the_repository_is_a_branch_too(self):
+        self.expect_from_git("link", "README.md", [f"../{self.folder.name}/p.png"], [f"../{self.folder.name}", f"../{self.folder.name}/no.md"])
+
+    def test_two_steps_up_is_a_page_of_the_repository(self):
+        self.expect_from_git("link", "README.md", ["../..", "../../", "../../issues", "../../issues/new?labels=bug", "../../actions/workflows/ci.yml",
+                                                   "docs/../../../releases/latest", "../main/../../wiki", "../../fork", "../../generate", "../../find/main"],
+                             ["../../docs/setup.md", "../../docs", "../../p.png", "../../no.md"], ["../../Issues", "../../new-page", "../../workflows/CI"])
+        self.expect_from_git("picture", "README.md", ["../../actions/workflows/ci.yml/badge.svg", "../../workflows/CI/badge.svg", "../../raw/main/p.png",
+                                                      "../../blob/main/p.png?raw=true", "../../releases/download/v1/p.png"],
+                             ["../..", "../../issues", "../../p.png", "../../new-page"])
+
+    def test_three_steps_up_is_another_repository(self):
+        self.expect_from_git("link", "README.md", ["../../..", "../../../other", "../../../../person/repository"])
+        self.expect_from_git("picture", "README.md", ["../../../other/raw/main/p.png"])
+
+    def test_steps_are_counted_from_the_top_folder(self):
+        self.expect_from_git("link", "docs/README.md", ["../../../issues", "../../main/p.png", "../../../../other"], ["../../issues", "../../p.png"])
+
+    def test_without_git_the_disk_is_asked(self):
+        warning = "leads above the folder of the page, and nothing is there. Git gives no answer here"
+        report = self.expect("[x](../p.png) ![x](../p.png) [x](../../../issues)\n\n[x](../no.md)\n\n![x](../../issues)\n", warnings=[
+            (3, f"The link '../no.md' {warning}"), (5, f"The picture '../../issues' {warning}")], name="docs/README.md")
+        self.assertEqual(report["checked"], {"links": 1, "pictures": 1, "web addresses (not opened)": 1})
+
+
 class Html(CheckCase):
     def test_markdown_inside_html_is_text(self):
         put = "put an empty line before it"
@@ -302,6 +353,13 @@ class Disk(CheckCase):
                "../../outside/x.svg", "../x.svg", "docs/../../x.svg", "..\\x.svg", "/../x.svg", "//host.example/share/x.md#two", "../x.md#two"]
     FORMS = ["{}", "![a]({})", "![a](<{}>)", "[a]({})", "[a][k] ![a][k]\n\n[k]: {}", '<img src="{}" alt="a">', '<a href="{}">a</a>', "<{}>", "`{}`", "[a]({} b.svg)",
              '<picture><source media="(prefers-color-scheme: dark)" srcset="{0} 1x, {0} 2x"><img src="good.svg" alt="a"></picture>', "<p>\n![a]({})\n</p>"]
+
+    def setUp(self):
+        """Git says where the repository begins, and names no file that it ignores."""
+        answers = {"rev-parse": os.fsencode(str(self.folder)), "ls-files": b""}
+        patch = mock.patch.object(readme_check.core, "git", lambda folder, *args, **options: answers.get(args[0]))
+        patch.start()
+        self.addCleanup(patch.stop)
 
     @contextlib.contextmanager
     def watched(self):
@@ -343,6 +401,20 @@ class Disk(CheckCase):
                         _, out, err = self.run_main(page, "--since", old)
                     self.assertEqual((asked, err), ([], ""))
                     self.assertIn("README.md: ", out)
+
+    def test_without_git_only_the_names_above_are_looked_for(self):
+        asked, page = set(), self.folder / "README.md"
+        page.write_text("\n\n".join(f"[a]({address}) ![a]({address})" for address in [*self.FOREIGN, "../C%3A/x", "../%2F%2Fhost/x"]),
+                        encoding="utf-8")
+        with mock.patch.object(readme_check.core, "git", return_value=None), mock.patch.object(Path, "exists", lambda path: asked.add(str(path))):
+            self.run_main(page)
+        above = "../../outside/x.svg", "../x.svg", "../x.md", "../C:/x", "../host/x"
+        self.assertEqual(asked, {os.path.normpath(f"{self.folder}/{name}") for name in above})
+
+    def test_encoded_way_to_another_computer(self):
+        for address in ("C%3A/Windows/x.svg", "%2F%2Fhost.example/share/x.svg"):
+            if os.name == "nt" or address[0] == "%":
+                self.expect(f"[a]({address})\n", [(1, f"The link {address!r} leads to a file of one computer. Use a path inside the repository")])
 
     def test_the_watch_sees_a_call(self):
         with self.watched() as asked:
@@ -540,6 +612,88 @@ class Pictures(CheckCase):
         self.expect(text + f"<details><summary>Other</summary>\n</details>\n\n{TABLE}", warnings=[(1, "The table on line 6 repeats")])
 
 
+class PyPI(CheckCase):
+    """PyPI shows the README of a project too, but no picture with a relative address."""
+    PAGE = ('# T\n\n![a](https://example.com/a.png)\n\n![a](p.png)\n\n<img src="/q.png" alt="a"> <img src="data:image/png;base64,x" alt="a">\n\n'
+            '<img src="//example.com/a.png" alt="a">\n')
+    BUILD = '[build-system]\nrequires = ["hatchling"]\n'
+
+    def warned(self, project, text, page=PAGE, name="README.md"):
+        file = self.folder / project
+        file.write_text(f"{text}\n{self.BUILD}" if project == "pyproject.toml" else text, encoding="utf-8")
+        self.addCleanup(lambda: file.unlink() if file.exists() else None)
+        rows = self.report(page, name)["warnings"]
+        file.unlink()
+        return [(row["line"], row["message"]) for row in rows]
+
+    def test_page_that_a_project_names(self):
+        for project, text in (
+            ("pyproject.toml", '[project]\nname = "x"\nreadme = "README.md"\n'), ("pyproject.toml", "readme = './README.md'"),
+            ("pyproject.toml", 'readme = {file = "README.md", content-type = "text/markdown"}\n'), ("pyproject.toml", 'readme.file = "README.md"\n'),
+            ("setup.cfg", "[metadata]\nlong_description = file: README.md\n"), ("setup.cfg", "long_description = file: NEWS.md, README.md\n"),
+            ("setup.py", 'setup(long_description=open("README.md").read())\n'), ("setup.py", "text = (HERE / 'README.md').read_text()\n"),
+        ):
+            with self.subTest(text):
+                self.assertEqual(self.warned(project, text), [(5, f"{project} makes this page the description of a package. 2 pictures have a relative "
+                                                                  "address, which PyPI does not show. If you publish the package there, use a full "
+                                                                  "address that begins with https://raw.githubusercontent.com/")])
+        (line, message), = self.warned("setup.py", 'open("README.md")', "[![a](p.png)](docs)\n")
+        self.assertEqual((line, ". 1 picture has a relative address" in message), (1, True))
+
+    def test_page_that_no_project_names(self):
+        for project, text in (
+            ("pyproject.toml", '[project]\nname = "x"\n'), ("pyproject.toml", '# readme = "README.md"\n'), ("pyproject.toml", 'readme = "docs/README.md"\n'),
+            ("pyproject.toml", 'readme = "README.rst"  # not "README.md"\n'), ("pyproject.toml", 'include = ["README.md"]\n'),
+            ("setup.cfg", "long_description = file: docs/README.md\n"), ("setup.cfg", "long_description = file: README.md.txt\n"),
+            ("setup.py", 'setup(data_files=["README.md"])\n'), ("setup.py", '# open("README.md")\n'), ("setup.py", 'open("README.rst")\n'),
+            ("setup.py", 'open("README.md", "w").write(text)\n'),
+            ("setup.py", 'text = open("README.md").read().replace("p.png", "https://raw.githubusercontent.com/o/r/main/p.png")\n'),
+            ("setup.py", 'text = re.sub("p.png", "https://github.com/o/r/raw/main/p.png",\nopen("README.md").read())\n'),
+            ("setup.py", 'text = open("README.md").read()\ntext = "https://raw.githubusercontent.com/o/r/main/docs/".join(text.split("docs/"))\n'),
+        ):
+            with self.subTest(text):
+                self.assertEqual(self.warned(project, text), [])
+        self.assertEqual(self.warned("pyproject.toml", 'readme = "README.md"\n', self.PAGE, "docs/README.md"), [])
+        self.assertEqual(self.warned("pyproject.toml", 'readme = "README.md"\n', "![a](https://example.com/a.png) [a](p.png)\n"), [])
+
+    def test_project_that_is_not_published_or_writes_full_addresses(self):
+        for more, count in (
+            ("[tool.uv]\npackage = true\n", 1), ("# package = false\n", 1), ('classifiers = [\n  # "Private :: Do Not Upload",\n]\n', 1),
+            ('[project.urls]\nLogo = "https://raw.githubusercontent.com/o/r/main/p.png"\n', 1),  # A link does not change the page.
+            ('classifiers = ["Private :: Do Not Upload"]\n', 0), ('classifiers = ["Programming Language :: C#", "Private :: Do Not Upload"]\n', 0), ('classifiers = [\n  "Private :: x",\n]\n', 0), ("[tool.uv]\npackage = false\n", 0),
+            ("[tool.poetry]\n  package-mode=false\n", 0), ("[tool.pdm]\ndistribution = false\n", 0),
+        ):
+            with self.subTest(more):
+                self.assertEqual(len(self.warned("pyproject.toml", 'readme = "README.md"\n' + more)), count)
+        self.assertEqual(self.warned("setup.py", 'open("README.md")\nclassifiers = ["Private :: x"]'), [])
+        for more in ('url = "https://github.com/o/r/blob/main/a.md"\nversion = version.replace("\\n", "")', 'text = text.replace("](", "](https://github.com/o/r/blob/main/")'):
+            self.assertEqual(len(self.warned("setup.py", 'text = open("README.md").read()\n' + more)), 1, more)
+
+    def test_program_that_runs_in_its_folder(self):
+        """Without a build system it may still be a package, as files-to-prompt on PyPI. Then it has something that only a package needs."""
+        self.BUILD = ""
+        named = '[project]\nname = "x"\nreadme = "README.md"\nlicense = "MIT"\ndependencies = []\n'
+        for more, count in (
+            ("", 0), ('[project.urls]\nHomepage = "https://example.com"\n', 0), ("[tool.uv.sources]\n", 0), ("# [build-system]\n", 0),
+            ('classifiers = ["Programming Language :: Python :: 3"]\n', 1), ('[project.scripts]\nx = "x:main"\n', 1), ('[project.gui-scripts]\nx = "x:main"\n', 1),
+            ("[project.entry-points.llm]\n", 1), ("[tool.setuptools.packages.find]\n", 1), ("[tool.poetry.dependencies]\n", 1), ("[build-system]\n", 1),
+        ):
+            with self.subTest(more):
+                self.assertEqual(len(self.warned("pyproject.toml", named + more)), count)
+
+
+class LongPages(CheckCase):
+    def test_signs_without_a_partner_take_no_time(self):
+        for text in ("a <!--" * 10000, "text <!--\n" * 10000, "*a_ " * 20000, "*a " * 20000 + "a* " * 20000):
+            started = time.perf_counter()
+            self.report(text)
+            self.assertLess(time.perf_counter() - started, 5, text[:9])  # Below 0.5 s. With a square of the length it is 8 s or more.
+
+    def test_drawing_with_too_many_groups(self):
+        (self.folder / "deep.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9">' + "<g>" * 2000 + "</g>" * 2000 + "</svg>", encoding="utf-8")
+        self.expect("![a](deep.svg)\n\n[b](none.md)\n", [(1, "deep.svg: The SVG has too many groups inside each other"), (3, "none.md")])
+
+
 class Shape(CheckCase):
     def test_long_code_block(self):
         long, short = ("```sh\n" + "x\n" * n + "```\n" for n in (31, 30))
@@ -575,15 +729,36 @@ class Shape(CheckCase):
         page = self.folder / "drawn.md"
         end = f"{page}: 0 errors, 0 warnings; checked 0 links, 0 pictures, 0 web addresses (not opened)"
         for text, tail, counts in (
-            ("```mermaid\nx\n```\n\n- ```Mermaid\n  x\n  ```\n", "; 2 Mermaid diagrams not checked (look at them on GitHub)", {"mermaid": 2}),
+            ("```mermaid\npie\n```\n\n- ```Mermaid\n  pie\n  ```\n", "; 2 Mermaid diagrams not checked (look at them on GitHub)", {"mermaid": 2}),
             ("```math\nx\n```\n", "; 1 math block not checked (look at it on GitHub)", {"math": 1}),
-            ("```stl\nx\n```\n```mermaid\nx\n```\n", "; 1 STL model, 1 Mermaid diagram not checked (look at them on GitHub)", {"stl": 1, "mermaid": 1}),
+            ("```stl\nx\n```\n```mermaid\npie\n```\n", "; 1 STL model, 1 Mermaid diagram not checked (look at them on GitHub)", {"stl": 1, "mermaid": 1}),
             ("```sh\nmermaid\n```\n\n<!--\n```mermaid\n```\n-->\n", "", {}),
         ):
             with self.subTest(text):
                 page.write_bytes(text.encode("utf-8"))
                 self.assertEqual(self.run_main(page, "--strict"), (0, f"{end}{tail}\n", ""))
                 self.assertEqual(self.report(text)["not_checked"], counts)
+
+    def test_first_word_of_a_mermaid_diagram(self):
+        for text in ("graph TD\n  A-->B", "\n  flowchart LR;A-->B", "gitGraph:\n  commit", "stateDiagram-v2\n  [*] --> a", "C4Context",
+                     "---\ntitle: x\n---\npie", "%% a remark\n\n%%{init: {'theme': 'dark'}}%%\nsequenceDiagram",
+                     "%%{init: {\n  'theme': 'dark'\n}}%%\ngantt", "%%{init: {}}%% mindmap",
+                     "  %%{init: {\n    'theme': 'base'\n  }}%%\n  flowchart LR\n    A --> B", "  %%{init: {}}%% graph TD"):
+            with self.subTest(text):
+                self.assertEqual(self.expect(f"```mermaid\n{text}\n```\n")["not_checked"], {"mermaid": 1})
+        lead = "GitHub shows an error in place of this Mermaid diagram, because "
+        nothing = "it does not begin with a type of diagram"
+        unknown = "md-viz does not know {!r} as a type of Mermaid diagram{}. Look at it on GitHub"  # GitHub may know newer types.
+        for text, message in (("sequencediagram", f"{lead}'sequencediagram' is no type of diagram. Closest: sequenceDiagram"),
+                              ("---\ntitle: x\n---\nPIE", f"{lead}'PIE' is no type of diagram. Closest: pie"),
+                              ("---\ntitle: x\n---", lead + nothing), ("%% graph TD", lead + nothing), ("", lead + nothing),
+                              ("flowchrt LR\n  A-->B", unknown.format("flowchrt", ". Closest: flowchart")), ("Sequence", unknown.format("Sequence", ". Closest: sequenceDiagram")),
+                              ("sanky-beta", unknown.format("sanky-beta", ". Closest: sankey-beta")),
+                              ("venn-beta", unknown.format("venn-beta", "")), ("A --> B", unknown.format("A", ""))):
+            with self.subTest(text):
+                report = self.report(f"\n```mermaid\n{text}\n```\n")
+                self.assertEqual((report["errors"], report["warnings"]), ([], [{"line": 2, "message": message}]))
+                self.assertEqual(report["not_checked"], {})
 
     def test_formulas_between_two_dollar_signs_are_counted(self):
         for text, count in (
@@ -742,7 +917,9 @@ class Since(CheckCase):
                                 ("number", 14, "4096"), ("link", 14, "docs/guide.md")})
         self.assertEqual([row["lines"] for row in report["gone"] if row["kind"] == "code"], [2])
         self.assertIn({"section": "Tool", "sentences": 1, "of": 2, "texts": ["it never deletes anything at all"]}, report["reworded"])
+        self.assertEqual(report["sentences"], {"of": 3, "reworded": 2})
         shown = self.compare("# Tool\n")[1]
+        self.assertIn(" sentences in 'Limits'\n  reworded or gone in all: 3 of 3 sentences (100 %)\n", shown)
         self.assertIn("  line 14: link: docs/guide.md\n", shown)
         self.assertIn("  line 8: code: pip install tool and 1 more lines\n", shown)
 
@@ -892,6 +1069,28 @@ class Since(CheckCase):
         self.OLD = "# T\n\nThe browser skips everything after `<!--` there.\n\n```\na -->\n```\n\nWrite `a <b` first, and then c > d for the rest.\n\nUse `x <y` here.\n\nThen z > w.\n\nUse `--size=<w>x<h>` and `--<name>-file`.\n"
         report, = json.loads(self.compare(self.OLD, "--json")[1])
         self.assertEqual((report["gone"], report["reworded"]), ([], []))
+        self.assertEqual(report["sentences"]["reworded"], 0)
+        self.assertNotIn("in all", self.compare(self.OLD)[1])
+        self.assertIn("  reworded or gone in all: 0 of 1 sentences (0 %)\n", self.counted("# T\n\nOne word.\n\n## Gone\n", "# T\n\nOne word.\n"))
+        self.assertIn("  reworded or gone in all: 0 of 0 sentences (0 %)\n", self.counted("# T\n\n## Gone\n", "# T\n"))
+        many = [f"Word{number} is here." for number in range(300)]
+        self.assertIn(" 1 of 300 sentences (less than 1 %)\n", self.counted(" ".join(many), " ".join(many[1:])))
+        self.assertIn(" 299 of 300 sentences (more than 99 %)\n", self.counted(" ".join(many), many[0]))
+
+    def test_sentences_without_a_space_between_them(self):
+        """Chinese and Japanese. A sign inside a quotation does not end the sentence around it."""
+        old = "# T\n\n" + "".join(f"\u7b2c{sign}\u53e5\u5728\u8fd9\u91cc\u3002" for sign in "\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d\u5341") + "\n"
+        self.assertIn("  reworded or gone in all: 1 of 10 sentences (10 %)\n", self.counted(old, old.replace("\u4e09\u53e5", "\u4e09\u4e2a")))
+        for old, every in (("\u4ed6\u8bf4\u201c\u597d\u3002\u201d\u7136\u540e\u8d70\u4e86\uff01\u771f\u7684\u5417\uff1f\u662f\u7684\u3002", 3), ("\u300c\u306f\u3044\u3002\u300d\u3068\u8a00\u3044\u307e\u3057\u305f\u3002\u7d42\u308f\u308a\u3002", 2)):
+            self.assertIn(f"  reworded or gone in all: {every} of {every} sentences (100 %)\n", self.counted(old + "\n", "One word.\n"))
+
+    def test_the_folder_of_the_page_is_code_too(self):
+        self.assertEqual(self.gone("Run it in `./` or `$ `.\n", "Run it in `./` or `$ `. More.\n"), [])
+        self.assertEqual(self.gone("Run it in `./`.\n", "Run it.\n"), [("code", 1, "./")])
+
+    def counted(self, old, new):
+        self.OLD = old
+        return self.compare(new)[1]
 
     def test_what_stands_only_in_a_comment_is_lost(self):
         old = "# T\n\nIt has 25 modes on port 8080.\n\n```\npip install tool\n```\n\n## Limits\n\nOnly [this](docs) works.\n"

@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 424" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Malgun Gothic', sans-serif">
+<!-- md-viz svg dark -->
+  <title>xsv search keeps rows, xsv select keeps columns, xsv join adds country names from a second file</title>
+  <desc>A CSV file with four cities. search keeps Moosburg and Sliven, the two rows with a population. select keeps the columns AccentCity and Population. join turns at, fr, bg and cn into Austria, France, Bulgaria and China.</desc>
+  <rect width="640" height="424" rx="12" fill="#0d1117"/>
+  <g id="input">
+    <rect x="12" y="8" width="302" height="198" rx="8" fill="#151b23" stroke="#3d444d"/>
+    <text x="24" y="36" font-size="20" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">cities.csv</text>
+    <text x="24" y="61" fill="#9198a1">the file you start with</text>
+    <path d="M24 97H302" stroke="#767e89"/>
+    <text x="24" y="91" fill="#f0f6fc">Country</text>
+    <text x="104" y="91" fill="#f0f6fc">AccentCity</text>
+    <text x="302" y="91" text-anchor="end" fill="#f0f6fc">Population</text>
+    <text x="24" y="116" fill="#f0f6fc">at</text>
+    <text x="104" y="116" fill="#f0f6fc">Moosburg</text>
+    <text x="302" y="116" text-anchor="end" fill="#f0f6fc">4602</text>
+    <text x="24" y="141" fill="#f0f6fc">fr</text>
+    <text x="104" y="141" fill="#f0f6fc">Les Gravues</text>
+    <text x="24" y="166" fill="#f0f6fc">bg</text>
+    <text x="104" y="166" fill="#f0f6fc">Sliven</text>
+    <text x="302" y="166" text-anchor="end" fill="#f0f6fc">94252</text>
+    <text x="24" y="191" fill="#f0f6fc">cn</text>
+    <text x="104" y="191" fill="#f0f6fc">Guankoushang</text>
+  </g>
+  <g id="search">
+    <rect x="326" y="8" width="302" height="198" rx="8" fill="#151b23" stroke="#3d444d"/>
+    <text x="338" y="36" font-size="20" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">xsv search</text>
+    <text x="338" y="61" fill="#9198a1">rows that have a population</text>
+    <rect x="332" y="73" width="290" height="23" rx="4" fill="#172840"/>
+    <rect x="332" y="98" width="290" height="23" rx="4" fill="#172840"/>
+    <rect x="332" y="148" width="290" height="23" rx="4" fill="#172840"/>
+    <path d="M338 97H616" stroke="#767e89"/>
+    <text x="338" y="91" fill="#f0f6fc">Country</text>
+    <text x="418" y="91" fill="#f0f6fc">AccentCity</text>
+    <text x="616" y="91" text-anchor="end" fill="#f0f6fc">Population</text>
+    <text x="338" y="116" fill="#f0f6fc">at</text>
+    <text x="418" y="116" fill="#f0f6fc">Moosburg</text>
+    <text x="616" y="116" text-anchor="end" fill="#f0f6fc">4602</text>
+    <text x="338" y="141" fill="#767e89" text-decoration="line-through">fr</text>
+    <text x="418" y="141" fill="#767e89" text-decoration="line-through">Les Gravues</text>
+    <text x="338" y="166" fill="#f0f6fc">bg</text>
+    <text x="418" y="166" fill="#f0f6fc">Sliven</text>
+    <text x="616" y="166" text-anchor="end" fill="#f0f6fc">94252</text>
+    <text x="338" y="191" fill="#767e89" text-decoration="line-through">cn</text>
+    <text x="418" y="191" fill="#767e89" text-decoration="line-through">Guankoushang</text>
+  </g>
+  <g id="select">
+    <rect x="12" y="218" width="302" height="198" rx="8" fill="#151b23" stroke="#3d444d"/>
+    <text x="24" y="246" font-size="20" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">xsv select</text>
+    <text x="24" y="271" fill="#9198a1">only the columns you name</text>
+    <rect x="100" y="283" width="208" height="123" rx="4" fill="#172840"/>
+    <path d="M24 307H302" stroke="#767e89"/>
+    <text x="24" y="301" fill="#767e89" text-decoration="line-through">Country</text>
+    <text x="104" y="301" fill="#f0f6fc">AccentCity</text>
+    <text x="302" y="301" text-anchor="end" fill="#f0f6fc">Population</text>
+    <text x="24" y="326" fill="#767e89" text-decoration="line-through">at</text>
+    <text x="104" y="326" fill="#f0f6fc">Moosburg</text>
+    <text x="302" y="326" text-anchor="end" fill="#f0f6fc">4602</text>
+    <text x="24" y="351" fill="#767e89" text-decoration="line-through">fr</text>
+    <text x="104" y="351" fill="#f0f6fc">Les Gravues</text>
+    <text x="24" y="376" fill="#767e89" text-decoration="line-through">bg</text>
+    <text x="104" y="376" fill="#f0f6fc">Sliven</text>
+    <text x="302" y="376" text-anchor="end" fill="#f0f6fc">94252</text>
+    <text x="24" y="401" fill="#767e89" text-decoration="line-through">cn</text>
+    <text x="104" y="401" fill="#f0f6fc">Guankoushang</text>
+  </g>
+  <g id="join">
+    <rect x="326" y="218" width="302" height="198" rx="8" fill="#151b23" stroke="#3d444d"/>
+    <text x="338" y="246" font-size="20" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">xsv join</text>
+    <text x="338" y="271" fill="#9198a1">country names from a 2nd file</text>
+    <rect x="330" y="283" width="82" height="123" rx="4" fill="#39221a"/>
+    <rect x="414" y="283" width="208" height="123" rx="4" fill="#172840"/>
+    <path d="M338 307H616" stroke="#767e89"/>
+    <text x="338" y="301" fill="#f0f6fc">Country</text>
+    <text x="418" y="301" fill="#f0f6fc">AccentCity</text>
+    <text x="616" y="301" text-anchor="end" fill="#f0f6fc">Population</text>
+    <text x="338" y="326" fill="#f0f6fc">Austria</text>
+    <text x="418" y="326" fill="#f0f6fc">Moosburg</text>
+    <text x="616" y="326" text-anchor="end" fill="#f0f6fc">4602</text>
+    <text x="338" y="351" fill="#f0f6fc">France</text>
+    <text x="418" y="351" fill="#f0f6fc">Les Gravues</text>
+    <text x="338" y="376" fill="#f0f6fc">Bulgaria</text>
+    <text x="418" y="376" fill="#f0f6fc">Sliven</text>
+    <text x="616" y="376" text-anchor="end" fill="#f0f6fc">94252</text>
+    <text x="338" y="401" fill="#f0f6fc">China</text>
+    <text x="418" y="401" fill="#f0f6fc">Guankoushang</text>
+  </g>
+</svg>

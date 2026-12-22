@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 446" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Malgun Gothic', sans-serif">
+<!-- md-viz svg light -->
+  <title>스킬 세 개가 하는 일: llm-up은 서버를 켜고, llm-check는 응답을 검사하고, vgm-check는 GPU 메모리 설정을 읽는다</title>
+  <desc>llm-up은 기본 모델 지정이 없으면 Qwen3.5-9B, 그다음 4B를 골라 127.0.0.1:8080에 llama-server를 켠다. llm-check는 준비 상태, 키 거부, 1+1의 답 2가 모두 맞아야 PASS다. vgm-check는 BIOS 설정이 16GB면 PASS, 32GB면 실패다. 별도로 전달되는 로컬 AI 설치 패키지가 먼저 있어야 한다.</desc>
+  <rect width="640" height="446" rx="12" fill="#ffffff"/>
+
+  <g fill="#59636e"><text x="20" y="32">Claude Code</text><text x="346" y="32">Codex</text></g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328"><text x="130" y="32">/zbook-llm:llm-up</text><text x="410" y="32">$zbook-llm:llm-up</text></g>
+
+  <g fill="none" stroke="#d1d9e0"><path d="M20 50H620M20 168H620M20 286H620"/></g>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#1f2328"><text x="20" y="102">llm-up</text><text x="20" y="220">llm-check</text><text x="20" y="338">vgm-check</text></g>
+  <g fill="#59636e"><text x="20" y="130">서버 켜기</text><text x="20" y="248">응답 검사</text><text x="20" y="366">메모리 확인</text></g>
+
+  <text x="160" y="80" fill="#59636e">기본 모델 지정이 없으면</text>
+  <rect x="160" y="91" width="232" height="30" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+  <text x="170" y="112" fill="#1f2328">Qwen3.5-9B</text><text x="286" y="112" fill="#1f2328">먼저</text>
+  <rect x="160" y="126" width="232" height="30" rx="6" fill="#f6f8fa" stroke="#d1d9e0"/>
+  <text x="170" y="147" fill="#59636e">Qwen3.5-4B</text><text x="286" y="147" fill="#59636e">9B 없을 때</text>
+  <path d="M398 106H434M426 99L435 106L426 113" fill="none" stroke="#0969da" stroke-width="2.5"/>
+  <rect x="444" y="64" width="176" height="90" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+  <circle cx="463" cy="92" r="6" fill="#1a7f37"/>
+  <text x="477" y="98" fill="#1f2328" font-weight="600">llama-server</text>
+  <text x="457" y="130" fill="#1f2328">127.0.0.1:8080</text>
+
+  <g fill="#1f2328"><text x="160" y="200">준비됐나?</text><text x="160" y="233">키 없음·틀린 키</text><text x="160" y="266">1+1=?</text></g>
+  <path d="M306 194H336M306 227H336M306 260H336M329 188L337 194L329 200M329 221L337 227L329 233M329 254L337 260L329 266" fill="none" stroke="#59636e" stroke-width="2"/>
+  <g fill="#1a7f37" font-weight="600"><text x="350" y="200">ok</text><text x="350" y="233">거부</text><text x="350" y="266">2</text></g>
+  <path d="M398 188H408V260H398M408 224H434M426 217L435 224L426 231" fill="none" stroke="#1a7f37" stroke-width="2.5"/>
+  <rect x="444" y="182" width="176" height="90" rx="8" fill="#f6f8fa" stroke="#1a7f37"/>
+  <text x="462" y="216" font-size="20" font-weight="600" fill="#1a7f37">PASS</text>
+  <text x="462" y="250" fill="#59636e">셋 다 맞을 때만</text>
+
+  <text x="160" y="316" fill="#59636e">BIOS에 설정된 GPU 메모리</text>
+  <rect x="160" y="328" width="72" height="22" rx="3" fill="#0969da"/><text x="240" y="346" fill="#1f2328">16GB</text>
+  <rect x="160" y="362" width="144" height="22" rx="3" fill="#8c959f"/><text x="312" y="380" fill="#59636e">32GB는 실패</text>
+  <path d="M294 339H434M426 332L435 339L426 346" fill="none" stroke="#1a7f37" stroke-width="2.5"/>
+  <rect x="444" y="300" width="176" height="90" rx="8" fill="#f6f8fa" stroke="#1a7f37"/>
+  <text x="462" y="334" font-size="20" font-weight="600" fill="#1a7f37">PASS</text>
+  <text x="462" y="368" fill="#59636e">설정은 안 바꿈</text>
+
+  <rect x="20" y="404" width="600" height="32" rx="6" fill="#fff8c5" stroke="#9a6700" stroke-dasharray="5 4"/>
+  <text x="34" y="426" fill="#1f2328">먼저 필요: 별도로 전달되는 로컬 AI 설치 패키지</text>
+</svg>

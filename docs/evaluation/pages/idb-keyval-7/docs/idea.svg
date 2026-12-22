@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 372" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg light -->
+  <title>idb-keyval writes pairs of a key and a value to IndexedDB and reads them back</title>
+  <desc>set(123, 456) and set('hello', 'world') each store one row. Then get('hello') gives 'world', keys() gives [123, 'hello'] and values() gives [456, 'world'].</desc>
+  <rect width="640" height="372" rx="12" fill="#ffffff"/>
+  <g fill="#59636e"><text x="20" y="28">You write</text><text x="330" y="28">IndexedDB in the browser</text></g>
+  <rect x="330" y="40" width="290" height="124" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
+  <g fill="#59636e"><text x="346" y="64">key</text><text x="472" y="64">value</text></g>
+  <g fill="#fff1e5" stroke="#f47230"><rect x="20" y="74" width="250" height="34" rx="6"/><rect x="346" y="74" width="116" height="34" rx="6"/><rect x="472" y="74" width="132" height="34" rx="6"/><rect x="348" y="270" width="60" height="34" rx="6"/><rect x="348" y="314" width="60" height="34" rx="6"/></g>
+  <g fill="#ddf4ff" stroke="#0969da"><rect x="20" y="118" width="250" height="34" rx="6"/><rect x="346" y="118" width="116" height="34" rx="6"/><rect x="472" y="118" width="132" height="34" rx="6"/><rect x="20" y="226" width="250" height="34" rx="6"/><rect x="348" y="226" width="100" height="34" rx="6"/><rect x="430" y="270" width="100" height="34" rx="6"/><rect x="430" y="314" width="100" height="34" rx="6"/></g>
+  <g fill="#f6f8fa" stroke="#d1d9e0"><rect x="20" y="270" width="250" height="34" rx="6"/><rect x="20" y="314" width="250" height="34" rx="6"/></g>
+  <g fill="none" stroke="#59636e" stroke-width="2"><path d="M276 91H320M313 85L320 91L313 97"/><path d="M276 135H320M313 129L320 135L313 141"/><path d="M276 243H320M313 237L320 243L313 249"/><path d="M276 287H320M313 281L320 287L313 293"/><path d="M276 331H320M313 325L320 331L313 337"/><path d="M475 168V192M469 185L475 192L481 185"/></g>
+  <g fill="#59636e"><text x="20" y="214">You read</text><text x="348" y="214">The promise resolves with</text></g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328">
+    <text x="32" y="97">set(123, 456)</text><text x="32" y="141">set('hello', 'world')</text>
+    <text x="358" y="97">123</text><text x="484" y="97">456</text><text x="358" y="141">'hello'</text><text x="484" y="141">'world'</text>
+    <text x="32" y="249">get('hello')</text><text x="32" y="293">keys()</text><text x="32" y="337">values()</text>
+    <text x="358" y="249">'world'</text>
+    <text x="334" y="293">[</text><text x="361" y="293">123</text><text x="412" y="293">,</text><text x="440" y="293">'hello'</text><text x="535" y="293">]</text>
+    <text x="334" y="337">[</text><text x="361" y="337">456</text><text x="412" y="337">,</text><text x="440" y="337">'world'</text><text x="535" y="337">]</text>
+  </g>
+</svg>

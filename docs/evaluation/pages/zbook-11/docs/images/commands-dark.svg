@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 446" font-size="20" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Malgun Gothic', sans-serif">
+<!-- md-viz svg dark -->
+  <title>세 명령이 하는 일: llm-up은 서버를 켜고, llm-check는 응답을 검증하고, vgm-check는 GPU 메모리를 읽는다</title>
+  <desc>llm-up은 설치된 9B 모델을 4B보다 먼저 골라 127.0.0.1:8080에 서버를 켠다. llm-check는 준비 상태, 틀린 키 거부, 1+1의 답 2를 차례로 확인하고 PASS를 낸다. vgm-check의 예에서는 BIOS의 GPU 메모리 16 GB, 설치 RAM 64 GiB, Windows에서 보이는 RAM 47.78 GiB가 나온다.</desc>
+  <rect width="640" height="446" rx="12" fill="#0d1117"/>
+  <path d="M20 150H620M20 286H620" fill="none" stroke="#3d444d" stroke-width="1.5"/>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#f0f6fc">
+    <text x="20" y="32">/zbook-llm:llm-up</text>
+    <text x="20" y="182">/zbook-llm:llm-check</text>
+    <text x="20" y="318">/zbook-llm:vgm-check</text>
+  </g>
+  <g font-size="18" fill="#9198a1">
+    <text x="620" y="32" text-anchor="end">서버 켜기</text>
+    <text x="620" y="182" text-anchor="end">응답 검증</text>
+    <text x="620" y="318" text-anchor="end">GPU 메모리 읽기</text>
+  </g>
+
+  <rect x="20" y="48" width="246" height="38" rx="6" fill="#172840" stroke="#4493f8" stroke-width="1.5"/>
+  <rect x="20" y="94" width="246" height="38" rx="6" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+  <g font-size="18" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <text x="34" y="73" fill="#f0f6fc">Qwen3.5-9B-Q8_0.gguf</text>
+    <text x="34" y="119" fill="#9198a1">Qwen3.5-4B-Q8_0.gguf</text>
+  </g>
+  <text x="278" y="119" font-size="18" fill="#9198a1">9B 없으면</text>
+  <path d="M268 67H392M382 60L393 67L382 74" fill="none" stroke="#4493f8" stroke-width="2.5"/>
+  <rect x="402" y="48" width="218" height="84" rx="8" fill="#172840" stroke="#4493f8" stroke-width="1.5"/>
+  <circle cx="424" cy="75" r="7" fill="#4493f8"/>
+  <text x="440" y="82" fill="#f0f6fc">서버 켜짐</text>
+  <text x="418" y="115" font-size="18" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">127.0.0.1:8080</text>
+
+  <g fill="#151b23" stroke="#3d444d" stroke-width="1.5">
+    <rect x="20" y="198" width="130" height="70" rx="8"/><rect x="172" y="198" width="166" height="70" rx="8"/><rect x="360" y="198" width="138" height="70" rx="8"/>
+  </g>
+  <g font-size="18" fill="#9198a1"><text x="34" y="224">준비 상태</text><text x="186" y="224">API·인증</text><text x="374" y="224">실추론</text></g>
+  <g fill="#f0f6fc"><text x="34" y="254">ok</text><text x="186" y="254">틀린 키 거부</text><text x="374" y="254">1+1 → 2</text></g>
+  <path d="M153 233H168M162 228L168 233L162 238M341 233H356M350 228L356 233L350 238M501 233H520M514 228L520 233L514 238" fill="none" stroke="#9198a1" stroke-width="2"/>
+  <text x="620" y="241" font-size="24" font-weight="700" text-anchor="end" fill="#3fb950">PASS</text>
+
+  <g font-size="18" fill="#f0f6fc"><text x="20" y="354">BIOS의 GPU 메모리</text><text x="20" y="388">설치 RAM</text><text x="20" y="422">Windows에서 보이는 RAM</text></g>
+  <g fill="#e76624"><rect x="256" y="340" width="64" height="18" rx="3"/></g>
+  <g fill="#767e89"><rect x="256" y="374" width="256" height="18" rx="3"/><rect x="256" y="408" width="191" height="18" rx="3"/></g>
+  <g font-size="18" fill="#f0f6fc"><text x="330" y="355" font-weight="600">16 GB</text><text x="522" y="389">64 GiB</text><text x="457" y="423">47.78 GiB</text></g>
+</svg>

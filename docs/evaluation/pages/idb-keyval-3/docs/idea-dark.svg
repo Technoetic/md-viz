@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+  <title>set() writes a key and its value into IndexedDB, get() reads the value back after a reload</title>
+  <desc>A page calls set(123, 456) and set('hello', 'world'). IndexedDB then holds two rows. After a reload, get('hello') gives 'world' and keys() gives [123, 'hello'].</desc>
+  <rect width="640" height="330" rx="12" fill="#0d1117"/>
+  <g fill="#151b23" stroke="#3d444d"><rect x="16" y="14" width="304" height="140" rx="10"/><rect x="16" y="176" width="304" height="140" rx="10"/></g>
+  <g fill="#767e89"><circle cx="34" cy="34" r="4"/><circle cx="48" cy="34" r="4"/><circle cx="62" cy="34" r="4"/><circle cx="34" cy="196" r="4"/><circle cx="48" cy="196" r="4"/><circle cx="62" cy="196" r="4"/></g>
+  <g fill="#9198a1"><text x="78" y="40">Your page</text><text x="78" y="202">Your page, after a reload</text></g>
+  <g fill="#172840" stroke="#4493f8"><rect x="28" y="54" width="280" height="38" rx="6"/><rect x="412" y="134" width="200" height="40"/></g>
+  <g fill="#39221a" stroke="#e76624"><rect x="28" y="102" width="280" height="38" rx="6"/><rect x="28" y="216" width="280" height="38" rx="6"/><rect x="412" y="180" width="200" height="40"/></g>
+  <rect x="28" y="264" width="280" height="38" rx="6" fill="#0d1117" stroke="#767e89"/>
+  <path d="M400 50H624V250H400Z" fill="none" stroke="#9198a1" stroke-width="2"/>
+  <text x="414" y="80" font-size="20" font-weight="600" fill="#f0f6fc">IndexedDB</text>
+  <g fill="#9198a1"><text x="422" y="122">key</text><text x="522" y="122">value</text></g>
+  <path d="M512 134V174" stroke="#4493f8" fill="none"/><path d="M512 180V220" stroke="#e76624" fill="none"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">
+    <text x="38" y="79">set(123, 456)</text><text x="38" y="127">set('hello', 'world')</text>
+    <text x="38" y="241">get('hello')</text><text x="216" y="241" font-weight="600">'world'</text>
+    <text x="38" y="289">keys()</text><text x="144" y="289" font-weight="600">[123, 'hello']</text>
+    <text x="422" y="160">123</text><text x="522" y="160">456</text><text x="422" y="206">'hello'</text><text x="522" y="206">'world'</text>
+  </g>
+  <g fill="none" stroke-width="2.5"><path d="M308 73C365 73 345 154 402 154" stroke="#4493f8"/><path d="M308 121C360 121 345 194 402 194" stroke="#e76624"/><path d="M412 210C360 210 370 235 318 235" stroke="#e76624"/><path d="M400 240C360 240 370 283 318 283" stroke="#767e89"/><path d="M178 235H200M112 283H128" stroke="#9198a1" stroke-width="2"/></g>
+  <path d="M412 154l-12-6v12z" fill="#4493f8"/><path d="M412 194l-12-6v12zM308 235l12-6v12z" fill="#e76624"/><path d="M308 283l12-6v12z" fill="#767e89"/><path d="M210 235l-11-5v10zM138 283l-11-5v10z" fill="#9198a1"/>
+</svg>

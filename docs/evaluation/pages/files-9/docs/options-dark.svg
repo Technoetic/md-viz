@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 334" font-size="18" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+<!-- md-viz svg dark -->
+  <title>Options choose which files of my_directory go into the prompt</title>
+  <desc>Without an option all files but .hidden_file.txt. With --include-hidden all five. With --ignore &quot;sub*&quot; the folder subdirectory/ is left out too. With -e txt temp.log is left out too.</desc>
+  <rect width="640" height="334" rx="12" fill="#0d1117"/>
+  <text x="630" y="24" fill="#9198a1" text-anchor="end">subdirectory/</text>
+  <text x="14" y="48" fill="#f0f6fc" font-weight="600">file1.txt</text>
+  <text x="126" y="48" fill="#f0f6fc" font-weight="600">file2.txt</text>
+  <text x="238" y="48" fill="#f0f6fc" font-weight="600">.hidden_file.txt</text>
+  <text x="430" y="48" fill="#f0f6fc" font-weight="600">temp.log</text>
+  <text x="530" y="48" fill="#f0f6fc" font-weight="600">file3.txt</text>
+  <path d="M14 66H630" stroke="#3d444d" stroke-width="1.5" fill="none"/>
+  <text x="14" y="90" fill="#f0f6fc" font-size="20">files-to-prompt my_directory</text>
+  <rect x="14" y="101" width="104" height="18" rx="3" fill="#4493f8"/>
+  <rect x="126" y="101" width="104" height="18" rx="3" fill="#e76624"/>
+  <rect x="239" y="102" width="182" height="16" rx="3" fill="none" stroke="#767e89" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <rect x="430" y="101" width="92" height="18" rx="3" fill="#00a888"/>
+  <rect x="530" y="101" width="100" height="18" rx="3" fill="#9887ef"/>
+  <path d="M14 132H630" stroke="#3d444d" stroke-width="1.5" fill="none"/>
+  <text x="14" y="156" fill="#f0f6fc" font-size="20">&#8230; --include-hidden</text>
+  <rect x="14" y="167" width="104" height="18" rx="3" fill="#4493f8"/>
+  <rect x="126" y="167" width="104" height="18" rx="3" fill="#e76624"/>
+  <rect x="238" y="167" width="184" height="18" rx="3" fill="#e24d8b"/>
+  <rect x="430" y="167" width="92" height="18" rx="3" fill="#00a888"/>
+  <rect x="530" y="167" width="100" height="18" rx="3" fill="#9887ef"/>
+  <path d="M14 198H630" stroke="#3d444d" stroke-width="1.5" fill="none"/>
+  <text x="14" y="222" fill="#f0f6fc" font-size="20">&#8230; --ignore "sub*"</text>
+  <rect x="14" y="233" width="104" height="18" rx="3" fill="#4493f8"/>
+  <rect x="126" y="233" width="104" height="18" rx="3" fill="#e76624"/>
+  <rect x="239" y="234" width="182" height="16" rx="3" fill="none" stroke="#767e89" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <rect x="430" y="233" width="92" height="18" rx="3" fill="#00a888"/>
+  <rect x="531" y="234" width="98" height="16" rx="3" fill="none" stroke="#767e89" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <path d="M14 264H630" stroke="#3d444d" stroke-width="1.5" fill="none"/>
+  <text x="14" y="288" fill="#f0f6fc" font-size="20">&#8230; -e txt</text>
+  <rect x="14" y="299" width="104" height="18" rx="3" fill="#4493f8"/>
+  <rect x="126" y="299" width="104" height="18" rx="3" fill="#e76624"/>
+  <rect x="239" y="300" width="182" height="16" rx="3" fill="none" stroke="#767e89" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <rect x="431" y="300" width="90" height="16" rx="3" fill="none" stroke="#767e89" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <rect x="530" y="299" width="100" height="18" rx="3" fill="#9887ef"/>
+</svg>

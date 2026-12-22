@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 316" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+  <title>The id of a hook is the end of its URL, and execute-command is what a request to that URL runs</title>
+  <desc>In hooks.json, id redeploy-webhook gives the URL http://yourserver:9000/hooks/redeploy-webhook. A request to it runs /var/scripts/redeploy.sh in the folder /var/webhook.</desc>
+  <rect width="640" height="316" rx="12" fill="#0d1117"/>
+  <text x="20" y="26" fill="#9198a1">You write in hooks.json</text>
+  <text x="20" y="190" fill="#9198a1">You get</text>
+  <g fill="#151b23" stroke="#3d444d"><rect x="20" y="36" width="600" height="122" rx="8"/><rect x="20" y="200" width="600" height="106" rx="8"/></g>
+  <path d="M320 164V180" fill="none" stroke="#9198a1" stroke-width="2"/><path d="M314 179H326L320 189Z" fill="#9198a1"/>
+  <g stroke-width="1.5">
+    <g fill="#39221a" stroke="#e76624"><rect x="342" y="46" width="194" height="28" rx="6"/><rect x="342" y="210" width="194" height="28" rx="6"/></g>
+    <g fill="#172840" stroke="#4493f8"><rect x="342" y="83" width="272" height="28" rx="6"/><rect x="80" y="262" width="272" height="28" rx="6"/></g>
+    <g fill="#0a2f2e" stroke="#00a888"><rect x="342" y="120" width="146" height="28" rx="6"/><rect x="456" y="262" width="146" height="28" rx="6"/></g>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">
+    <text x="332" y="66" text-anchor="end">id</text><text x="439" y="66" text-anchor="middle">redeploy-webhook</text>
+    <text x="332" y="103" text-anchor="end">execute-command</text><text x="478" y="103" text-anchor="middle">/var/scripts/redeploy.sh</text>
+    <text x="332" y="140" text-anchor="end">command-working-directory</text><text x="415" y="140" text-anchor="middle">/var/webhook</text>
+    <text x="338" y="230" text-anchor="end">http://yourserver:9000/hooks/</text><text x="439" y="230" text-anchor="middle">redeploy-webhook</text>
+    <text x="216" y="282" text-anchor="middle">/var/scripts/redeploy.sh</text><text x="529" y="282" text-anchor="middle">/var/webhook</text>
+  </g>
+  <g fill="#9198a1"><text x="34" y="282">runs</text><text x="362" y="282">in folder</text></g>
+</svg>

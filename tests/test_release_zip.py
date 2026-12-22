@@ -30,6 +30,7 @@ EXPECTED = [
     "md-viz/skills/md-viz/scripts/gif_anim.py",
     "md-viz/skills/md-viz/scripts/mdviz_core.py",
     "md-viz/skills/md-viz/scripts/readme_check.py",
+    "md-viz/skills/md-viz/scripts/svg_canvas.py",
     "md-viz/skills/md-viz/scripts/svg_chart.py",
     "md-viz/skills/md-viz/scripts/svg_drawing.py",
     "md-viz/skills/md-viz/scripts/tree_gen.py",
@@ -56,7 +57,7 @@ class ReleaseZipTests(unittest.TestCase):
                 self.assertEqual(digest, meta["sha256"])
                 self.assertEqual(Path(meta["sums_path"]).read_bytes(), f"{digest}  {zip_path.name}\n".encode())
                 # Everybody who installs the plugin gets these files. A forgotten picture or copy would go over the limit.
-                self.assertLess(zip_path.stat().st_size, 640 * 1024)
+                self.assertLess(zip_path.stat().st_size, 680 * 1024)
                 hashes[tz] = digest
             with zipfile.ZipFile(zip_path) as zf:
                 self.assertEqual(zf.namelist(), EXPECTED)

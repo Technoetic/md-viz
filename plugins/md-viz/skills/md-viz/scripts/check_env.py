@@ -11,7 +11,8 @@ import sys
 SCRIPT_DIR = Path(__file__).resolve().parent
 
 GITHUB_NATIVE_CAPABILITIES = (
-    ("Mermaid", "native-fence", "Flowcharts, sequence, state, class, entity, Gantt, timeline, pie, XY and Sankey diagrams from text"),
+    ("Mermaid", "native-fence",
+     "Flowcharts, sequence, state, class, entity, Gantt, timeline, pie, XY and Sankey diagrams from text"),
     ("MathJax", "native-math", "Formulas: inline $...$, display $$...$$ and ```math blocks"),
     ("GeoJSON / TopoJSON", "native-map", "Maps that readers can move and zoom (```geojson and ```topojson)"),
     ("Alerts", "native-callout", "NOTE, TIP, IMPORTANT, WARNING and CAUTION boxes"),
@@ -20,47 +21,75 @@ GITHUB_NATIVE_CAPABILITIES = (
 )
 
 ZERO_INSTALL_GENERATORS = (
-    ("svg_chart.py", "svg-picture", "12 picture types from JSON, or your own drawing, each for the light and the dark theme"),
+    ("svg_chart.py", "svg-picture",
+     "12 picture types from JSON, or your own drawing, each for the light and the dark theme"),
     ("tree_gen.py", "file-tree", "Folders and files from git, as a tree with descriptions or as links"),
     ("gif_anim.py", "gif-png-pair", "Animated step sequence with a still picture for readers who turned motion off"),
     ("badge.py", "svg-badge", "Badge with a label and a value"),
     ("readme_check.py", "check", "Links, headings, alt text, dark versions and text size on a phone"),
+    ("svg_canvas.py", "shared", "Shared by the pictures and the animation: descriptions, colors, text and labels"),
     ("svg_drawing.py", "shared", "Reads SVG drawings: text size, places and colors"),
     ("mdviz_core.py", "shared", "Shared parts of the scripts above"),
 )
 
 ENGINES = [
     # Structure, Signals & Music (9)
-    ("Mermaid", "structure", "cli_or_native", ("mmdc",), (), ("mermaid",), True, "GitHub native mermaid fence or mmdc CLI"),
-    ("PlantUML", "structure", "cli", ("plantuml", "java"), (), (), False, "Optional external pre-render: plantuml CLI"),
-    ("Graphviz", "structure", "cli", ("dot",), (), (), False, "Optional external pre-render: Graphviz dot"),
-    ("D2", "structure", "cli", ("d2",), (), (), False, "Optional external pre-render: Terrastruct d2"),
-    ("Structurizr", "structure", "cli", ("structurizr-cli", "structurizr"), (), (), False, "Optional external pre-render: Structurizr CLI"),
-    ("markmap", "structure", "node", ("markmap", "node"), (), ("markmap-lib", "markmap-cli"), False, "Optional external pre-render (or native Mermaid mindmap)"),
-    ("Excalidraw", "structure", "node", ("node",), (), ("@excalidraw/excalidraw",), False, "Optional external pre-render: Excalidraw"),
-    ("WaveDrom", "structure", "node", ("wavedrom-cli", "node"), (), ("wavedrom",), False, "Optional external pre-render (or svg_chart.py timeline)"),
-    ("abcjs", "structure", "node", ("node",), (), ("abcjs",), False, "Optional external pre-render: abcjs sheet music"),
+    ("Mermaid", "structure", "cli_or_native", ("mmdc",), (), ("mermaid",), True,
+     "GitHub native mermaid fence or mmdc CLI"),
+    ("PlantUML", "structure", "cli", ("plantuml", "java"), (), (), False,
+     "Optional external pre-render: plantuml CLI"),
+    ("Graphviz", "structure", "cli", ("dot",), (), (), False,
+     "Optional external pre-render: Graphviz dot"),
+    ("D2", "structure", "cli", ("d2",), (), (), False,
+     "Optional external pre-render: Terrastruct d2"),
+    ("Structurizr", "structure", "cli", ("structurizr-cli", "structurizr"), (), (), False,
+     "Optional external pre-render: Structurizr CLI"),
+    ("markmap", "structure", "node", ("markmap", "node"), (), ("markmap-lib", "markmap-cli"), False,
+     "Optional external pre-render (or native Mermaid mindmap)"),
+    ("Excalidraw", "structure", "node", ("node",), (), ("@excalidraw/excalidraw",), False,
+     "Optional external pre-render: Excalidraw"),
+    ("WaveDrom", "structure", "node", ("wavedrom-cli", "node"), (), ("wavedrom",), False,
+     "Optional external pre-render (or svg_chart.py timeline)"),
+    ("abcjs", "structure", "node", ("node",), (), ("abcjs",), False,
+     "Optional external pre-render: abcjs sheet music"),
     # Data, Charts, Networks & Maps (12)
-    ("Vega-Lite", "data", "py_or_node", ("vl2svg", "vl2png", "node"), ("vl_convert", "altair"), ("vega-lite",), False, "Optional external pre-render (or svg_chart.py line/bar)"),
-    ("Matplotlib", "data", "python", (), ("matplotlib",), (), False, "Optional external pre-render (or svg_chart.py radar/bar)"),
-    ("seaborn", "data", "python", (), ("seaborn", "matplotlib"), (), False, "Optional external pre-render (or svg_chart.py heatmap)"),
-    ("Altair", "data", "python", (), ("altair", "vl_convert"), (), False, "Optional external pre-render (or svg_chart.py bar/line)"),
-    ("ggplot2", "data", "r", ("Rscript",), (), (), False, "Optional external pre-render: Rscript ggplot2"),
-    ("Chart.js", "data", "node", ("node",), (), ("chart.js",), False, "Optional external pre-render (or svg_chart.py donut/bar)"),
-    ("Observable Plot", "data", "node", ("node",), (), ("@observablehq/plot",), False, "Optional external pre-render (or svg_chart.py bar)"),
-    ("Plotly", "data", "py_or_node", ("node",), ("plotly",), ("plotly.js-dist-min", "plotly.js"), False, "Optional external pre-render (or svg_chart.py waterfall)"),
-    ("Apache ECharts", "data", "node", ("node",), (), ("echarts",), False, "Optional external pre-render (or svg_chart.py sankey)"),
-    ("D3", "data", "node", ("node",), (), ("d3",), False, "Optional external pre-render (or svg_chart.py donut/timeline)"),
-    ("Cytoscape.js", "data", "node", ("node",), (), ("cytoscape",), False, "Optional external pre-render (or native Mermaid flowchart)"),
-    ("Leaflet", "data", "node", ("node",), (), ("leaflet",), False, "Optional external pre-render (or GitHub native GeoJSON map)"),
+    ("Vega-Lite", "data", "py_or_node", ("vl2svg", "vl2png", "node"), ("vl_convert", "altair"), ("vega-lite",), False,
+     "Optional external pre-render (or svg_chart.py line/bar)"),
+    ("Matplotlib", "data", "python", (), ("matplotlib",), (), False,
+     "Optional external pre-render (or svg_chart.py radar/bar)"),
+    ("seaborn", "data", "python", (), ("seaborn", "matplotlib"), (), False,
+     "Optional external pre-render (or svg_chart.py heatmap)"),
+    ("Altair", "data", "python", (), ("altair", "vl_convert"), (), False,
+     "Optional external pre-render (or svg_chart.py bar/line)"),
+    ("ggplot2", "data", "r", ("Rscript",), (), (), False,
+     "Optional external pre-render: Rscript ggplot2"),
+    ("Chart.js", "data", "node", ("node",), (), ("chart.js",), False,
+     "Optional external pre-render (or svg_chart.py donut/bar)"),
+    ("Observable Plot", "data", "node", ("node",), (), ("@observablehq/plot",), False,
+     "Optional external pre-render (or svg_chart.py bar)"),
+    ("Plotly", "data", "py_or_node", ("node",), ("plotly",), ("plotly.js-dist-min", "plotly.js"), False,
+     "Optional external pre-render (or svg_chart.py waterfall)"),
+    ("Apache ECharts", "data", "node", ("node",), (), ("echarts",), False,
+     "Optional external pre-render (or svg_chart.py sankey)"),
+    ("D3", "data", "node", ("node",), (), ("d3",), False,
+     "Optional external pre-render (or svg_chart.py donut/timeline)"),
+    ("Cytoscape.js", "data", "node", ("node",), (), ("cytoscape",), False,
+     "Optional external pre-render (or native Mermaid flowchart)"),
+    ("Leaflet", "data", "node", ("node",), (), ("leaflet",), False,
+     "Optional external pre-render (or GitHub native GeoJSON map)"),
     # Code Highlighting & Math (4)
-    ("Shiki", "notation", "node", ("node",), (), ("shiki",), False, "Optional external pre-render (or GitHub native syntax highlighting)"),
-    ("highlight.js", "notation", "node", ("node",), (), ("highlight.js",), False, "Optional external pre-render (or GitHub native syntax highlighting)"),
-    ("MathJax", "notation", "cli_or_native", ("node",), (), ("@mathjax/src", "mathjax"), True, "GitHub native $$...$$ / ```math``` renderer"),
-    ("KaTeX", "notation", "node", ("katex", "node"), (), ("katex",), False, "Optional external pre-render (GitHub README uses native MathJax)"),
+    ("Shiki", "notation", "node", ("node",), (), ("shiki",), False,
+     "Optional external pre-render (or GitHub native syntax highlighting)"),
+    ("highlight.js", "notation", "node", ("node",), (), ("highlight.js",), False,
+     "Optional external pre-render (or GitHub native syntax highlighting)"),
+    ("MathJax", "notation", "cli_or_native", ("node",), (), ("@mathjax/src", "mathjax"), True,
+     "GitHub native $$...$$ / ```math``` renderer"),
+    ("KaTeX", "notation", "node", ("katex", "node"), (), ("katex",), False,
+     "Optional external pre-render (GitHub README uses native MathJax)"),
 ]
 
-RUNTIMES = ("python", "python3", "node", "npm", "npx", "Rscript", "dot", "d2", "plantuml", "mmdc", "aside", "chrome", "chromium", "msedge")
+RUNTIMES = ("python", "python3", "node", "npm", "npx", "Rscript", "dot", "d2", "plantuml", "mmdc", "aside", "chrome",
+            "chromium", "msedge")
 
 
 def has_python_module(name):
@@ -96,6 +125,44 @@ def generator_status(path):
     return "ready" if any(isinstance(node, ast.FunctionDef) for node in tree.body) else "invalid"  # Not an empty file.
 
 
+def engine_status(mode, py_mods, found_clis, found_py, found_npm):
+    """ready, partial (only its runtime or some of its modules) or missing."""
+    own_tool = found_npm or any(c != "node" for c in found_clis)
+    if mode == "cli_or_native":
+        return "ready"
+    if mode == "cli":
+        return "ready" if found_clis else "missing"
+    if mode == "python":
+        if py_mods and len(found_py) == len(py_mods):
+            return "ready"
+        return "partial" if found_py else "missing"
+    if mode == "r":
+        return "partial" if found_clis else "missing"
+    if own_tool or (mode == "py_or_node" and found_py):
+        return "ready"
+    return "partial" if "node" in found_clis else "missing"
+
+
+def inspect_engines(node_roots):
+    """What is there of each optional external renderer."""
+    results = []
+    for name, category, mode, clis, py_mods, npm_pkgs, gh_native, note in ENGINES:
+        found_clis = [c for c in clis if shutil.which(c) is not None]
+        found_py = [m for m in py_mods if has_python_module(m)]
+        found_npm = [p for p in npm_pkgs if has_node_pkg(p, node_roots)]
+        results.append({
+            "name": name,
+            "category": category,
+            "status": engine_status(mode, py_mods, found_clis, found_py, found_npm),
+            "github_native": gh_native,
+            "found_clis": found_clis,
+            "found_python": found_py,
+            "found_npm": found_npm,
+            "note": note,
+        })
+    return results
+
+
 def inspect_environment(cwd=None):
     base = Path(os.path.abspath(cwd or "."))
     node_roots = discover_node_roots(base)
@@ -118,62 +185,10 @@ def inspect_environment(cwd=None):
         for name, kind, desc in GITHUB_NATIVE_CAPABILITIES
     ]
 
-    results = []
-    ready_count = 0
-    partial_count = 0
-    github_native_libs = 0
-    for name, category, mode, clis, py_mods, npm_pkgs, gh_native, note in ENGINES:
-        found_clis = [c for c in clis if shutil.which(c) is not None]
-        found_py = [m for m in py_mods if has_python_module(m)]
-        found_npm = [p for p in npm_pkgs if has_node_pkg(p, node_roots)]
-
-        if mode == "cli_or_native":
-            status = "ready"
-        elif mode == "cli":
-            status = "ready" if found_clis else "missing"
-        elif mode == "python":
-            if py_mods and len(found_py) == len(py_mods):
-                status = "ready"
-            elif found_py:
-                status = "partial"
-            else:
-                status = "missing"
-        elif mode == "r":
-            status = "partial" if found_clis else "missing"
-        elif mode == "py_or_node":
-            if found_py or found_npm or any(c != "node" for c in found_clis):
-                status = "ready"
-            elif "node" in found_clis:
-                status = "partial"
-            else:
-                status = "missing"
-        elif mode == "node":
-            if found_npm or any(c != "node" for c in found_clis):
-                status = "ready"
-            elif "node" in found_clis:
-                status = "partial"
-            else:
-                status = "missing"
-        else:
-            status = "missing"
-
-        if status == "ready":
-            ready_count += 1
-        elif status == "partial":
-            partial_count += 1
-        if gh_native:
-            github_native_libs += 1
-
-        results.append({
-            "name": name,
-            "category": category,
-            "status": status,
-            "github_native": gh_native,
-            "found_clis": found_clis,
-            "found_python": found_py,
-            "found_npm": found_npm,
-            "note": note,
-        })
+    engines = inspect_engines(node_roots)
+    ready_count = sum(engine["status"] == "ready" for engine in engines)
+    partial_count = sum(engine["status"] == "partial" for engine in engines)
+    github_native_libs = sum(engine["github_native"] for engine in engines)
 
     zero_install_ready = all(s["status"] == "ready" for s in bundled_scripts)
     return {
@@ -195,14 +210,15 @@ def inspect_environment(cwd=None):
             "partial": partial_count,
             "missing": len(ENGINES) - ready_count - partial_count,
         },
-        "engines": results,
+        "engines": engines,
     }
 
 
 def render_markdown(report, engines=False):
     s = report["summary"]
+    scripts = f"{s['zero_install_generators_ready']} of {s['zero_install_generators_total']} scripts ready"
     lines = [
-        f"## md-viz: {s['zero_install_generators_ready']} of {s['zero_install_generators_total']} scripts ready, Python {report['python_version']}",
+        f"## md-viz: {scripts}, Python {report['python_version']}",
         "",
         report["check_scope"],
         "",
@@ -217,7 +233,8 @@ def render_markdown(report, engines=False):
 
     lines.extend([
         "",
-        f"### Optional external renderers: {s['ready']} ready, {s['partial']} with a runtime only, {s['missing']} missing",
+        f"### Optional external renderers: {s['ready']} ready, {s['partial']} with a runtime only, "
+        f"{s['missing']} missing",
         "",
         "md-viz does not need them.",
         "",
@@ -230,7 +247,8 @@ def render_markdown(report, engines=False):
         if eng["github_native"] and not any(x != "node" for x in items):
             items = ["GitHub native"]
         detected = ", ".join(items) or "—"
-        lines.append(f"| {badge[eng['status']]} | **{eng['name']}** | `{eng['category']}` | `{detected}` | {eng['note']} |")
+        lines.append(f"| {badge[eng['status']]} | **{eng['name']}** | `{eng['category']}` | `{detected}` "
+                     f"| {eng['note']} |")
     return "\n".join(lines) + "\n"
 
 

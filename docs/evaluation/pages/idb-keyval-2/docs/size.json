@@ -1,0 +1,13 @@
+{
+  "title": "All methods are 573 bytes, localForage is ~7k",
+  "subtitle": "Library size, shorter is better",
+  "unit": "bytes",
+  "highlight": ["idb-keyval: get/set", "idb-keyval: all"],
+  "items": [
+    {"label": "idb-keyval: get/set", "value": 295},
+    {"label": "idb-keyval: all", "value": 573},
+    {"label": "IDB on NPM", "value": 1000, "text": "1k"},
+    {"label": "localForage", "value": 7000, "text": "~7k"}
+  ],
+  "note": "Sizes as given on this page, idb-keyval brotli'd"
+}

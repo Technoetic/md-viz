@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 446" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg light -->
+  <title>Four xsv commands on the same small CSV file of three cities</title>
+  <desc>xsv search keeps the two cities that have a population. xsv select keeps the columns City and Population. xsv stats reports min 4602, max 36946 and mean 20774. xsv join adds the country names from a second file.</desc>
+  <rect width="640" height="446" rx="12" fill="#ffffff"/>
+  <text x="12" y="24" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">cities.csv</text>
+  <text x="134" y="24" fill="#59636e">your file</text>
+  <rect x="12" y="34" width="300" height="106" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
+  <text x="40" y="56" fill="#59636e">City</text>
+  <text x="152" y="56" fill="#59636e">Code</text>
+  <text x="302" y="56" fill="#59636e" text-anchor="end">Population</text>
+  <rect x="22" y="68" width="11" height="11" rx="2" fill="#0969da"/>
+  <text x="40" y="80" fill="#1f2328">Puerto Real</text>
+  <text x="152" y="80" fill="#1f2328">es</text>
+  <text x="302" y="80" fill="#1f2328" text-anchor="end">36946</text>
+  <rect x="22" y="92" width="11" height="11" rx="2" fill="#00b894"/>
+  <text x="40" y="104" fill="#1f2328">Klipdrift</text>
+  <text x="152" y="104" fill="#1f2328">za</text>
+  <rect x="258" y="90" width="44" height="16" rx="3" fill="none" stroke="#8c959f" stroke-dasharray="4 3"/>
+  <rect x="22" y="116" width="11" height="11" rx="2" fill="#f47230"/>
+  <text x="40" y="128" fill="#1f2328">Moosburg</text>
+  <text x="152" y="128" fill="#1f2328">at</text>
+  <text x="302" y="128" fill="#1f2328" text-anchor="end">4602</text>
+  <text x="328" y="24" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">xsv search</text>
+  <text x="450" y="24" fill="#59636e">picks rows</text>
+  <rect x="328" y="34" width="300" height="106" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+  <text x="356" y="56" fill="#59636e">City</text>
+  <text x="468" y="56" fill="#59636e">Code</text>
+  <text x="618" y="56" fill="#59636e" text-anchor="end">Population</text>
+  <rect x="338" y="68" width="11" height="11" rx="2" fill="#0969da"/>
+  <text x="356" y="80" fill="#1f2328">Puerto Real</text>
+  <text x="468" y="80" fill="#1f2328">es</text>
+  <text x="618" y="80" fill="#1f2328" text-anchor="end">36946</text>
+  <rect x="338" y="92" width="11" height="11" rx="2" fill="#8c959f"/>
+  <text x="356" y="104" fill="#59636e">Klipdrift</text>
+  <text x="618" y="104" fill="#59636e" text-anchor="end">no number, left out</text>
+  <rect x="338" y="116" width="11" height="11" rx="2" fill="#f47230"/>
+  <text x="356" y="128" fill="#1f2328">Moosburg</text>
+  <text x="468" y="128" fill="#1f2328">at</text>
+  <text x="618" y="128" fill="#1f2328" text-anchor="end">4602</text>
+  <text x="12" y="172" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">xsv select</text>
+  <text x="134" y="172" fill="#59636e">picks columns</text>
+  <rect x="12" y="182" width="300" height="106" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+  <text x="40" y="204" fill="#59636e">City</text>
+  <text x="302" y="204" fill="#59636e" text-anchor="end">Population</text>
+  <rect x="22" y="216" width="11" height="11" rx="2" fill="#0969da"/>
+  <text x="40" y="228" fill="#1f2328">Puerto Real</text>
+  <text x="302" y="228" fill="#1f2328" text-anchor="end">36946</text>
+  <rect x="22" y="240" width="11" height="11" rx="2" fill="#00b894"/>
+  <text x="40" y="252" fill="#1f2328">Klipdrift</text>
+  <rect x="258" y="238" width="44" height="16" rx="3" fill="none" stroke="#8c959f" stroke-dasharray="4 3"/>
+  <rect x="22" y="264" width="11" height="11" rx="2" fill="#f47230"/>
+  <text x="40" y="276" fill="#1f2328">Moosburg</text>
+  <text x="302" y="276" fill="#1f2328" text-anchor="end">4602</text>
+  <text x="328" y="172" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">xsv stats</text>
+  <text x="439" y="172" fill="#59636e">describes a column</text>
+  <rect x="328" y="182" width="300" height="106" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+  <text x="342" y="204" fill="#59636e">field</text>
+  <text x="618" y="204" fill="#59636e" text-anchor="end">Population</text>
+  <text x="342" y="228" fill="#59636e">min</text>
+  <text x="618" y="228" fill="#1f2328" text-anchor="end">4602</text>
+  <text x="342" y="252" fill="#59636e">max</text>
+  <text x="618" y="252" fill="#1f2328" text-anchor="end">36946</text>
+  <text x="342" y="276" fill="#59636e">mean</text>
+  <text x="618" y="276" fill="#1f2328" text-anchor="end">20774</text>
+  <text x="12" y="320" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">names.csv</text>
+  <text x="123" y="320" fill="#59636e"></text>
+  <rect x="12" y="330" width="150" height="106" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
+  <text x="22" y="352" fill="#59636e">Code</text>
+  <text x="80" y="352" fill="#59636e">Country</text>
+  <text x="22" y="376" fill="#1f2328">es</text>
+  <text x="80" y="376" fill="#1f2328">Spain</text>
+  <text x="22" y="400" fill="#1f2328">at</text>
+  <text x="80" y="400" fill="#1f2328">Austria</text>
+  <text x="182" y="320" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">xsv join</text>
+  <text x="282" y="320" fill="#59636e">puts both files together</text>
+  <rect x="182" y="330" width="446" height="106" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+  <text x="210" y="352" fill="#59636e">City</text>
+  <text x="322" y="352" fill="#59636e">Code</text>
+  <text x="472" y="352" fill="#59636e" text-anchor="end">Population</text>
+  <rect x="192" y="364" width="11" height="11" rx="2" fill="#0969da"/>
+  <text x="210" y="376" fill="#1f2328">Puerto Real</text>
+  <text x="322" y="376" fill="#1f2328">es</text>
+  <text x="472" y="376" fill="#1f2328" text-anchor="end">36946</text>
+  <rect x="192" y="388" width="11" height="11" rx="2" fill="#8c959f"/>
+  <text x="210" y="400" fill="#59636e">Klipdrift</text>
+  <text x="472" y="400" fill="#59636e" text-anchor="end">not in names.csv</text>
+  <rect x="192" y="412" width="11" height="11" rx="2" fill="#f47230"/>
+  <text x="210" y="424" fill="#1f2328">Moosburg</text>
+  <text x="322" y="424" fill="#1f2328">at</text>
+  <text x="472" y="424" fill="#1f2328" text-anchor="end">4602</text>
+  <text x="488" y="352" fill="#59636e">Code</text>
+  <text x="548" y="352" fill="#59636e">Country</text>
+  <text x="488" y="376" fill="#1f2328">es</text>
+  <text x="548" y="376" fill="#1f2328">Spain</text>
+  <text x="488" y="424" fill="#1f2328">at</text>
+  <text x="548" y="424" fill="#1f2328">Austria</text>
+</svg>

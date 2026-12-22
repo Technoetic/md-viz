@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 284" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+  <title>Two commands at the same time, or one after the other with --sequential</title>
+  <desc>Each command prints five lines, one every 0.1 seconds. By default both run at the same time and their lines alternate. With --sequential the second command waits until the other one is finished.</desc>
+  <rect width="640" height="284" rx="12" fill="#0d1117"/>
+  <g fill="#f0f6fc" font-weight="600"><text x="20" y="32">Default: at the same time</text><text x="20" y="162">With --sequential: one after the other</text></g>
+  <g fill="#262c36"><rect x="140" y="62" width="480" height="4"/><rect x="140" y="104" width="480" height="4"/><rect x="140" y="192" width="480" height="4"/><rect x="140" y="234" width="480" height="4"/></g>
+  <g stroke-width="1.5"><g fill="#172840" stroke="#4493f8"><rect x="140" y="48" width="236" height="32" rx="6"/><rect x="140" y="178" width="236" height="32" rx="6"/></g><g fill="#39221a" stroke="#e76624"><rect x="140" y="90" width="236" height="32" rx="6"/><rect x="384" y="220" width="236" height="32" rx="6"/></g></g>
+  <g fill="#4493f8"><circle cx="180" cy="64" r="6"/><circle cx="224" cy="64" r="6"/><circle cx="268" cy="64" r="6"/><circle cx="312" cy="64" r="6"/><circle cx="356" cy="64" r="6"/><circle cx="180" cy="194" r="6"/><circle cx="224" cy="194" r="6"/><circle cx="268" cy="194" r="6"/><circle cx="312" cy="194" r="6"/><circle cx="356" cy="194" r="6"/></g>
+  <g fill="#e76624"><circle cx="190" cy="106" r="6"/><circle cx="234" cy="106" r="6"/><circle cx="278" cy="106" r="6"/><circle cx="322" cy="106" r="6"/><circle cx="366" cy="106" r="6"/><circle cx="424" cy="236" r="6"/><circle cx="468" cy="236" r="6"/><circle cx="512" cy="236" r="6"/><circle cx="556" cy="236" r="6"/><circle cx="600" cy="236" r="6"/></g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc"><text x="20" y="70">second</text><text x="20" y="112">first</text><text x="20" y="200">second</text><text x="20" y="242">first</text></g>
+  <g fill="#9198a1"><circle cx="26" cy="268" r="6"/><text x="40" y="274">one line of output</text><text x="620" y="274" text-anchor="end">time</text><path d="M384 267H562V263L572 268L562 273V269H384Z"/></g>
+</svg>

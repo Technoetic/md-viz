@@ -1,0 +1,12 @@
+{
+  "title": "idb-keyval is 295 bytes for get and set, 573 bytes with all methods",
+  "show_title": false,
+  "subtitle": "Library size in bytes, shorter is smaller",
+  "highlight": ["idb-keyval, get/set only", "idb-keyval, all methods"],
+  "items": [
+    {"label": "idb-keyval, get/set only", "value": 295},
+    {"label": "idb-keyval, all methods", "value": 573},
+    {"label": "IDB", "value": 1000, "text": "1k"},
+    {"label": "localForage", "value": 7000, "text": "~7k"}
+  ]
+}

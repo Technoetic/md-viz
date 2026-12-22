@@ -2,7 +2,8 @@
 
 For every README it asks two questions. Does each heading get the anchor that GitHub gives it? Does GitHub's page
 confirm each link to a heading that readme_check.py calls dead? It needs the program gh with a login, and it only reads.
-Without options it repeats the comparison for the commits in the file. --update takes the newest commits and writes the file.
+Without options it repeats the comparison for the commits in the file. --update takes the newest commits and writes
+the file.
 """
 import argparse
 import base64
@@ -42,24 +43,30 @@ def compare(repository, commit=None):
         file = Path(folder) / "README.md"
         file.write_bytes(page)
         names = readme_check.anchors(readme_check.read(file))
-        dead = [re.search(r"No heading for (['\"])#(.*?)\1", error["message"]) for error in readme_check.check(file).errors]
+        errors = readme_check.check(file).errors
+    dead = [re.search(r"No heading for (['\"])#(.*?)\1", error["message"]) for error in errors]
     dead = [unquote(found[2]).lower() for found in dead if found]
-    return {"repository": repository, "commit": commit, "headings": len(real), "other_anchor": sum(name not in names for name in real),
+    return {"repository": repository, "commit": commit, "headings": len(real),
+            "other_anchor": sum(name not in names for name in real),
             "dead_links": len(dead), "not_dead_on_github": sum(name in targets for name in dead)}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--update", action="store_true", help="Use the newest commit of every repository and write the file")
+    parser.add_argument("--update", action="store_true",
+                        help="Use the newest commit of every repository and write the file")
     args = parser.parse_args()
     rows = json.loads(DATA.read_text(encoding="utf-8"))
     with ThreadPoolExecutor(8) as pool:
         found = list(pool.map(lambda row: compare(row["repository"], None if args.update else row["commit"]), rows))
+    counts = ("headings", "other_anchor", "dead_links", "not_dead_on_github")
+    total = {key: sum(row[key] for row in found) for key in counts}
     if args.update:
         DATA.write_bytes(("[\n" + ",\n".join("  " + json.dumps(row) for row in found) + "\n]\n").encode("utf-8"))
-    print(f"{len(found)} README files, {sum(r['headings'] for r in found)} headings, {sum(r['other_anchor'] for r in found)} with another anchor on GitHub")
-    print(f"{sum(r['dead_links'] for r in found)} links to missing headings in {sum(r['dead_links'] > 0 for r in found)} files, "
-          f"{sum(r['not_dead_on_github'] for r in found)} of them work on GitHub")
+    print(f"{len(found)} README files, {total['headings']} headings, "
+          f"{total['other_anchor']} with another anchor on GitHub")
+    print(f"{total['dead_links']} links to missing headings in {sum(r['dead_links'] > 0 for r in found)} files, "
+          f"{total['not_dead_on_github']} of them work on GitHub")
     changed = [row["repository"] for row, now in zip(rows, found) if row != now] if not args.update else []
     if changed:
         raise SystemExit("Other numbers than in the file: " + ", ".join(changed))

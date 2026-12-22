@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Malgun Gothic', sans-serif">
+<!-- md-viz svg light -->
+  <title>The cache and the disk hold the compressed data</title>
+  <desc>Write compresses the value and stores it on disk. The first Read takes the file, keeps a compressed copy in the cache and decompresses it. The next Read takes the copy from the cache and decompresses it again, without the disk.</desc>
+  <rect width="640" height="330" rx="12" fill="#ffffff"/>
+  <text x="78" y="28" fill="#1f2328" text-anchor="middle" font-weight="600">Program</text>
+  <text x="242" y="28" fill="#1f2328" text-anchor="middle" font-weight="600">Compression</text>
+  <text x="242" y="50" fill="#59636e" text-anchor="middle">optional</text>
+  <text x="406" y="28" fill="#1f2328" text-anchor="middle" font-weight="600">Cache</text>
+  <text x="406" y="50" fill="#59636e" text-anchor="middle">memory</text>
+  <text x="562" y="28" fill="#1f2328" text-anchor="middle" font-weight="600">File</text>
+  <text x="562" y="50" fill="#59636e" text-anchor="middle">disk</text>
+  <rect x="12" y="62" width="616" height="80" rx="8" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="26" y="87" fill="#1f2328" font-weight="600">Write</text>
+  <rect x="26" y="104" width="104" height="24" rx="4" fill="#fff1e5" stroke="#f47230" stroke-width="1.5"/>
+  <text x="242" y="87" fill="#59636e" text-anchor="middle">compress</text>
+  <rect x="540" y="104" width="44" height="24" rx="4" fill="#fff1e5" stroke="#f47230" stroke-width="1.5"/>
+  <path d="M138 116H523" stroke="#59636e" stroke-width="2.5" fill="none"/>
+  <path d="M532 116l-11 -6v12z" fill="#59636e"/>
+  <path d="M226 102h32v28h-32z" fill="#ffffff" stroke="#59636e" stroke-width="1.5"/>
+  <path transform="translate(242 116)" d="M-9 -6l6 6l-6 6M9 -6l-6 6l6 6" stroke="#59636e" stroke-width="2" fill="none"/>
+  <rect x="12" y="150" width="616" height="80" rx="8" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="26" y="175" fill="#1f2328" font-weight="600">First Read</text>
+  <rect x="26" y="192" width="104" height="24" rx="4" fill="#fff1e5" stroke="#f47230" stroke-width="1.5"/>
+  <text x="242" y="175" fill="#59636e" text-anchor="middle">decompress</text>
+  <path d="M532 204H147" stroke="#59636e" stroke-width="2.5" fill="none"/>
+  <path d="M138 204l11 -6v12z" fill="#59636e"/>
+  <rect x="540" y="192" width="44" height="24" rx="4" fill="#fff1e5" stroke="#f47230" stroke-width="1.5"/>
+  <rect x="384" y="192" width="44" height="24" rx="4" fill="#fff1e5" stroke="#f47230" stroke-width="1.5"/>
+  <text x="406" y="175" fill="#59636e" text-anchor="middle">keeps a copy</text>
+  <path d="M226 190h32v28h-32z" fill="#ffffff" stroke="#59636e" stroke-width="1.5"/>
+  <path transform="translate(242 204)" d="M-3 -6l-6 6l6 6M3 -6l6 6l-6 6" stroke="#59636e" stroke-width="2" fill="none"/>
+  <rect x="12" y="238" width="616" height="80" rx="8" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="26" y="263" fill="#1f2328" font-weight="600">Next Read</text>
+  <rect x="26" y="280" width="104" height="24" rx="4" fill="#fff1e5" stroke="#f47230" stroke-width="1.5"/>
+  <text x="242" y="263" fill="#59636e" text-anchor="middle">decompress</text>
+  <path d="M376 292H147" stroke="#59636e" stroke-width="2.5" fill="none"/>
+  <path d="M138 292l11 -6v12z" fill="#59636e"/>
+  <rect x="384" y="280" width="44" height="24" rx="4" fill="#fff1e5" stroke="#f47230" stroke-width="1.5"/>
+  <text x="562" y="298" fill="#59636e" text-anchor="middle">not used</text>
+  <path d="M226 278h32v28h-32z" fill="#ffffff" stroke="#59636e" stroke-width="1.5"/>
+  <path transform="translate(242 292)" d="M-3 -6l-6 6l6 6M3 -6l6 6l-6 6" stroke="#59636e" stroke-width="2" fill="none"/>
+</svg>

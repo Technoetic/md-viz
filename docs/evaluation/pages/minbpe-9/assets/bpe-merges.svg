@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 384" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Malgun Gothic', sans-serif">
+<!-- md-viz svg light -->
+  <title>Three merges turn the 11 bytes of aaabdaaabac into 5 tokens</title>
+  <desc>minbpe joins a frequent pair into one new token at a time: aa becomes 256, aaa becomes 257, aaab becomes 258. The result is 258, 100, 258, 97, 99.</desc>
+  <rect width="640" height="384" rx="12" fill="#ffffff"/>
+  <rect x="127" y="68" width="85" height="38" fill="#ddf4ff"/>
+  <rect x="352" y="68" width="85" height="38" fill="#ddf4ff"/>
+  <rect x="127" y="154" width="130" height="38" fill="#fff1e5"/>
+  <rect x="352" y="154" width="130" height="38" fill="#fff1e5"/>
+  <rect x="127" y="240" width="175" height="38" fill="#d6f6ee"/>
+  <rect x="352" y="240" width="175" height="38" fill="#d6f6ee"/>
+  <text x="20" y="40" fill="#1f2328" font-weight="600">text</text>
+  <text x="20" y="63" fill="#59636e">11 bytes</text>
+  <rect x="125" y="16" width="41" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="145.5" y="40" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">a</text>
+  <text x="145.5" y="63" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">97</text>
+  <rect x="170" y="16" width="41" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="190.5" y="40" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">a</text>
+  <text x="190.5" y="63" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">97</text>
+  <rect x="215" y="16" width="41" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="235.5" y="40" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">a</text>
+  <text x="235.5" y="63" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">97</text>
+  <rect x="260" y="16" width="41" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="280.5" y="40" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">b</text>
+  <text x="280.5" y="63" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">98</text>
+  <rect x="305" y="16" width="41" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="325.5" y="40" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">d</text>
+  <text x="325.5" y="63" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">100</text>
+  <rect x="350" y="16" width="41" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="370.5" y="40" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">a</text>
+  <text x="370.5" y="63" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">97</text>
+  <rect x="395" y="16" width="41" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="415.5" y="40" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">a</text>
+  <text x="415.5" y="63" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">97</text>
+  <rect x="440" y="16" width="41" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="460.5" y="40" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">a</text>
+  <text x="460.5" y="63" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">97</text>
+  <rect x="485" y="16" width="41" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="505.5" y="40" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">b</text>
+  <text x="505.5" y="63" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">98</text>
+  <rect x="530" y="16" width="41" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="550.5" y="40" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">a</text>
+  <text x="550.5" y="63" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">97</text>
+  <rect x="575" y="16" width="41" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="595.5" y="40" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">c</text>
+  <text x="595.5" y="63" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">99</text>
+  <text x="20" y="126" fill="#1f2328" font-weight="600">merge 1</text>
+  <text x="20" y="149" fill="#59636e">9 tokens</text>
+  <rect x="125" y="102" width="86" height="56" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="2.5"/>
+  <text x="168" y="126" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">aa</text>
+  <text x="168" y="149" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">256</text>
+  <rect x="215" y="102" width="41" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="235.5" y="126" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">a</text>
+  <text x="235.5" y="149" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">97</text>
+  <rect x="260" y="102" width="41" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="280.5" y="126" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">b</text>
+  <text x="280.5" y="149" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">98</text>
+  <rect x="305" y="102" width="41" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="325.5" y="126" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">d</text>
+  <text x="325.5" y="149" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">100</text>
+  <rect x="350" y="102" width="86" height="56" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="2.5"/>
+  <text x="393" y="126" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">aa</text>
+  <text x="393" y="149" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">256</text>
+  <rect x="440" y="102" width="41" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="460.5" y="126" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">a</text>
+  <text x="460.5" y="149" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">97</text>
+  <rect x="485" y="102" width="41" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="505.5" y="126" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">b</text>
+  <text x="505.5" y="149" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">98</text>
+  <rect x="530" y="102" width="41" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="550.5" y="126" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">a</text>
+  <text x="550.5" y="149" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">97</text>
+  <rect x="575" y="102" width="41" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="595.5" y="126" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">c</text>
+  <text x="595.5" y="149" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">99</text>
+  <text x="20" y="212" fill="#1f2328" font-weight="600">merge 2</text>
+  <text x="20" y="235" fill="#59636e">7 tokens</text>
+  <rect x="125" y="188" width="131" height="56" rx="6" fill="#fff1e5" stroke="#f47230" stroke-width="2.5"/>
+  <text x="190.5" y="212" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">aaa</text>
+  <text x="190.5" y="235" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">257</text>
+  <rect x="260" y="188" width="41" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="280.5" y="212" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">b</text>
+  <text x="280.5" y="235" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">98</text>
+  <rect x="305" y="188" width="41" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="325.5" y="212" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">d</text>
+  <text x="325.5" y="235" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">100</text>
+  <rect x="350" y="188" width="131" height="56" rx="6" fill="#fff1e5" stroke="#f47230" stroke-width="2.5"/>
+  <text x="415.5" y="212" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">aaa</text>
+  <text x="415.5" y="235" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">257</text>
+  <rect x="485" y="188" width="41" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="505.5" y="212" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">b</text>
+  <text x="505.5" y="235" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">98</text>
+  <rect x="530" y="188" width="41" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="550.5" y="212" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">a</text>
+  <text x="550.5" y="235" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">97</text>
+  <rect x="575" y="188" width="41" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="595.5" y="212" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">c</text>
+  <text x="595.5" y="235" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">99</text>
+  <text x="20" y="298" fill="#1f2328" font-weight="600">merge 3</text>
+  <text x="20" y="321" fill="#59636e">5 tokens</text>
+  <rect x="125" y="274" width="176" height="56" rx="6" fill="#d6f6ee" stroke="#00b894" stroke-width="2.5"/>
+  <text x="213" y="298" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">aaab</text>
+  <text x="213" y="321" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">258</text>
+  <rect x="305" y="274" width="41" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="325.5" y="298" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">d</text>
+  <text x="325.5" y="321" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">100</text>
+  <rect x="350" y="274" width="176" height="56" rx="6" fill="#d6f6ee" stroke="#00b894" stroke-width="2.5"/>
+  <text x="438" y="298" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">aaab</text>
+  <text x="438" y="321" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">258</text>
+  <rect x="530" y="274" width="41" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="550.5" y="298" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">a</text>
+  <text x="550.5" y="321" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">97</text>
+  <rect x="575" y="274" width="41" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="595.5" y="298" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="middle" font-size="20">c</text>
+  <text x="595.5" y="321" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" text-anchor="middle">99</text>
+  <text x="20" y="364" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace">encode(text)</text>
+  <text x="620" y="364" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace" font-weight="600" text-anchor="end">[258, 100, 258, 97, 99]</text>
+</svg>

@@ -18,7 +18,7 @@ The main picture of a README shows the project at work on one small real example
 python SCRIPTS/svg_chart.py --type svg --spec docs/idea.svg --out docs/idea.svg --readme README.md --slot idea
 ```
 
-This writes `docs/idea-dark.svg` with the dark colors. It also names every text that is too small for a phone, leaves the picture or its box, or lies on other text. It cannot check the place of text that is turned, skewed, stretched, on a path or moved by CSS. One warning names such texts: look at the picture yourself. The place of text with `textLength` is not checked either. Run the command again after each change.
+This writes `docs/idea-dark.svg` with the dark colors. It also names every text that is too small for a phone, leaves the picture or its box, or lies on other text, and texts that can hardly be read in the light or the dark picture (a contrast below 3:1). It says nothing about a text when it does not know the color of the text or what lies behind it, for example on a gradient. It cannot check the place of text that is turned, skewed, stretched, on a path or moved by CSS. One warning names such texts: look at the picture yourself. The place of text with `textLength` is not checked either. Run the command again after each change.
 
 The example shows what an invented log tool does with six lines:
 
@@ -85,8 +85,10 @@ When you draw:
 | `subtitle` | How to read it: unit, direction ("shorter is better"), period. Up to 2 lines. Also part of the alt text |
 | `note` | Source, date or condition, below the picture. Up to 3 lines |
 | `accent` | Main color: a name (`blue`, `orange`, `teal`, `yellow`, `pink`, `green`, `purple`, `red`) or a hex color. `kpi` has no main color: there each card takes a `color` |
+| `row_name` | Heading of the first column in the table of `--table`, for example `"Month"`. It changes only that table. Not for `hero`, which has no table |
 
 - A key that does not exist stops the command, so a spelling mistake cannot disappear.
+- A series of `line` and `radar` has its name in `label`, like the entries of the other types. The names along a `line` are `labels`, as in `timeline`. The older keys `name` and `x` still work there.
 - Colors also accept `good`, `warn`, `bad`, `rest` (gray) and `accent`. Names fit both themes. A hex color is moved toward black or white until it stands out from the background. An entry without a color gets one by itself: the first series, part or source gets `accent`, unless you give a color that looks like it to another one, and each further one gets a color that looks different from `accent` and from the colors you give, as long as enough are left. Bars without `series`, the tracks of a `timeline` and the increases of a `waterfall` all get `accent`.
 - Numbers are written without separators: `1234567.5`. The picture shows 1,234,567.5. A year in `note` or `detail` has to be a text: `"2026"`. When a number needs its own form, such as `"about 3 GB"`, `flow` and `kpi` take the text as `value`, and `bar` has the key `text` for it.
 - The width is 640 because text of 18 px is then 10 px on a phone. Leave `width` and `height` out.
@@ -181,15 +183,15 @@ A development over time.
   "unit": "%",
   "min": 95,
   "max": 100,
-  "x": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"],
+  "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"],
   "series": [
-    {"name": "API", "values": [96, 97.1, 98.8, 98.2, 97.5, 98.9, 99.1]},
-    {"name": "Web", "values": [95.5, 96, 96.4, 97.2, 97, 97.3, 97.9]}
+    {"label": "API", "values": [96, 97.1, 98.8, 98.2, 97.5, 98.9, 99.1]},
+    {"label": "Web", "values": [95.5, 96, 96.4, 97.2, 97, 97.3, 97.9]}
   ]
 }
 ```
 
-The axis starts at zero unless you set `min`. When you do, say so in the subtitle. `"area": false` removes the light area below a single line. The name of a single line stands below the title; when there is a `subtitle`, it takes that place and the name is only in the alt text and the table.
+The axis starts at zero unless you set `min`. When you do, say so in the subtitle. `"area": false` removes the light area below a single line. The `label` of a single line stands below the title; when there is a `subtitle`, it takes that place and the label is only in the alt text and the table.
 
 `null` is a value that was not measured. It leaves a gap in the line. The number at the end of the line is the last measured value.
 
@@ -303,7 +305,7 @@ The profile of one or two things on 3 to 12 scales with the same maximum. For ex
   "title": "Version 2 is stronger in tests, weaker in docs",
   "max": 5,
   "axes": ["Tests", "Docs", "Speed", "Security", "Setup"],
-  "series": [{"name": "Version 1", "values": [2, 4, 3, 3, 4]}, {"name": "Version 2", "values": [5, 3, 4, 4, 4]}]
+  "series": [{"label": "Version 1", "values": [2, 4, 3, 3, 4]}, {"label": "Version 2", "values": [5, 3, 4, 4, 4]}]
 }
 ```
 

@@ -1,28 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="289" viewBox="0 0 640 289" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="588" viewBox="0 0 640 588" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
 <!-- md-viz bar light -->
-<title>0.5 판은 md-viz 없이 만든 페이지에 뒤졌고, 0.6 판은 앞섭니다</title>
-<desc>0.5 판은 md-viz 없이 만든 페이지에 뒤졌고, 0.6 판은 앞섭니다. 어느 쪽인지 모르고 매긴 AI 심사 점수(1~5). 길수록 좋습니다. 0.5.0 판: md-viz 사용 3.56, 사용 안 함 4.43; 0.6.0 판: md-viz 사용 4.42, 사용 안 함 3.90</desc>
-<rect x="0.75" y="0.75" width="638.5" height="287.5" rx="12" fill="#ffffff"/>
-<text x="20" y="39.52" font-size="24" fill="#1f2328" font-weight="600">0.5 판은 md-viz 없이 만든 페이지에 뒤졌고, 0.6 판은</text>
-<text x="20" y="69.52" font-size="24" fill="#1f2328" font-weight="600">앞섭니다</text>
-<text x="20" y="94.64" font-size="18" fill="#59636e">어느 쪽인지 모르고 매긴 AI 심사 점수(1~5). 길수록 좋습니다</text>
-<rect x="20" y="118" width="14" height="14" fill="#0969da" rx="3"/>
-<text x="41" y="132" font-size="18" fill="#59636e">md-viz 사용</text>
-<rect x="164.53" y="118" width="14" height="14" fill="#f47230" rx="3"/>
-<text x="185.53" y="132" font-size="18" fill="#59636e">사용 안 함</text>
-<text x="93.22" y="181" font-size="20" fill="#1f2328" text-anchor="end">0.5.0 판</text>
-<rect x="107.22" y="151" width="460.77" height="20" fill="#e6eaef" rx="4"/>
-<path data-from="107.22" data-to="435.28" d="M107.22 151H431.28Q435.28 151 435.28 155V167Q435.28 171 431.28 171H107.22Z" fill="#0969da"/>
-<text x="575.98" y="168" font-size="20" fill="#1f2328" font-weight="600">3.56</text>
-<rect x="107.22" y="177" width="460.77" height="20" fill="#e6eaef" rx="4"/>
-<path data-from="107.22" data-to="515.46" d="M107.22 177H511.46Q515.46 177 515.46 181V193Q515.46 197 511.46 197H107.22Z" fill="#f47230"/>
-<text x="575.98" y="194" font-size="20" fill="#1f2328" font-weight="600">4.43</text>
-<text x="93.22" y="244" font-size="20" fill="#1f2328" text-anchor="end">0.6.0 판</text>
-<rect x="107.22" y="214" width="460.77" height="20" fill="#e6eaef" rx="4"/>
-<path data-from="107.22" data-to="514.53" d="M107.22 214H510.53Q514.53 214 514.53 218V230Q514.53 234 510.53 234H107.22Z" fill="#0969da"/>
-<text x="575.98" y="231" font-size="20" fill="#1f2328" font-weight="600">4.42</text>
-<rect x="107.22" y="240" width="460.77" height="20" fill="#e6eaef" rx="4"/>
-<path data-from="107.22" data-to="466.62" d="M107.22 240H462.62Q466.62 240 466.62 244V256Q466.62 260 462.62 260H107.22Z" fill="#f47230"/>
-<text x="575.98" y="257" font-size="20" fill="#1f2328" font-weight="600">3.90</text>
-<line x1="107.22" y1="147" x2="107.22" y2="268" stroke="#8c959f" stroke-width="1.5"/>
+<title>md-viz를 쓰면 점수는 높아지지만 글도 많이 바뀝니다</title>
+<desc>md-viz를 쓰면 점수는 높아지지만 글도 많이 바뀝니다. 어느 쪽인지 모르고 매긴 AI 심사 점수: 1~5점, 길수록 좋습니다. 바뀌거나 빠진 저자의 문장: 짧을수록 좋습니다. 어느 쪽인지 모르고 매긴 AI 심사 점수, md-viz: 4.51; 어느 쪽인지 모르고 매긴 AI 심사 점수, md-viz, “본문은 그대로 둬”: 3.92; 어느 쪽인지 모르고 매긴 AI 심사 점수, md-viz 없이: 4.05; 바뀌거나 빠진 저자의 문장, md-viz: 65%; 바뀌거나 빠진 저자의 문장, md-viz, “본문은 그대로 둬”: 0.4%; 바뀌거나 빠진 저자의 문장, md-viz 없이: 11%</desc>
+<rect x="0.75" y="0.75" width="638.5" height="586.5" rx="12" fill="#ffffff"/>
+<text x="20" y="39.52" font-size="24" fill="#1f2328" font-weight="600">md-viz를 쓰면 점수는 높아지지만 글도 많이 바뀝니다</text>
+<text x="20" y="79.6" font-size="20" fill="#1f2328" font-weight="600">어느 쪽인지 모르고 매긴 AI 심사 점수</text>
+<text x="20" y="103.64" font-size="18" fill="#59636e">1~5점, 길수록 좋습니다</text>
+<text x="20" y="135.6" font-size="20" fill="#1f2328">md-viz</text>
+<line x1="20" y1="143" x2="20" y2="167" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="20" y="145" width="541.54" height="20" fill="#e6eaef" rx="4"/>
+<path data-from="20" data-to="508.47" d="M20 145H504.47Q508.47 145 508.47 149V161Q508.47 165 504.47 165H20Z" fill="#0969da"/>
+<text x="569.54" y="162" font-size="20" fill="#1f2328" font-weight="600">4.51</text>
+<text x="20" y="199.6" font-size="20" fill="#1f2328">md-viz, “본문은 그대로 둬”</text>
+<line x1="20" y1="207" x2="20" y2="231" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="20" y="209" width="541.54" height="20" fill="#e6eaef" rx="4"/>
+<path data-from="20" data-to="444.56" d="M20 209H440.56Q444.56 209 444.56 213V225Q444.56 229 440.56 229H20Z" fill="#8c959f"/>
+<text x="569.54" y="226" font-size="20" fill="#1f2328" font-weight="600">3.92</text>
+<text x="20" y="263.6" font-size="20" fill="#1f2328">md-viz 없이</text>
+<line x1="20" y1="271" x2="20" y2="295" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="20" y="273" width="541.54" height="20" fill="#e6eaef" rx="4"/>
+<path data-from="20" data-to="458.64" d="M20 273H454.64Q458.64 273 458.64 277V289Q458.64 293 454.64 293H20Z" fill="#8c959f"/>
+<text x="569.54" y="290" font-size="20" fill="#1f2328" font-weight="600">4.05</text>
+<line x1="20" y1="312" x2="620" y2="312" stroke="#d1d9e0" stroke-width="1"/>
+<text x="20" y="345.6" font-size="20" fill="#1f2328" font-weight="600">바뀌거나 빠진 저자의 문장</text>
+<text x="20" y="369.64" font-size="18" fill="#59636e">짧을수록 좋습니다</text>
+<text x="20" y="401.6" font-size="20" fill="#1f2328">md-viz</text>
+<line x1="20" y1="409" x2="20" y2="433" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="20" y="411" width="541.54" height="20" fill="#e6eaef" rx="4"/>
+<path data-from="20" data-to="372" d="M20 411H368Q372 411 372 415V427Q372 431 368 431H20Z" fill="#0969da"/>
+<text x="569.54" y="428" font-size="20" fill="#1f2328" font-weight="600">65%</text>
+<text x="20" y="465.6" font-size="20" fill="#1f2328">md-viz, “본문은 그대로 둬”</text>
+<line x1="20" y1="473" x2="20" y2="497" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="20" y="475" width="541.54" height="20" fill="#e6eaef" rx="4"/>
+<path data-from="20" data-to="22.17" d="M20 475H21.08Q22.17 475 22.17 476.08V493.92Q22.17 495 21.08 495H20Z" fill="#8c959f"/>
+<text x="569.54" y="492" font-size="20" fill="#1f2328" font-weight="600">0.4%</text>
+<text x="20" y="529.6" font-size="20" fill="#1f2328">md-viz 없이</text>
+<line x1="20" y1="537" x2="20" y2="561" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="20" y="539" width="541.54" height="20" fill="#e6eaef" rx="4"/>
+<path data-from="20" data-to="82.28" d="M20 539H78.28Q82.28 539 82.28 543V555Q82.28 559 78.28 559H20Z" fill="#8c959f"/>
+<text x="569.54" y="556" font-size="20" fill="#1f2328" font-weight="600">11%</text>
 </svg>

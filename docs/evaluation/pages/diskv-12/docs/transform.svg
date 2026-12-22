@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 250" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg light -->
+  <title>The TransformFunc decides in which folder the file of a key lands</title>
+  <desc>With SimpleTransform the keys abcabc and abc are two files in the base folder. With a split on every 3 characters abcabc lands in abc/abc/abcabc. The key abc then has no place, because its path abc/abc is already a folder.</desc>
+  <rect width="640" height="250" rx="12" fill="#ffffff"/>
+  <g fill="#1f2328" font-weight="600"><text x="20" y="30">SimpleTransform</text><text x="300" y="30">Split on every 3 characters</text></g>
+  <g fill="#f6f8fa" stroke="#d1d9e0"><rect x="20" y="44" width="260" height="190" rx="8"/><rect x="300" y="44" width="320" height="190" rx="8"/></g>
+
+  <g fill="none" stroke="#8c959f" stroke-width="1.5">
+    <path d="M44 84V140H58M44 104H58"/>
+    <path d="M324 84V104H338M352 118V140H361M380 154V176H394"/>
+  </g>
+  <g stroke-width="1.5">
+    <g fill="#ddf4ff" stroke="#0969da"><path d="M60 90H148L156 98V118H60Z"/><path d="M396 162H484L492 170V190H396Z"/></g>
+    <g fill="#fff1e5" stroke="#f47230"><path d="M60 126H112L120 134V154H60Z"/><path d="M532 126H584L592 134V154H532Z"/></g>
+  </g>
+  <rect x="364" y="125" width="60" height="28" rx="5" fill="none" stroke="#cf222e" stroke-width="2"/>
+  <path d="M530 140H440" stroke="#cf222e" stroke-width="2.5"/><path d="M441 133L429 140L441 147Z" fill="#cf222e"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328">
+    <text x="34" y="74">my-data-dir/</text><text x="70" y="110">abcabc</text><text x="70" y="146">abc</text>
+    <text x="314" y="74">my-data-dir/</text><text x="342" y="110">abc/</text><text x="370" y="146">abc/</text><text x="406" y="182">abcabc</text>
+    <text x="542" y="146">abc</text>
+  </g>
+  <g fill="#59636e"><text x="34" y="220">Both keys fit</text></g>
+  <text x="314" y="220" fill="#cf222e">abc fails: abc/abc is a folder</text>
+</svg>
