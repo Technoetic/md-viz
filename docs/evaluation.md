@@ -34,7 +34,7 @@ Only links and pictures of the original repositories were changed: they now have
 
 ## Ratings by question
 
-The questions were the same in all rounds. Each number is the mean of 48 ratings.
+The questions were the same in all rounds. Each number is the mean of 48 ratings. Here and in the table of all rounds, the difference is that of the rounded numbers.
 
 <!-- md-viz:start:questions -->
 | Question | With md-viz | Without | Difference |
@@ -55,7 +55,7 @@ These points come from their notes on the pages with md-viz in the main round:
 
 - **Small text in pictures on a phone.** Named for 9 of the 12 pages. The smallest text was 10 px high in all of them.
 - **Main pictures that hold too much.** All judges called two of them dense, on both screens: [xsv-7](evaluation/pages/xsv-7/README.md) with six small tables and [zbook-8](evaluation/pages/zbook-8/README.md) with three commands in one block. The one of [webhook-1](evaluation/pages/webhook-1/README.md) "needs study".
-- **A less safe example.** [webhook-1](evaluation/pages/webhook-1/README.md) shows a secret in the web address, `?token=s3cret`, in its main picture and in the first command. The README before the change did not. A warning about it stands only below the steps.
+- **A less safe example.** [webhook-1](evaluation/pages/webhook-1/README.md) shows a secret in the web address, `?token=s3cret`, in its main picture and in the command of step 4. The README before the change did not. A warning about it stands only below the steps.
 - **Lost examples and less of the author's voice.** [files-5](evaluation/pages/files-5/README.md) replaced the author's `my_directory` example and shortened the XML example to one document. [xsv-8](evaluation/pages/xsv-8/README.md) rewrote and shortened the tour.
 - **Changes without a note.** [diskv-7](evaluation/pages/diskv-7/README.md) corrected a faulty code example and did not say so on the page. It also warns in red about a method that the page never introduces.
 - **A statement from elsewhere.** Both pages about xsv say that Homebrew has disabled the formula. The page links the source, but the repository does not say it.
@@ -89,7 +89,7 @@ After the main round the scripts were corrected in two reviews. So six more agen
 2. **Repositories.** Tools and libraries whose README is mostly text, picked by hand, each at a fixed commit. minbpe and webhook were used for the first time in the main round, so the skill text could not have been fitted to them.
 3. **The work.** Each agent had a fresh copy of one repository and got one sentence from its maintainer: "Make this README easier to take in at a glance on GitHub: visualize it." For the Korean page it was the same sentence in Korean. Two agents per repository had md-viz. Two others had the same tools, but no skill, and were told not to look for one. All were asked to take about 8 to 10 minutes. By their own count, in the main round, the agents with md-viz took 8.7 minutes on average and the others 5.6. [What each agent reported at the end](evaluation/reports.json)
 4. **The pictures for the judges.** GitHub's own service turned each README into HTML. A browser showed it with GitHub's style sheet at the width of a README on a desktop, light and dark, and on a phone 390 px wide.
-5. **The judges.** Two judges for each repository and screen, 24 in the main round. Each one saw four results under random letters and the page before the change. In the repeat there was one judge for each repository and screen, who saw three results. The second judge read them in another order. The text of the README that they got did not have the marker lines of md-viz (`<!-- md-viz:start:… -->`), which the pages here still have. They could compare the pages with the source code. They answered six questions from 1 to 5 and put the pages in order.
+5. **The judges.** Two judges for each repository and screen, 24 in the main round. Each one saw four results under random letters and the page before the change. The second judge read them in another order. In the repeat there was one judge for each repository and screen, who saw three results. The text of the README that they got did not have the marker lines of md-viz (`<!-- md-viz:start:… -->`), which the pages here still have. They could compare the pages with the source code. They answered six questions from 1 to 5 and put the pages in order.
 
 <details>
 <summary>The exact words for the agents and the judges</summary>

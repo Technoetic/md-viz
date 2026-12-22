@@ -1,5 +1,5 @@
 name: md-viz README check
-description: Finds broken links and headings, pictures without alt text or too small for a phone, and Markdown that GitHub shows as plain text
+description: Finds broken links, pictures without alt text or too small for a phone, and Markdown that GitHub shows as plain text
 branding:
   icon: check-circle
   color: blue
@@ -28,7 +28,7 @@ runs:
         case "$MD_VIZ_STRICT" in
           true|True|TRUE) options=(--strict --) ;;
           false|False|FALSE) options=(--) ;;
-          *) fail "strict must be true or false, not '$MD_VIZ_STRICT'." ;;
+          *) fail "The input strict must be true or false." ;;
         esac
         shopt -s nullglob
         shopt -s globstar 2> /dev/null || [[ "$MD_VIZ_FILES" != *'**'* ]] || fail "The bash of this computer is too old for ** in files. Write one pattern for each folder."

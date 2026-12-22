@@ -31,7 +31,7 @@ What users of md-viz notice. The format follows [Keep a Changelog](https://keepa
 - A picture shows at most 8 colors. More series, sources or donut parts stop the command.
 - More input stops with a message instead of a misleading picture:
   - `waterfall`: a last item without a `type` that is not the sum of the items before it (0.5.0 drew it as a total; for two values use `bar`), and a `type` other than `total` or `change`,
-  - `bar` and `line`: values outside `min` and `max`. These keys had no effect in 0.5.0, now they set the scale,
+  - `bar`: a value above `max`, and `line`: values outside `min` and `max`. These keys had no effect in 0.5.0, now they set the scale,
   - `radar`: more than 12 axes, and only zeros without `max`,
   - `sankey`: a name that is a source and a target,
   - `hero` without a `title`, and a `timeline` track without `active`, which may be an empty list,

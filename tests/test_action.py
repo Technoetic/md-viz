@@ -141,7 +141,7 @@ class RunTests(unittest.TestCase):
                 code, checked, notes, output = self.action("no alt.md", strict)
                 self.assertEqual((code, checked, notes), (expected, ["no alt.md"], [("no alt.md", "3", "warning")]), output)
         code, checked, _, output = self.action(strict="yes")
-        self.assertEqual((code, checked, output), (1, [], "::error::md-viz: strict must be true or false, not 'yes'.\n"))
+        self.assertEqual((code, checked, output), (1, [], "::error::md-viz: The input strict must be true or false.\n"))
 
     def test_nothing_to_check_is_an_error(self):
         # A folder is no file, and --json is no option here.
@@ -157,6 +157,11 @@ class RunTests(unittest.TestCase):
             with self.subTest(change=change):
                 self.assertEqual(self.action(**change)[0], 1)
         self.assertFalse((self.repository / "made").exists())
+        for change in ({"files": "README.md\n::warning::x"}, {"files": "::warning::x\r\nREADME.md"}, {"strict": "x\n::warning::x\n"}, {"strict": "true\r\n::warning::x"}):
+            with self.subTest(change=change):
+                code, checked, _, output = self.action(**change)
+                self.assertEqual((code, checked, len(output.splitlines())), (1, [], 1), output)
+                self.assertTrue(output.startswith("::error::md-viz: "), output)
 
 
 if __name__ == "__main__":
