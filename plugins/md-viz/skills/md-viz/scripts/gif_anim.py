@@ -230,7 +230,7 @@ def draw_frames(spec, theme):
 def draw_files(spec, out, theme="pair"):
     """Returns ({role: path}, {path: bytes}, canvas, size). Files of others with the same names are not replaced."""
     spec = checked(spec)
-    delay = max(4, round(whole(spec.get("duration_ms", 240), "duration_ms", 40, 5000) / 10))
+    delay = round(whole(spec.get("duration_ms", 240), "duration_ms", 40, 5000) / 10)
     loops = whole(spec.get("loops", 3), "loops", 0, 1000)
     paths, files = {}, {}
     for name in ("light", "dark") if theme == "pair" else (theme,):
@@ -265,7 +265,7 @@ def main():
     if not args.readme and (args.slot is not None or args.no_append):
         parser.error("--slot and --no-append require --readme")
     core.check_output(args.out, ".gif")
-    spec = checked(json.loads(args.spec.read_text(encoding="utf-8-sig")))
+    spec = checked(json.loads(core.read_text(args.spec)))
     paths, files, canvas, (width, height, count) = draw_files(spec, args.out, args.theme)
     if any(core.same_file(path, args.spec) for path in files):
         parser.error("The output cannot replace the input")
@@ -279,10 +279,11 @@ def main():
     for path in core.ignored_by_git(*files):
         canvas.warn(f"{path} is ignored by git, so the picture will be missing on GitHub.")
     action = core.publish(files, write_readme, snippet)
-    report = {"gif_path": str(paths["gif"].resolve()), "png_path": str(paths["still"].resolve()), "files": [str(p.resolve()) for p in files],
+    full = {path: str(core.disk_path(path).resolve()) for path in files}
+    report = {"gif_path": full[paths["gif"]], "png_path": full[paths["still"]], "files": list(full.values()),
               "width": width, "height": height, "frames": count, "gif_bytes": len(files[paths["gif"]]),
               "png_bytes": len(files[paths["still"]]), "warnings": canvas.warnings, "markdown": snippet,
-              **({"readme": str(args.readme.resolve()), "readme_action": action} if args.readme else {})}
+              **({"readme": str(core.disk_path(args.readme).resolve()), "readme_action": action} if args.readme else {})}
     print(json.dumps(report, ensure_ascii=False, indent=2) if args.json else snippet)
     for warning in canvas.warnings:
         print(f"Warning: {warning}", file=sys.stderr)

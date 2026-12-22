@@ -9,7 +9,7 @@ import sys
 import tempfile
 import unittest
 from unittest import mock
-from urllib.parse import unquote
+from urllib.parse import quote, unquote
 import xml.etree.ElementTree as ET
 
 
@@ -93,6 +93,22 @@ class BadgeGeneratorTests(unittest.TestCase):
         self.assertEqual(found[1], r"build \[x\]: a\\b")
         self.assertEqual(Path(unquote(found[2])), output)
         self.assertTrue(output.is_file())
+
+    def test_an_old_badge_keeps_its_name(self):
+        (self.tmp / "Docs").mkdir()
+        old = self.tmp / "Docs/License.svg"
+        old.write_bytes(b"old")
+        typed = self.tmp / "docs/license.svg"
+        same = typed.exists()  # Linux tells upper and lower case apart.
+        code, out, err = run("license", "MIT", typed)
+        self.assertEqual((code, err), (0, ""))
+        shown = old if same else typed
+        self.assertEqual(out, f"![license: MIT]({quote(shown.as_posix(), safe='/:')})\n")
+        self.assertEqual({p.relative_to(self.tmp).as_posix(): p.read_bytes() == b"old" for p in self.tmp.rglob("*.svg")},
+                         {"Docs/License.svg": False} if same else {"Docs/License.svg": True, "docs/license.svg": False})
+        with mock.patch.object(badge.core, "disk_path", lambda path: Path("Docs/License.svg") if path.name == "x.svg" else path), \
+                mock.patch.object(badge.core, "publish"):  # Also seen where the disk tells the names apart.
+            self.assertEqual(run("license", "MIT", self.tmp / "x.svg"), (0, "![license: MIT](Docs/License.svg)\n", ""))
 
     def test_wrong_colors_and_texts_are_refused(self):
         color, text = "Use a six-digit hex color such as #32C7A2.", "Use a non-empty, printable label on a single line."

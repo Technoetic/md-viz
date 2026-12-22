@@ -194,6 +194,34 @@ class Links(CheckCase):
         self.expect("[guide](my page.md)\n", warnings=[(1, "Write my%20page.md if this is a link")])
         self.expect("[a](and other words) [b](see it, e.g. app.js) [c](either/or, as you like) \\[d](docs/my page.md) `[e](docs/my page.md)` f[0](x, y)\n")
 
+    def test_links_with_every_form_of_a_title(self):
+        text = ("See [the site](https://example.com 'Example site').\n\n[sec](#titles 'Go up') ![Shot](/p.png 'Screen shot') [g](./docs/guide.md 'Read this')\n\n"
+                "[a](https://example.com (Example)) [b](https://example.com (Example two)) [c](./docs/guide.md 'it\\'s') [d](./docs/guide.md 'a (b) c')\n\n"
+                "[![Build](https://img.example.com/b.svg 'Build status')](https://ci.example.com 'CI page') [e](./docs/guide.md\t'tab')\n\n"
+                "[f](https://example.com/a(b(c)d)e 'title') [g](<./docs/a b.md> 'title') [h](<./docs/a b.md> (title)) [i](./docs/a\\(1\\).md 'title x')\n\n"
+                "[j [k] l](./docs/guide.md 'T t') [m \\] n](./docs/guide.md 'T t') [o](./docs/guide.md \"see [p](./d e.md) and [q][r]\")\n\n"
+                "a <img alt=\"[s](./d e.md) [t](no.md) [u][v]\" src=\"p.png\"> and [docs](./see docs/)\n\n[docs]: docs\n\n## Titles\n")
+        report = self.expect(text)
+        self.assertEqual(report["checked"], {"links": 12, "pictures": 2, "web addresses (not opened)": 6})
+
+    def test_cure_for_an_address_with_a_space_is_a_working_link(self):
+        for address, cure in {"./docs/a b.md 'The title'": "./docs/a%20b.md", "./docs/a b.md (Title)": "./docs/a%20b.md", "docs/a b.md \"t\"": "docs/a%20b.md",
+                              ".\\docs\\a b.md": "./docs/a%20b.md", "#My heading 'up'": "#my-heading", "#My heading (up)": "#my-heading",
+                              "https://example.com/a b 'c d'": "https://example.com/a%20b", "https://example.com/a (b c) d": None}.items():
+            with self.subTest(address):
+                message = self.expect(f"[x]({address})\n\n## My heading\n", [(1, "")] if cure else ())["errors"][0:1]
+                if cure:
+                    self.assertRegex(message[0]["message"], r"as text, because the address has a space\. Write \S+\Z")
+                    self.assertEqual(message[0]["message"].rpartition(" ")[2], cure)
+                    self.expect(f"[x]({cure})\n\n## My heading\n")
+        report = self.expect("[x](./docs/guide.md 'it's')\n", [(1, "")])
+        self.assertEqual(report["errors"][0]["message"],
+                         "GitHub shows [x](./docs/guide.md 'it's') as text, because the words after the address are not a title. Write ./docs/guide.md")
+
+    def test_footnotes_with_several_paragraphs(self):
+        self.expect("Text[^1]\n\n[^1]: A note about it.\n\n    See [more](missing.md).\n\n        [x](code.md)\n\n## T\n\n    [x](code.md)\n",
+                    [(5, "The link 'missing.md' does not exist")])
+
     def test_name_without_a_definition(self):
         report = self.expect("The [API][api-docs] page, [Start][] and\n![logo][Pic].\n\n[![Build][badge]][ci]\n\n[ci]: docs\n",
                              warnings=[(1, ""), (1, ""), (2, "GitHub shows ![logo][Pic] as text"), (4, "GitHub shows ![Build][badge] as text")])
@@ -244,15 +272,16 @@ class Disk(CheckCase):
     def watched(self):
         """Every path that is asked for outside of the folder. Such a call gets no answer.
 
-        Two kinds of calls have nothing to do with the page: on Linux and macOS realpath() asks whether a folder above is a link,
-        and argparse looks for its translations next to Python."""
+        Three kinds of calls have nothing to do with the page: on Linux and macOS realpath() asks whether a folder above is a link,
+        a folder above may hold .git, and argparse looks for its translations next to Python."""
         asked, home = [], os.path.normcase(str(self.folder))
         python = tuple(os.path.normcase(folder) + os.sep for folder in (sys.prefix, sys.base_prefix))
 
         def watch(real, kind):
             def call(path, *args, **options):
                 name = os.path.normcase(os.path.normpath(os.path.join(str(self.folder), os.fsdecode(path)))) if not isinstance(path, int) else home
-                above = kind in ("lstat", "readlink", "islink") and home.startswith(name.rstrip(os.sep) + os.sep)
+                folder = os.path.dirname(name) if os.path.basename(name) == ".git" else name
+                above = kind in ("lstat", "stat", "readlink", "islink") and home.startswith(folder.rstrip(os.sep) + os.sep) and (kind != "stat" or folder != name)
                 if name != home and not name.startswith((home + os.sep, *python)) and not above:
                     asked.append(name)
                     raise FileNotFoundError(name)
@@ -422,6 +451,11 @@ class Pictures(CheckCase):
             with self.subTest(phone):
                 self.expect(themed(desktop).replace("<source", f'<source media="(max-width: 600px)" srcset="{phone}"><source', 1), warnings=warnings)
 
+    def test_width_from_which_a_picture_is_for_phones(self):
+        for width, warnings in ((390, []), (389, [(1, "the smallest text of small.svg is 6.7 px high")])):
+            with self.subTest(width):
+                self.expect(themed("small.svg").replace("<source", f'<source media="(max-width: {width}px)" srcset="good.svg"><source', 1), warnings=warnings)
+
     def test_text_in_a_table_with_several_columns(self):
         row = themed("good.svg").strip()
         self.expect(f"| a |\n|---|\n| {row} |\n")
@@ -468,6 +502,39 @@ class Shape(CheckCase):
         # GitHub draws this block, and a folded diagram is not what the reader needs.
         self.expect("```mermaid\nflowchart TD\n" + "a --> b\n" * 31 + "```\n")
 
+    def test_block_that_ends_with_its_list_item(self):
+        self.expect("- ```sh\n  a\n\n" + "text\n" * 31 + "\n```sh\nb\n```\n")
+        self.expect("text\n\n- ```sh\n" + "  a\n" * 31 + "\ntext\n", warnings=[(3, "This code block has 32 lines")])
+
+    def test_maps_that_are_not_json(self):
+        cannot = "GitHub cannot draw this {} block, because it is not "
+        for language, body, message in (
+            ("geojson", '{"type":\n  bad}', "valid JSON. Expecting value: line 5, column 3"), ("topojson", "[1]", "an object in { }"),
+            ("GeoJSON", '{"a": 1,}', "valid JSON. "), ("geojson", "", "valid JSON. Expecting value: line 4, column 1"),
+            ('geojson title="x"', '{"a": NaN}', "valid JSON. NaN is not a value in JSON"), ("geojson", "[" * 100000, "valid JSON. "),
+        ):
+            with self.subTest(language, body=body[:20]):
+                report = self.expect(f"# T\n\n```{language}\n{body}\n```\n", [(3, "")])
+                self.assertTrue(report["errors"][0]["message"].startswith(cannot.format(language.split()[0].lower()) + message), report["errors"])
+        good = '{"type": "FeatureCollection",\n\n "features": []}'
+        listed = good.replace("\n", "\n  ")
+        report = self.expect(f"```geojson\n{good}\n```\n\n- ~~~topojson\n  {listed}\n  ~~~\n\n```json\nbad\n```\n\n````md\n```geojson\nbad\n```\n````\n\n    ```geojson\n    bad\n")
+        self.assertEqual(report["not_checked"], {})
+
+    def test_diagrams_that_nobody_checked_are_counted(self):
+        page = self.folder / "drawn.md"
+        end = f"{page}: 0 errors, 0 warnings; checked 0 links, 0 pictures, 0 web addresses (not opened)"
+        for text, tail, counts in (
+            ("```mermaid\nx\n```\n\n- ```Mermaid\n  x\n  ```\n", "; 2 Mermaid diagrams not checked (look at them on GitHub)", {"mermaid": 2}),
+            ("```math\nx\n```\n", "; 1 math block not checked (look at it on GitHub)", {"math": 1}),
+            ("```stl\nx\n```\n```mermaid\nx\n```\n", "; 1 STL model, 1 Mermaid diagram not checked (look at them on GitHub)", {"stl": 1, "mermaid": 1}),
+            ("```sh\nmermaid\n```\n\n<!--\n```mermaid\n```\n-->\n", "", {}),
+        ):
+            with self.subTest(text):
+                page.write_bytes(text.encode("utf-8"))
+                self.assertEqual(self.run_main(page, "--strict"), (0, f"{end}{tail}\n", ""))
+                self.assertEqual(self.report(text)["not_checked"], counts)
+
     def test_three_alerts(self):
         two = "> [!NOTE]\n> a\n\n> [!warning]\n> b\n\n"
         self.expect(two + "```\n> [!TIP]\n```\n\n[!TIP]\n")
@@ -482,7 +549,7 @@ class Shape(CheckCase):
             ("twice", (start + end) * 2, 3, "Nested or duplicate md-viz slot on line 3"),
             ("nested", start + start, 2, "Nested or duplicate md-viz slot on line 2"),
             ("malformed", "a\n\n<!-- md-viz:strat:a -->\n", 3, "Malformed md-viz marker on line 3"),
-            ("in a list", f"- a\n\n  {start}", 3, "is inside a list or quotation"),
+            ("in a list", f"- a\n\n  {start}", 3, "is inside a list, quotation or footnote"),
         ):
             with self.subTest(name):
                 self.expect(text, [(line, message)])
@@ -634,6 +701,61 @@ class Since(CheckCase):
         report, = json.loads(self.compare(self.OLD, "--json")[1])
         self.assertEqual((report["gone"], report["reworded"]), ([], []))
 
+    def test_what_stands_only_in_a_comment_is_lost(self):
+        old = "# T\n\nIt has 25 modes on port 8080.\n\n```\npip install tool\n```\n\n## Limits\n\nOnly [this](docs) works.\n"
+        rest = old.partition("\n\n")[2]
+        lost = [("number", 3, "25"), ("number", 3, "8080"), ("code", 6, "pip install tool"), ("heading", 9, "Limits"), ("link", 11, "docs")]
+        for name, new in {"block": f"# T\n\n<!--\n{rest}-->\n", "never closed": f"# T\n\n<!-- a\n{rest}", "inside a line": "# T\n\na <!-- 25 8080\npip install tool\nLimits --> b\n",
+                          "with a backtick": f"# T\n\n<!-- don`t\n{rest}-->\n\na `code`\n", "short one first": f"# T\n\n<!-->\n\n<!--\n{rest}-->\n"}.items():
+            with self.subTest(name):
+                self.assertEqual(self.gone(old, new), lost)
+                self.assertEqual(self.gone(new, "# T\n\na b `code`\n"), [])
+
+    def test_comment_inside_code_is_code(self):
+        old = "Write `<!-- 25 -->` or\n\n~~~\n<!-- start 4096 -->\n~~~\n"
+        self.assertEqual(self.gone(old, old + "\nMore.\n"), [])
+        self.assertEqual(self.gone(old, "Write `<!-- 25 -->` or\n\n<!-- start 4096 -->\n"), [("code", 4, "<!-- start 4096 -->")])
+        self.assertEqual(self.gone("The port is 8080.\n", "Write `<!-- 8080 -->` there.\n"), [])
+        self.assertEqual(self.gone("The port is 8080.\n", "Write \\<!-- 8080 --> there.\n"), [])
+        self.assertEqual(self.gone("The port is 8080.\n", "Don`t\n<!-- 8080 -->\nand don`t.\n"), [("number", 1, "8080")])
+        self.assertEqual(self.gone("The port is 8080.\n", "<pre>\n8080 <!-- a -->\n</pre>\n"), [])
+
+    def test_repeated_heading_that_is_gone(self):
+        old = "## Get\n\n### Example\n\n## Put\n\n### Example\n"
+        self.assertEqual(self.gone(old, "## Get\n\n### Example\n\n## Put\n"), [("heading", 7, "Example")])
+        self.assertEqual(self.gone(old, "## Get\n\n## Put\n\n### Example\n"), [("heading", 3, "Example")])
+        self.assertEqual(self.gone(old, "## Put\n\n<h3>Example</h3>\n\nExample\n---\n\n# Get\n"), [])
+        self.assertEqual(self.gone(old, "## Get\n\n### Example\n\n## Put\n\n<a name=\"example\"></a>\n"), [])
+        self.assertEqual(self.gone("# T\n\n## A\n\n## A\n\n## A\n", "# T\n\n## A\n\n# U\n\n## A\n"), [("heading", 7, "A")])
+        self.assertEqual(self.gone("# T\n\n## A\n\n## A\n", "# U\n\n## A\n\n# T\n"), [("heading", 5, "A")])
+        self.assertEqual(self.gone("# A\n\n# A 1\n", "# A\n\n# A\n"), [("heading", 3, "A 1")])
+
+    def test_titles_and_pictures_of_links_are_no_words(self):
+        for old, new in (('[setup guide](docs/a.md "Set up")', '[setup guide](https://e.com/a "Other")'), ("[setup guide](docs/a.md 'Set (up)')", "[setup guide](<b c.md> (Set))"),
+                         ('[![setup guide](p.png "one")](docs/a.md "two")', '[![setup guide](p.png)](docs/b.md)')):
+            with self.subTest(old):
+                self.OLD = f"See the big {old} before you start the tool.\n"
+                report, = json.loads(self.compare(f"See the big {new} before you start the tool.\n", "--json")[1])
+                self.assertEqual(([row["text"] for row in report["gone"]], report["reworded"]), (["docs/a.md"], []))
+        self.OLD = "See the big [setup guide](docs/a.md \"Set up\") before you start the tool.\n"
+        report, = json.loads(self.compare("# T\n", "--json")[1])
+        self.assertEqual(report["reworded"][0]["texts"], ["see the big setup guide before you start the tool"])
+
+    def test_address_in_the_text_of_a_reference_link_is_no_link(self):
+        for text in ("[https://a.b/c][x] is it.", "[see https://a.b/c now][x] is it.", "![https://a.b/c][X] is it."):
+            with self.subTest(text):
+                self.assertEqual(self.gone(f"{text}\n\n[x]: https://a.b/d\n", "[docs][x] is it.\n\n[x]: https://a.b/d\n"), [])
+        for text in ("[https://a.b/c]", "[https://a.b/c][]"):
+            with self.subTest(text):
+                self.assertEqual(self.gone(f"{text}\n\n[https://a.b/c]: https://a.b/d\n", "[docs](https://a.b/d)\n"), [])
+        self.assertEqual(self.gone("[https://a.b/c][y] and https://a.b/e\n", "Text.\n"), [("link", 1, "https://a.b/c"), ("link", 1, "https://a.b/e")])
+
+    def test_footnotes_are_text(self):
+        old = "Text[^1]\n\n[^1]: One long note about the tool.\n[^2]: Other long note about it all.\n\n    It never deletes the files of others.\n"
+        self.assertEqual(self.gone(old, "Text[^1]\n"), [])
+        report, = json.loads(self.compare("Text[^1]\n\n[^3]: Other long note about it all.\n", "--json")[1])
+        self.assertEqual(report["reworded"][0]["texts"], ["one long note about the tool", "it never deletes the files of others"])
+
     def test_unknown_version_is_refused(self):
         page = self.folder / "README.md"
         page.write_bytes(b"# T\n")
@@ -659,6 +781,71 @@ class Repository(CheckCase):
 
     def test_file_that_git_ignores_is_missing_on_github(self):
         self.expect("![x](p.png)\n![x](q.png)\n", [(2, "The picture 'q.png' is ignored by git, so it is missing on GitHub")])
+
+    def publish_folder(self, name, *files):
+        """A folder with files in it, that goes away with the test."""
+        for file in files:
+            path = self.folder / name / file
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"x")
+
+    def test_paths_in_a_submodule(self):
+        self.publish_folder("vendor/lib", "README.md", "a.png")
+        (self.folder / "vendor/empty").mkdir()
+        for name in ("vendor/lib", "vendor/empty"):
+            subprocess.run(["git", "-C", str(self.folder), "update-index", "--add", "--cacheinfo", f"160000,{'1' * 40},{name}"], check=True, capture_output=True, timeout=60)
+        ignored = "![x](q.png)\n"
+        report = self.expect(ignored + "[a](vendor/lib/README.md) [b](vendor)\n[c](vendor/lib)\n![d](/vendor/lib/a.png)\n[e](vendor/empty)\n[f](vendor/empty/no.md)\n",
+                             [(1, "The picture 'q.png' is ignored by git"), *((n, "That is another repository") for n in range(2, 7))])
+        self.assertEqual([row["message"] for row in report["errors"][1:4:2]], [
+            f"The {what} leads into 'vendor/lib'. That is another repository, so the address does not work on GitHub. Link to the other repository instead"
+            for what in ("link 'vendor/lib/README.md'", "picture '/vendor/lib/a.png'")])
+
+    def test_paths_in_a_repository_that_is_no_submodule(self):
+        self.publish_folder("inner", "a.md")
+        self.publish_folder("stored", "a.md")
+        for name in ("inner", "stored"):  # The files of the second one belong to the outer repository.
+            if name == "stored":
+                subprocess.run(["git", "-C", str(self.folder), "add", "stored/a.md"], check=True, capture_output=True, timeout=60)
+            subprocess.run(["git", "init", "-q", str(self.folder / name)], check=True, capture_output=True, timeout=60)
+        self.expect("[a](stored/a.md) [b](stored)\n[c](inner/a.md)\n[d](inner/)\n![x](q.png)\n",
+                    [(2, "leads into 'inner'"), (3, "leads into 'inner'"), (4, "is ignored by git")])
+
+    def test_path_through_a_symbolic_link_does_not_hide_the_others(self):
+        self.publish_folder("real", "a.md")
+        try:
+            (self.folder / "way").symlink_to("real", target_is_directory=True)
+        except OSError:
+            self.skipTest("This user may not create symbolic links")
+        self.expect("[a](way/a.md) [b](way)\n![x](q.png)\n", [(2, "The picture 'q.png' is ignored by git")])
+
+    def test_git_is_not_asked_for_a_path_through_a_link(self):
+        self.publish_folder("lane", "a.md")
+        self.publish_folder("goal", "a.md")
+        real, asked, lane = os.path.realpath, [], str(self.folder / "lane")
+
+        def git(folder, *args, data=b""):
+            asked.extend(os.path.relpath(os.fsdecode(name), self.folder).replace(os.sep, "/") for name in data.split(b"\0") if data)
+            return os.fsencode(str(self.folder)) if args[0] == "rev-parse" else b"" if args[0] == "ls-files" else os.fsencode(str(self.folder / "goal/a.md"))
+
+        with mock.patch.object(readme_check.core, "git", git), mock.patch.object(Path, "is_symlink", lambda path: str(path) == lane), \
+                mock.patch.object(os.path, "realpath", lambda path, *args, **options: real(os.fspath(path).replace(lane, str(self.folder / "goal")), *args, **options)):
+            self.expect("[a](lane/a.md)\n[b](docs)\n", [(1, "The link 'lane/a.md' is ignored by git")])
+        self.assertEqual(sorted(asked), ["docs", "goal/a.md", "lane"])
+
+    def test_git_that_gives_no_answer(self):
+        real = readme_check.core.git
+        for silent in ("rev-parse", "ls-files"):
+            with self.subTest(silent), mock.patch.object(readme_check.core, "git", lambda folder, *args, **options: None if args[0] == silent else real(folder, *args, **options)):
+                report = self.expect("![x](q.png) [x](docs)\n[y](docs/guide.md)\n", warnings=[(1, "")])
+                self.assertEqual(report["warnings"][0]["message"], "Git gives no answer for this repository, so links to files that it ignores are not looked for. "
+                                                                   "Run git status here to see why")
+                self.expect("[y](guide.md)\n", warnings=[(1, "Git gives no answer")], name="docs/README.md")
+                self.expect("# T\n\n[x](https://example.com)\n")
+        with tempfile.TemporaryDirectory() as empty:
+            page = Path(empty).resolve() / "README.md"
+            page.write_bytes(b"[x](README.md)\n")
+            self.assertEqual(self.run_main(page, "--strict")[0], 0)
 
     def test_since_reads_the_page_of_a_commit(self):
         def git(*args):

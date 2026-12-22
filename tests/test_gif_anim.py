@@ -347,6 +347,7 @@ class Timing(GifCase):
             with self.subTest(loops=loops):
                 gif = self.draw(small if loops is None else {**small, "loops": loops})
                 self.assertEqual(gif.loops, stored)
+        self.assertEqual(self.draw({**small, "duration_ms": 49}).delays, [5, 5, 120])
         for duration, delays in ((None, [24, 24, 120]), (500, [50, 50, 120]), (2000, [200, 200, 200]), (40, [4, 4, 120])):
             with self.subTest(duration=duration):
                 self.assertEqual(self.draw(small if duration is None else {**small, "duration_ms": duration}).delays, delays)
@@ -376,6 +377,7 @@ class Refusals(GifCase):
             ("too many labels", {**base, "labels": ["a", "b", "c", "d"]}, "labels needs 3 names"),
             ("negative loops", {**base, "loops": -1}, "loops must be a whole number from 0"),
             ("short duration", {**base, "duration_ms": 10}, "duration_ms must be a whole number from 40"),
+            ("duration below the shortest", {**base, "duration_ms": 39}, "duration_ms must be a whole number from 40 to 5000"),
             ("color", {**base, "tracks": [{"active": [0], "color": "blau"}]}, "Unknown color 'blau'"),
             ("narrow", {"width": 320, "steps": 32, "tracks": [{"label": "abcdefghij", "active": [0]}]}, "32 steps are too narrow"),
             ("low", {**base, "height": 60, "tracks": [track] * 4}, "4 tracks do not fit into this height"),
@@ -385,6 +387,25 @@ class Refusals(GifCase):
             with self.subTest(name):
                 self.refused(spec, message)
         self.assertEqual(self.files(), [])
+
+    def test_a_palette_has_room_for_sixteen_colors(self):
+        colors = [f"#{r:02x}{g:02x}{b:02x}" for r, g, b in ((200, 0, 0), (0, 110, 0), (0, 0, 220), (150, 0, 150), (0, 100, 120), (130, 80, 0), (90, 90, 90),
+                                                            (200, 0, 100), (60, 60, 160), (0, 80, 40), (110, 20, 20), (20, 20, 90))]
+        spec = {"width": 640, "steps": 2, "tracks": [{"active": [0], "color": color} for color in colors[:11]]}
+        gif = self.draw(spec)
+        self.assertEqual(len(gif.palette), 16)
+        shown = [color for color in gif.colors(1) if color in set(map(rgb, colors))]
+        self.assertEqual(list(dict.fromkeys(shown)), list(map(rgb, colors[:11])))
+        for name in self.files():
+            (self.tmp / name).unlink()
+        self.refused({**spec, "tracks": [{"active": [0], "color": color} for color in colors]}, "Error: The GIF shows at most 11 different track colors")
+        self.assertEqual(self.files(), [])
+
+    def test_a_spec_that_is_not_utf8(self):
+        for encoding in ("cp949", "utf-16", "utf-16-le"):
+            path = self.tmp / "other.json"
+            path.write_bytes(json.dumps({**SPEC, "title": "한글"}, ensure_ascii=False).encode(encoding))
+            self.refused(SPEC, f"Error: {path} is not UTF-8. Save it as UTF-8.", "--spec", path)
 
     def test_output_must_be_a_gif(self):
         (self.tmp / "README.md").write_text("# T\n", encoding="utf-8")
@@ -476,6 +497,40 @@ class Readme(GifCase):
         background = rgb("#0d1117")
         self.assertEqual(Png((self.tmp / "art/my steps-dark.png").read_bytes()).colors()[0], background)
         self.assertEqual(Gif((self.tmp / "art/my steps-dark.gif").read_bytes()).colors(0)[0], background)
+
+    def test_a_second_run_in_another_case_uses_the_files_that_exist(self):
+        fill = ("--readme", "README.md", "--slot", "g")
+        (self.tmp / "README.md").write_bytes(b"# T\n")
+        self.assertEqual(self.run_main(SPEC, *fill, out="docs/Flow.gif")[0], 0)
+        (self.tmp / "docs/Flow-dark.png").rename(self.tmp / "docs/FLOW-dark.png")
+        same = (self.tmp / "docs/flow.gif").exists()  # Linux tells upper and lower case apart.
+        old = {p.name: p.read_bytes() for p in (self.tmp / "docs").iterdir()}
+        code, out, err = self.run_main({**SPEC, "title": "New"}, "--json", *fill[:1], "readme.md", *fill[2:], out="DOCS/flow.gif")
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual(sorted(p.name for p in self.tmp.iterdir()), sorted(["README.md", "docs", "spec.json", *([] if same else ["DOCS", "readme.md"])]))
+        folder, page = (self.tmp / "docs", self.tmp / "README.md") if same else (self.tmp / "DOCS", self.tmp / "readme.md")
+        files = {p.name: p.read_bytes() for p in folder.iterdir()}
+        self.assertEqual(sorted(files), ["FLOW-dark.png", "Flow-dark.gif", "Flow.gif", "Flow.png"] if same
+                         else ["flow-dark.gif", "flow-dark.png", "flow.gif", "flow.png"])
+        for name, data in old.items():
+            self.assertEqual((folder / name).read_bytes() != data if same else (self.tmp / "docs" / name).read_bytes() == data, True, name)
+        text, report = page.read_text(encoding="utf-8"), json.loads(out)
+        self.assertEqual({a.get("srcset") or a.get("src") for _, a in tags(text)[1:]}, {f"{folder.name}/{name}" for name in files})
+        self.assertEqual({Path(p).name for p in report["files"]}, set(files))
+        self.assertEqual(Path(report["readme"]).name, page.name)
+
+    def test_a_failed_run_leaves_no_folder(self):
+        readme = self.tmp / "README.md"
+        readme.write_bytes(b"# T\n")
+        real = gif_anim.core.replace_bytes
+
+        def replace(path, data):
+            if path.name == "README.md":
+                raise PermissionError(f"{path} cannot be written: Access is denied")
+            real(path, data)
+        with mock.patch.object(gif_anim.core, "replace_bytes", replace):
+            self.refused(SPEC, "README.md cannot be written: Access is denied", "--readme", readme, "--slot", "g", out="n/m/a.gif")
+        self.assertEqual(self.files(), ["README.md"])
 
     def test_one_theme_has_one_animation_and_one_still_picture(self):
         code, out, err = self.run_main(SPEC, "--theme", "neon")

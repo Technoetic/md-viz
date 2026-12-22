@@ -100,6 +100,18 @@ class ScanMarkdown(unittest.TestCase):
         "a tag of its own": ("<picture>\n<img src=\"a\">\n</picture>\n\n<b>a</b> c", "hhh.t"),
         "an unknown tag does not interrupt a paragraph": ("a\n<picture>\nb\n<div>\nc", "ttthh"),
         "HTML in a list": ("- <div>\n  a\n\n  b\nc", "HH.TT"),
+        # The next ones were compared with the pages of GitHub.
+        "footnote": ("[^1]: a\n\n    b\n\n        c\n\nd", "T.T.C.t"),
+        "footnote with a list and a fence": ("[^1]:\n\n    - a\n\n      b\n\n    ```\n    c\n    ```\nd", "..T.T.CCCt"),
+        "footnote right after a paragraph": ("a\n[^1]: b\nc\n    d\n\n   e\n\n    f", "tTTT.t.c"),
+        "footnotes in a row": ("[^1]: a\n[^b]:c\n\n    d", "TT.T"),
+        "footnote with more spaces": ("[^1]:     a\n\n       b\n\n        c", "T.T.C"),
+        "footnote with a tab": ("[^1]: a\n\n\tb", "T.T"),
+        "footnote in a list": ("- [^1]: a\n\n      b\n\n  c", "T.T.T"),
+        "footnote in a quotation": ("> [^1]: a\n>\n>     b", "T.C"),
+        "footnote and a line with only spaces": ("[^1]: a\n  \n    b", "T.c"),
+        "footnote right after a quotation": ("> a\n[^1]: b\n\n    c", "TT.T"),
+        "no footnote": ("[^a b]: a\n\n    b\n\n[1]: a\n\n    c\n\n    [^1]: d", "t.c.t.c.c"),
     }
 
     def test_kinds(self):
@@ -176,7 +188,7 @@ class Slots(FolderCase):
                 (("<!-- md-viz:start: a -->",), "Malformed md-viz marker on line 1"), (("<!-- md-viz:begin:a -->",), "Malformed"),
                 (("<!--md-viz:start:a-->",), "Malformed"), (("<!-- md-viz:start:-a -->",), "Malformed"), (("<!-- md-viz:start:a/b -->",), "Malformed"),
                 ((START.format("a" * 65),), "Malformed"), ((a[0] + " text",), "Malformed"), (("<!-- md-viz:start:a",), "Malformed"),
-                (("- item", "  " + a[0], "  " + a[1]), "marker on line 2 is inside a list or quotation"), (("> " + a[0], "> " + a[1]), "line 1 is inside a list"),
+                (("- item", "  " + a[0], "  " + a[1]), "marker on line 2 is inside a list, quotation or footnote"), (("> " + a[0], "> " + a[1]), "line 1 is inside a list"),
                 (("1. " + a[0],), "line 1 is inside a list")):
             with self.subTest(lines=lines), self.assertRaisesRegex(ValueError, message):
                 self.find(*lines)
@@ -238,6 +250,70 @@ class Slots(FolderCase):
         self.assertEqual(readme.read_bytes(), original)
         core.update_readme_slot(readme, "a", "<p>x</p>")  # HTML has no such problem.
         self.assertEqual(readme.read_bytes(), original.replace(b"-->\n<!--", b"-->\n<p>x</p>\n<!--"))
+        for below, line in (("\t<p>x</p>", 5), ("```sh\n    npm i\n```\n    </details>", 8), ("# H\n    text", 6), ("- ```\n  x\n  ```\n</div>\n\ntext", None),
+                            ("<p>\n    </p>\n</details>", None), ("<pre>x</pre>\n    </details>", 6)):
+            with self.subTest(below=below):
+                original = f"<details>\n<br>\n{START.format('a')}\n{END.format('a')}\n{below}\n".encode()
+                readme.write_bytes(original)
+                if line:
+                    with self.assertRaisesRegex(ValueError, f"show line {line} as code, because it is indented below"):
+                        core.update_readme_slot(readme, "a", "- x")
+                    self.assertEqual(readme.read_bytes(), original)
+                else:
+                    core.update_readme_slot(readme, "a", "- x")
+
+    def test_text_below_a_slot_in_html_is_shown_as_its_author_wanted(self):
+        # The lines below the slot after a list was put into it, scanned.
+        readme, above = self.root / "README.md", "<details><summary>x</summary>\n"
+        for below, wanted in (("```sh\nnpm i\n```\n</details>", "ccch"), ("```sh\nnpm i\n    deep\n\n    deeper\n```\n</details>", "cccccch"),
+                              ("~~~\n    x\n~~~\n</details>", "ccch"), ("   ```\n   x\n   ```\n</details>", "ccch"), ("- a\n    - b\n</details>", "TTh"),
+                              ("- a\n      more\n</details>", "TTh"), ("-     code\n</details>", "Ch"), ("1. ```\n       x\n   ```\n</details>", "CCCh"),
+                              ("| a | b |\n|---|---|\n| 1 | 2 |\n\n</details>", "ttt.h"), ("text\n    more\n</details>", "tth"), ("> a\n> b\n</details>", "TTh"),
+                              ("<p>x</p>\n    <b>y</b>\n</details>", "hhh"), ("<pre>\n    x\n</pre>\n</details>", "rrrh"), ("<!--\n    x\n-->\n</details>", "rrrh"),
+                              ("</details>", "h"), ("</details>\n# H", "hh"), ("## H\n</details>", "th")):
+            for newline in ("\n", "\r\n"):
+                with self.subTest(below=below, newline=newline):
+                    source = f"{above}{START.format('a')}\n{END.format('a')}\n{below}\n".replace("\n", newline)
+                    readme.write_bytes(source.encode())
+                    for _ in range(2):
+                        core.update_readme_slot(readme, "a", "- x")
+                        text = readme.read_bytes().decode()
+                        self.assertEqual(text, source.replace(f"-->{newline}<!--", f"-->{newline}{newline}- x{newline}{newline}<!--", 1))
+                        self.assertEqual(kinds(text), ("hh.T.r" + wanted, None))
+
+    def test_a_fence_below_a_slot_that_never_closes(self):
+        readme = self.root / "README.md"
+        original = f"<details>\n{START.format('a')}\n{END.format('a')}\ntext\n```\n</details>\n\n# Rest\n".encode()
+        readme.write_bytes(original)
+        with self.assertRaises(ValueError) as caught:
+            core.update_readme_slot(readme, "a", "- x")
+        self.assertEqual(str(caught.exception), "The code block that opens on line 5 never closes. Close it first.")
+        self.assertEqual(readme.read_bytes(), original)
+
+    def test_html_in_a_slot_does_not_swallow_the_markdown_below(self):
+        readme, picture = self.root / "README.md", '<picture>\n  <img src="a.svg">\n</picture>'
+        for below, gap in (("## H", "\n"), ("- a", "\n"), ("> a", "\n"), ("```\nx\n```", "\n"), ("a\n**b**", "\n"), ("[a](b)", "\n"), ("| a |\n|---|", "\n"),
+                           ("text", ""), ("\n## H", ""), ("<p>x</p>", ""), ("<!-- x -->", ""), ("", "")):
+            for old in ("", "old\n", picture + "\n"):  # The last one: a page of an earlier version, where the heading is lost already.
+                with self.subTest(below=below, old=old):
+                    readme.write_bytes(f"# T\n\n{START.format('a')}\n{old}{END.format('a')}\n{below}\n".encode())
+                    for _ in range(2):
+                        core.update_readme_slot(readme, "a", picture)
+                        self.assertEqual(readme.read_bytes().decode(), f"# T\n\n{START.format('a')}\n{picture}\n{gap}{END.format('a')}\n{below}\n")
+        # A list was in a folded part, and a picture takes its place: the fence below stays a fence.
+        readme.write_bytes(f"<details>\n{START.format('a')}\n\n- x\n\n{END.format('a')}\n```\nx\n```\n</details>\n".encode())
+        core.update_readme_slot(readme, "a", picture)
+        self.assertEqual(kinds(readme.read_text(encoding="utf-8")), ("hhhhh.rccch", None))
+
+    def test_a_readme_that_is_not_utf8(self):
+        readme, picture = self.root / "README.md", self.root / "a.svg"
+        for data in ("# 한글\n".encode("cp949"), "# T\n".encode("utf-16"), "# T\n".encode("utf-16-le"), "# T\n".encode("utf-16-be"), b"\xef\xbb\xbf# \xff\n"):
+            with self.subTest(data=data):
+                readme.write_bytes(data)
+                with self.assertRaises(ValueError) as caught:
+                    core.prepare_readme_slot(readme, "a", outputs=(picture,))
+                self.assertEqual(str(caught.exception), f"{readme} is not UTF-8. Save it as UTF-8.")
+                self.assertEqual(readme.read_bytes(), data)
 
     def test_the_new_content_may_not_break_the_markers(self):
         readme = self.root / "README.md"
@@ -418,6 +494,8 @@ class FilesAndLinks(FolderCase):
             self.assertEqual([p.name for p in self.root.rglob("*") if p.is_file()], ["old.svg"])
         self.assertEqual(seen, [("text", b"changed", b"new", b"new")] * 2)  # The files were there when the README step failed.
 
+        self.assertEqual([p.name for p in self.root.iterdir()], ["old.svg"])  # No empty folder is left.
+
         blocked = self.root / "file"
         blocked.write_bytes(b"")
         with self.assertRaises(OSError):  # A picture that cannot be written.
@@ -426,6 +504,81 @@ class FilesAndLinks(FolderCase):
         self.assertEqual(core.publish(files, lambda snippet: snippet.upper(), "done"), "DONE")
         self.assertEqual((old.read_bytes(), new.read_bytes(), nested.read_bytes()), (b"changed", b"new", b"new"))
         self.assertEqual([p for p in self.root.rglob(".md-viz-*")], [])
+
+    def test_a_failed_run_removes_only_its_own_folders(self):
+        (self.root / "docs/empty").mkdir(parents=True)
+
+        def tree():
+            return sorted(p.relative_to(self.root).as_posix() for p in self.root.rglob("*"))
+
+        def fail(snippet):
+            raise ValueError("no")
+
+        def fail_after_somebody_else(snippet):
+            (self.root / "n/theirs.txt").write_bytes(b"")
+            fail(snippet)
+        before = tree()
+        files = {self.root / name: b"x" for name in ("docs/empty/a.svg", "docs/new/deep/a.svg", "n/m/a.svg", "n/b.svg")}
+        with self.assertRaisesRegex(ValueError, "no"):
+            core.publish(files, fail)
+        self.assertEqual(tree(), before)
+        with patch.object(core.tempfile, "mkstemp", side_effect=PermissionError(13, "Access is denied")), self.assertRaises(PermissionError):
+            core.publish({self.root / "n/m/a.svg": b"x"})
+        self.assertEqual(tree(), before)
+        make = Path.mkdir
+
+        def mkdir(folder, *args, **options):
+            if folder.name == "m":
+                raise PermissionError(13, "Access is denied", str(folder))
+            make(folder, *args, **options)
+        with patch.object(Path, "mkdir", mkdir), self.assertRaises(PermissionError):  # The first folder can be made, the second cannot.
+            core.publish({self.root / "n/m/a.svg": b"x"})
+        self.assertEqual(tree(), before)
+        with self.assertRaisesRegex(ValueError, "no"):
+            core.publish(files, fail_after_somebody_else)
+        self.assertEqual(tree(), sorted([*before, "n", "n/theirs.txt"]))
+        core.publish(files)
+        self.assertEqual(tree(), sorted([*before, "n", "n/theirs.txt", "docs/new", "docs/new/deep", "n/m", *(p.relative_to(self.root).as_posix() for p in files)]))
+
+    def test_a_file_keeps_the_name_that_it_has(self):
+        (self.root / "Docs").mkdir()
+        old, readme = self.root / "Docs/Flow.svg", self.root / "README.md"
+        old.write_bytes(b"old")
+        readme.write_bytes(b"# T\n")
+        typed = self.root / "docs/flow.svg"
+        same = typed.exists()  # Linux tells upper and lower case apart.
+        core.publish({typed: b"new", self.root / "docs/New.svg": b"new"}, core.prepare_readme_slot(self.root / "readme.md", "a", outputs=(typed,)), "x")
+        slot = f"{START.format('a')}\nx\n{END.format('a')}\n".encode()
+        found = {p.relative_to(self.root).as_posix(): p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+        self.assertEqual(found, {"Docs/Flow.svg": b"new", "Docs/New.svg": b"new", "README.md": b"# T\n\n" + slot} if same else {
+            "Docs/Flow.svg": b"old", "docs/flow.svg": b"new", "docs/New.svg": b"new", "README.md": b"# T\n", "readme.md": slot})
+        self.assertEqual(core.relative_url(typed, self.root), "Docs/Flow.svg" if same else "docs/flow.svg")
+
+    def test_a_file_is_written_under_the_name_of_the_disk(self):
+        with patch.object(core, "disk_path", lambda path: path.with_name("Flow.svg")):  # Also seen where the disk tells the names apart.
+            core.replace_bytes(self.root / "flow.svg", b"new")
+        self.assertEqual({p.name: p.read_bytes() for p in self.root.iterdir()}, {"Flow.svg": b"new"})
+
+    def test_names_of_the_disk(self):
+        # A disk that finds a file under another case and, as macOS does, under another form of the letters.
+        def names(folder):
+            return {"": ["Docs", "\u0065\u0301.svg", "A.svg", "\u00c9.svg"], "Docs": ["Flow.gif"]}[Path(folder).as_posix().strip(".")]
+        with patch.object(core.os, "listdir", names), patch.object(core.os.path, "lexists", lambda path: "new" not in str(path)):
+            for typed, shown in (("docs/flow.gif", "Docs/Flow.gif"), ("Docs/Flow.gif", "Docs/Flow.gif"), ("a.svg", "A.svg"), ("new/a.svg", "new/a.svg"),
+                                 ("docs/New.gif", "Docs/New.gif"), ("docs/new.gif", "Docs/new.gif"), ("\u00e9.svg", "\u00c9.svg"), ("e\u0301.svg", "e\u0301.svg"),
+                                 ("E\u0301.svg", "e\u0301.svg")):
+                with self.subTest(typed=ascii(typed)):
+                    self.assertEqual(core.disk_path(typed).as_posix(), shown)
+
+    @unittest.skipIf(os.name == "nt", "Windows has no such rights")
+    def test_a_file_keeps_its_rights(self):
+        path = self.root / "a.svg"
+        core.replace_bytes(path, b"new")
+        self.assertEqual(path.stat().st_mode & 0o777, 0o644)
+        for mode in (0o600, 0o664, 0o755):
+            path.chmod(mode)
+            core.replace_bytes(path, str(mode).encode())
+            self.assertEqual((path.stat().st_mode & 0o777, path.read_bytes()), (mode, str(mode).encode()))
 
     def test_publish_does_not_touch_equal_files(self):
         path = self.root / "a.svg"
@@ -524,6 +677,34 @@ class FilesAndLinks(FolderCase):
             core.prepare_readme_slot(readme, "a", outputs=(outside,))
         self.assertEqual(str(caught.exception), f"{outside} is outside the repository of the README. Choose another --out.")
         core.prepare_readme_slot(readme, "a", outputs=(repo / "docs/a.svg",))
+        inner = repo / "libs/vendor"
+        (inner / "art").mkdir(parents=True)
+        core.prepare_readme_slot(readme, "a", outputs=(inner / "art/a.svg",))  # A plain folder.
+        for form in ("folder", "file"):  # The .git of a submodule is a file.
+            if form == "folder":
+                subprocess.run(["git", "-C", str(inner), "init", "-q"], check=True, capture_output=True, timeout=60)
+            else:
+                (inner / ".git").rename(self.root / "store")
+                (inner / ".git").write_text(f"gitdir: {(self.root / 'store').as_posix()}\n", encoding="utf-8")
+            for out in (inner / "a.svg", inner / "art/a.svg", inner / "new/a.svg"):
+                with self.subTest(form=form, out=out.name), self.assertRaises(ValueError) as caught:
+                    core.prepare_readme_slot(readme, "a", outputs=(out,))
+                self.assertEqual(str(caught.exception), f"{out} is outside the repository of the README, because libs/vendor is a repository of its own. "
+                                                        "Choose another --out.")
+            core.prepare_readme_slot(inner / "README.md", "a", outputs=(inner / "art/a.svg",))
+            core.prepare_readme_slot(readme, "a", outputs=(repo / "libs/a.svg",))
+        self.assertFalse(readme.exists())
+
+    def test_git_contacts_no_other_repository(self):
+        repo, other = self.repository("repo"), self.repository("other")
+        for args in (["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", "commit", "-q", "--allow-empty", "-m", "x"],):
+            subprocess.run(["git", "-C", str(other), *args], check=True, capture_output=True, timeout=60)
+        ask = ("ls-remote", other.as_posix(), "HEAD")
+        done = subprocess.run(["git", "-C", str(repo), *ask], check=True, capture_output=True, timeout=60)
+        self.assertTrue(done.stdout.endswith(b"\tHEAD\n"))  # Otherwise this test proves nothing.
+        self.assertIsNone(core.git(repo, *ask))
+        with patch.dict(os.environ, {"GIT_ALLOW_PROTOCOL": "file"}):
+            self.assertIsNone(core.git(repo, *ask))
 
     def test_a_link_on_the_way_keeps_its_name(self):
         repo, outside = self.root / "repo", self.root / "outside"

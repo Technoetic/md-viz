@@ -116,6 +116,23 @@ class CheckEnvTests(unittest.TestCase):
                         self.assertIn(f"| **{status}** | `{name}` |", out)
                         self.assertIn(f"## md-viz: {len(NAMES) - 1} of {len(NAMES)} scripts ready", out)
 
+    def test_scripts_that_only_look_complete(self):
+        folder = self.copy()
+        quick = mock.patch.object(shutil, "which", return_value=None)
+        quick.start()
+        self.addCleanup(quick.stop)
+        whole = (folder / "badge.py").read_bytes()
+        (folder / "badge.py").write_bytes(b"def main():\n    pass\n\n\nreturn main()\n")  # Only the compiler sees this mistake.
+        code, out = run(folder)
+        self.assertEqual(code, 1)
+        self.assertIn("| **invalid** | `badge.py` |", out)
+        (folder / "badge.py").write_bytes(whole)
+        with mock.patch.object(Path, "is_symlink", lambda path: path.name == "badge.py"):  # Not every Windows user may make a link.
+            code, out = run(folder)
+        self.assertEqual(code, 1)
+        self.assertIn("| **missing** | `badge.py` |", out)
+        self.assertEqual(run(folder)[0], 0)
+
     def test_engines_are_listed_only_on_request(self):
         (self.tmp / "node_modules/katex").mkdir(parents=True)
         with mock.patch.object(shutil, "which", side_effect=lambda name: "/bin/dot" if name == "dot" else None):

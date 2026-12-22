@@ -106,7 +106,7 @@ def main():
     svg = badge_svg(args.label, args.value, args.color, label_bg=args.label_bg)
     core.publish({args.output: svg.encode("utf-8")})
     alt = f"{args.label}: {args.value}".replace("\\", "\\\\").replace("[", "\\[").replace("]", "\\]")
-    print(f"![{alt}]({quote(args.output.as_posix(), safe='/:')})")
+    print(f"![{alt}]({quote(core.disk_path(args.output).as_posix(), safe='/:')})")
 
 
 if __name__ == "__main__":

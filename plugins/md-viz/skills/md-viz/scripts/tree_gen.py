@@ -1,6 +1,6 @@
 """List the folders and files of a repository for a README, as an annotated tree or as a list of links.
 
-Python 3.9 or later, standard library only. The files come from git, so ignored files stay out.
+Python 3.9 or later, standard library only. The files come from the git index, so new and ignored files stay out.
 """
 import argparse
 from fnmatch import fnmatchcase
@@ -27,14 +27,18 @@ def printable(name):
 
 
 def git_files(root):
-    """Paths below root that git tracks or would add. None without git, without a repository of this folder or in an ignored folder."""
-    if not core.repository(root):
+    """(paths below root in the git index, new paths that git does not ignore, whether the whole index is empty).
+
+    None without git, without a repository of this folder or in an ignored folder."""
+    top = core.repository(root)
+    tracked = core.git(root, "ls-files", "-z", "--cached") if top else None
+    if tracked is None:
         return None
-    listed = core.git(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
-    if not listed:
+    others = core.git(root, "ls-files", "-z", "--others", "--exclude-standard") or b""
+    if not tracked and not others:
         return None
     deleted = core.git(root, "ls-files", "-z", "--deleted") or b""
-    paths, linked = set(), {"": ""}
+    linked = {"": ""}
 
     def link_above(folder):
         """The first linked folder on the way to this one. git for Windows follows junctions to places outside the repository."""
@@ -43,18 +47,29 @@ def git_files(root):
             linked[folder] = above or (folder if os.path.isdir(root / folder) and core.is_linked(root / folder) else "")
         return linked[folder]
 
-    for name in set(listed.split(b"\0")) - set(deleted.split(b"\0")) - {b""}:
-        path = os.fsdecode(name)
-        paths.add(link_above(path.rstrip("/").rpartition("/")[0]) or path)
-    return sorted(paths)
+    def paths(names):
+        found = map(os.fsdecode, set(names.split(b"\0")) - set(deleted.split(b"\0")) - {b""})
+        return {link_above(path.rstrip("/").rpartition("/")[0]) or path for path in found}
+
+    listed = paths(tracked)
+    return sorted(listed), sorted(paths(others) - listed), not tracked and core.git(top, "ls-files", "-z", "--cached") == b""
 
 
-def walk_files(root, max_depth, left_out=CACHES):
-    """The files on the disk. Folders that are deeper than the tree are not opened. Links are not followed."""
+def walk_files(root, max_depth, left_out=CACHES, closed=None):
+    """The files on the disk. Folders that are deeper than the tree are not opened. Links are not followed.
+
+    closed: a list that gets the folders that cannot be opened."""
     found, waiting = [], [("", 1)]
     while waiting:
         folder, depth = waiting.pop()
-        for entry in os.scandir(root / folder):
+        try:
+            entries = list(os.scandir(root / folder))
+        except OSError:
+            if closed is None or not folder:
+                raise
+            closed.append(folder)
+            continue
+        for entry in entries:
             path = f"{folder}{entry.name}"
             if any(fnmatchcase(entry.name, pattern) for pattern in left_out):
                 continue
@@ -98,6 +113,12 @@ def matches(path, pattern):
     return path == pattern or any(fnmatchcase(path, p) for p in (pattern, short, short[3:] if short.startswith("**/") else short))
 
 
+def counted(paths, what):
+    """The number of paths and the first five names, as in: 7 new files (a, b, c, d, e and 2 more)."""
+    more = f" and {len(paths) - 5} more" if len(paths) > 5 else ""
+    return f"{len(paths)} {what}{'' if len(paths) == 1 else 's'} ({', '.join(map(printable, paths[:5]))}{more})"
+
+
 def collect(root, max_depth=3, roles=None, excludes=(), everything=False, limit=25, name=None):
     """Returns (rows, warnings). A row is (depth, branch, name, path or None, description)."""
     root = core.full_path(root)
@@ -115,11 +136,17 @@ def collect(root, max_depth=3, roles=None, excludes=(), everything=False, limit=
         file, problem = core.find_file(root, root / path)
         if not file:
             warnings.append(f"The roles describe {path!r}, which {problem}.")
-    paths = git_files(root)
+    paths, new, empty = git_files(root) or (None, [], False)
+    closed = []
+    if empty:
+        paths, new = new, []
     if everything:
-        paths = walk_files(root, max_depth) + (paths or [])  # Folders first: git lists a submodule like a file.
+        paths, new = walk_files(root, max_depth, closed=closed) + (paths or []), []  # Folders first: git lists a submodule like a file.
+    elif empty:
+        warnings.append("The git index is empty, so all new files are listed. Look through them. "
+                        "After \"git add\", only the added files are listed.")
     elif paths is None:
-        paths = walk_files(root, max_depth, CACHES + GENERATED)
+        paths = walk_files(root, max_depth, CACHES + GENERATED, closed)
         other = core.git(root, "rev-parse", "--show-toplevel") and not core.repository(root)
         warnings.append(f"{'The settings in .git name another folder' if other else 'git gave no file list'}, so files that git ignores may be in "
                         f"the tree. Look through it. {', '.join(GENERATED)} are shown only with --all.")
@@ -149,7 +176,20 @@ def collect(root, max_depth=3, roles=None, excludes=(), everything=False, limit=
         if len(shown) < len(entries):
             rows.append((depth, f"{prefix}└── ", f"… +{len(entries) - len(shown)} more", None, ""))
 
+    def wanted(path):
+        """Whether --exclude leaves out neither the path nor a folder above it."""
+        ways = [way.as_posix() for way in (Path(path), *Path(path).parents)[:-1]]
+        hits = [pattern for pattern in patterns for way in ways if matches(way, pattern)]
+        patterns.update(dict.fromkeys(hits, True))
+        return not hits
+
     visit(nest(paths), "", "", 1)
+    new, closed = list(filter(wanted, new)), sorted(filter(wanted, closed))
+    if new:
+        warnings.append(f"Not listed, because git does not track {'it' if len(new) == 1 else 'them'}: {counted(new, 'new file')}. "
+                        "Use \"git add\" first for what belongs to the repository, or --all.")
+    if closed:
+        warnings.append(f"{counted(closed, 'folder')} cannot be opened, so what is inside is not listed.")
     warnings += [f"--exclude {pattern!r} matches nothing in the tree." for pattern, used in patterns.items() if not used]
     return rows, warnings
 
@@ -175,8 +215,10 @@ def render_tree_fence(root, max_depth=3, roles=None, excludes=None):
 
 
 def places(root, base):
-    """The ways to the root and to the folder of the page from the folder that holds both, or None. A link may not lead out of the repository."""
+    """The ways to the root and to the folder of the page from the folder that holds both, or None. A link may not lead to another repository."""
     top = core.repository(base)
+    if top and core.inner_repository(top, root):
+        return None
     for folder in (top,) if top else (root, base):
         ways = [core.path_below(folder, place) for place in (root, base)]
         if None not in ways:
@@ -184,8 +226,16 @@ def places(root, base):
     return None
 
 
-def format_links(rows, ways):
-    """A nested list. It needs no equal character widths, so it also fits Korean, Chinese and Japanese names."""
+def inner_folders(rows, root, base):
+    """Listed folders that are repositories of their own and show their files. Only for a page that is in a repository."""
+    if not core.repository(base):
+        return []
+    root, paths = core.full_path(root), [path for _, _, _, path, _ in rows[1:] if path]
+    return [path for path, below in zip(paths, paths[1:]) if below.startswith(path + "/") and os.path.lexists(root / path / ".git")]
+
+
+def format_links(rows, ways, inner=()):
+    """A nested list. It needs no equal character widths, so it also fits Korean, Chinese and Japanese names. inner: folders without links inside."""
     lines = []
     for depth, _, name, path, role in rows[1:]:
         if path is None:
@@ -194,7 +244,8 @@ def format_links(rows, ways):
             mark = "`" * (1 + max(map(len, re.findall("`+", name)), default=0))
             pad = " " if len(mark) > 1 else ""
             shown = f"{mark}{pad}{name}{pad}{mark}"
-            if ways:  # The names as they are in the tree. A linked folder stays a name in this repository.
+            if ways and not path.startswith(tuple(f"{folder}/" for folder in inner)):
+                # The names as they are in the tree. A linked folder stays a name in this repository.
                 way = Path(os.path.relpath(f"/{ways[0]}/{path}", f"/{ways[1]}")).as_posix()
                 shown = f"[{shown}]({quote(way)})"
         text = role.replace("\\", "\\\\").replace("<", "&lt;").replace("[", "\\[")
@@ -212,7 +263,8 @@ def main():
     parser.add_argument("--roles", type=Path, help='JSON file with descriptions: {"src/": "Application code"}')
     parser.add_argument("--exclude", action="append", default=[], help="Leave out a name, a path or a pattern such as '*.svg'. May be repeated")
     parser.add_argument("--all", action="store_true",
-                        help="Also list files that git ignores. Only " + ", ".join(CACHES).replace("%", "%%") + " stay out, unless git tracks them")
+                        help="Also list new files and files that git ignores. Only "
+                        + ", ".join(CACHES).replace("%", "%%") + " stay out, unless git tracks them")
     parser.add_argument("--limit", type=int, default=25, help="Entries per folder. The rest is counted in one line (default: 25)")
     parser.add_argument("--name", help="Name in the first line (default: the folder name)")
     parser.add_argument("--format", choices=("tree", "list"), default="tree", help="tree: a code block (default). list: links to the files")
@@ -227,13 +279,17 @@ def main():
     if args.readme and not args.slot:
         parser.error("--slot is required when --readme is set")
     write_readme = prepare_readme_slot(args.readme, args.slot, not args.no_append) if args.readme else None
-    roles = json.loads(args.roles.read_text(encoding="utf-8-sig")) if args.roles else None
+    roles = json.loads(core.read_text(args.roles)) if args.roles else None
     rows, warnings = collect(args.root, args.max_depth, roles, args.exclude, args.all, args.limit, args.name)
     if len(rows) > (LONG_LIST if args.format == "list" else LONG_TREE) and not args.fold:
         warnings.append(f"The {args.format} has {len(rows)} lines. Fold it with --fold SUMMARY, or use --max-depth, --exclude or --limit.")
     if args.format == "list":
-        ways = places(args.root, args.readme.parent if args.readme else Path.cwd())
-        markdown = format_links(rows, ways)
+        base = args.readme.parent if args.readme else Path.cwd()
+        ways = places(args.root, base)
+        inner = inner_folders(rows, args.root, base) if ways and args.all else []  # Without --all the files are in the index of the page.
+        markdown = format_links(rows, ways, inner)
+        if inner:
+            warnings.append(f"The files in {counted(inner, 'folder')} have no links, because they are in another repository.")
         if not ways:
             warnings.append(f"The list has no links, because {'the README' if args.readme else 'the current folder'} is in another "
                             "repository or folder than the files.")

@@ -51,7 +51,7 @@ Why a reader understands it without a caption:
 - It shows the input and the result themselves, not sentences about them.
 - An address has one color on both sides. What is left out is gray, with the reason.
 - A time is a length, and the limit of one second is a line across all bars.
-- It has no title, because the sentence above the picture says it. `<title>` and `<desc>` become the alt text; one or two sentences are enough.
+- It has no title, because the sentence above the picture says it. `<title>` and `<desc>` become the alt text; one or two sentences are enough. Without both, the command stops and asks for a `<title>` or `--alt`.
 
 When you draw:
 
@@ -81,14 +81,14 @@ When you draw:
 | Key | Meaning |
 |---|---|
 | `title` | The message of the picture as a short sentence. Up to 3 lines |
-| `show_title` | `false` keeps the title only in the alt text, for a picture below a sentence that says the same |
+| `show_title` | `false` keeps the title only in the alt text, for a picture below a sentence that says the same. Not for `hero`, which always shows it |
 | `subtitle` | How to read it: unit, direction ("shorter is better"), period. Up to 2 lines |
 | `note` | Source, date or condition, below the picture. Up to 3 lines |
-| `accent` | Main color: a name (`blue`, `orange`, `teal`, `yellow`, `pink`, `green`, `purple`, `red`) or a hex color |
+| `accent` | Main color: a name (`blue`, `orange`, `teal`, `yellow`, `pink`, `green`, `purple`, `red`) or a hex color. `kpi` has no main color: there each card takes a `color` |
 
 - A key that does not exist stops the command, so a spelling mistake cannot disappear.
-- Colors also accept `good`, `warn`, `bad`, `rest` (gray) and `accent`. Names fit both themes. A hex color is moved toward black or white until it stands out from the background.
-- Numbers are written without separators: `1234567.5`. The picture shows 1,234,567.5. When a number needs its own form, such as `"about 3 GB"`, `flow` and `kpi` take the text as `value`, and `bar` has the key `text` for it.
+- Colors also accept `good`, `warn`, `bad`, `rest` (gray) and `accent`. Names fit both themes. A hex color is moved toward black or white until it stands out from the background. Entries without a color get one that looks different from `accent` and from every color you give.
+- Numbers are written without separators: `1234567.5`. The picture shows 1,234,567.5. A year in `note` or `detail` has to be a text: `"2026"`. When a number needs its own form, such as `"about 3 GB"`, `flow` and `kpi` take the text as `value`, and `bar` has the key `text` for it.
 - The width is 640 because text of 18 px is then 10 px on a phone. Leave `width` and `height` out.
 
 ## flow
@@ -168,7 +168,7 @@ Several values for each label:
 }
 ```
 
-`null` is a value that was not measured. It is shown as "–", not as zero. With `series`, `highlight` names one of the series, and the bars are always horizontal.
+`null` is a value that was not measured. It is shown as "–", not as zero. A `text` for it, such as "timeout", stands in the place of the dash. With `series`, `highlight` names one of the series, and the bars are always horizontal.
 
 ## line
 
@@ -189,7 +189,7 @@ A development over time.
 }
 ```
 
-The axis starts at zero unless you set `min`. When you do, say so in the subtitle. `"area": false` removes the light area below a single line.
+The axis starts at zero unless you set `min`. When you do, say so in the subtitle. `"area": false` removes the light area below a single line. The name of a single line stands below the title; when there is a `subtitle`, it takes that place and the name is only in the alt text and the table.
 
 ## kpi
 
@@ -224,7 +224,7 @@ Which track is active in which step.
 }
 ```
 
-`active` counts from 0. Without `labels`, `steps` sets the number of steps.
+`active` counts from 0. Without `labels`, `steps` sets the number of steps. Long labels use two lines. When some still have no room, the command names them.
 
 ## heatmap
 
@@ -259,7 +259,7 @@ How a start value becomes an end value.
 }
 ```
 
-The first item is the start. `"type": "total"` marks a sum, and the command stops when the sum is wrong. When the last item is one more step, give it `"type": "change"`. `color` can mark a change as `good` or `bad`.
+The first item is the start. `"type": "total"` marks a sum, and the command stops when the sum is wrong. When the last item is one more step, give it `"type": "change"`: without a type, a last item that is not the sum stops the command. `color` can mark a change as `good` or `bad`.
 
 ## sankey
 

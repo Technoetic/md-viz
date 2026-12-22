@@ -46,6 +46,9 @@ def fill(folder, files):
         path.write_bytes(text.encode("utf-8"))
 
 
+NEW = "Warning: Not listed, because git does not track {}: {}. Use \"git add\" first for what belongs to the repository, or --all.\n"
+
+
 def link_folder(link, target):
     """A symbolic link, or a junction on a Windows computer that does not allow links."""
     try:
@@ -75,7 +78,6 @@ def setUpModule():
     git(repo, "commit", "-q", "-m", "first")
     (repo / "gone.txt").unlink()
     fill(repo, IGNORED)
-    fill(repo, {"new.txt": "not added yet\n"})
 
 
 def tearDownModule():
@@ -130,16 +132,16 @@ class TreeCase(unittest.TestCase):
 
 
 class ListedFiles(TreeCase):
-    def test_tree_has_tracked_and_new_files_but_no_ignored_or_deleted_ones(self):
+    def test_tree_has_tracked_files_but_no_ignored_or_deleted_ones(self):
         self.assertEqual(names(self.tree("--max-depth", "4")), [
             "project/", "docs/", "a.svg", "b.svg", "guide.md", "odd/", "[id].md", "a b.md", "tick`s.md",
             "src/", "deep/", "two/", "three.py", "one.py", "app.py", "util.py",
-            "문서/", "ab.md", "설명.md", ".gitignore", "new.txt", "README.md"])
+            "문서/", "ab.md", "설명.md", ".gitignore", "README.md"])
 
     def test_branches_connect_every_entry_with_its_folder(self):
         out = self.tree("--max-depth", "2", "--exclude", "odd", "--exclude", "문서", "--exclude", "*.svg", "--name", "p")
         self.assertEqual(out, "```text\np/\n├── docs/\n│   └── guide.md\n├── src/\n│   ├── deep/\n│   ├── app.py\n"
-                              "│   └── util.py\n├── .gitignore\n├── new.txt\n└── README.md\n```\n")
+                              "│   └── util.py\n├── .gitignore\n└── README.md\n```\n")
 
     def test_no_branch_goes_on_below_the_last_folder(self):
         fill(self.tmp / "last", {"a/b/c.txt": "", "a/d.txt": ""})
@@ -156,7 +158,7 @@ class ListedFiles(TreeCase):
     def test_all_shows_at_least_what_the_normal_run_shows(self):
         work = self.tmp / "work"
         tracked = ["__pycache__/", "x.pyc", "dist/", "index.js", "venv/", "a.py"]
-        fill(work, {"dist/index.js": "", "venv/a.py": "", "__pycache__/x.pyc": ""})
+        fill(work, {"dist/index.js": "", "venv/a.py": "", "__pycache__/x.pyc": "", ".gitignore": "out/\nnode_modules/\n.venv/\n.mypy_cache/\n"})
         git(work, "init", "-q")
         git(work, "add", ".")
         fill(work, {".gitignore": "out/\nnode_modules/\n.venv/\n*.pyc\n.mypy_cache/\n", "out/o.txt": "", "node_modules/n.js": "", ".venv/v.py": "", "y.pyc": "",
@@ -169,7 +171,7 @@ class ListedFiles(TreeCase):
                              ["work/", ".venv/", "v.py", *tracked[2:4], "node_modules/", "n.js", "out/", "o.txt", *tracked[4:], ".gitignore"])
         code, out, err = run("--help")
         self.assertEqual((code, err), (0, ""))
-        self.assertIn("Also list files that git ignores. Only .git, __pycache__, .pytest_cache, .mypy_cache, *.pyc stay out, unless git tracks them",
+        self.assertIn("Also list new files and files that git ignores. Only .git, __pycache__, .pytest_cache, .mypy_cache, *.pyc stay out, unless git tracks them",
                       " ".join(out.split()))
 
     def test_repository_whose_settings_name_another_folder(self):
@@ -204,10 +206,13 @@ class ListedFiles(TreeCase):
         self.addCleanup(lambda: link.unlink() if link.is_symlink() else os.rmdir(link))
         self.assertTrue((link / "private.txt").exists())
         # Git itself goes into a junction on Windows.
-        for label, args, warning in (("without git", (), "git gave no file list"), ("--all", ("--all",), ""), ("with git", (), "")):
+        for label, args, warning in (("without git", (), "git gave no file list"), ("--all", ("--all",), ""), ("with git", (), "The git index is empty")):
             with self.subTest(label):
                 if label == "with git":
                     git(self.tmp / "work", "init", "-q")
+                    git(self.tmp / "work", "add", "file.txt")
+                    self.assertEqual(run("--root", self.tmp / "work")[1:], ("```text\nwork/\n└── file.txt\n```\n", NEW.format("it", "1 new file (linked)")))
+                    git(self.tmp / "work", "rm", "-q", "--cached", "file.txt")
                 shown = names(self.tree(*args, root=self.tmp / "work", warning=warning))
                 self.assertIn("linked", [name.rstrip("/") for name in shown])
                 self.assertNotIn("private.txt", shown)
@@ -220,10 +225,60 @@ class ListedFiles(TreeCase):
         git(inner, "init", "-q")
         git(inner, "add", ".")
         git(inner, "commit", "-q", "-m", "inner")
-        self.assertEqual(names(self.tree(root=outer)), ["outer/", "vendor/", "inner/", "top.txt"])
+        self.assertEqual(names(self.tree(root=outer, warning="The git index is empty")), ["outer/", "vendor/", "inner/", "top.txt"])
+        git(outer, "add", "top.txt")
+        self.assertEqual(run("--root", outer)[1:], ("```text\nouter/\n└── top.txt\n```\n", NEW.format("it", "1 new file (vendor/inner/)")))
         git(outer, "-c", "advice.addEmbeddedRepo=false", "add", ".")  # Now git lists it like a submodule, without a slash.
         self.assertIn(b"vendor/inner\0", git(outer, "ls-files", "-z").stdout)
         self.assertEqual(names(self.tree(root=outer)), ["outer/", "vendor/", "inner/", "top.txt"])
+
+    def test_new_files_are_left_out_and_counted(self):
+        work = self.tmp / "work"
+        fill(work, {".gitignore": "*.log\n", "src/a.py": "", "gone.txt": ""})
+        git(work, "init", "-q")
+        new = {"drafts/offer.md": "", "README.md": "", "src/n1.py": "", "b.log": ""}
+        self.assertEqual(run("--root", work)[2], "Warning: The git index is empty, so all new files are listed. Look through them. "
+                                                 "After \"git add\", only the added files are listed.\n")
+        self.assertEqual(names(self.tree(root=work, warning="is empty")), ["work/", "src/", "a.py", ".gitignore", "gone.txt"])
+        git(work, "add", ".")
+        (work / "gone.txt").unlink()
+        fill(work, new)
+        tree = ["work/", "src/", "a.py", ".gitignore"]
+        code, out, err = run("--root", work)
+        self.assertEqual((code, names(out), err), (0, tree, NEW.format("them", "3 new files (README.md, drafts/offer.md, src/n1.py)")))
+        fill(work, {f"src/n{i}.py": "" for i in range(2, 5)})
+        code, out, err = run("--root", work)
+        self.assertEqual((names(out), err), (tree, NEW.format("them", "6 new files (README.md, drafts/offer.md, src/n1.py, src/n2.py, src/n3.py and 1 more)")))
+        code, out, err = run("--root", work, "--exclude", "drafts", "--exclude", "/README.md", "--exclude", "src/n[2-4].py")  # Known, so not named.
+        self.assertEqual((names(out), err), (tree, NEW.format("it", "1 new file (src/n1.py)")))
+        self.assertEqual(self.tree("--exclude", "drafts", "--exclude", "n*.py", "--exclude", "README.md", root=work).count("\n"), 6)
+        # A folder with nothing but new files stays empty, because the repository is not a new one.
+        self.assertEqual(run("--root", work / "drafts"), (0, "```text\ndrafts/\n```\n", NEW.format("it", "1 new file (offer.md)")))
+        self.assertEqual(names(self.tree("--all", root=work)), ["work/", "drafts/", "offer.md", "src/", "a.py", "n1.py", "n2.py", "n3.py", "n4.py",
+                                                                ".gitignore", "b.log", "README.md"])
+        git(work, "add", "README.md")
+        self.assertIn("README.md", names(self.tree(root=work, warning="5 new files")))
+
+    def test_folder_that_cannot_be_opened_is_named(self):
+        fill(self.tmp / "work", {"a.txt": "", "locked/x.txt": "", "locked2/y.txt": ""})
+        real = os.scandir
+
+        def scandir(path):
+            if Path(path).name.startswith("locked"):
+                raise PermissionError(13, "Access is denied", str(path))
+            return real(path)
+        with mock.patch.object(tree_gen.os, "scandir", scandir):
+            for args, first in ((("--all",), ""), ((), "Warning: git gave no file list")):
+                code, out, err = run("--root", self.tmp / "work", *args)
+                self.assertEqual((code, out), (0, "```text\nwork/\n├── locked/\n├── locked2/\n└── a.txt\n```\n"))
+                self.assertTrue(err.startswith(first))
+                self.assertEqual(err.splitlines()[-1], "Warning: 2 folders (locked/, locked2/) cannot be opened, so what is inside is not listed.")
+            self.assertEqual(run("--root", self.tmp / "work", "--all", "--max-depth", "1")[2], "")
+            self.assertEqual(run("--root", self.tmp / "work", "--all", "--exclude", "locked2")[2],
+                             "Warning: 1 folder (locked/) cannot be opened, so what is inside is not listed.\n")
+            code, out, err = run("--root", self.tmp / "work/locked", "--all")  # Nothing at all to show.
+            self.assertEqual((code, out), (1, ""))
+            self.assertIn("Access is denied", err)
 
     def test_program_named_in_a_hostile_git_config_is_not_started(self):
         hostile = self.tmp / "hostile"
@@ -280,7 +335,7 @@ class Selection(TreeCase):
     def test_max_depth(self):
         self.assertEqual(names(self.tree("--max-depth", "0")), ["project/"])
         one = names(self.tree("--max-depth", "1"))
-        self.assertEqual(one, ["project/", "docs/", "odd/", "src/", "문서/", ".gitignore", "new.txt", "README.md"])
+        self.assertEqual(one, ["project/", "docs/", "odd/", "src/", "문서/", ".gitignore", "README.md"])
         two = names(self.tree("--max-depth", "2"))
         self.assertIn("deep/", two)
         self.assertNotIn("one.py", two)
@@ -406,7 +461,11 @@ class Output(TreeCase):
         work, secret = self.tmp / "work", self.tmp / "secret-place"
         fill(self.tmp, {"work/a.txt": "", "work/docs/b.md": "", "secret-place/private.txt": ""})
         git(work, "init", "-q")
+        git(work, "add", ".")
         self.linked_folder(work / "shared", secret)
+        # A linked folder in the index: a symbolic link, also on Windows, where a test may not be allowed to make one.
+        blob = git(work, "hash-object", "-w", "a.txt").stdout.decode().strip()
+        git(work, "update-index", "--add", "--cacheinfo", f"120000,{blob},shared")
         readme = work / "docs/README.md"
         for options in ((), ("--all",)):
             with self.subTest(options):
@@ -438,6 +497,39 @@ class Output(TreeCase):
             code, out, err = run("--root", "sub", "--all", "--format", "list", cwd=self.tmp / "one")
         self.assertEqual((code, out, err), (0, "- `b.txt`\n", warning.format("the current folder")))
 
+    def test_list_has_no_links_into_a_repository_inside_the_repository(self):
+        outer = self.tmp / "outer"
+        fill(outer, {"README.md": "# T\n", "a.txt": "", "libs/vendor/lib/x.py": "", "libs/z.txt": ""})
+        readme, vendor = outer / "README.md", outer / "libs/vendor"
+        git(outer, "init", "-q")
+        git(vendor, "init", "-q")
+        git(vendor, "add", ".")
+        git(vendor, "commit", "-q", "-m", "x")
+        git(outer, "-c", "advice.addEmbeddedRepo=false", "add", ".")
+        warning = "Warning: The list has no links, because {} is in another repository or folder than the files.\n"
+        for form in ("folder", "file"):  # The .git of a submodule is a file.
+            if form == "file":
+                (vendor / ".git").rename(self.tmp / "store")
+                (vendor / ".git").write_text(f"gitdir: {(self.tmp / 'store').as_posix()}\n", encoding="utf-8")
+            for root, plain in ((vendor, "- `lib/`\n  - `x.py`\n"), (vendor / "lib", "- `x.py`\n")):
+                with self.subTest(form=form, root=root.name):
+                    self.assertEqual(run("--root", root, "--format", "list", "--readme", readme, "--slot", "t"), (0, plain, warning.format("the README")))
+                    self.assertEqual(run("--root", root, "--format", "list", cwd=outer), (0, plain, warning.format("the current folder")))
+            self.assertEqual(run("--root", vendor, "--format", "list", cwd=vendor), (0, "- [`lib/`](lib)\n  - [`x.py`](lib/x.py)\n", ""))
+            top = "- [`libs/`](libs)\n  - [`vendor/`](libs/vendor)\n{}  - [`z.txt`](libs/z.txt)\n- [`a.txt`](a.txt)\n- [`README.md`](README.md)\n"
+            self.assertEqual(run("--root", outer, "--format", "list", cwd=outer), (0, top.format(""), ""))
+            self.assertEqual(run("--root", outer, "--format", "list", "--all", "--max-depth", "4", cwd=outer), (
+                0, top.format("    - `lib/`\n      - `x.py`\n"),
+                "Warning: The files in 1 folder (libs/vendor) have no links, because they are in another repository.\n"))
+
+    def test_roles_that_are_not_utf8(self):
+        path = self.tmp / "roles.json"
+        for data in ('{"src": "한글"}'.encode("cp949"), '{"src": "x"}'.encode("utf-16"), '{"src": "x"}'.encode("utf-16-le")):
+            path.write_bytes(data)
+            self.assertEqual(run("--root", repo, "--roles", path), (1, "", f"Error: {path} is not UTF-8. Save it as UTF-8."))
+        path.write_bytes(b"\xef\xbb\xbf" + '{"src": "한글"}'.encode("utf-8"))
+        self.assertIn("src/  ← 한글\n", self.tree("--max-depth", "1", "--exclude", "문서", "--roles", path))
+
     def test_tree_in_a_folded_part_of_the_readme_is_a_code_block(self):
         readme = self.tmp / "README.md"
         above, below = b"# T\n\n<details><summary>Files</summary>\n<!-- md-viz:start:t -->\n", b"<!-- md-viz:end:t -->\n</details>\n"
@@ -453,7 +545,7 @@ class Output(TreeCase):
         code, out, err = run("--format", "list", "--limit", "2", "--max-depth", "1", cwd=repo)
         self.assertEqual((code, err), (0, ""))
         self.assertEqual(out.splitlines()[0], "- [`docs/`](docs)")
-        self.assertEqual(out.splitlines()[-1], "- … +6 more")
+        self.assertEqual(out.splitlines()[-1], "- … +5 more")
 
     def test_fence_is_longer_than_backticks_in_a_name(self):
         fill(self.tmp / "ticks", {"a```b": ""})

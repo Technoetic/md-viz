@@ -5,6 +5,7 @@ only. It reads files and changes nothing. It does not open web addresses.
 """
 import argparse
 from bisect import bisect_right
+from collections import Counter
 import html
 import json
 import os
@@ -25,22 +26,32 @@ TALL = 760      # Height in px of a picture on a desktop.
 _GAP = r"[ \t]*(?:\n[ \t]*)?"
 _TITLE = "(?:" + "|".join(rf"{a}(?:[^{signs}\\\n]|\\.|\\?\n(?![ \t]*\n))*{b}" for a, signs, b in (('"',) * 3, ("'",) * 3, (r"\(", "()", r"\)"))) + ")"
 _AFTER = rf"(?:(?:[ \t]+|[ \t]*\n[ \t]*){_TITLE})?"  # A title is all that may follow an address.
-_INLINE = re.compile(rf"(?<!\\)\]\({_GAP}(<[^<>\n]*>|(?!<)(?:[^\s()\\]|\\\S|\((?:[^\s()\\]|\\\S)*\))*){_AFTER}{_GAP}\)")
-_SPACED = re.compile(rf"(?<!\\)\]\([ \t]*((?:[^\s()<>\"]|\([^\s()]*\))+(?:[ \t]+(?:[^\s()<>\"]|\([^\s()]*\))+)+){_AFTER}[ \t]*\)")
+_PATH = r"(?:[^\s()\\]|\\\S)*"
+for _ in range(3):  # Pairs of brackets inside brackets.
+    _PATH = rf"(?:[^\s()\\]|\\\S|\({_PATH}\))*"
+_TARGET = rf"\({_GAP}(?P<url><[^<>\n]*>|(?!<){_PATH}){_AFTER}{_GAP}\)"  # What follows the text of a link.
+_INLINE = re.compile(rf"(?<!\\)\]{_TARGET}")
+_WORD = r"(?:[^\s()<>\"]|\([^\s()]*\))+"
+_SPACED = re.compile(rf"(?<!\\)\]\([ \t]*({_WORD}(?:[ \t]+(?!{_TITLE}[ \t]*\)){_WORD})+){_AFTER}[ \t]*\)")
 _DEFINITION = re.compile(rf"^ {{0,3}}\[(?!\^)(?P<label>(?:[^\[\]\\\n]|\\.)+)\]:{_GAP}(?P<url><[^<>\n]*>|[^\s<]\S*){_AFTER}[ \t]*$", re.M)
 _REFERENCE = re.compile(r"(?<!\\)\]\[((?:[^\[\]\\\n]|\\.)*)\](?![\[(:\w])")
+_BY_NAME = re.compile(r"(?<!\\)\[((?:[^\[\]\\]|\\.)+)\](?:\[((?:[^\[\]\\]|\\.)*)\])?")
 _PICTURE_BY_NAME = re.compile(r"(?<!\\)!\[(?P<alt>(?:[^\[\]\\]|\\.)*)\](?:\[(?P<label>[^\[\]]*)\])?(?![(\[:])")
 _TAG = re.compile(r"<([A-Za-z][A-Za-z0-9-]*)((?:\s+[A-Za-z_:][\w.:-]*(?:\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s\"'=<>`]+))?)*)\s*/?>")
 _ATTR = re.compile(r"([A-Za-z_:][\w.:-]*)(?:\s*=\s*(?:\"([^\"]*)\"|'([^']*)'|([^\s\"'=<>`]+)))?")
 _CLOSING = re.compile(r"</[A-Za-z][A-Za-z0-9-]*\s*>")
 _HTML_HEADING = re.compile(r"<h([1-6])\b[^>]*>(.*?)</h\1\s*>", re.S | re.I)
-_ITEM = re.compile(r"[\s>]*(?:[-+*]|\d{1,9}[.)])\s")
+_ITEM = re.compile(r"[\s>]*(?:(?:[-+*]|\d{1,9}[.)])\s|\[\^[^\]\s]+\]:)")  # Of a list, or a footnote.
 _NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 _FIGURE = re.compile(r"\d+(?:[.,:]\d+)*")  # Also versions, addresses and times.
 _ADDRESS = re.compile(r"https?://[^\s<>\"')]+")
 _ESCAPE = re.compile(r"\\([!-/:-@\[-`{-~])")
-_DRAWN = ("mermaid", "geojson", "topojson", "stl", "math")  # GitHub draws these code blocks.
+_COMMENT = r"(?<!\\)<!--(?:-?>|.*?-->)"
+_HIDDEN = re.compile(rf"(?<![`\\])(`+)(?!`)(?:(?!\n[ \t]*\n).)+?(?<!`)\1(?!`)|{_COMMENT}", re.S)  # Code in a line, or a comment.
+_UNREAD = {"mermaid": "Mermaid diagram", "stl": "STL model", "math": "math block"}  # Only GitHub knows whether these are right.
+_DRAWN = ("geojson", "topojson", *_UNREAD)  # GitHub draws these code blocks.
 _CODE = {ord(sign): 0xE000 + number for number, sign in enumerate("<>&*_[]()!~\\`")}  # Signs that mean nothing in code.
+_SIGNS = {code: sign for sign, code in _CODE.items()}
 
 
 class Report:
@@ -49,6 +60,7 @@ class Report:
         self.gone, self.reworded, self.note = [], [], ""  # Filled by compare().
         self.drawings = set()  # SVG files of the repository that the page names.
         self.counts = {"links": 0, "pictures": 0, "web addresses (not opened)": 0}
+        self.unread = {}  # {language: number of blocks} that nobody checked.
 
     def error(self, line, message):
         self.errors.append({"line": line, "message": message})
@@ -80,9 +92,18 @@ def visible_text(page, code_span=" ", tabs=False):
     kept = [line.body if line.kind in ("text", "html", "blank") else "" for line in scanned]
     if tabs:
         kept = [raw.rstrip("\r\n") if line.kind == "html" else body.lstrip(" ") for line, raw, body in zip(scanned, source, kept)]
-    blocks = re.split(r"(\n(?:[ \t]*\n)+)", "\n".join(kept))
-    blocks = [re.sub(r"(?<![`\\])(`+)(?!`)(.+?)(?<!`)\1(?!`)", lambda m: "\n" * m[0].count("\n") or code_span, b, flags=re.S) for b in blocks]
-    return re.sub(r"<!--.*?-->", lambda m: "\n" * m[0].count("\n"), "".join(blocks), flags=re.S), scanned, still_open
+    text = _HIDDEN.sub(lambda m: "\n" * m[0].count("\n") or ("" if m[0][0] == "<" else code_span), "\n".join(kept))
+    return text, scanned, still_open
+
+
+def without_comments(rows, scanned, still_open):
+    """The rows of a page without its HTML comments. What looks like a comment in code stays."""
+    if still_open and re.match(r" {0,3}<!--", scanned[still_open[1] - 1].body):  # It hides the rest of the page.
+        rows = rows[:still_open[1] - 1] + [""] * (len(rows) - still_open[1] + 1)
+    raw = re.sub(_COMMENT, lambda m: "\n" * m[0].count("\n"), "\n".join(row if line.kind == "raw" else "" for row, line in zip(rows, scanned)), flags=re.S)
+    text = "\n".join("" if line.kind == "raw" else row.translate(_CODE) if line.kind == "code" else row for row, line in zip(rows, scanned))
+    text = _HIDDEN.sub(lambda m: "\n" * m[0].count("\n") if m[0][0] == "<" else m[0], text).translate(_SIGNS)
+    return [one or other for one, other in zip(raw.split("\n"), text.split("\n"))]
 
 
 def blank(found):
@@ -91,9 +112,10 @@ def blank(found):
 
 
 def markdown_only(text, scanned):
-    """The text of visible_text() with spaces in place of HTML blocks, where GitHub does not read Markdown."""
+    """The text of visible_text() with spaces in place of HTML blocks and of tags with brackets, where GitHub does not read Markdown."""
     kinds = [line.kind for line in scanned] + ["text"]
-    return "\n".join(" " * len(row) if kind == "html" else row for row, kind in zip(text.split("\n"), kinds))
+    text = "\n".join(" " * len(row) if kind == "html" else row for row, kind in zip(text.split("\n"), kinds))
+    return _TAG.sub(lambda found: blank(found) if "]" in found[0] else found[0], text)
 
 
 def label_name(label):
@@ -147,14 +169,20 @@ def slug(text):
 def heading_text(source):
     """The words of a heading without markup and pictures."""
     source = re.sub(r"(?<![`\\])(`+)(?!`)(.+?)(?<!`)\1(?!`)", lambda m: re.sub(r"^ (.*\S.*) $", r"\1", m[2]).translate(_CODE), source)
-    source = re.sub(r"<!--.*?-->", "", source, flags=re.S)
-    address = r"\((?:[^()]|\([^()]*\))*\)|\[[^\]]*\]"
+    source = re.sub(_COMMENT, "", source, flags=re.S)
+    address = rf"{_TARGET}|\[[^\]]*\]"
     source = re.sub(rf"(?<!\\)!\[(?:[^\[\]]|\[[^\[\]]*\])*\](?:{address})", "", source)
     source = re.sub(rf"(?<!\\)\[((?:[^\[\]]|\[[^\[\]]*\])*)\](?:{address})", r"\1", source)
     source = re.sub(r"(?<!\\)</?[A-Za-z][^<>]*>", "", source)
     source = re.sub(r"(?<![\\\w])(\*{1,3}|_{1,3}|~~)(?=\S)(.+?)(?<=\S)\1(?!\w)", r"\2", source)
     source = re.sub(r"(?<!\\)(\*{1,3})(?=\S)(.+?)(?<=[^\s\\])\1", r"\2", source)
-    return html.unescape(_ESCAPE.sub(r"\1", source)).translate({code: sign for sign, code in _CODE.items()})
+    return html.unescape(_ESCAPE.sub(r"\1", source)).translate(_SIGNS)
+
+
+def own_names(text):
+    """The anchors that id and name set in the HTML of visible_text()."""
+    return {"".join(values).lower() for _, attributes in _TAG.findall(text)
+            for name, *values in _ATTR.findall(attributes) if name.lower() in ("id", "name")}
 
 
 def anchors(page):
@@ -182,11 +210,7 @@ def anchors(page):
             paragraph = paragraph + [body] if line.kind == "text" else []
     for found in _HTML_HEADING.finditer(text):
         heading(found[2])
-    for _, attributes in _TAG.findall(text):
-        for name, *values in _ATTR.findall(attributes):
-            if name.lower() in ("id", "name"):
-                names.add("".join(values).lower())
-    return names
+    return names | own_names(text)
 
 
 def svg_facts(path):
@@ -245,13 +269,49 @@ def leaves(root, goal):
     return True
 
 
+def has_repository(folder):
+    """Whether a folder belongs to a repository, also when git does not say so."""
+    for place in (folder, *folder.parents):
+        if place.name == ".git":
+            return False
+        if os.path.lexists(place / ".git"):
+            return True
+    return False
+
+
+def other_repository(root, path, listed, modules):
+    """The folder on the way to a path that is a repository of its own, such as a submodule. listed: the answer of git ls-files --stage."""
+    for way in dict.fromkeys((path, Path(os.path.realpath(path)))):
+        for place in reversed((way, *way.parents)):
+            if root in place.parents:
+                name = place.relative_to(root).as_posix()
+                stored = os.fsencode(name)
+                if stored in modules or os.path.lexists(place / ".git") and b"\t" + stored + b"/" not in listed:
+                    return name
+    return None
+
+
+def check_ignored(report, root, present):
+    """Files that git ignores. present: [(file, line, message)] without the files of other repositories, for which git gives no answer at all."""
+    asked = {}
+    for file, line, message in present:
+        link = next((place for place in reversed((file, *file.parents)) if root in place.parents and place.is_symlink()), file)
+        for place in {link, Path(os.path.realpath(file))} - {root}:  # Git refuses a path that goes through a symbolic link.
+            asked.setdefault(os.fsencode(str(place)), []).append((line, message))
+    ignored = core.git(root, "check-ignore", "--stdin", "-z", data=b"\0".join(asked)) if asked else None
+    for line, message in sorted({row for name in (ignored or b"").split(b"\0") for row in asked.get(name, ())}):
+        report.error(line, message)
+
+
 def check(path):
     report, page = Report(path), read_page(path)
     folder = path.resolve().parent
     top = core.git(folder, "rev-parse", "--show-toplevel")
     root = Path(os.fsdecode(top.strip())).resolve() if top else folder
     if root != folder and root not in folder.parents:
-        root = folder
+        root, top = folder, None
+    listed = core.git(root, "ls-files", "--stage", "-z") if top else None  # None: git does not answer.
+    modules = set(re.findall(rb"(?:\A|\0)160000 \w+ \d\t([^\0]+)", listed or b""))
     try:
         core.find_slots(core.markdown_lines(page))
     except ValueError as exc:
@@ -292,11 +352,16 @@ def check(path):
         if leaves(root, goal):
             report.warn(line_of(offset), f"The {what} {url!r} goes through a symbolic link that leaves the repository, so it is not checked")
             return None
+        other = other_repository(root, goal, listed, modules) if listed is not None else None
+        if other:
+            report.error(line_of(offset), f"The {what} {url!r} leads into {other!r}. That is another repository, so the address does not work on GitHub. "
+                                          "Link to the other repository instead")
+            return None
         file, problem = core.find_file(root, goal) if goal != root else (root, "")
         if not file:
             report.error(line_of(offset), f"The {what} {url!r} {problem}")
             return None
-        present.append((str(file), line_of(offset), f"The {what} {url!r} is ignored by git, so it is missing on GitHub"))
+        present.append((file, line_of(offset), f"The {what} {url!r} is ignored by git, so it is missing on GitHub"))
         source = "plain=1" in parts.query.split("&")  # Shows the lines of the file, not its headings.
         if parts.fragment and file.is_file() and file.suffix.lower() in (".md", ".markdown") and not source:
             wanted = unquote(parts.fragment).lower()
@@ -308,7 +373,7 @@ def check(path):
             if isinstance(known[file], str):
                 report.warn(line_of(offset), f"The {what} {url!r}: {known[file]}")
             elif wanted not in known[file] | {"top"} and wanted.removeprefix("user-content-") not in known[file]:
-                near = sorted(known[file], key=lambda name: (wanted not in name and name not in wanted, abs(len(name) - len(wanted))))[:1]
+                near = sorted(known[file], key=lambda name: (wanted not in name and name not in wanted, abs(len(name) - len(wanted)), name))[:1]
                 hint = f". Closest: #{near[0]}" if near else ""
                 if re.fullmatch(r"l\d+(c\d+)?(-l\d+(c\d+)?)?", wanted):
                     hint = f". For a line of the source write ?plain=1#{parts.fragment}"
@@ -368,13 +433,13 @@ def check(path):
                                         inside_picture and dark, phone if inside_picture else None))
         elif tag == "a" and attributes.get("href"):
             target(attributes["href"], found.start(), "link")
-    names = b"\0".join(os.fsencode(name) for name, _, _ in present)
-    ignored = (core.git(root, "check-ignore", "--stdin", "-z", data=names) or b"").split(b"\0") if names else []
-    for name, line, message in present:
-        if os.fsencode(name) in ignored:
-            report.error(line, message)
+    if listed is not None:
+        check_ignored(report, root, present)
+    elif present and has_repository(folder):
+        report.warn(1, "Git gives no answer for this repository, so links to files that it ignores are not looked for. Run git status here to see why")
     check_pictures(report, text, pictures, sources)
     check_shape(report, scanned)
+    check_drawn(report, scanned)
     check_bold(report, page)
     check_html_blocks(report, scanned, defined)
     for rows in (report.errors, report.warnings):
@@ -387,19 +452,28 @@ def check_unread_links(report, prose, defined):
     def line_of(offset):
         return prose.count("\n", 0, offset) + 1
 
-    for found, spot, is_picture in bracketed(_SPACED, prose):
-        address = found[1]
+    rest = list(prose)
+    for found, _, _ in bracketed(_INLINE, prose):  # These are links. Nothing in their address or title is one.
+        rest[found.start() + 1:found.end()] = blank(found)[1:]
+    rest = "".join(rest)
+    for found, spot, is_picture in bracketed(_SPACED, rest):
+        address = shown = found[1]
+        if label_name(prose[spot + 1:found.start()]) in defined:
+            continue  # A link by its name. The brackets after it are text.
         is_path = re.search(r"\.[A-Za-z][A-Za-z0-9]{0,8}(?:[?#]\S*)?$|/$", address) and not re.search(r"[,;.:!?] ", address)
         if not (is_path or not re.search(r"[,;.:!?] ", address) and re.match(r"https?://|\.{0,2}/\S|#[^\W\d]", address)):
             continue
-        cure = f"#{slug(address[1:])}" if address[0] == "#" else re.sub(r"[ \t]", "%20", address)
+        reason = "the address has a space"
+        if not re.search(r"\.\w+$|/$", address) and re.search(r"[ \t]'", address):  # Such as (./a.md 'it's')
+            address, reason = re.split(r"[ \t]+'", address)[0], "the words after the address are not a title"
+        cure = f"#{slug(address[1:])}" if address[0] == "#" else re.sub(r"[ \t]", "%20", re.sub(r"\\(?=\w)", "/", address))
         text = " ".join(prose[spot:found.start() + 1].split())
-        message = f"GitHub shows {'!' * is_picture}{text}({address}) as text, because the address has a space. Write {cure}"
-        if "/" in address or address[0] == "#" or is_picture:
+        message = f"GitHub shows {'!' * is_picture}{text}({shown}) as text, because {reason}. Write {cure}"
+        if "/" in cure or cure[0] == "#" or is_picture:
             report.error(line_of(found.start()), message)
         else:
             report.warn(line_of(found.start()), message + " if this is a link")
-    for found, spot, is_picture in bracketed(_REFERENCE, prose):
+    for found, spot, is_picture in bracketed(_REFERENCE, rest):
         text = " ".join(prose[spot + 1:found.start()].split())
         label = " ".join((found[1] or text).split())
         before = prose[spot - 1 - is_picture:spot - is_picture] if spot > is_picture else ""
@@ -581,20 +655,52 @@ def check_bold(report, page):
                 block = []
 
 
+def code_blocks(scanned):
+    """{line: (language in small letters, lines of code)} of the closed code blocks with a fence."""
+    found, start = {}, None
+    for number, line in enumerate(scanned, 1):
+        if start and (line.fence or line.kind != "code"):  # The end of a list item closes its block too.
+            found[start] = language, rows
+            start = None
+            if line.fence and not line.begins:
+                continue
+        if line.fence:
+            start, rows, language = number, [], re.match(r"\s*[`~]+\s*([^\s,{]*)", line.body)[1].lower()
+        elif start:
+            rows.append(line.body)
+    return found
+
+
+def check_drawn(report, scanned):
+    """Maps have to be JSON. The other blocks that GitHub draws are only counted."""
+    def constant(name):
+        raise ValueError(f"{name} is not a value in JSON")
+
+    for start, (language, rows) in code_blocks(scanned).items():
+        if language in _UNREAD:
+            report.unread[language] = report.unread.get(language, 0) + 1
+        elif language in _DRAWN:
+            try:
+                problem = "" if isinstance(json.loads("\n".join(rows), parse_constant=constant), dict) else "it is not an object in { }"
+            except json.JSONDecodeError as exc:
+                problem = f"it is not valid JSON. {exc.msg}: line {start + exc.lineno}, column {exc.colno}"
+            except (ValueError, RecursionError) as exc:
+                problem = f"it is not valid JSON. {exc}"
+            if problem:
+                report.error(start, f"GitHub cannot draw this {language} block, because {problem}")
+
+
 def check_shape(report, scanned):
     """Long open code blocks and too many alerts."""
-    folded, start, alerts = 0, None, []
+    folded, blocks, alerts = 0, code_blocks(scanned), []
     for number, line in enumerate(scanned, 1):
         if line.kind in ("html", "text"):
             folded = max(0, folded + len(re.findall(r"<details\b", line.body, re.I)) - len(re.findall(r"</details", line.body, re.I)))
         if line.kind == "text" and re.fullmatch(r"\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*", line.body, re.I) and line.nested:
             alerts.append(number)
-        if line.fence and start is None:
-            start, language = number, re.sub(r"^\s*[`~]+\s*", "", line.body).lower().split()[:1]
-        elif line.fence:
-            if number - start - 1 > LONG_CODE and not folded and not set(language) & set(_DRAWN):
-                report.warn(start, f"This code block has {number - start - 1} lines. Fold it with <details> and say in the summary what it shows")
-            start = None
+        language, rows = blocks.get(number, ("", ()))
+        if len(rows) > LONG_CODE and not folded and language not in _DRAWN:
+            report.warn(number, f"This code block has {len(rows)} lines. Fold it with <details> and say in the summary what it shows")
     if len(alerts) > 2:
         report.warn(alerts[2], f"The page has {len(alerts)} alerts. Keep the one or two that prevent damage")
 
@@ -623,19 +729,22 @@ def old_page(path, since):
 
 def plain(markdown):
     """The words of a text: no markup, one space between them, small letters."""
-    text = re.sub(r"<!--.*?-->|</?[A-Za-z][^<>]*>", " ", markdown, flags=re.S)
-    text = re.sub(r"!?\[([^\]]*)\](?:\([^()\s]*(?:\([^()]*\))?[^()\s]*\)|\[[^\]]*\])", r"\1", text)
+    text = re.sub(rf"{_COMMENT}|</?[A-Za-z][^<>]*>", " ", markdown, flags=re.S)
+    for _ in range(2):  # A link, and then a picture in its text.
+        text = re.sub(rf"!?\[((?:[^\[\]]|\[[^\[\]]*\])*)\](?:{_TARGET}|\[[^\]]*\])", r"\1", text)
     return " ".join(re.sub(r"[`*_~#>|\\]+", " ", html.unescape(text)).split()).lower()
 
 
 def contents(page):
-    """Headings, sentences and lines of code as (kind, line, section, text)."""
+    """Headings, sentences and lines of code as (kind, line, section, text). The section of a heading is the heading above its level."""
     source = core.markdown_lines(page)
-    out, section, words, first, titles, title_end = [], "", [], 0, {}, 0
+    scanned, still_open = core.scan_markdown(source)
+    bodies = without_comments([line.body for line in scanned], scanned, still_open)
+    out, section, words, first, titles, title_end, levels = [], "", [], 0, {}, 0, {}
     shown = visible_text(page)[0]
     for found in _HTML_HEADING.finditer(shown):
         line = shown.count("\n", 0, found.start()) + 1
-        titles.setdefault(line, []).append((" ".join(heading_text(found[2]).split()), line + found[0].count("\n")))
+        titles.setdefault(line, []).append((" ".join(heading_text(found[2]).split()), line + found[0].count("\n"), int(found[1])))
 
     def close():
         for sentence in re.split(r"(?<=[.!?\u3002])\s+", plain(" ".join(words))):
@@ -643,26 +752,32 @@ def contents(page):
                 out.append(("sentence", first, section, sentence.rstrip(".!?:\u3002 ")))
         words.clear()
 
-    for number, (line, raw) in enumerate(zip(core.scan_markdown(source)[0], source), 1):
-        body = (_HTML_HEADING.sub(" ", line.body) if number in titles else line.body).strip()
-        for name, end in titles.get(number, ()):
+    def head(line, level, name):
+        for other in [other for other in levels if other >= level]:
+            del levels[other]
+        out.append(("heading", line, levels[max(levels)] if levels else "", name))
+        levels[level] = name
+
+    for number, (line, raw, body) in enumerate(zip(scanned, source, bodies), 1):
+        body = (_HTML_HEADING.sub(" ", body) if number in titles else body).strip()
+        for name, end, level in titles.get(number, ()):
             if name:
                 close()
                 section, title_end = name, end if end > number else 0
-                out.append(("heading", number, section, section))
+                head(number, level, name)
         if number <= title_end:
             continue
-        title = re.match(r"#{1,6}\s+(.+?)[\s#]*$", body) if line.kind == "text" else None
+        title = re.match(r"(#{1,6})\s+(.+?)[\s#]*$", body) if line.kind == "text" else None
         if line.kind == "text" and words and re.fullmatch(r"=+|-+", body):
-            title = re.match("(.+)", " ".join(words))
+            title = re.match("()(.+)", " ".join(words))
             words.clear()
         row = body.startswith("|")
         if title or row or not body or line.kind not in ("text", "html") or _ITEM.match(raw):
             close()
         if title:
-            section = heading_text(title[1]).strip()
+            section = heading_text(title[2]).strip()
             if section:
-                out.append(("heading", number, section, section))
+                head(number, len(title[1]) or (1 if body[0] == "=" else 2), section)
         elif line.kind == "code" and not line.fence and len(body) > 2:
             out.append(("code", number, section, " ".join(body.split())))
         elif line.kind in ("text", "html"):
@@ -693,12 +808,14 @@ def linked(page):
     rest, bare = list(_INLINE.sub(blank, prose)), list(prose)
     for found, spot, _ in bracketed(_INLINE, prose):  # An address in the text of a link is no link of its own.
         bare[spot:found.end()] = re.sub(r"[^\n]", " ", prose[spot:found.end()])
-    for name, found in definitions(prose, scanned, core.markdown_lines(page)).items():
+    defined = definitions(prose, scanned, core.markdown_lines(page))
+    for name, found in defined.items():
         rest[found.start():found.end()] = bare[found.start():found.end()] = blank(found)
         rows.append((found.start(), written(found["url"]), name))
     names = {label_name(label) for label in re.findall(r"(?<!\\)\[((?:[^\[\]\\]|\\.)+)\]", "".join(rest))}
     rows = [row[:2] for row in rows if len(row) < 3 or row[2] in names]  # A definition that nothing uses is no link.
-    rows += [(found.start(), found[0].rstrip("?!.,:;*_~]|")) for found in _ADDRESS.finditer(_TAG.sub(blank, "".join(bare)))]
+    bare = _BY_NAME.sub(lambda m: blank(m) if label_name(m[2] or m[1]) in defined else m[0], _TAG.sub(blank, "".join(bare)))
+    rows += [(found.start(), found[0].partition("][")[0].rstrip("?!.,:;*_~]|")) for found in _ADDRESS.finditer(bare)]
     for tag in _TAG.finditer(text):
         for name, *values in _ATTR.findall(tag[2]):
             value = html.unescape("".join(values))
@@ -708,6 +825,27 @@ def linked(page):
         url = html.unescape(url.strip("<>").strip())
         out.append((offset, url, re.sub(r"^(?:\./)+", "", unquote(url)).rstrip("/")))
     return out
+
+
+def lost_headings(before, now, names):
+    """The entries of contents() for headings that the page had more often. The same one below the same heading is looked for first."""
+    def key(value):
+        return slug(value).strip("-") or value
+
+    rows = [entry for entry in before if entry[0] == "heading"]
+    kept = [(key(section), key(value)) for kind, _, section, value in now if kind == "heading"]
+    for exact in (True, False):
+        left, still = Counter(kept if exact else (name for _, name in kept)), []
+        for entry in rows:
+            wanted = (key(entry[2]), key(entry[3])) if exact else key(entry[3])
+            if left[wanted]:
+                left[wanted] -= 1
+                if exact:
+                    kept.remove(wanted)
+            else:
+                still.append(entry)
+        rows = still
+    return [entry for entry in rows if key(entry[3]) not in names]
 
 
 def compare(report, since):
@@ -720,21 +858,23 @@ def compare(report, since):
     drawn = ""
     for file in report.drawings:  # Only what target() allowed.
         try:
-            drawn += " " + re.sub(r"<[^>]*>", " ", read(file))
+            drawn += " " + re.sub(rf"{_COMMENT}|<[^>]*>", " ", read(file), flags=re.S)
         except (OSError, ValueError):
             pass  # check_pictures() reports it.
-    entries, letters = contents(now), " ".join(now.split())
-    words = " ".join([plain(now)] + [value for kind, _, _, value in entries if kind == "sentence"])  # Code may hide parts from plain().
-    names = {name.strip("-") for name in anchors(now) | {slug(value) for kind, _, _, value in entries if kind == "heading"}}
-    figures = {f.replace(",", "") for f in _FIGURE.findall(f"{_ADDRESS.sub(' ', now)} {drawn}")}
-    sections = {}
-    for kind, line, section, value in contents(before):
+    source = core.markdown_lines(now)
+    entries, now_shown = contents(now), "\n".join(without_comments([row.rstrip("\r\n") for row in source], *core.scan_markdown(source)))
+    letters = " ".join(now_shown.split())
+    words = " ".join([plain(now_shown)] + [value for kind, _, _, value in entries if kind == "sentence"])  # Code may hide parts from plain().
+    figures = {f.replace(",", "") for f in _FIGURE.findall(f"{_ADDRESS.sub(' ', now_shown)} {drawn}")}
+    sections, old_entries = {}, contents(before)
+    lost = lost_headings(old_entries, entries, {name.strip("-") for name in own_names(visible_text(now)[0])})
+    for kind, line, section, value in old_entries:
         if kind == "sentence":
             missing, total = sections.setdefault(section, ([], []))
             total.append(value)
             if value not in words:
                 missing.append(value)
-        elif kind == "heading" and slug(value).strip("-") not in names:
+        elif (kind, line, section, value) in lost:
             report.gone.append({"kind": "heading", "line": line, "text": value})
         elif kind == "code" and not has_whole(letters, value.removeprefix("$ ")):
             last = report.gone[-1] if report.gone else {}
@@ -771,7 +911,7 @@ def main():
     for report in reports if args.since else []:
         compare(report, args.since)
     if args.json:
-        print(json.dumps([{"file": str(r.path), "errors": r.errors, "warnings": r.warnings, "checked": r.counts,
+        print(json.dumps([{"file": str(r.path), "errors": r.errors, "warnings": r.warnings, "checked": r.counts, "not_checked": r.unread,
                            **({"gone": r.gone, "reworded": r.reworded, "note": r.note} if args.since else {})} for r in reports], ensure_ascii=False, indent=2))
     else:
         for report in reports:
@@ -787,8 +927,10 @@ def main():
                 print(f"  line {entry['line']}: {entry['kind']}: {entry['text'][:100]}{more}")
             for entry in report.reworded:
                 print(f"  reworded or gone: {entry['sentences']} of {entry['of']} sentences in {entry['section'] or 'the opening'!r}")
+            unread = ", ".join(f"{count} {_UNREAD[name]}{'s' * (count > 1)}" for name, count in report.unread.items())
             print(f"{report.path}: {len(report.errors)} errors, {len(report.warnings)} warnings; checked "
-                  + ", ".join(f"{count} {name}" for name, count in report.counts.items()))
+                  + ", ".join(f"{count} {name}" for name, count in report.counts.items())
+                  + (f"; {unread} not checked (look at {'them' if sum(report.unread.values()) > 1 else 'it'} on GitHub)" if unread else ""))
     return 1 if any(r.errors or (args.strict and r.warnings) for r in reports) else 0
 
 
