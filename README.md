@@ -116,7 +116,7 @@ Agents reworked the README files of six repositories after the same request: 12 
 </picture>
 <!-- md-viz:end:trial -->
 
-In 90 of 96 direct comparisons the page made with version 0.6.0 stood above the one made without it, and in all 24 of a small repeat with the finished files. The judges' main criticism there: it rewrites and shortens more of the author's text than it was asked to. Version 0.5.0 had lost its own test on two of these repositories, and a draft of 0.6.0 had lost too. The agents and the judges were Claude models, not people, so read this as a hint and not as proof. [All 52 pages, all ratings and what the judges criticized](docs/evaluation.md)
+In 90 of 96 direct comparisons the page made with version 0.6.0 stood above the one made without it, and in all 24 of a small repeat with the corrected scripts. The judges' main criticism there: it rewrites and shortens more of the author's text than it was asked to. Version 0.5.0 had lost its own test on two of these repositories, and a draft of 0.6.0 had lost too. The agents and the judges were Claude models, not people, so read this as a hint and not as proof. [All 52 pages, all ratings and what the judges criticized](docs/evaluation.md)
 
 ## Check any README
 

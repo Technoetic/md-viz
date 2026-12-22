@@ -306,7 +306,7 @@ class NumbersInTheText(unittest.TestCase):
             self.assertIn(f"[{low}](docs/evaluation/pages/{lowest}/README.md)", read(name))
 
     def test_the_repeat(self):
-        """The section about the finished files says how it came out, also where md-viz was behind."""
+        """The section about the repeat says how it came out, also where md-viz was behind."""
         rows = [r for r in self.rows if r["trial"] == self.data.REPEAT]
         used, plain = self.data.two_means(rows)
         ahead, compared = self.data.pairs(rows)

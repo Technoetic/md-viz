@@ -24,7 +24,7 @@ REPOSITORIES = {  # name: (what it is, the commit of the README before the chang
 ROUNDS = {"0.5.0": "Version 0.5.0", "first draft": "First draft of 0.6.0", "second draft": "Second draft of 0.6.0", "0.6.0": "**Version 0.6.0**",
           "0.6.0 again": "Version 0.6.0, repeat"}
 MAIN = "0.6.0"  # The numbers of this round stand in the README files and at the top of docs/evaluation.md.
-REPEAT = "0.6.0 again"  # A small round with the finished files. It has its own section.
+REPEAT = "0.6.0 again"  # A small round with the corrected scripts. It has its own section.
 VIEWS = {"light and phone": "light, phone", "dark": "dark"}
 CHARTS = {
     "trial": ("Version 0.5 fell behind pages made without it, version 0.6 is ahead", "Rating by blind AI judges, 1 to 5. Longer is better",

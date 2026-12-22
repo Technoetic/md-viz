@@ -2,7 +2,7 @@
 
 Agents reworked the README files of six repositories after one short request, half of them with md-viz 0.6.0 and half without it. Judges who did not know which page was which gave the pages with md-viz **4.42 of 5** and the other pages **3.90**. In 90 of 96 direct comparisons the page with md-viz stood higher. These are 12 pages on each side and 24 judges.
 
-A small [repeat with the finished files](#once-more-with-the-finished-files) came out the same way. Agents and judges were Claude models, not people. Version 0.5.0 and one draft of 0.6.0 lost the same kind of comparison.
+A small [repeat with the corrected scripts](#once-more-with-the-corrected-scripts) came out the same way. Agents and judges were Claude models, not people. Version 0.5.0 and one draft of 0.6.0 lost the same kind of comparison.
 
 <!-- md-viz:start:trial -->
 <picture>
@@ -13,11 +13,11 @@ A small [repeat with the finished files](#once-more-with-the-finished-files) cam
 
 The chart shows two separate rounds: version 0.5.0 on two repositories, version 0.6.0 on six. Compare the two bars of one version, not bars of different versions, because every round had other judges: the same eight pages without md-viz got 4.26 in one round and 3.96 in the next. On the two repositories that both rounds share, version 0.6.0 stands at 4.33 against 3.93.
 
-[Open the pages](#open-the-pages-and-judge) · [Ratings](#ratings-by-question) · [Criticism](#what-the-judges-criticized) · [Repeat](#once-more-with-the-finished-files) · [Method](#how-it-was-done) · [All rounds](#all-rounds) · [Limits](#limits) · [Headings and links](#headings-and-links-compared-with-github) · [Compute it again](#compute-it-again)
+[Open the pages](#open-the-pages-and-judge) · [Ratings](#ratings-by-question) · [Criticism](#what-the-judges-criticized) · [Repeat](#once-more-with-the-corrected-scripts) · [Method](#how-it-was-done) · [All rounds](#all-rounds) · [Limits](#limits) · [Headings and links](#headings-and-links-compared-with-github) · [Compute it again](#compute-it-again)
 
 ## Open the pages and judge
 
-These are the 24 pages of the main round. GitHub shows them as the judges saw them, so you can also open them on a phone or in the other color theme. The number is the mean of four overall ratings. The pages of the [repeat](#once-more-with-the-finished-files) and of the [earlier rounds](#all-rounds) are further below.
+These are the 24 pages of the main round. GitHub shows them as the judges saw them, so you can also open them on a phone or in the other color theme. The number is the mean of four overall ratings. The pages of the [repeat](#once-more-with-the-corrected-scripts) and of the [earlier rounds](#all-rounds) are further below.
 
 <!-- md-viz:start:pages -->
 | Repository | Before | With md-viz | Without |
@@ -63,9 +63,9 @@ These points come from their notes on the pages with md-viz in the main round:
 
 So read the diff before you commit, above all where text became shorter.
 
-## Once more with the finished files
+## Once more with the corrected scripts
 
-After the main round the scripts were corrected in two reviews. So six more agents got the finished files, one agent for each repository, and 12 new judges compared each page with the two pages without md-viz from the main round. The page with md-viz stood first on all 12 lists: **4.54** against **4.04**, ahead in 24 of 24 comparisons.
+After the main round two reviews led to corrections of the scripts. So six more agents got the corrected files, one agent for each repository, and 12 new judges compared each page with the two pages without md-viz from the main round. The page with md-viz stood first on all 12 lists: **4.54** against **4.04**, ahead in 24 of 24 comparisons.
 
 <!-- md-viz:start:repeat -->
 | Repository | With md-viz | Without |
@@ -195,7 +195,7 @@ The numbers are the mean overall ratings of that round.
 - The agents with md-viz worked about three minutes longer. A part of the difference may come from that.
 - The picture files kept their names in the README text that the judges got, for example `idea-dark.svg`. Somebody who knows md-viz could have recognized its pages. No judge mentions md-viz.
 - In the first two rounds of 0.6.0 one page without md-viz (zbook-1) was shown to the judges with the wrong pictures for a phone.
-- `SKILL.md` is exactly the text that was tested in the main round and in the repeat. The scripts changed between the two: two reviews made them refuse more wrong input and name more problems. In the two references for the agent a few sentences were corrected: the paths of the commands, what some keys do, and two rules that contradicted `SKILL.md`.
+- `SKILL.md` is exactly the text that was tested in the main round and in the repeat. The scripts changed between the two: two reviews made them refuse more wrong input and name more problems. After the repeat a last check led to smaller corrections of the same kind. No page was made again after them. In the two references for the agent a few sentences were corrected: the paths of the commands, what some keys do, and two rules that contradicted `SKILL.md`.
 
 ## Headings and links, compared with GitHub
 

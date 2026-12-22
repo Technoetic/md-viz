@@ -46,7 +46,7 @@ What users of md-viz notice. The format follows [Keep a Changelog](https://keepa
 
 - Labels that were cut off at the edge or drawn over each other. Long text now wraps. When it still does not fit, the command says which text it cut.
 - A `sankey` with many targets drew boxes outside the picture.
-- The last change of a `waterfall` was drawn as a total. Write `"type": "total"` for a total. A last item without a `type` counts as one only when it equals the sum, and a warning says so. In every other case the command stops and asks for the type. A wrong sum stops it too; a rounding error of calculated numbers does not.
+- The last change of a `waterfall` was drawn as a total. Write `"type": "total"` for a total. A last item without a `type` counts as one only when it equals the sum, and a warning says so. In every other case the command stops and asks for the type. A wrong sum stops it too. A total that was rounded for the picture and a rounding error of calculated numbers do not.
 - Large numbers appeared as `1.23457e+06`. They now appear as 1,234,567.
 - Misspelled JSON keys were ignored in silence.
 - The tree showed files that git ignores or does not track yet.
