@@ -696,7 +696,7 @@ class FilesAndLinks(FolderCase):
             def fail(staged, *args):
                 if method == "chmod" and args == (0o600,):  # The one before the file is deleted.
                     return real(staged, *args)
-                os.chmod(staged, 0o444)
+                os.chmod(staged, 0o400)
                 raise PermissionError(13, "Access is denied", name)
             with self.subTest(method), patch.object(Path, method, fail), patch.object(Path, "unlink", unlink), \
                     self.assertRaises(PermissionError) as caught:

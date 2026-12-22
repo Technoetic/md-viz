@@ -86,7 +86,7 @@ The minutes are the agents' own count. All were asked to take about 8 to 10.
 
 So read the diff before you commit, above all where text became shorter.
 
-**The pages made with "Keep the text".** All 16 have more words than the old page, by 12 to 37%. The pictures stand on top, and below them the page is as dense as it was: long outputs, complete lists of options and licenses stay open. Mistakes of the old page stay as well, such as the `**` that GitHub shows in the first sentence of [zbook-12](evaluation/pages/zbook-12/README.md) and [zbook-13](evaluation/pages/zbook-13/README.md). Some pictures repeat the text next to them, for example in [zbook-13](evaluation/pages/zbook-13/README.md) and [reflex-6](evaluation/pages/reflex-6/README.md). The best ones are [diskv-12](evaluation/pages/diskv-12/README.md), [minbpe-9](evaluation/pages/minbpe-9/README.md) and [idb-keyval-6](evaluation/pages/idb-keyval-6/README.md).
+**The pages made with "Keep the text".** Their text is as long as on the old page (2 of the 16) or up to 15% longer (14). The pictures come on top of that, and below them the page is as dense as it was: long outputs, complete lists of options and licenses stay open. Mistakes of the old page stay as well, such as the `**` that GitHub shows in the first sentence of [zbook-12](evaluation/pages/zbook-12/README.md) and [zbook-13](evaluation/pages/zbook-13/README.md). Some pictures repeat the text next to them, for example in [zbook-13](evaluation/pages/zbook-13/README.md) and [reflex-6](evaluation/pages/reflex-6/README.md). The best ones are [diskv-12](evaluation/pages/diskv-12/README.md), [minbpe-9](evaluation/pages/minbpe-9/README.md) and [idb-keyval-6](evaluation/pages/idb-keyval-6/README.md).
 
 ## Two tests that missed their bar
 
@@ -95,7 +95,7 @@ For version 0.7.0 we wanted pages that keep the author's words and are rated as 
 1. **A draft of `SKILL.md` that keeps every sentence.** [Plan and bar](evaluation/plan-0.7.0.md). Its 16 pages got 4.14, and the pages of version 0.6.0 on the same lists 4.48. The bar allowed a difference of 0.1. So this draft was not released, and `SKILL.md` stays as it is.
 2. **The released `SKILL.md` and the words "Keep the text."** [Plan and bar](evaluation/plan-keep-the-text.md). Only 5 of 1,246 sentences changed. But these pages had to be at least as good as the pages without md-viz on both screens, and they are not. So the README does not recommend these words.
 
-Pages that keep the words also keep the facts: 4.63 in both tests, against 4.33 and 4.36 for the pages made with the released text and the plain request.
+Pages that keep the words also keep the facts: 4.63 in both tests, against 4.33 and 4.36 for the pages made with the released text and the plain request. They keep the mistakes too. The two pages for files-to-prompt got only 3.81 for the facts, because an example of the old README leaves out a file that the program prints. The other pages for this repository had corrected it, and got 4.60 with md-viz and 4.70 without.
 
 ## How sure are the numbers?
 

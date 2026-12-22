@@ -616,10 +616,11 @@ class PyPI(CheckCase):
     """PyPI shows the README of a project too, but no picture with a relative address."""
     PAGE = ('# T\n\n![a](https://example.com/a.png)\n\n![a](p.png)\n\n<img src="/q.png" alt="a"> <img src="data:image/png;base64,x" alt="a">\n\n'
             '<img src="//example.com/a.png" alt="a">\n')
+    BUILD = '[build-system]\nrequires = ["hatchling"]\n'
 
     def warned(self, project, text, page=PAGE, name="README.md"):
         file = self.folder / project
-        file.write_text(text, encoding="utf-8")
+        file.write_text(text + self.BUILD if project == "pyproject.toml" else text, encoding="utf-8")
         self.addCleanup(lambda: file.unlink() if file.exists() else None)
         rows = self.report(page, name)["warnings"]
         file.unlink()
@@ -633,11 +634,11 @@ class PyPI(CheckCase):
             ("setup.py", 'setup(long_description=open("README.md").read())\n'), ("setup.py", "text = (HERE / 'README.md').read_text()\n"),
         ):
             with self.subTest(text):
-                self.assertEqual(self.warned(project, text), [(5, f"PyPI shows this page too, because {project} names it. 2 pictures of it have a "
-                                                                  "relative address, which PyPI does not show. Use a full address that begins with "
-                                                                  "https://raw.githubusercontent.com/")])
+                self.assertEqual(self.warned(project, text), [(5, f"{project} makes this page the description of a package. 2 pictures have a relative "
+                                                                  "address, which PyPI does not show. If you publish the package there, use a full "
+                                                                  "address that begins with https://raw.githubusercontent.com/")])
         (line, message), = self.warned("setup.py", 'open("README.md")', "[![a](p.png)](docs)\n")
-        self.assertEqual((line, "1 picture of it has a relative address" in message), (1, True))
+        self.assertEqual((line, ". 1 picture has a relative address" in message), (1, True))
 
     def test_page_that_no_project_names(self):
         for project, text in (
@@ -652,6 +653,31 @@ class PyPI(CheckCase):
                 self.assertEqual(self.warned(project, text), [])
         self.assertEqual(self.warned("pyproject.toml", 'readme = "README.md"\n', self.PAGE, "docs/README.md"), [])
         self.assertEqual(self.warned("pyproject.toml", 'readme = "README.md"\n', "![a](https://example.com/a.png) [a](p.png)\n"), [])
+
+    def test_project_that_is_not_published_or_writes_full_addresses(self):
+        for more, count in (
+            ("[tool.uv]\npackage = true\n", 1), ("# package = false\n", 1), ('a = "https://github.com/o/r/rawdata"\n', 1),
+            ('classifiers = ["Private :: Do Not Upload"]\n', 0), ("[tool.uv]\npackage = false\n", 0), ("[tool.poetry]\n  package-mode=false\n", 0),
+            ("[tool.pdm]\ndistribution = false\n", 0), ('a = "https://raw.githubusercontent.com/o/r/main/"\n', 0), ('a = "https://github.com/o/r/raw/main/"\n', 0),
+        ):
+            with self.subTest(more):
+                self.assertEqual(len(self.warned("pyproject.toml", 'readme = "README.md"\n' + more)), count)
+        for text in ('open("README.md").read().replace("](p", "](https://github.com/o/r/raw/main/p")', 'open("README.md")\nclassifiers = ["Private :: x"]'):
+            self.assertEqual(self.warned("setup.py", text), [])
+        self.BUILD = ""  # A program that uv runs in its own folder.
+        self.assertEqual(self.warned("pyproject.toml", '[project]\nreadme = "README.md"\n'), [])
+
+
+class LongPages(CheckCase):
+    def test_signs_without_a_partner_take_no_time(self):
+        for text in ("a <!--" * 10000, "text <!--\n" * 10000, "*a_ " * 20000, "*a " * 20000 + "a* " * 20000):
+            started = time.perf_counter()
+            self.report(text)
+            self.assertLess(time.perf_counter() - started, 5, text[:9])  # Below 0.5 s. With a square of the length it is 8 s or more.
+
+    def test_drawing_with_too_many_groups(self):
+        (self.folder / "deep.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9">' + "<g>" * 2000 + "</g>" * 2000 + "</svg>", encoding="utf-8")
+        self.expect("![a](deep.svg)\n\n[b](none.md)\n", [(1, "deep.svg: The SVG has too many groups inside each other"), (3, "none.md")])
 
 
 class Shape(CheckCase):
@@ -1036,6 +1062,13 @@ class Since(CheckCase):
         many = [f"Word{number} is here." for number in range(300)]
         self.assertIn(" 1 of 300 sentences (less than 1 %)\n", self.counted(" ".join(many), " ".join(many[1:])))
         self.assertIn(" 299 of 300 sentences (more than 99 %)\n", self.counted(" ".join(many), many[0]))
+
+    def test_sentences_without_a_space_between_them(self):
+        """Chinese and Japanese. A sign inside a quotation does not end the sentence around it."""
+        old = "# T\n\n" + "".join(f"\u7b2c{sign}\u53e5\u5728\u8fd9\u91cc\u3002" for sign in "\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d\u5341") + "\n"
+        self.assertIn("  reworded or gone in all: 1 of 10 sentences (10 %)\n", self.counted(old, old.replace("\u4e09\u53e5", "\u4e09\u4e2a")))
+        for old, every in (("\u4ed6\u8bf4\u201c\u597d\u3002\u201d\u7136\u540e\u8d70\u4e86\uff01\u771f\u7684\u5417\uff1f\u662f\u7684\u3002", 3), ("\u300c\u306f\u3044\u3002\u300d\u3068\u8a00\u3044\u307e\u3057\u305f\u3002\u7d42\u308f\u308a\u3002", 2)):
+            self.assertIn(f"  reworded or gone in all: {every} of {every} sentences (100 %)\n", self.counted(old + "\n", "One word.\n"))
 
     def test_the_folder_of_the_page_is_code_too(self):
         self.assertEqual(self.gone("Run it in `./` or `$ `.\n", "Run it in `./` or `$ `. More.\n"), [])

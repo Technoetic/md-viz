@@ -51,6 +51,7 @@ class ColorsOfTexts(unittest.TestCase):
                 (rect("none", 'stroke="#111111"') + ink, "page"),
                 (f'<g transform="translate(400) scale(.5)">{rect("#eeeeee")}</g>{ink}', "page"),
                 ('<circle cx="500" cy="100" r="40" fill="red"/>' + ink, "page"),
+                (f'<svg x="40" y="50" width="320" height="100">{rect("#eeeeee", x=5, width=300).replace("60", "5")}</svg>{ink}', "#eeeeee"),
                 ('<path d="M400 10h50v50h-50z" fill="red"/>' + ink, "page"),
                 ('<path d="M400 10L450 10L450 280H400V200Z" fill="red"/>' + ink, "page"),
                 ('<line x1="0" y1="95" x2="640" y2="95" stroke="red" stroke-width="2"/>' + ink, "page"),
@@ -89,6 +90,9 @@ class ColorsOfTexts(unittest.TestCase):
                 rect("#eeeeee", 'style="width:200px"') + ink,
                 rect("#eeeeee", x=110, width=10) + ink,
                 rect("#eeeeee", 'opacity=".5"') + ink,
+                # A nested <svg> cuts the rectangle off, or nobody knows where.
+                f'<svg x="300" y="100" width="100" height="100"><rect x="-300" y="-100" width="500" height="200" fill="#eeeeee"/></svg>{ink}',
+                f'<svg width="calc(9px)" height="300"><rect width="500" height="300" fill="#eeeeee"/></svg>{ink}',
                 # The outline of a text can lie behind another one.
                 text("#ffffff", more='stroke="#ffffff" stroke-width="6"') + ink,
                 text("#ffffff", more='stroke="#ffffff" transform="rotate(5)"') + ink,
@@ -98,12 +102,25 @@ class ColorsOfTexts(unittest.TestCase):
                 text("#111111", more='transform="rotate(5)"'), text("#111111", more='writing-mode="vertical-rl"'),
                 text("#111111", "\U0001f680"),
                 # The drawing changes, or a part of it is not read.
-                ink + '<animate attributeName="fill" values="red;blue"/>',
-                "<style>@media (prefers-color-scheme: dark){text{fill:#ffffff}}</style>" + ink):
+                rect("#eeeeee") + ink + '<animate attributeName="fill" values="red;blue"/>',
+                *(f"<style>{rule}{{fill:#ffffff}}</style>" + rect("#eeeeee", 'class="hot"') + ink
+                  for rule in (".hot + text", "text:last-child", "text:nth-child(3)", "text:not(.a)", "@media print{text"))):
             with self.subTest(body=body):
                 self.assertEqual(self.inks(body), [])
         self.assertEqual(self.inks(ink, 'style="background:#eeeeee"'), [])
         self.assertEqual(self.inks(text("#ffffff", more='stroke="#ffffff" dx="300"') + ink), [("Start", "#111111", "page")])
+
+    def test_a_drawing_whose_size_is_not_known(self):
+        body = '<rect width="100%" height="100%" fill="#eeeeee"/>' + text("#111111")
+        for size, known in (('width="600" height="300"', True), ("", False), ('width="100%"', False), ('width="600" height="50%"', False),
+                            ('style="width:600px;height:300px"', False), ('width="600" height="300" style="height:200px"', False)):
+            with self.subTest(size=size):
+                root = ET.fromstring(f'<svg xmlns="http://www.w3.org/2000/svg" font-size="20" {size}>{body}</svg>')
+                self.assertEqual(svg_drawing.read_drawing(root)["inks"], [("Start", "#111111", "#eeeeee")] if known else [])
+
+    def test_a_drawing_with_too_many_groups(self):
+        with self.assertRaisesRegex(ValueError, "The SVG has too many groups inside each other"):
+            self.inks("<g>" * 2000 + text("#111111") + "</g>" * 2000)
 
     def test_a_path_with_many_points_takes_no_time(self):
         way = "".join(f"L{n} {n}H{n}V{n}" for n in range(80000))
@@ -137,7 +154,16 @@ class OwnDrawing(unittest.TestCase):
             with self.subTest(color=color):
                 self.assertEqual(self.warnings(text(color) + text(color, "End", 'dy="40"')), [
                     f"'End' and 1 more can hardly be read in the dark picture: {color} on #0d1117 ({color} on #ffffff in your drawing). "
+                    f"{color} is not a color of the light theme, so it stays the same. "
                     "Use #1f2328 for the text, on the page or on a light box such as #f6f8fa."])
+
+    def test_the_warning_names_the_colors_of_the_drawing(self):
+        """Also when the picture has a color of the other theme, as a box that shows a terminal."""
+        for box, ink, dark in (("#1f2328", "#f0f6fc", "#f0f6fc"), ("#0d1117", "#ffffff", "#0d1117")):
+            with self.subTest(box=box):
+                self.assertEqual(self.warnings(rect(box) + text(ink)), [
+                    f"'Start' can hardly be read in the dark picture: {dark} on {dark} ({ink} on {box} in your drawing). "
+                    f"{dark} is not a color of the light theme, so it stays the same. Use #1f2328 for the text, on the page or on a light box such as #f6f8fa."])
 
     def test_a_drawing_that_follows_the_advice_has_no_warning(self):
         found = self.warnings(rect("#1a7f37") + text("#1f2328"))
@@ -156,7 +182,7 @@ class OwnDrawing(unittest.TestCase):
     def test_light_text_on_a_box_that_stays_light(self):
         found = self.warnings(rect("#fffbe6") + text("#1f2328"))
         self.assertEqual(len(found), 1)
-        self.assertIn("in the dark picture: #f0f6fc on #fffbe6", found[0])
+        self.assertIn("in the dark picture: #f0f6fc on #fffbe6 (#1f2328 on #fffbe6 in your drawing). #fffbe6 is not a color", found[0])
 
     def test_a_color_that_hides_no_text_keeps_the_old_message(self):
         found = self.warnings(rect("#336699", x=400, width=100) + text("#1f2328"))

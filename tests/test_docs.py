@@ -331,6 +331,10 @@ class NumbersInTheText(unittest.TestCase):
         gone, every = data.kept(self.last, data.KEEP)
         facts = self.means("0.7.0 draft", "facts"), self.means(question="facts")
         self.assertEqual(facts[0]["0.7.0 draft"], facts[1][data.KEEP])
+        rows = [r for r in self.last if r["repository"] == "simonw/files-to-prompt"]
+        self.says(self.report, "for files-to-prompt got only {:.2f} for the facts".format(data.average(rows, data.KEEP, "facts")),
+                  "and got {:.2f} with md-viz and {:.2f} without".format(*(data.average(rows, way, "facts") for way in (data.DEFAULT, data.PLAIN))))
+        self.assertTrue(all("temp.log" in " ".join(r["errors"]) for r in rows if r["way"] == data.KEEP))
         self.says(self.report, f"Only {gone} of {every:,} sentences changed.",
                   f"{facts[1][data.KEEP]} in both tests, against {facts[0][data.DEFAULT]} and {facts[1][data.DEFAULT]} for the pages made with the released text")
         for plan in ("plan-0.7.0.md", "plan-keep-the-text.md"):
@@ -395,10 +399,13 @@ class NumbersInTheText(unittest.TestCase):
         self.addCleanup(sys.path.remove, str(SCRIPTS))
         import readme_check
         def words(path):
-            return len(re.findall(r"\w+", readme_check.shown_text(readme_check.read_page(path))[0]))
+            """The words that a reader sees: without tags, pictures with their alt texts, and addresses."""
+            text = re.sub(r"<[^<>]*>|!\[[^\]]*\]\([^()]*\)", " ", readme_check.shown_text(readme_check.read_page(path))[0])
+            return len(re.findall(r"\w+", re.sub(r"\]\([^()]*\)|^ {0,3}\[[^\]]+\]:.*$|https?://\S+", " ", text, flags=re.M)))
         pages = {r["page"]: r["repository"] for r in self.judged(self.data.KEEP)}
         more = [round(100 * words(self.data.PAGES / page / "README.md") / words(self.data.before(name)) - 100) for page, name in pages.items()]
-        self.says(self.report, f"All {len(pages)} have more words than the old page, by {min(more)} to {max(more)}%.")
+        self.assertEqual(min(more), 0)
+        self.says(self.report, f"Their text is as long as on the old page ({more.count(0)} of the {len(more)}) or up to {max(more)}% longer ({len(more) - more.count(0)}).")
 
     def test_the_skill_text_is_the_one_that_was_tested(self):
         digest = hashlib.sha256((PLUGIN / "skills/md-viz/SKILL.md").read_bytes().replace(b"\r\n", b"\n")).hexdigest()

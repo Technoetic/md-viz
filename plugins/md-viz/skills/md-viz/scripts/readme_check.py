@@ -75,6 +75,8 @@ _DIAGRAMS = """
 _CODE = {ord(sign): 0xE000 + number for number, sign in enumerate("<>&*_[]()!~\\`")}
 _SIGNS = {code: sign for sign, code in _CODE.items()}
 _OPEN = "\ufdd0"  # No page may hold this character.
+# Chinese and Japanese have no space after the sign that ends a sentence, but a closing bracket or quotation mark.
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s+|(?<=[\u3002\uff01\uff1f])(?![\u201d\u2019\u300d\u300f\uff09])\s*")
 # All quotation marks count as the same sign.
 _QUOTES = dict.fromkeys(map(ord, "'\u2018\u2019\u201c\u201d\u201e\u00ab\u00bb"), '"')
 _MARK = re.compile(r"</?[A-Za-z][^<>]*>")  # A tag, also one that _TAG does not take apart.
@@ -94,11 +96,15 @@ _FORMULA = re.compile(r"(?<![^\s(\0\1])\$\$(?![\s$])[^$\0\1]+\$\$(?!\w)", re.A)
 
 
 # How a Python project names the page that PyPI shows. NAME stands for the name of the page.
+# Where a project names a page as its description for PyPI.
 _DESCRIPTIONS = {
     "pyproject.toml": r"""^[ \t]*readme(?:\.file)?[ \t]*=[^#\n]*["'](?:\./)?NAME["']""",
     "setup.cfg": r"^long[_-]description[ \t]*=\s*file:[^#\n]*(?<![\w/.-])NAME(?![\w/.-])",
     "setup.py": r"""^(?=[^#\n]*(?:\bopen|\bread\w*)\()[^#\n]*["']NAME["'](?!\s*,\s*["'][wax])""",
 }
+# It writes full addresses into that page itself, or says that it is not published.
+_NO_RELATIVE_ON_PYPI = re.compile(r"""raw\.githubusercontent|github\.com/[^\s"']*/raw\b|\bPrivate ::|"""
+                                  r"""^[ \t]*(?:package|package-mode|distribution)[ \t]*=[ \t]*false""", re.M)
 
 
 class Report:
@@ -160,19 +166,22 @@ def mark_shown_comments(rows, scanned):
 
     That is one after other words, with no --> in the same paragraph or cell.
     """
-    rows, tables = list(rows), None
-    for number, (row, line) in enumerate(zip(rows, scanned)):
-        if line.kind != "text" or "<!--" not in row:
-            continue
-        tables = table_rows(scanned) if tables is None else tables
-        end = number + 1
-        while end < len(scanned) and scanned[end].kind == "text" and not scanned[end].begins and end not in tables:
-            end += 1
-        for found in re.finditer("<!--", row):
-            rest = row[found.start():]
-            rest = _PIPE.split(rest)[0] if number in tables else "\n".join([rest, *rows[number + 1:end]])
-            if not re.match(_COMMENT, rest, re.S):
-                rows[number] = rows[number][:found.start()] + _OPEN + rows[number][found.start() + 1:]
+    def mark(part):
+        end = part.rfind("-->")  # In <!--> it begins with the last two signs of <!--.
+        return re.sub("<!--", lambda found: found[0] if found.start() + 2 <= end else _OPEN + "!--", part)
+
+    rows = list(rows)
+    if not any("<!--" in row for row in rows):
+        return rows
+    tables, closed = table_rows(scanned), False  # closed: a --> stands further down in the same paragraph.
+    for number in range(len(rows) - 1, -1, -1):
+        row, line = rows[number], scanned[number]
+        if line.kind == "text" and number in tables:
+            rows[number] = "".join(map(mark, re.split(f"({_PIPE.pattern})", row)))
+        elif line.kind == "text" and not closed:
+            rows[number] = mark(row)
+        goes_on = line.kind == "text" and not line.begins and number not in tables
+        closed = goes_on and (closed or "-->" in row)
     return rows
 
 
@@ -682,15 +691,14 @@ class Page:
                                 "are not looked for. Run git status here to see why")
 
     def check_pypi(self):
-        """Warn when PyPI shows this page too. It does not know where the files of a relative address are."""
+        """Warn when PyPI may show this page too. It does not know where the files of a relative address are."""
         project = self.relative and next(filter(self.is_description, _DESCRIPTIONS), None)
         if project:
-            count = len(self.relative)
-            many = f"{count} pictures of it have" if count > 1 else "1 picture of it has"
+            many = f"{len(self.relative)} pictures have" if len(self.relative) > 1 else "1 picture has"
             self.report.warn(self.line_of(min(self.relative)),
-                             f"PyPI shows this page too, because {project} names it. {many} a relative address, "
-                             "which PyPI does not show. Use a full address that begins with "
-                             "https://raw.githubusercontent.com/")
+                             f"{project} makes this page the description of a package. {many} a relative address, "
+                             "which PyPI does not show. If you publish the package there, use a full address that "
+                             "begins with https://raw.githubusercontent.com/")
 
     def is_description(self, project):
         """Whether a file such as pyproject.toml, beside the page, names it as the long description."""
@@ -698,7 +706,8 @@ class Page:
         if leaves(self.root, file) or not file.is_file():
             return False
         text = file.read_bytes().decode("utf-8", errors="replace")
-        if "raw.githubusercontent.com" in text:  # It writes full addresses into the page for PyPI.
+        # Without a build system it is a program that uv runs in its folder, not a package.
+        if _NO_RELATIVE_ON_PYPI.search(text) or project == "pyproject.toml" and "[build-system]" not in text:
             return False
         return re.search(_DESCRIPTIONS[project].replace("NAME", re.escape(self.path.name)), text, re.M) is not None
 
@@ -969,33 +978,38 @@ def visible_stars(text):
     for found in re.finditer(r"\\.|(\*+|_+)", text, re.S):
         if not found[1]:
             continue
-        # GitHub looks past every ~.
-        before, after = text[:found.start()].rstrip("~")[-1:], text[found.end():].lstrip("~")[:1]
+        first, last = found.span()  # GitHub looks past every ~.
+        while text[first - 1:first] == "~":
+            first -= 1
+        while text[last:last + 1] == "~":
+            last += 1
+        before, after = text[max(0, first - 1):first], text[last:last + 1]
         opens = bool(after.strip()) and (not is_sign(after) or not before.strip() or is_sign(before))
         closes = bool(before.strip()) and (not is_sign(before) or not after.strip() or is_sign(after))
         if found[1][0] == "_":
             opens, closes = opens and (not closes or is_sign(before)), closes and (not opens or is_sign(after))
         runs.append([found[1][0], found.start(), len(found[1]), len(found[1]), opens, closes])
-    at = 0
-    while at < len(runs):
-        closer, partner = runs[at], None
-        if closer[5] and closer[2]:
-            for i in range(at - 1, -1, -1):
-                mark, _, left, length, opens, closes = runs[i]
+    openers, searched = [], {}  # searched: how many openers from the start have no partner in a closer of this kind.
+    for closer in runs:
+        kind = closer[0], closer[4], closer[3] % 3
+        while closer[5] and closer[2]:
+            for at in range(len(openers) - 1, searched.get(kind, 0) - 1, -1):
+                mark, _, _, length, _, closes = openers[at]
                 odd = (closes or closer[4]) and (length + closer[3]) % 3 == 0 and (length % 3 or closer[3] % 3)
-                if mark == closer[0] and opens and left and not odd:
-                    partner = i
+                if mark == closer[0] and not odd:
                     break
-        if partner is None:
-            at += 1
-            continue
-        used = 2 if runs[partner][2] > 1 and closer[2] > 1 else 1
-        runs[partner][2] -= used
-        closer[2] -= used
-        for run in runs[partner + 1:at]:  # Marks between a pair stay text.
-            run[4] = run[5] = False
+            else:
+                searched[kind] = len(openers)
+                break
+            used = 2 if openers[at][2] > 1 and closer[2] > 1 else 1
+            openers[at][2] -= used
+            closer[2] -= used
+            del openers[at + bool(openers[at][2]):]  # Marks between a pair stay text.
+            searched = {key: min(count, len(openers)) for key, count in searched.items()}
+        if closer[4] and closer[2]:
+            openers.append(closer)
     return [run[1] for run in runs if run[0] == "*" and run[2] > 1
-            and (text[:run[1]][-1:].strip() or text[run[1] + run[3]:][:1].strip())]
+            and (text[max(0, run[1] - 1):run[1]].strip() or text[run[1] + run[3]:run[1] + run[3] + 1].strip())]
 
 
 def check_bold(report, page):
@@ -1209,9 +1223,9 @@ def contents(page):
         titles.setdefault(line, []).append((name, line + found[0].count("\n"), int(found[1])))
 
     def close():
-        for sentence in re.split(r"(?<=[.!?\u3002])\s+", plain(" ".join(words))):
+        for sentence in _SENTENCE_END.split(plain(" ".join(words))):
             if re.search(r"[^\W\d_]", sentence):  # Numbers are compared on their own.
-                out.append(("sentence", first, section, sentence.rstrip(".!?:\u3002 ")))
+                out.append(("sentence", first, section, sentence.rstrip(".!?:\u3002\uff01\uff1f ")))
         words.clear()
 
     def head(line, level, name):

@@ -321,13 +321,18 @@ def view_box(node):
 
 
 class Place(NamedTuple):
-    """Where an element puts its own point (0, 0), and how many times larger it draws."""
+    """Where an element puts its own point (0, 0), how many times larger it draws, and the area that shows it."""
     dx: float
     dy: float
     scale: float
     # 2 shows texts and boxes, 1 has no known places, 0 only paints shapes (arrowheads, patterns), -1 is not shown.
     level: int
     view: tuple  # (width, height) that 100 % stand for.
+    seen: tuple = (-math.inf, -math.inf, math.inf, math.inf)  # A nested <svg> cuts off what lies outside of it.
+
+    def shows(self, box):
+        left, top, right, bottom = self.seen
+        return left - 0.01 <= box[0] and top - 0.01 <= box[1] and box[2] <= right + 0.01 and box[3] <= bottom + 0.01
 
     def moved(self, x, y):
         return self._replace(dx=self.dx + self.scale * x, dy=self.dy + self.scale * y)
@@ -349,7 +354,10 @@ def read_drawing(root):
     A text is left out when one of its two colors is not known for sure).
     """
     reader = Reader(root)
-    reader.walk(root, {}, Place(0.0, 0.0, 1.0, 2, reader.view))
+    try:
+        reader.walk(root, {}, Place(0.0, 0.0, 1.0, 2, reader.view))
+    except RecursionError:
+        raise ValueError("The SVG has too many groups inside each other") from None
     return {"lines": reader.lines, "boxes": reader.boxes, "sizes": reader.sizes, "plain": list(reader.plain.values()),
             "unread": list(dict.fromkeys(reader.unread)), "scaled": list(dict.fromkeys(reader.scaled)),
             "unplaced": reader.unplaced, "inks": reader.inks}
@@ -373,12 +381,12 @@ class Reader:
         style = self.style_of(root, {})
         self.rem = style[":size"]
         box = view_box(root)
-        self.view = tuple(box[2:]) if box else tuple(length(root.get(key, "")) or 0.0 for key in ("width", "height"))
+        sides = (None if key in style else length(root.get(key, ""), whole=math.nan) for key in ("width", "height"))
+        self.view = tuple(box[2:]) if box else tuple(math.nan if side is None else side for side in sides)
         # The shapes painted so far, as (box, color). Without a box a shape can be anywhere. None as a color: not known.
-        self.painted = []
-        moving = any(node.tag[len(SVG_NS):] in _MOVES for node in root.iter())
-        if self.unread or moving or any(key.startswith("background") for key in style):
-            self.painted.append((None, None))  # Nobody knows the color behind any text.
+        self.painted = [(None, None)] if any(key.startswith("background") for key in style) else []
+        # A rule that is not read or an animation can change every color and every place.
+        self.sure = not self.unread and not any(node.tag[len(SVG_NS):] in _MOVES for node in root.iter())
 
     def number(self, node, key, whole, style, default=0.0):
         """The (first) length of an attribute. What cannot be read has no place."""
@@ -511,6 +519,9 @@ class Reader:
         box, how = view_box(node), node.get("preserveAspectRatio", "")
         if wide <= 0 or high <= 0:  # This shows nothing.
             return at._replace(level=-1)
+        area = at.box(0, 0, wide, high)
+        at = at._replace(seen=(*map(max, at.seen[:2], area[:2]), *map(min, at.seen[2:], area[2:]))
+                         if math.isfinite(wide + high) else (math.nan,) * 4)
         if not box or not math.isfinite(wide + high):
             return (at if box is None else at.at_most(1))._replace(view=(wide, high))
         across, down = wide / box[2], high / box[3]
@@ -556,7 +567,8 @@ class Reader:
             left, top, right, bottom = at.box(*box)
             self.painted.append(((left - line, top - line, right + line, bottom + line), None))
         elif box[0] < box[2] and box[1] < box[3]:
-            self.painted.append((at.box(*box), fill if tag == "rect" and not style[":veiled"] else None))
+            box = at.box(*box)
+            self.painted.append((box, fill if tag == "rect" and at.shows(box) and not style[":veiled"] else None))
 
     def behind(self, box):
         """The color behind the middle of a text: PAGE when nothing is painted there, None when it is not known."""
@@ -574,7 +586,7 @@ class Reader:
         text, look, left, right = part
         shift = _BASELINES.get(look.get("dominant-baseline", "auto").lower())
         # A sign without letters can be an emoji, which has its own colors. An outline can make any text readable.
-        if (shift is None or look[":veiled"] or look.get("stroke", "none").lower() != "none"
+        if (not self.sure or shift is None or look[":veiled"] or look.get("stroke", "none").lower() != "none"
                 or not any(char.isalnum() for char in text)):
             return
         size, quarter = look[":size"], (right - left) / 4  # Only the middle counts: every font has other widths.
@@ -873,23 +885,30 @@ class Drawing:
         verify_github_safe_svg(text)  # A damaged result must not replace the file of the user.
         return text
 
-    @staticmethod
-    def hard_texts(svg, theme):
-        # What has no fill gets the warning of look_problems.
-        inks = [ink for ink in read_drawing(core.ET.fromstring(svg))["inks"] if "" not in ink]
-        return hard_to_read(inks, THEMES[theme]["bg"])
+    def hard_texts(self, svg, theme):
+        """The texts that are hard to read in the picture for a theme, the worst first.
+
+        Each one is (contrast, text, its color, the color behind it, and these two colors in the drawing of the user).
+        """
+        found = []
+        for ink, (_, *own) in zip(*(read_drawing(core.ET.fromstring(text))["inks"] for text in (svg, self.svg))):
+            if "" not in ink:  # What has no fill gets the warning of look_problems.
+                own = [THEMES["light"]["bg"] if color == PAGE else color for color in own]
+                found += [(*hard, *own) for hard in hard_to_read([ink], THEMES[theme]["bg"])]
+        return sorted(found)
 
     def render(self, theme):
         """The picture for a theme. Warns about its texts that are hard to read, once for each color."""
         svg, texts, light = self.recolored(theme), {}, THEMES["light"]
-        before = dict(zip(self.colors(theme), self.colors("light")))
-        for _, text, color, behind in self.hard_texts(svg, theme):
-            texts.setdefault(color, []).append((text, behind))
+        for _, text, color, *others in self.hard_texts(svg, theme):
+            texts.setdefault(color, []).append((text, *others))
         for color, found in texts.items():
-            text, behind = found[0]
-            more = f" and {len(found) - 1} more" if len(found) > 1 else ""
-            yours = f"{before.get(color, color)} on {before.get(behind, behind)}"
-            yours = f" ({yours} in your drawing)" if yours != f"{color} on {behind}" else ""
+            text, behind, *own = found[0]
+            more, yours = f" and {len(found) - 1} more" if len(found) > 1 else "", ""
+            if own != [color, behind]:
+                yours = f" ({own[0]} on {own[1]} in your drawing)"
+                same = [before for before, now in zip(own, (color, behind)) if before == now]
+                yours += f". {same[0]} is not a color of the light theme, so it stays the same" if same else ""
             self.warn(f"{text!r}{more} can hardly be read in the {theme} picture: {color} on {behind}{yours}. "
                       f"Use {light['text']} for the text, on the page or on a light box such as {light['panel']}.")
         return svg

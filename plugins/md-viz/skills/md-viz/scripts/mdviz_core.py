@@ -228,8 +228,8 @@ _FENCE = re.compile(r" {0,3}(`{3,}(?=[^`]*$)|~{3,}).*$")
 _HEADING = re.compile(r" {0,3}#{1,6}(?: |$)")
 _UNDERLINE = re.compile(r" {0,3}(?:=+|-+) *$")
 _RAW_START = re.compile(r" {0,3}<(?:(script|pre|style|textarea)(?:[ >]|$)|(!--)|(\?)|(!\[CDATA\[)|(![A-Za-z]))", re.I)
-_RAW_END = (re.compile(r"</(?:script|pre|style|textarea)>", re.I), re.compile("-->"), re.compile(r"\?>"),
-            re.compile(r"\]\]>"), re.compile(">"))
+_RAW_END = (re.compile(r"</(?:script|pre|style|textarea)>", re.I),
+            *(re.compile(re.escape(end)) for end in ("-->", "?>", "]]>", ">")))
 _TAG_LINE = re.compile(rf" {{0,3}}</?(?:{_HTML_BLOCK})(?: |/?>|$)", re.I)
 _ATTRIBUTE = r"""(?: +[A-Za-z_:][\w.:-]*(?: *= *(?:[^ "'=<>`]+|'[^']*'|"[^"]*"))?)*"""
 _LONE_TAG = re.compile(rf" {{0,3}}(?:<[A-Za-z][A-Za-z0-9-]*{_ATTRIBUTE} */?>|</[A-Za-z][A-Za-z0-9-]* *>) *$")
