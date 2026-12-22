@@ -15,7 +15,7 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "plugins/md-viz/skills/md-viz/scripts"
-NAMES = ["svg_chart.py", "tree_gen.py", "gif_anim.py", "badge.py", "readme_check.py", "mdviz_core.py"]
+NAMES = ["svg_chart.py", "tree_gen.py", "gif_anim.py", "badge.py", "readme_check.py", "svg_drawing.py", "mdviz_core.py"]
 sys.dont_write_bytecode = True
 
 
@@ -166,7 +166,7 @@ class CheckEnvTests(unittest.TestCase):
         env = {k: v for k, v in os.environ.items() if k not in ("PYTHONDONTWRITEBYTECODE", "PYTHONPYCACHEPREFIX")}
         env["PYTHONIOENCODING"] = "cp1252"
         # Started together, because every Python needs a moment to start.
-        commands = [["check_env.py", "--engines"]] + [[name, "--help"] for name in NAMES if name != "mdviz_core.py"]
+        commands = [["check_env.py", "--engines"]] + [[name, "--help"] for name in NAMES if name not in ("svg_drawing.py", "mdviz_core.py")]
         running = [(c, subprocess.Popen([sys.executable, str(folder / c[0]), *c[1:]], cwd=str(work), env=env,
                                         stdout=subprocess.PIPE, stderr=subprocess.PIPE)) for c in commands]
         for command, process in running:

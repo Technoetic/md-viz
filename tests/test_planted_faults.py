@@ -33,7 +33,7 @@ class PlantedFaults(unittest.TestCase):
         self.assertEqual(set(tool.MODULES), scripts)
         count = Counter(fault["file"] for fault in self.faults)
         for name in scripts:
-            self.assertGreaterEqual(count[name], {"svg_chart.py": 35, "mdviz_core.py": 10, "readme_check.py": 10}.get(name, 8), name)
+            self.assertGreaterEqual(count[name], {"svg_chart.py": 35, "svg_drawing.py": 35, "mdviz_core.py": 10, "readme_check.py": 10}.get(name, 8), name)
         self.assertGreaterEqual(len(self.faults), 90)
 
     def test_mistakes_in_the_list_are_found(self):

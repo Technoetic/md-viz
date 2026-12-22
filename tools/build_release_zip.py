@@ -34,6 +34,7 @@ PLUGIN_FILES = frozenset({
     "skills/md-viz/scripts/mdviz_core.py",
     "skills/md-viz/scripts/readme_check.py",
     "skills/md-viz/scripts/svg_chart.py",
+    "skills/md-viz/scripts/svg_drawing.py",
     "skills/md-viz/scripts/tree_gen.py",
 })
 PLUGIN_DIRS = {

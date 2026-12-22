@@ -31,6 +31,7 @@ EXPECTED = [
     "md-viz/skills/md-viz/scripts/mdviz_core.py",
     "md-viz/skills/md-viz/scripts/readme_check.py",
     "md-viz/skills/md-viz/scripts/svg_chart.py",
+    "md-viz/skills/md-viz/scripts/svg_drawing.py",
     "md-viz/skills/md-viz/scripts/tree_gen.py",
 ]
 

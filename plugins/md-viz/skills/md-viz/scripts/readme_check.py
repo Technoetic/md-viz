@@ -19,7 +19,7 @@ import xml.etree.ElementTree as ET
 sys.dont_write_bytecode = True  # Leave no cache files in the installed plugin.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mdviz_core as core  # noqa: E402
-from svg_chart import read_drawing  # noqa: E402
+from svg_drawing import read_drawing  # noqa: E402
 
 LONG_CODE = 30  # Lines of an open code block.
 TALL = 760      # Height in px of a picture on a desktop.

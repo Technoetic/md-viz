@@ -1,4 +1,4 @@
-"""Shared parts of the md-viz scripts: README slots, text size, number format and safe files. Standard library only."""
+"""Shared parts of the md-viz scripts: colors, text size, number format, README slots and safe files. Standard library only."""
 import html
 import os
 from decimal import Decimal
@@ -16,6 +16,36 @@ HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 # A README column on github.com is about 838 px wide on a desktop and 358 px on a 390 px phone.
 PHONE_WIDTH = 358
 MIN_PHONE_TEXT = 9.0
+SVG_NS = "{http://www.w3.org/2000/svg}"
+
+
+# --- Sizes and colors of the pictures ----------------------------------------------------------------------------
+WIDTH, SMALL = 640, 18  # 18 px on a 640 px picture is 10 px on a phone.
+# Eight colors that stay apart for color-blind readers when they are used in this order.
+COLOR_NAMES = ("blue", "orange", "teal", "yellow", "pink", "green", "purple", "red")
+NEON = ("#00F5D4", "#FF2E93", "#C8FF00", "#FFBB54", "#C084FC", "#38BDF8", "#FF6B6B", "#A3E635")
+THEMES = {
+    "light": {"bg": "#ffffff", "panel": "#f6f8fa", "border": "#d1d9e0", "grid": "#e6eaef", "text": "#1f2328",
+              "muted": "#59636e", "rest": "#8c959f", "accent": "#0969da", "tint": "#ddf4ff", "good": "#1a7f37",
+              "warn": "#9a6700", "bad": "#cf222e", "low": "#cce3fd", "high": "#0e3d7e", "zero": "#efefef",
+              "series": ("#0969da", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"),
+              "tints": ("#fff1e5", "#d6f6ee", "#fff8c5", "#ffeff7", "#dafbe1", "#f1ebff", "#ffebe9")},
+    "dark": {"bg": "#0d1117", "panel": "#151b23", "border": "#3d444d", "grid": "#262c36", "text": "#f0f6fc",
+             "muted": "#9198a1", "rest": "#767e89", "accent": "#4493f8", "tint": "#172840", "good": "#3fb950",
+             "warn": "#d29922", "bad": "#f85149", "low": "#0e3d7e", "high": "#cce3fd", "zero": "#383838",
+             "series": ("#4493f8", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"),
+             "tints": ("#39221a", "#0a2f2e", "#342a13", "#381d2e", "#0c3019", "#292942", "#392126")},
+    "neon": {"bg": "#0B0F1A", "panel": "#131621", "border": "#27304A", "grid": "#1E293B", "text": "#F8FAFC",
+             "muted": "#94A3B8", "rest": "#64748B", "accent": "#00F5D4", "tint": "#0E2A33", "good": "#C8FF00",
+             "warn": "#FFBB54", "bad": "#FF2E93", "low": "#141D38", "high": "#FF2E93", "zero": "#1E293B", "series": NEON,
+             "tints": ("#39221a", "#0a2f2e", "#342a13", "#381d2e", "#0c3019", "#292942", "#392126")},
+}
+
+
+def px(value):
+    """A number as SVG text: at most two decimals."""
+    text = f"{value:.2f}".rstrip("0").rstrip(".")
+    return "0" if text == "-0" else text
 
 
 # --- Text size ---------------------------------------------------------------------------------------------------

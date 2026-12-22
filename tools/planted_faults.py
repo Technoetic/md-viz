@@ -23,6 +23,7 @@ COPIED = ("plugins", "tests", "examples")
 MODULES = {
     "mdviz_core.py": ("test_mdviz_core", "test_readme_preservation", "test_readme_check", "test_svg_chart"),
     "svg_chart.py": ("test_svg_chart",),
+    "svg_drawing.py": ("test_svg_chart", "test_readme_check"),
     "tree_gen.py": ("test_tree_gen",),
     "gif_anim.py": ("test_gif_anim",),
     "badge.py": ("test_badges",),

@@ -25,6 +25,7 @@ ZERO_INSTALL_GENERATORS = (
     ("gif_anim.py", "gif-png-pair", "Animated step sequence with a still picture for readers who turned motion off"),
     ("badge.py", "svg-badge", "Badge with a label and a value"),
     ("readme_check.py", "check", "Links, headings, alt text, dark versions and text size on a phone"),
+    ("svg_drawing.py", "shared", "Reads SVG drawings: text size, places and colors"),
     ("mdviz_core.py", "shared", "Shared parts of the scripts above"),
 )
 

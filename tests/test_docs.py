@@ -199,11 +199,11 @@ class PluginReadmeTests(unittest.TestCase):
 
 
 class ContributingTests(unittest.TestCase):
-    def test_the_map_of_the_two_large_scripts_has_their_order(self):
+    def test_the_map_of_the_large_scripts_has_their_order(self):
         section = read("CONTRIBUTING.md").partition("### Where to change something\n")[2].partition("\n## ")[0]
-        self.assertLessEqual(section.count("\n"), 25)
+        self.assertLessEqual(section.count("\n"), 30)
         tables = re.findall(r"^\| `(\w+\.py)` \|.*\n\|.*\n((?:\|.*\n)+)", section, re.M)
-        self.assertEqual([script for script, _ in tables], ["svg_chart.py", "readme_check.py"])
+        self.assertEqual([script for script, _ in tables], ["svg_chart.py", "svg_drawing.py", "readme_check.py"])
         for script, rows in tables:
             names = [name for row in rows.splitlines() for name in re.findall(r"`(\w+)`", row.split("|")[1])]
             code = (SCRIPTS / script).read_text(encoding="utf-8")

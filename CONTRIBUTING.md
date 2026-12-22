@@ -22,9 +22,10 @@ Everything that users get is in `plugins/md-viz/`. Paths below start at `skills/
 | `references/pictures.md` | Every picture type with its keys and an example |
 | `references/markdown-patterns.md` | What GitHub draws itself: diagrams, formulas, maps, folded sections |
 | `scripts/svg_chart.py` | Draws the pictures as SVG |
+| `scripts/svg_drawing.py` | Reads your own drawing (`--type svg`) and the pictures of a README |
 | `scripts/gif_anim.py`, `tree_gen.py`, `badge.py` | Animation, file tree, badge |
 | `scripts/readme_check.py` | Checks a finished README |
-| `scripts/mdviz_core.py` | Shared: text width, numbers, markers in the README, safe writing, git |
+| `scripts/mdviz_core.py` | Shared: colors, text width, numbers, markers in the README, safe writing, git |
 | `scripts/check_env.py` | Tells whether the scripts are complete |
 
 `action.yml` in the top folder runs `readme_check.py` as a GitHub Action, also in other repositories. `.github/readme-check-matcher.json` turns its lines into notes in the pull request, so a new form of these lines needs a change there.
@@ -38,16 +39,21 @@ Do not edit these by hand:
 
 ### Where to change something
 
-The two large scripts, from top to bottom. Their tests are in `tests/test_svg_chart.py` and `tests/test_readme_check.py`.
+The three large scripts, from top to bottom. The tests of the first two are in `tests/test_svg_chart.py`, those of the last one in `tests/test_readme_check.py`.
 
 | `svg_chart.py` | Go there to change |
 |---|---|
-| `THEMES`, `KEYS`, `check_keys`, `check_spec` | sizes, colors, the keys of a type and the messages about a wrong key |
+| `KEYS`, `check_keys`, `check_spec` | the keys of a type and the messages about a wrong key |
 | `contrast`, `visible`, `ink_on` | which color stays readable on which background |
 | `Canvas` | what every picture has: title, legend, wrapped text, arrows, warnings about text, alt text |
 | `draw_flow` to `draw_hero`, `DRAWERS` | one picture type. Its helpers stand next to it |
-| `recolor`, `css_rules`, `read_drawing`, `Drawing` | `--type svg`: how a drawing is read, checked and made dark |
 | `draw_files`, `markdown_table`, `main` | names of the files, the folded table, the options |
+
+| `svg_drawing.py` | Go there to change |
+|---|---|
+| `recolor` | how the colors of a drawing are found and replaced |
+| `css_rules`, `read_drawing` | which text an SVG shows, how large and where |
+| `Drawing` | `--type svg`: the warnings and the dark version |
 
 | `readme_check.py` | Go there to change |
 |---|---|

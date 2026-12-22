@@ -84,7 +84,7 @@ class ReleasePolicyTests(unittest.TestCase):
         epoch = self.builder.release_epoch(self.version)
         released = time.gmtime(epoch)
         payload = self.builder.read_payload()
-        self.assertEqual(len(payload), 17)
+        self.assertEqual(len(payload), 18)
         self.assertEqual(set(payload), self.builder.PLUGIN_FILES)
         names = ["md-viz/" + key for key in sorted(payload)]
         self.assertEqual(meta, {
@@ -466,7 +466,7 @@ class DocumentedGuaranteeTests(unittest.TestCase):
         # A new name in this list needs a look at what SECURITY.md says.
         allowed = set("argparse ast bisect collections datetime decimal difflib fnmatch html importlib itertools json math os pathlib re shutil stat struct subprocess sys "
                       "tempfile unicodedata urllib.parse xml.etree.ElementTree xml.sax.saxutils zlib".split())
-        self.assertEqual(len(self.trees), 7)
+        self.assertEqual(len(self.trees), 8)
         for name, tree in self.trees.items():
             found = set()
             for node in ast.walk(tree):

@@ -29,6 +29,7 @@ if str(SCRIPTS) not in sys.path:
 import gif_anim  # noqa: E402
 import mdviz_core as core  # noqa: E402
 import svg_chart as chart  # noqa: E402
+import svg_drawing  # noqa: E402
 
 SVG = "{http://www.w3.org/2000/svg}"
 LIGHT, DARK = chart.THEMES["light"], chart.THEMES["dark"]
@@ -734,7 +735,7 @@ class HonestMarks(unittest.TestCase):
                 return rnd.choice([*chart.COLOR_NAMES, "accent", "good", "warn", "bad", "rest"])
             if k < 0.5:
                 return f"#{rnd.randrange(1 << 24):06X}"
-            near = bytes.fromhex(rnd.choice([*LIGHT["series"], *DARK["series"], *chart.NEON])[1:])
+            near = bytes.fromhex(rnd.choice([*LIGHT["series"], *DARK["series"], *core.NEON])[1:])
             return "#" + "".join(f"{max(0, min(255, v + rnd.randint(-30, 30))):02x}" for v in near)
 
         enough, crowded = 0, 0
@@ -2245,7 +2246,7 @@ class OwnDrawing(FolderCase):
     def test_a_damaged_result_does_not_replace_the_source(self):
         source = self.spec(wrap_svg('<rect fill="#ffffff"/>'), "own.svg")
         before = source.read_bytes()
-        with patch.object(chart, "_ROOT", re.compile("<svg")):  # As if the first tag were not found completely.
+        with patch.object(svg_drawing, "_ROOT", re.compile("<svg")):  # As if the first tag were not found completely.
             code, out, err = run_main("--type", "svg", "--spec", source, "--out", source)
         self.assertNotEqual(code, 0)
         self.assertEqual(out, "")
@@ -2323,7 +2324,7 @@ class OwnDrawing(FolderCase):
 
     def lines(self, body):
         """The places of the texts: [(left, top, right, bottom, text, size)]"""
-        return [(*(round(v, 2) for v in line[:4]), *line[4:]) for line in chart.read_drawing(ET.fromstring(wrap_svg(body)))["lines"]]
+        return [(*(round(v, 2) for v in line[:4]), *line[4:]) for line in svg_drawing.read_drawing(ET.fromstring(wrap_svg(body)))["lines"]]
 
     def test_places_of_texts(self):
         def wide(text, size=20):
@@ -2509,7 +2510,7 @@ class OwnDrawing(FolderCase):
                 self.assertEqual([w for w in self.own_warnings(f"<style>{style}</style>{text}", 'viewBox="0 0 640 300" font-size="9"') if "::after" not in w], [])
         for style, size in (("font:600 .5em x", 9), ("font:18px/1 a, b", 18), ("font:18px / 1.4 a", 18), ("font:bold 1.50em 'A 9px b'", 27), ("font:18px", 16), ("font:600 18 a", 18)):
             with self.subTest(style=style):
-                self.assertEqual(chart.read_drawing(ET.fromstring(wrap_svg(f'<g font-size="{16 if size == 16 else 18}">{text.replace("<text", f"<text style={chr(34)}{style}{chr(34)}")}</g>')))["sizes"],
+                self.assertEqual(svg_drawing.read_drawing(ET.fromstring(wrap_svg(f'<g font-size="{16 if size == 16 else 18}">{text.replace("<text", f"<text style={chr(34)}{style}{chr(34)}")}</g>')))["sizes"],
                                  [(size, "Text")])
 
 
