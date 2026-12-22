@@ -1,292 +1,158 @@
-<div align="center">
-  <strong>🌐 English</strong> · <a href="README.ko.md"><strong>🇰🇷 한국어 (Korean)</strong></a> · <a href="docs/github-elements.md"><strong>✨ GitHub Field Guide</strong></a> · <a href="plugins/md-viz/skills/md-viz/SKILL.md"><strong>📖 Skill Spec</strong></a>
-</div>
+# md-viz
 
-<br>
+**English** · [한국어](README.ko.md)
 
-<p align="center">
-  <img src="docs/art/zero-install/hero.svg" width="1040" alt="MD-VIZ v0.5.0 Zero-Install GitHub README.md Visual Engine hero banner rendered with Python stdlib only.">
-</p>
+md-viz is a skill for Claude Code, Codex and Antigravity that makes a GitHub README easier to understand. Your agent reads the repository, draws one to three pictures from its real facts, reworks the page around them and checks the result.
 
-<h1 align="center">⚡ md-viz · Zero-Install GitHub README.md Visual Engine</h1>
-
-<div align="center">
-  <a href="plugins/md-viz/plugin.json"><img src="docs/art/elements/release.svg" alt="Release v0.5.0 · Open plugin manifest"></a>
-  <a href="LICENSE"><img src="docs/art/elements/license.svg" alt="MIT License · Read license"></a>
-  <a href=".github/workflows/ci.yml"><img src="docs/art/elements/ci.svg" alt="CI Ubuntu + Windows · View workflow"></a>
-  <a href="#-zero-install-svg--gif-visual-wall"><img src="docs/art/elements/renderers.svg" alt="Zero Dependencies · 10 Pure-SVG Charts + Stdlib GIF"></a>
-  <a href="docs/github-elements.md"><img src="docs/art/elements/markdown.svg" alt="GitHub Native 6+4 Live Techniques"></a>
-  <a href="#-install-in-one-command"><img src="docs/art/elements/hosts.svg" alt="Install on 3 AI Agent Hosts"></a>
-</div>
-<div align="center">
-  <a href="#antigravity-cli-agy"><img src="docs/art/elements/antigravity.svg" alt="Install for Antigravity CLI"></a>
-  <a href="#claude-code"><img src="docs/art/elements/claude-code.svg" alt="Install for Claude Code"></a>
-  <a href="#codex"><img src="docs/art/elements/codex.svg" alt="Install for Codex"></a>
-  <a href="plugins/md-viz/skills/md-viz/scripts/check_env.py"><img src="docs/art/elements/check-env.svg" alt="Read-only preflight check_env.py"></a>
-</div>
-<div align="center">
-  <a href="#-live-zero-install-architecture"><img src="docs/art/elements/mermaid.svg" alt="Live Styled Mermaid Flow"></a>
-  <a href="plugins/md-viz/skills/md-viz/scripts/svg_chart.py"><img src="docs/art/elements/abcjs.svg" alt="Python stdlib svg_chart.py"></a>
-  <a href="plugins/md-viz/skills/md-viz/scripts/gif_anim.py"><img src="docs/art/elements/d3.svg" alt="Python stdlib gif_anim.py"></a>
-  <a href="#-live-interactive-geojson-map--github-native-layer"><img src="docs/art/elements/geojson.svg" alt="Live Interactive GeoJSON Map"></a>
-  <a href="#-live-mathjax--zero-install-animation"><img src="docs/art/elements/katex.svg" alt="Live GitHub MathJax Equations"></a>
-  <a href="docs/github-elements.md#알림-블록--공연-노트에서-무엇을-강조할까"><img src="docs/art/elements/alerts.svg" alt="All 5 GitHub Alert Types Live"></a>
-</div>
-
-<p align="center">
-  <kbd>/md-viz</kbd> + <kbd>0 External Installs</kbd> + <kbd>GitHub Native (Mermaid · MathJax · GeoJSON · 5 Alerts)</kbd> + <kbd>Python Stdlib (10 SVG Charts · Badges · GIF89a · Tree)</kbd>
-</p>
-
-**Give a GitHub README a visual overview without installing Python packages.** Use Mermaid, MathJax and GeoJSON directly in Markdown. For charts, badges, animated cues and directory trees, `md-viz v0.5.0` supplies four generators that use the Python standard library. CI runs on Ubuntu and Windows with Python 3.12.
-
----
-
-## ⚡ Live Zero-Install Architecture
-
-Rendered natively by GitHub's built-in Mermaid engine with high-contrast dark-neon `classDef` styling:
-
-```mermaid
-flowchart TB
-    DOC["📄 Target README.md"]:::src --> CHK["🔍 check_env.py · Zero-Install Preflight"]:::env
-    CHK --> NAT["🌊 GitHub Native Live Layer\nMermaid · MathJax · GeoJSON · 5/5 Alerts · Syntax · Layout"]:::cyan
-    CHK --> SVG["📊 svg_chart.py · 10 Pure-SVG Types\nhero · kpi · bar · line · donut · heatmap · waterfall · radar · sankey · timeline"]:::magenta
-    CHK --> BDG["🏷️ badge.py · 28px Neon SVG Badges\nWCAG Contrast · East-Asian Width · Strict Hex"]:::amber
-    CHK --> GIF["🎬 gif_anim.py · Pure-Stdlib GIF89a + PNG\nLZW GIF + zlib PNG · Reduced-Motion Picture"]:::violet
-    CHK --> TREE["🗂️ tree_gen.py · Real Repo Directory Tree\nExact Single-Column East-Asian Alignment"]:::sky
-    NAT & SVG & BDG & GIF & TREE --> OUT["🚀 GitHub-Ready README.md · 0 External Deps · Verified Safe Assets"]:::lime
-
-    classDef src fill:#131621,stroke:#94a3b8,color:#f8fafc,stroke-width:2px
-    classDef env fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:2px
-    classDef cyan fill:#083344,stroke:#00f5d4,color:#ccfbf1,stroke-width:2px
-    classDef magenta fill:#500724,stroke:#ff2e93,color:#fce7f3,stroke-width:2px
-    classDef amber fill:#451a03,stroke:#ffbb54,color:#fef3c7,stroke-width:2px
-    classDef violet fill:#2e1065,stroke:#c084fc,color:#f3e8ff,stroke-width:2px
-    classDef sky fill:#0c4a6e,stroke:#38bdf8,color:#e0f2fe,stroke-width:2px
-    classDef lime fill:#1a2e05,stroke:#c8ff00,color:#ecfccb,stroke-width:3px
-```
-
-| Layer | Mechanism | External Install | GitHub `README.md` Rendering |
-|---|---|:---:|---|
-| **Mermaid** | ` ```mermaid ` fence | **0** | ✅ Native live SVG |
-| **MathJax** | `$...$` / `$$...$$` / ` ```math ` | **0** | ✅ Native live equations |
-| **GeoJSON / TopoJSON** | ` ```geojson ` / ` ```topojson ` | **0** | ✅ Native interactive vector map |
-| **Alerts · Code · Layout** | `[!NOTE]`..`[!CAUTION]` · `<details>` · `<kbd>` | **0** | ✅ Native GitHub Markdown |
-| **`svg_chart.py` (10 types)** | Python 3 stdlib → pure `<svg>` | **0** | ✅ GitHub `<img>`-safe vector (`0` `<script>` / `<foreignObject>`) |
-| **`badge.py`** | Python 3 stdlib → 28 px `<svg>` | **0** | ✅ GitHub `<img>`-safe neon badge |
-| **`gif_anim.py`** | Python 3 stdlib → LZW `.gif` + zlib `.png` | **0** | ✅ `<picture>` loop + `prefers-reduced-motion` still |
-| **`tree_gen.py`** | Python 3 stdlib → ` ```text ` tree | **0** | ✅ Real filesystem, exact single-column `←` alignment |
-
----
-
-## 🔥 Zero-Install SVG & GIF Visual Wall
-
-> [!NOTE]
-> Every SVG chart and the animated GIF/PNG loop below was generated strictly with the **Python 3 standard library** from [`examples/data/show.json`](examples/data/show.json) (our **NEON ENCORE** illustrative dataset) via [`examples/zero_install_showcase.py`](examples/zero_install_showcase.py) — zero `matplotlib`, zero `Node.js`, zero `Pillow`.
-
-[![Show Tempo 120 BPM · Open source dataset](docs/art/elements/tempo.svg)](examples/data/show.json)
-
-<details open>
-<summary><strong>📊 All 10/10 Pure-SVG Visual Types (Generated by <code>scripts/svg_chart.py</code> · 0 Dependencies)</strong></summary>
-
-| 🧭 `kpi` · Metric Strip | 📊 `bar` · Ranked Comparison | 📈 `line` · Multi-Series Area |
-|:---:|:---:|:---:|
-| ![KPI metric strip rendered with svg_chart.py](docs/art/zero-install/kpi.svg) | ![Horizontal neon bar ranking rendered with svg_chart.py](docs/art/zero-install/bar.svg) | ![Multi-series area trend chart rendered with svg_chart.py](docs/art/zero-install/line.svg) |
-| 🍩 **`donut` · Proportion Ring** | 🔥 **`heatmap` · Intensity Matrix** | 💧 **`waterfall` · Delta Breakdown** |
-| ![Donut proportion ring rendered with svg_chart.py](docs/art/zero-install/donut.svg) | ![Crowd energy matrix heatmap rendered with svg_chart.py](docs/art/zero-install/heatmap.svg) | ![Seat inventory waterfall breakdown rendered with svg_chart.py](docs/art/zero-install/waterfall.svg) |
-| 🎯 **`radar` · Polar Spider** | 🌊 **`sankey` · Proportional Flow** | 🎛️ **`timeline` · Step Matrix** |
-| ![Multi-axis radar chart rendered with svg_chart.py](docs/art/zero-install/radar.svg) | ![Two-column Sankey flow ribbons rendered with svg_chart.py](docs/art/zero-install/sankey.svg) | ![32-beat lighting cue timeline rendered with svg_chart.py](docs/art/zero-install/timeline.svg) |
-
-*(Type #10, `hero`, is the banner at the very top of this README.)*
-
-</details>
-
-> [!CAUTION]
-> The showcase command replaces tracked files. To try a [signed bar chart](examples/data/seat-change.json) without changing the gallery, run this command at the repository root.
-
-```sh
-python plugins/md-viz/skills/md-viz/scripts/svg_chart.py --type bar --spec examples/data/seat-change.json --out preview/chart.svg
-```
-
-Negative bars extend left of zero. A zero has no bar. Donuts require nonnegative values and a positive total. A heatmap row must have one value per column. Invalid data stops generation before the SVG is replaced.
-
----
-
-## 🎬 Live MathJax & Zero-Install Animation
-
-GitHub natively renders **MathJax** equations directly in `README.md`:
-
-$$\Delta t_{\text{beat}} = \frac{60}{120\text{ BPM}} = 0.5\text{ s}, \qquad T_{8\text{ bars}} = 8 \times 4 \times 0.5\text{ s} = 16\text{ s}$$
-
-And [`scripts/gif_anim.py`](plugins/md-viz/skills/md-viz/scripts/gif_anim.py) encodes a **looping GIF89a + identical-dimension reduced-motion PNG** using pure Python `struct` + `zlib` + LZW (zero `Pillow` required):
-
+<!-- md-viz:start:idea -->
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/art/zero-install/cue-loop.png">
-  <img src="docs/art/zero-install/cue-loop.gif" width="760" alt="Zero-install pure-stdlib 16-beat animated GIF89a cue loop for Wash, Beam, and Flash fixtures with reduced-motion PNG fallback.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/art/readme/before-after-dark.svg">
+  <img src="docs/art/readme/before-after.svg" width="640" alt="One request turns a page of text into a page that shows the idea first. Before: the README of files-to-prompt holds only text and commands. After one request it starts with a command and a picture: main.py, todo.md and util.py become one prompt. A table of the options follows">
 </picture>
+<!-- md-viz:end:idea -->
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/art/cue-player.png">
-  <img src="docs/art/cue-player.gif" width="1080" alt="Full 32-beat NEON ENCORE lighting cue loop showing Wash, Beam, and Flash rows advancing every 0.5 seconds.">
-</picture>
+This is a real result. Open the page of [files-to-prompt](https://github.com/simonw/files-to-prompt) [before](https://github.com/simonw/files-to-prompt/blob/1b234ff6dccb2ca3e56b5c256696558fb85306dc/README.md) and [after](docs/evaluation/pages/files-5/README.md) and compare. [All pages of our test](docs/evaluation.md#open-the-pages-and-judge) · [All types of pictures](docs/gallery.md)
 
----
+[Start](#start) · [What you get](#what-you-get) · [Does it help?](#does-it-help) · [Check any README](#check-any-readme) · [Other tools](#when-something-else-fits-better) · [Limits](#limits)
 
-## 🌍 Live Interactive GeoJSON Map & GitHub Native Layer
+## Start
 
-GitHub renders the `geojson` block below as a **live, zoomable, clickable vector map** synchronized with [`docs/art/elements/shuttle.geojson`](docs/art/elements/shuttle.geojson):
+You need one of the three agents and Python 3.9 or later. Nothing else gets installed.
 
-```geojson
-{
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "properties": {"title": "A · 집결", "marker-color": "#27aaa6"},
-      "geometry": {"type": "Point", "coordinates": [126.9754, 37.5741]}
-    },
-    {
-      "type": "Feature",
-      "properties": {"title": "B · 환승", "marker-color": "#d33b90"},
-      "geometry": {"type": "Point", "coordinates": [126.9836, 37.5708]}
-    },
-    {
-      "type": "Feature",
-      "properties": {"title": "C · 무대", "marker-color": "#799326"},
-      "geometry": {"type": "Point", "coordinates": [126.9774, 37.5662]}
-    },
-    {
-      "type": "Feature",
-      "properties": {"title": "방문 순서 A → B → C", "stroke": "#228582"},
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[126.9754, 37.5741], [126.9836, 37.5708], [126.9774, 37.5662]]
-      }
-    }
-  ]
-}
-```
-
-> [!WARNING]
-> GeoJSON coordinates strictly follow **`[longitude, latitude]`** order. Swapping Seoul's longitude (`126.9754`) into the latitude slot produces an invalid out-of-range coordinate (`|lat| > 90`). Inspect the validated coordinates in [`docs/art/elements/shuttle.geojson`](docs/art/elements/shuttle.geojson).
-
-Explore copy-paste patterns in [**✨ GitHub Markdown Field Guide**](docs/github-elements.md) and [**📐 Zero-Install Pattern Reference**](plugins/md-viz/skills/md-viz/references/markdown-patterns.md).
-
----
-
-## 🔌 Install in One Command
-
-All three AI coding agents install the **exact same single-source plugin** (`plugins/md-viz/`, MIT licensed) with **5 stdlib-only Python scripts** (`badge.py`, `svg_chart.py`, `gif_anim.py`, `tree_gen.py`, `check_env.py`).
-
-[Download v0.5.0 and its SHA-256 checksum](https://github.com/Technoetic/md-viz/releases/tag/v0.5.0). The ZIP contains only the plugin. Claude Code and Codex use the marketplace in this repository.
-
-### Antigravity CLI (`agy`)
-
-```sh
-agy plugin install https://github.com/Technoetic/md-viz/tree/v0.5.0/plugins/md-viz
-```
-
-> <kbd>/md-viz</kbd> `Upgrade README.md with zero-install GitHub visuals: live Mermaid, MathJax, 5 alerts, neon SVG badges, dark-neon SVG charts, animated GIF+PNG loop, and an aligned repo tree.`
-
-### Claude Code
+**Claude Code**
 
 ```sh
 claude plugin marketplace add Technoetic/md-viz
 claude plugin install md-viz@technoetic-md-viz
 ```
 
-> <kbd>/md-viz:md-viz</kbd> `Visualize this repository's README.md using zero-install GitHub native syntax and bundled stdlib SVG/GIF generators.`
-
-### Codex
+**Codex**
 
 ```sh
 codex plugin marketplace add Technoetic/md-viz
 codex plugin add md-viz@technoetic-md-viz
 ```
 
-> <kbd>$md-viz:md-viz</kbd> `Turn README.md into a high-contrast zero-install GitHub visual showcase and verify every generated asset.`
-
-### 🔍 Instant Zero-Install Verification
+**Antigravity**
 
 ```sh
-python plugins/md-viz/skills/md-viz/scripts/check_env.py
+agy plugin install https://github.com/Technoetic/md-viz/tree/v0.6.0/plugins/md-viz
 ```
 
-> [!IMPORTANT]
-> **Python 3.12 is the tested runtime.** The preflight checks generator files and Python syntax. Test your chart with the command above, then review the rendered README on GitHub.
+Then start a new session in your repository and ask:
 
-> [!TIP]
-> Pass `--readme README.md --slot sales` to insert or refresh the `sales` section. Add `--no-append` to require an existing slot. Each marker must occupy a separate line. Duplicate, nested or unpaired markers stop the update. Code fences are left alone. Review the diff before committing.
+```text
+Make this README easier to take in at a glance on GitHub: visualize it.
+```
 
----
-
-## 📚 Optional External 25-Engine Reference Archive
+To name the skill yourself, type <kbd>/md-viz:md-viz</kbd> in Claude Code, <kbd>$md-viz:md-viz</kbd> in Codex or <kbd>/md-viz</kbd> in Antigravity. The agent changes files in your working copy and does not commit. Look at the diff before you do.
 
 <details>
-<summary><strong>Click to browse the pre-rendered 25-library NEON ENCORE reference gallery (optional external tools)</strong></summary>
+<summary>Update or remove md-viz</summary>
 
-<br>
+Update in **Claude Code**, then start it again:
 
-<div align="center">
-  <a href="docs/structure.md"><img src="docs/art/elements/structure.svg" alt="Structure, Signals & Sheet Music Archive · 9 Tools"></a>
-  <a href="docs/data.md"><img src="docs/art/elements/data.svg" alt="Data, Stats, Networks & Maps Archive · 12 Tools"></a>
-  <a href="docs/notation.md"><img src="docs/art/elements/notation.svg" alt="Code Syntax & Math Archive · 4 Tools"></a>
-</div>
+```sh
+claude plugin marketplace update technoetic-md-viz
+claude plugin update md-viz@technoetic-md-viz
+```
 
-<br>
+Update in **Codex**:
 
-![25-engine master contact sheet displaying all optional external structure, data, code, and math renderers](docs/art/contact-sheet.png)
+```sh
+codex plugin marketplace upgrade technoetic-md-viz
+```
 
-If you explicitly want external pre-rendered PNGs from tools like PlantUML, D2, Graphviz, Matplotlib, ECharts, or abcjs, inspect the archived reference chapters: [**Structure (9)**](docs/structure.md) · [**Data (12)**](docs/data.md) · [**Code & Math (4)**](docs/notation.md).
+Update in **Antigravity**: run the install command again with the new version in the address.
+
+Remove: `claude plugin uninstall md-viz@technoetic-md-viz`, `codex plugin remove md-viz@technoetic-md-viz` or `agy plugin uninstall md-viz`.
 
 </details>
 
----
+## What you get
 
-## 📁 Repository Architecture
+- **One main picture.** It shows the project at work on one small real example. The agent draws it for your project, like the one below.
+- **Charts and diagrams where they help.** There are [12 types](docs/gallery.md) for comparisons, trends, steps and parts. For sequences, states and maps the agent uses the diagrams that GitHub already has.
+- **Light, dark and phone.** Every picture is a pair of SVG files in GitHub's own colors. The smallest text is still 10 px high on a phone.
+- **A page in the right order.** What the project is, its main idea, the first command, then the details. Long output is folded.
+- **No silent losses.** The agent compares the new page with the last commit and gets a list of every heading, link, number and line of code that is gone.
+- **Pictures that you can change.** A chart comes from a small JSON file in your repository, a drawing is a plain SVG. Change a number and run one command: the light and the dark picture and the text for screen readers are up to date again.
 
-```text
-md-viz/                              ← Repository root (MIT)
-├── LICENSE                          ← MIT open-source license
-├── SECURITY.md                      ← Security policy & boundaries
-├── README.ko.md                     ← Full Korean showcase parity
-├── .github/                         ← Automation workflows
-│   └── workflows/                   ← GitHub Actions definitions
-│       └── ci.yml                   ← Ubuntu + Windows CI & ZIP check
-├── plugins/md-viz/                  ← Slim installable 3-host plugin
-│   ├── plugin.json                  ← Antigravity manifest (v0.5.0)
-│   ├── LICENSE                      ← Bundled MIT license
-│   ├── README.md                    ← Plugin-local quick-start
-│   └── skills/md-viz/               ← Shared skill, patterns & tools
-│       ├── SKILL.md                 ← Zero-install GitHub README spec
-│       └── scripts/                 ← Zero-dependency stdlib scripts
-│           ├── badge.py             ← 28px two-tone neon SVG badges
-│           ├── svg_chart.py         ← 10 GitHub-safe pure-SVG charts
-│           ├── gif_anim.py          ← Stdlib animated GIF89a + PNG
-│           ├── tree_gen.py          ← Real-repo column-aligned tree
-│           └── check_env.py         ← Zero-install & optional preflight
-├── docs/                            ← Galleries & generated visuals
-│   ├── github-elements.md           ← GitHub Markdown field guide
-│   └── art/                         ← Zero-install SVGs, GIFs & archive
-│       └── zero-install/            ← 10 pure SVGs + stdlib GIF/PNG
-├── examples/                        ← Reproducible showcase generators
-│   ├── badges.py                    ← Regenerate all 20 SVG badges
-│   ├── zero_install_showcase.py     ← Regenerate 10 SVGs + GIF89a/PNG
-│   └── data/                        ← Show JSON & archive samples
-├── tools/                           ← Release engineering helpers
-│   ├── build_release_zip.py         ← Deterministic UTC slim ZIP
-│   └── verify_hosts.py              ← Disposable CLI installation checks
-└── tests/                           ← Unit, hygiene & release tests
-```
+An agent drew this one for [webhook](https://github.com/adnanh/webhook), a server that runs commands ([the whole page](docs/evaluation/pages/webhook-2/README.md)):
 
-## 🧪 Verify the release
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/evaluation/pages/webhook-2/docs/images/idea-dark.svg">
+  <img src="docs/evaluation/pages/webhook-2/docs/images/idea.svg" width="640" alt="A push to master runs redeploy.sh with the commit id, a push to dev runs nothing. Two pushes are sent to http://yourserver:9000/hooks/redeploy-webhook. The hook has the rule &quot;only master&quot;. Commit a1b2c3d on master passes and webhook runs redeploy.sh a1b2c3d. Commit e4f5a6b on dev is stopped and no command runs">
+</picture>
 
-Run from a clean checkout of the tag. The default ZIP uses sorted entries, uncompressed file bytes and one fixed UTC timestamp. Leave `SOURCE_DATE_EPOCH` unset and omit `--epoch` to reproduce the published checksum. The builder rejects extra, missing or linked files. It ignores regular Python bytecode in `__pycache__`.
+## Does it help?
+
+Agents reworked the README files of six repositories after the same request, half of them with md-viz and half without. Judges who did not know which was which rated the pages as GitHub shows them: on a desktop, on a phone and in the dark theme.
+
+<!-- md-viz:start:trial -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/art/readme/trial-dark.svg">
+  <img src="docs/art/readme/trial.svg" width="640" alt="Version 0.5 made pages worse, version 0.6 makes them better. Version 0.5.0: with md-viz 3.56, without it 4.43; Version 0.6.0: with md-viz 4.42, without it 3.90">
+</picture>
+<!-- md-viz:end:trial -->
+
+In 90 of 96 direct comparisons the page made with version 0.6.0 stood above the one made without it. Version 0.5.0 and a draft of 0.6.0 had lost. The agents and the judges were Claude models, not people, so read this as a hint and not as proof. [All pages, all ratings and what the judges criticized](docs/evaluation.md)
+
+## Check any README
+
+The check works without an agent, also on pages that md-viz never touched. From a copy of this repository:
 
 ```sh
-python -m unittest discover -s tests -v
-python tools/build_release_zip.py --version auto --out dist
+python plugins/md-viz/skills/md-viz/scripts/readme_check.py README.md --since HEAD
 ```
 
-With trusted CLIs installed, `python tools/verify_hosts.py` checks all three in temporary profiles. Pass `--claude`, `--codex` or `--agy` to select a subset, optionally followed by an executable path. A requested CLI must be available. Each result reports the registered version, enabled status and file matches. These checks do not start a model conversation.
+This is what it says about a page that was rewritten too quickly:
 
-To refresh the tracked gallery, run `python examples/badges.py` and `python examples/zero_install_showcase.py`. Review the changes under `docs/art/`.
+```text
+README.md:9: error: The link 'docs/setup.md' does not exist. There is 'Setup.md', and GitHub treats these as different names
+README.md:5: warning: On a phone the smallest text of speed.svg is 5.6 px high. Use larger text
+README.md:5: warning: speed.svg has no version for the dark theme. Use <picture> with a (prefers-color-scheme: dark) source
+README.md: in the version HEAD, but not in this one (line numbers of the old page, --json also names the sentences):
+  line 5: heading: Speed
+  line 7: number: 1.5767
+  line 12: code: brew install slowlog
+  reworded or gone: 1 of 1 sentences in 'Speed'
+README.md: 1 errors, 2 warnings; checked 1 links, 1 pictures, 0 web addresses (not opened)
+```
+
+It ends with 1 when it finds an error, so it can run in CI. It does not open web addresses. We compared its rule for links to headings with GitHub's own pages: [3,328 headings in 70 README files, no difference](docs/evaluation.md#headings-and-links-compared-with-github).
+
+## Draw without an agent
+
+This draws the chart above again, as `preview/trial.svg` and `preview/trial-dark.svg`, and prints the Markdown for the page:
+
+```sh
+python plugins/md-viz/skills/md-viz/scripts/svg_chart.py --type bar --spec docs/art/readme/trial.json --out preview/trial.svg
+```
+
+[All types with their keys and an example](plugins/md-viz/skills/md-viz/references/pictures.md) · [Mermaid, formulas, maps and folded sections on GitHub](plugins/md-viz/skills/md-viz/references/markdown-patterns.md)
+
+## When something else fits better
+
+| You need | Use |
+|---|---|
+| A sequence, states, arrows that cross | [Mermaid](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams) in the README. md-viz uses it for these too |
+| The current state of a build or a version | [shields.io](https://shields.io) or the badge of your CI. A badge of md-viz is a fixed file |
+| Statistics with thousands of points | Matplotlib, ggplot2 or Vega-Lite |
+| How a program looks while it runs | A screenshot or a terminal recording |
+
+## Limits
+
+- The pictures are fixed files: no zoom, no tooltips, no live data.
+- Text widths are calculated for the usual system fonts. The page itself appears only on GitHub, so look at it after the push.
+- An agent can still misread a repository. Its report names the source of the numbers. Check them.
+- The tests run on Ubuntu with Python 3.9 to 3.14, on Windows and macOS with the oldest and the newest of them.
+
+## Versions, safety and help
+
+- [Version 0.6.0](https://github.com/Technoetic/md-viz/releases/tag/v0.6.0) with its checksum, and [what changed](CHANGELOG.md). You can [build the same file yourself](CONTRIBUTING.md#release).
+- The scripts write only the files you name, open no network connection and start no program except `git`. [Report a security problem](SECURITY.md)
+- [Ask, report a mistake or help](CONTRIBUTING.md). A picture that came out wrong is the most useful report.
+- Pages from earlier versions: 25 drawings with external tools for [structure](docs/structure.md), [data](docs/data.md) and [code and formulas](docs/notation.md) (in Korean).
+
+[MIT license](LICENSE)

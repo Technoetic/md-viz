@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="216" viewBox="0 0 640 216" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz timeline light -->
+<title>The release needs one week</title>
+<desc>The release needs one week. Build: Mon, Tue; Review: Tue, Wed, Thu; Publish: Fri</desc>
+<rect x="0.75" y="0.75" width="638.5" height="214.5" rx="12" fill="#ffffff"/>
+<text x="20" y="39.52" font-size="24" fill="#1f2328" font-weight="600">The release needs one week</text>
+<text x="134.99" y="76" font-size="18" fill="#59636e">Mon</text>
+<text x="241.93" y="76" font-size="18" fill="#59636e">Tue</text>
+<text x="342.59" y="76" font-size="18" fill="#59636e">Wed</text>
+<text x="449.71" y="76" font-size="18" fill="#59636e">Thu</text>
+<text x="558.8" y="76" font-size="18" fill="#59636e">Fri</text>
+<text x="20" y="110.6" font-size="20" fill="#1f2328">Build</text>
+<rect x="104.3" y="88" width="99.94" height="28" fill="#0969da" rx="5"/>
+<rect x="208.24" y="88" width="99.94" height="28" fill="#0969da" rx="5"/>
+<rect x="312.18" y="88" width="99.94" height="28" fill="#e6eaef" rx="5"/>
+<rect x="416.12" y="88" width="99.94" height="28" fill="#e6eaef" rx="5"/>
+<rect x="520.06" y="88" width="99.94" height="28" fill="#e6eaef" rx="5"/>
+<text x="20" y="148.6" font-size="20" fill="#1f2328">Review</text>
+<rect x="104.3" y="126" width="99.94" height="28" fill="#e6eaef" rx="5"/>
+<rect x="208.24" y="126" width="99.94" height="28" fill="#0969da" rx="5"/>
+<rect x="312.18" y="126" width="99.94" height="28" fill="#0969da" rx="5"/>
+<rect x="416.12" y="126" width="99.94" height="28" fill="#0969da" rx="5"/>
+<rect x="520.06" y="126" width="99.94" height="28" fill="#e6eaef" rx="5"/>
+<text x="20" y="186.6" font-size="20" fill="#1f2328">Publish</text>
+<rect x="104.3" y="164" width="99.94" height="28" fill="#e6eaef" rx="5"/>
+<rect x="208.24" y="164" width="99.94" height="28" fill="#e6eaef" rx="5"/>
+<rect x="312.18" y="164" width="99.94" height="28" fill="#e6eaef" rx="5"/>
+<rect x="416.12" y="164" width="99.94" height="28" fill="#e6eaef" rx="5"/>
+<rect x="520.06" y="164" width="99.94" height="28" fill="#00b894" rx="5"/>
+</svg>

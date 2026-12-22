@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="530" viewBox="0 0 640 530" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz bar light -->
+<title>The new parser is four times faster and needs more memory</title>
+<desc>The new parser is four times faster and needs more memory. Time to read 1 GB, old: 12.4 s; Time to read 1 GB, new: 3.1 s; Files read without an error, old: 480 of 500; Files read without an error, new: 496 of 500; Memory while reading, old: 48 MB; Memory while reading, new: 61 MB</desc>
+<rect x="0.75" y="0.75" width="638.5" height="528.5" rx="12" fill="#ffffff"/>
+<text x="20" y="39.52" font-size="24" fill="#1f2328" font-weight="600">The new parser is four times faster and needs</text>
+<text x="20" y="69.52" font-size="24" fill="#1f2328" font-weight="600">more memory</text>
+<text x="20" y="109.6" font-size="20" fill="#1f2328" font-weight="600">Time to read 1 GB</text>
+<text x="20" y="133.64" font-size="18" fill="#59636e">shorter is better</text>
+<text x="58.48" y="165" font-size="20" fill="#1f2328" text-anchor="end">old</text>
+<path data-from="72.48" data-to="505.38" d="M72.48 148H501.38Q505.38 148 505.38 152V164Q505.38 168 501.38 168H72.48Z" fill="#8c959f"/>
+<text x="513.38" y="165" font-size="20" fill="#1f2328" font-weight="600">12.4 s</text>
+<text x="58.48" y="202" font-size="20" fill="#1f2328" text-anchor="end">new</text>
+<path data-from="72.48" data-to="180.7" d="M72.48 185H176.7Q180.7 185 180.7 189V201Q180.7 205 176.7 205H72.48Z" fill="#0969da"/>
+<text x="188.7" y="202" font-size="20" fill="#1f2328" font-weight="600">3.1 s</text>
+<line x1="72.48" y1="144" x2="72.48" y2="213" stroke="#8c959f" stroke-width="1.5"/>
+<line x1="20" y1="224" x2="620" y2="224" stroke="#d1d9e0" stroke-width="1"/>
+<text x="20" y="257.6" font-size="20" fill="#1f2328" font-weight="600">Files read without an error</text>
+<text x="20" y="281.64" font-size="18" fill="#59636e">longer is better</text>
+<text x="58.48" y="313" font-size="20" fill="#1f2328" text-anchor="end">old</text>
+<rect x="72.48" y="296" width="432.9" height="20" fill="#e6eaef" rx="4"/>
+<path data-from="72.48" data-to="488.06" d="M72.48 296H484.06Q488.06 296 488.06 300V312Q488.06 316 484.06 316H72.48Z" fill="#8c959f"/>
+<text x="513.38" y="313" font-size="20" fill="#1f2328" font-weight="600">480 of 500</text>
+<text x="58.48" y="350" font-size="20" fill="#1f2328" text-anchor="end">new</text>
+<rect x="72.48" y="333" width="432.9" height="20" fill="#e6eaef" rx="4"/>
+<path data-from="72.48" data-to="501.91" d="M72.48 333H497.91Q501.91 333 501.91 337V349Q501.91 353 497.91 353H72.48Z" fill="#0969da"/>
+<text x="513.38" y="350" font-size="20" fill="#1f2328" font-weight="600">496 of 500</text>
+<line x1="72.48" y1="292" x2="72.48" y2="361" stroke="#8c959f" stroke-width="1.5"/>
+<line x1="20" y1="372" x2="620" y2="372" stroke="#d1d9e0" stroke-width="1"/>
+<text x="20" y="405.6" font-size="20" fill="#1f2328" font-weight="600">Memory while reading</text>
+<text x="20" y="429.64" font-size="18" fill="#59636e">shorter is better</text>
+<text x="58.48" y="461" font-size="20" fill="#1f2328" text-anchor="end">old</text>
+<path data-from="72.48" data-to="413.12" d="M72.48 444H409.12Q413.12 444 413.12 448V460Q413.12 464 409.12 464H72.48Z" fill="#0969da"/>
+<text x="421.12" y="461" font-size="20" fill="#1f2328" font-weight="600">48 MB</text>
+<text x="58.48" y="498" font-size="20" fill="#1f2328" text-anchor="end">new</text>
+<path data-from="72.48" data-to="505.38" d="M72.48 481H501.38Q505.38 481 505.38 485V497Q505.38 501 501.38 501H72.48Z" fill="#8c959f"/>
+<text x="513.38" y="498" font-size="20" fill="#1f2328" font-weight="600">61 MB</text>
+<line x1="72.48" y1="440" x2="72.48" y2="509" stroke="#8c959f" stroke-width="1.5"/>
+</svg>

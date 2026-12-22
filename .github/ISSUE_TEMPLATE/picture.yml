@@ -1,0 +1,23 @@
+name: Idea for a picture
+description: A question of README readers that no picture type answers well
+labels: [enhancement]
+body:
+  - type: input
+    id: question
+    attributes:
+      label: Which question of a reader should the picture answer?
+      placeholder: Which version works with which database?
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Example data
+      description: Real or invented numbers, names or steps, as you would write them down. Please say which.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you show it today?
+      description: A table, a list, another type of md-viz, or a link to a README that does it well.

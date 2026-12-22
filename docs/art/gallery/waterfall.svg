@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="254" viewBox="0 0 640 254" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz waterfall light -->
+<title>The build is 325 seconds shorter</title>
+<desc>The build is 325 seconds shorter. Before: 540 s; Cache: −210 s; Parallel tests: −140 s; New lint step: +25 s; After: 215 s</desc>
+<rect x="0.75" y="0.75" width="638.5" height="252.5" rx="12" fill="#ffffff"/>
+<text x="20" y="39.52" font-size="24" fill="#1f2328" font-weight="600">The build is 325 seconds shorter</text>
+<text x="20" y="80.6" font-size="20" fill="#1f2328" font-weight="600">Before</text>
+<path data-from="158.18" data-to="531.54" d="M158.18 61H527.54Q531.54 61 531.54 65V79Q531.54 83 527.54 83H158.18Z" fill="#8c959f"/>
+<text x="620" y="79" font-size="20" fill="#1f2328" text-anchor="end" font-weight="600">540 s</text>
+<text x="20" y="116.6" font-size="20" fill="#1f2328">Cache</text>
+<line x1="531.54" y1="83" x2="531.54" y2="97" stroke="#59636e" stroke-width="1"/>
+<path data-from="531.54" data-to="386.34" d="M531.54 97H390.34Q386.34 97 386.34 101V115Q386.34 119 390.34 119H531.54Z" fill="#f47230"/>
+<text x="620" y="115" font-size="20" fill="#1f2328" text-anchor="end" font-weight="600">−210 s</text>
+<text x="20" y="152.6" font-size="20" fill="#1f2328">Parallel tests</text>
+<line x1="386.34" y1="119" x2="386.34" y2="133" stroke="#59636e" stroke-width="1"/>
+<path data-from="386.34" data-to="289.54" d="M386.34 133H293.54Q289.54 133 289.54 137V151Q289.54 155 293.54 155H386.34Z" fill="#f47230"/>
+<text x="620" y="151" font-size="20" fill="#1f2328" text-anchor="end" font-weight="600">−140 s</text>
+<text x="20" y="188.6" font-size="20" fill="#1f2328">New lint step</text>
+<line x1="289.54" y1="155" x2="289.54" y2="169" stroke="#59636e" stroke-width="1"/>
+<path data-from="289.54" data-to="306.83" d="M289.54 169H302.83Q306.83 169 306.83 173V187Q306.83 191 302.83 191H289.54Z" fill="#0969da"/>
+<text x="620" y="187" font-size="20" fill="#1f2328" text-anchor="end" font-weight="600">+25 s</text>
+<text x="20" y="224.6" font-size="20" fill="#1f2328" font-weight="600">After</text>
+<line x1="306.83" y1="191" x2="306.83" y2="205" stroke="#59636e" stroke-width="1"/>
+<path data-from="158.18" data-to="306.83" d="M158.18 205H302.83Q306.83 205 306.83 209V223Q306.83 227 302.83 227H158.18Z" fill="#8c959f"/>
+<text x="620" y="223" font-size="20" fill="#1f2328" text-anchor="end" font-weight="600">215 s</text>
+</svg>

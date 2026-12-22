@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="475" viewBox="0 0 640 475" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz layers light -->
+<title>The shop and the app use the same three services</title>
+<desc>The shop and the app use the same three services. Web shop: browser; Phone app: iOS and Android; orders: writes, → PostgreSQL; stock: reads and writes, → PostgreSQL; search: only reads, → Search index; PostgreSQL: one database version 15 or later; Search index: rebuilt every night</desc>
+<rect x="0.75" y="0.75" width="638.5" height="473.5" rx="12" fill="#ffffff"/>
+<text x="20" y="39.52" font-size="24" fill="#1f2328" font-weight="600">The shop and the app use the same three</text>
+<text x="20" y="69.52" font-size="24" fill="#1f2328" font-weight="600">services</text>
+<rect x="20" y="90" width="293" height="72" fill="#f6f8fa" rx="10" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="166.5" y="119.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">Web shop</text>
+<text x="166.5" y="143.64" font-size="18" fill="#59636e" text-anchor="middle">browser</text>
+<rect x="327" y="90" width="293" height="72" fill="#f6f8fa" rx="10" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="473.5" y="119.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">Phone app</text>
+<text x="473.5" y="143.64" font-size="18" fill="#59636e" text-anchor="middle">iOS and Android</text>
+<path d="M166.5 165L166.5 190" fill="none" stroke="#59636e" stroke-width="2" stroke-linejoin="round"/><path d="M160.5 184H172.5L166.5 192Z" fill="#59636e"/>
+<path d="M473.5 165L473.5 190" fill="none" stroke="#59636e" stroke-width="2" stroke-linejoin="round"/><path d="M467.5 184H479.5L473.5 192Z" fill="#59636e"/>
+<rect x="20" y="196" width="600" height="127" fill="#ddf4ff" rx="12" stroke="#0969da" stroke-width="1.5"/>
+<text x="320" y="225.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">API server</text>
+<rect x="34" y="237" width="181.33" height="72" fill="#ffffff" rx="10" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="124.67" y="266.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">orders</text>
+<text x="124.67" y="290.64" font-size="18" fill="#59636e" text-anchor="middle">writes</text>
+<rect x="229.33" y="237" width="181.33" height="72" fill="#ffffff" rx="10" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="320" y="266.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">stock</text>
+<text x="320" y="290.64" font-size="18" fill="#59636e" text-anchor="middle">reads and writes</text>
+<rect x="424.67" y="237" width="181.33" height="72" fill="#ffffff" rx="10" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="515.33" y="266.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">search</text>
+<text x="515.33" y="290.64" font-size="18" fill="#59636e" text-anchor="middle">only reads</text>
+<path d="M124.67 326L124.67 351" fill="none" stroke="#59636e" stroke-width="2" stroke-linejoin="round"/><path d="M118.67 345H130.67L124.67 353Z" fill="#59636e"/>
+<path d="M320 326L320 351" fill="none" stroke="#59636e" stroke-width="2" stroke-linejoin="round"/><path d="M314 345H326L320 353Z" fill="#59636e"/>
+<path d="M524.67 326L524.67 351" fill="none" stroke="#59636e" stroke-width="2" stroke-linejoin="round"/><path d="M518.67 345H530.67L524.67 353Z" fill="#59636e"/>
+<rect x="20" y="357" width="395.33" height="96" fill="#f6f8fa" rx="10" stroke="#d1d9e0" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="217.67" y="386.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">PostgreSQL</text>
+<text x="217.67" y="410.64" font-size="18" fill="#59636e" text-anchor="middle">one database</text>
+<text x="217.67" y="434.64" font-size="18" fill="#59636e" text-anchor="middle">version 15 or later</text>
+<rect x="429.33" y="357" width="190.67" height="96" fill="#f6f8fa" rx="10" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="524.67" y="398.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">Search index</text>
+<text x="524.67" y="422.64" font-size="18" fill="#59636e" text-anchor="middle">rebuilt every night</text>
+</svg>

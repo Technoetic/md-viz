@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="292" viewBox="0 0 640 292" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz donut dark -->
+<title>Two thirds of the code is Python</title>
+<desc>Two thirds of the code is Python. Python: 62 · 66.0%; TypeScript: 24 · 25.5%; Shell: 8 · 8.5%</desc>
+<rect x="0.75" y="0.75" width="638.5" height="290.5" rx="12" fill="#0d1117"/>
+<text x="20" y="39.52" font-size="24" fill="#f0f6fc" font-weight="600">Two thirds of the code is Python</text>
+<path data-share="0.659574" d="M120 67A100 100 0 1 1 36.8 222.48L68.42 201.4A62 62 0 1 0 120 105Z" fill="#4493f8"/>
+<path data-share="0.255319" d="M35.71 220.81A100 100 0 0 1 67.33 82L87.34 114.3A62 62 0 0 0 67.74 200.36Z" fill="#e76624"/>
+<path data-share="0.085106" d="M69.04 80.96A100 100 0 0 1 118 67.02L118.76 105.01A62 62 0 0 0 88.4 113.66Z" fill="#00a888"/>
+<text x="120" y="167" font-size="28" fill="#f0f6fc" text-anchor="middle" font-weight="600">94</text>
+<text x="120" y="190" font-size="18" fill="#9198a1" text-anchor="middle">files</text>
+<rect x="250" y="121" width="14" height="14" fill="#4493f8" rx="3"/>
+<text x="274" y="135.6" font-size="20" fill="#f0f6fc">Python</text>
+<text x="620" y="135" font-size="18" fill="#9198a1" text-anchor="end">62 · 66.0%</text>
+<rect x="250" y="155" width="14" height="14" fill="#e76624" rx="3"/>
+<text x="274" y="169.6" font-size="20" fill="#f0f6fc">TypeScript</text>
+<text x="620" y="169" font-size="18" fill="#9198a1" text-anchor="end">24 · 25.5%</text>
+<rect x="250" y="189" width="14" height="14" fill="#00a888" rx="3"/>
+<text x="274" y="203.6" font-size="20" fill="#f0f6fc">Shell</text>
+<text x="620" y="203" font-size="18" fill="#9198a1" text-anchor="end">8 · 8.5%</text>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="352" viewBox="0 0 640 352" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz bar dark -->
+<title>With a cache the second run takes a fifth of the time</title>
+<desc>With a cache the second run takes a fifth of the time. build: first run 41 s, second run 7.9 s; test --all: first run 63.5 s, second run 12.8 s; deploy: first run 18.4 s, second run –</desc>
+<rect x="0.75" y="0.75" width="638.5" height="350.5" rx="12" fill="#0d1117"/>
+<text x="20" y="39.52" font-size="24" fill="#f0f6fc" font-weight="600">With a cache the second run takes a fifth of the</text>
+<text x="20" y="69.52" font-size="24" fill="#f0f6fc" font-weight="600">time</text>
+<text x="20" y="94.64" font-size="18" fill="#9198a1">Seconds, shorter is better</text>
+<rect x="20" y="118" width="14" height="14" fill="#4493f8" rx="3"/>
+<text x="41" y="132" font-size="18" fill="#9198a1">first run</text>
+<rect x="129.71" y="118" width="14" height="14" fill="#e76624" rx="3"/>
+<text x="150.71" y="132" font-size="18" fill="#9198a1">second run</text>
+<text x="100.29" y="181" font-size="20" fill="#f0f6fc" text-anchor="end">build</text>
+<path data-from="114.29" data-to="395.94" d="M114.29 151H391.94Q395.94 151 395.94 155V167Q395.94 171 391.94 171H114.29Z" fill="#4493f8"/>
+<text x="403.94" y="168" font-size="20" fill="#f0f6fc" font-weight="600">41 s</text>
+<path data-from="114.29" data-to="168.56" d="M114.29 177H164.56Q168.56 177 168.56 181V193Q168.56 197 164.56 197H114.29Z" fill="#e76624"/>
+<text x="176.56" y="194" font-size="20" fill="#f0f6fc" font-weight="600">7.9 s</text>
+<text x="100.29" y="244" font-size="20" fill="#f0f6fc" text-anchor="end">test --all</text>
+<path data-from="114.29" data-to="550.51" d="M114.29 214H546.51Q550.51 214 550.51 218V230Q550.51 234 546.51 234H114.29Z" fill="#4493f8"/>
+<text x="558.51" y="231" font-size="20" fill="#f0f6fc" font-weight="600">63.5 s</text>
+<path data-from="114.29" data-to="202.22" d="M114.29 240H198.22Q202.22 240 202.22 244V256Q202.22 260 198.22 260H114.29Z" fill="#e76624"/>
+<text x="210.22" y="257" font-size="20" fill="#f0f6fc" font-weight="600">12.8 s</text>
+<text x="100.29" y="307" font-size="20" fill="#f0f6fc" text-anchor="end">deploy</text>
+<path data-from="114.29" data-to="240.69" d="M114.29 277H236.69Q240.69 277 240.69 281V293Q240.69 297 236.69 297H114.29Z" fill="#4493f8"/>
+<text x="248.69" y="294" font-size="20" fill="#f0f6fc" font-weight="600">18.4 s</text>
+<text x="122.29" y="320" font-size="20" fill="#9198a1">–</text>
+<line x1="114.29" y1="147" x2="114.29" y2="331" stroke="#767e89" stroke-width="1.5"/>
+</svg>

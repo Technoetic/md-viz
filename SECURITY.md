@@ -1,34 +1,41 @@
-# Security Policy
+# Security
 
-## Scope
+## Report a problem
 
-`md-viz` distributes zero-install GitHub `README.md` visualization instructions and five Python 3 standard-library scripts under `plugins/md-viz/skills/md-viz/scripts/`:
+Use the button **Report a vulnerability** on the [Security page](https://github.com/Technoetic/md-viz/security) of this repository, or [open the form directly](https://github.com/Technoetic/md-viz/security/advisories/new). The report is private. Please do not open a public issue for it.
 
-- `badge.py` — 28 px two-tone neon SVG badge generator
-- `svg_chart.py` — 10 GitHub `<img>`-safe pure-SVG chart and banner generators (`hero`, `kpi`, `bar`, `line`, `donut`, `heatmap`, `waterfall`, `radar`, `sankey`, `timeline`)
-- `gif_anim.py` — Pure-stdlib animated GIF89a + identical-dimension reduced-motion PNG generator
-- `tree_gen.py` — Real-repository column-aligned annotated directory tree formatter
-- `check_env.py` — Read-only preflight inspection script
+Helpful: the version, the smallest input or repository that shows the problem, and what an attacker gains.
 
-### Security Boundaries
+There is no guaranteed time for an answer. When the problem is confirmed, the fix comes as a new version with a test, and the release notes mention you if you like.
 
-- **SVG output.** Use trusted local paths and review the generated diff. The badge and chart tools escape labels. The chart generator checks SVG structure before writing. Its `github_img_safe` flag describes that structural check only.
-- **Document updates.** Use a distinct slot per asset and keep the source under version control. Inspect the diff, especially when replacing an existing section.
-- **Release files.** The builder packages the 14 listed files and refuses unexpected files and linked paths. Keep generated output outside the plugin folder. The optional CLI verification tool is a maintainer utility and is excluded from the plugin.
-- **Pure-stdlib binary encoding (`gif_anim.py`):** Encodes indexed GIF89a and PNG files strictly with Python stdlib `struct` and `zlib` (no third-party image decoders or shell commands), validates hex colors and slot names, and HTML-escapes `<picture>` attributes.
-- **Filesystem tree & preflight (`tree_gen.py`, `check_env.py`):** Read-only inspection (except optional explicit `--readme --slot` replacement in `tree_gen.py`), excluding `.git`, `node_modules`, `__pycache__`, `.venv`, `venv`, and `dist`. Never installs packages and never makes network requests.
-- **Optional external renderers:** Third-party tools listed in the optional 25-engine reference archive run only if installed and explicitly invoked by the user in their own environment.
+## Supported versions
 
-## Supported Versions
+| Version | Security fixes |
+|---|---|
+| 0.6.x | yes |
+| older | no, please update |
 
-Only the latest published minor/patch release (currently `0.5.x`) receives security fixes.
+## What the scripts can do
 
-## Reporting a Vulnerability
+The plugin holds instructions for a coding agent and Python scripts in `plugins/md-viz/skills/md-viz/scripts/`. The scripts
 
-Please report security issues privately via GitHub Security Advisories on [`Technoetic/md-viz`](https://github.com/Technoetic/md-viz/security/advisories/new) instead of opening a public issue. Include:
+- read the files that you name, and the files that the checked README links to in the same repository;
+- list the names of files and folders in the repository;
+- write the output and the README that you name. `svg_chart.py` also writes `NAME-dark.svg`, and `gif_anim.py` also writes the still PNG and the dark versions next to it. In the README they change only the text between the md-viz markers, or add a section at the end;
+- run one other program, `git`, with four commands that only read: `git ls-files`, `git check-ignore`, `git rev-parse` and, for `readme_check.py --since`, `git cat-file`;
+- open no network connection, install nothing and need no password or key.
 
-1. Affected version or commit SHA
-2. Minimal reproduction steps or input
-3. Expected vs. actual behavior and impact
+`check_env.py` looks for optional programs on the computer but does not start them.
 
-Reports are acknowledged as quickly as possible and fixed via pull request with regression tests.
+What the agent does beyond the scripts depends on the agent and on the permissions that you give it. Look at the diff before you commit. A list of files can show names that you do not want to publish.
+
+The folders `tools/`, `tests/` and `examples/` are for maintainers and are not part of the plugin. `tools/verify_hosts.py` starts the installed agent programs in temporary profiles.
+
+## What counts as a vulnerability
+
+- A script writes, replaces or deletes a file that you did not name, or text outside the markers.
+- Content of a README, a JSON file, a drawing or a repository makes a script run a program or open a connection.
+- An SVG passes the check of md-viz although it holds a script or loads something from elsewhere.
+- The published ZIP holds something that is not in the tag.
+
+A wrong or ugly picture, a missing warning or an error message is a normal [issue](https://github.com/Technoetic/md-viz/issues/new/choose).
