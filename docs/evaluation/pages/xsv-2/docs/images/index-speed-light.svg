@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="432" viewBox="0 0 640 432" role="img" aria-labelledby="t d">
+<title id="t">Seconds with and without an index</title>
+<desc id="d">stats --everything 1.94 without, 0.93 with; stats 1.09 without, 0.15 with; slice one row 0.08 without, 0.01 with. Creating the index 0.12.</desc>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace}</style>
+<rect x="1" y="1" width="638" height="430" rx="10" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.5"/>
+<rect x="30" y="24" width="18" height="18" rx="2" fill="#8c959f"/>
+<text x="56" y="41" font-size="21" fill="#1f2328">no index</text>
+<rect x="170" y="24" width="18" height="18" rx="2" fill="#0969da"/>
+<text x="196" y="41" font-size="21" fill="#1f2328">with index</text>
+<text x="610" y="41" font-size="21" fill="#59636e" text-anchor="end">shorter is faster</text>
+<text x="30" y="86" font-size="22" fill="#1f2328" class="m" font-weight="600">xsv stats --everything</text>
+<rect x="30" y="98" width="480" height="23" rx="2" fill="#8c959f"/>
+<text x="520" y="117" font-size="21" fill="#1f2328">1.94 s</text>
+<rect x="30" y="125" width="230.103" height="23" rx="2" fill="#0969da"/>
+<text x="270.103" y="144" font-size="21" fill="#1f2328">0.93 s</text>
+<text x="30" y="194" font-size="22" fill="#1f2328" class="m" font-weight="600">xsv stats</text>
+<rect x="30" y="206" width="269.691" height="23" rx="2" fill="#8c959f"/>
+<text x="309.691" y="225" font-size="21" fill="#1f2328">1.09 s</text>
+<rect x="30" y="233" width="37.1134" height="23" rx="2" fill="#0969da"/>
+<text x="77.1134" y="252" font-size="21" fill="#1f2328">0.15 s</text>
+<text x="30" y="302" font-size="22" fill="#1f2328" class="m" font-weight="600">xsv slice (one row, middle)</text>
+<rect x="30" y="314" width="19.7938" height="23" rx="2" fill="#8c959f"/>
+<text x="59.7938" y="333" font-size="21" fill="#1f2328">0.08 s</text>
+<rect x="30" y="341" width="2.47423" height="23" rx="2" fill="#0969da"/>
+<text x="42.4742" y="360" font-size="21" fill="#1f2328">0.01 s</text>
+<text x="30" y="410" font-size="21" fill="#59636e">Creating the index itself takes 0.12 s.</text>
+</svg>

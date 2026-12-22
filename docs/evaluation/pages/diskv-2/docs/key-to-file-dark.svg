@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 424" width="680" height="424" role="img" aria-labelledby="t">
+<title id="t">One key becomes one file; your transform function picks the folder</title>
+<rect width="680" height="424" rx="12" fill="#0d1117"/>
+<rect x="150" y="16" width="380" height="58" rx="10" fill="#122544" stroke="#4493f8" stroke-width="2"/>
+<text x="340" y="52" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="23" font-weight="400" text-anchor="middle" fill="#f0f6fc">d.Write("abcabc", val)</text>
+<path d="M340 74V98M173 124V98H507V124" fill="none" stroke="#9198a1" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M165 120L173 132L181 120Z" fill="#9198a1"/>
+<path d="M499 120L507 132L515 120Z" fill="#9198a1"/>
+<rect x="16" y="134" width="314" height="274" rx="10" fill="#151b23" stroke="#3d444d" stroke-width="2"/>
+<text x="36" y="168" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#9198a1">Transform returns</text>
+<text x="36" y="200" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="22" font-weight="600" text-anchor="start" fill="#4493f8">[]</text>
+<path d="M16 220H330" fill="none" stroke="#3d444d" stroke-width="2" stroke-linejoin="round"/>
+<rect x="350" y="134" width="314" height="274" rx="10" fill="#151b23" stroke="#3d444d" stroke-width="2"/>
+<text x="370" y="168" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#9198a1">Transform returns</text>
+<text x="370" y="200" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="22" font-weight="600" text-anchor="start" fill="#4493f8">["abc", "abc"]</text>
+<path d="M350 220H664" fill="none" stroke="#3d444d" stroke-width="2" stroke-linejoin="round"/>
+<path d="M34 244q0 -3 3 -3h7l3 4h11q3 0 3 3v11q0 3 -3 3h-21q-3 0 -3 -3Z" fill="#9198a1"/>
+<text x="68" y="259" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="21" font-weight="400" text-anchor="start" fill="#f0f6fc">my-data-dir/</text>
+<path d="M46 264V290H59" fill="none" stroke="#3d444d" stroke-width="2" stroke-linejoin="round"/>
+<path d="M66 278h11l7 7v16h-18Z" fill="#12301c" stroke="#3fb950" stroke-width="2" stroke-linejoin="round"/><path d="M77 278v7h7" fill="none" stroke="#3fb950" stroke-width="2"/>
+<text x="96" y="297" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="21" font-weight="600" text-anchor="start" fill="#3fb950">abcabc</text>
+<path d="M368 244q0 -3 3 -3h7l3 4h11q3 0 3 3v11q0 3 -3 3h-21q-3 0 -3 -3Z" fill="#9198a1"/>
+<text x="402" y="259" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="21" font-weight="400" text-anchor="start" fill="#f0f6fc">my-data-dir/</text>
+<path d="M380 264V290H393" fill="none" stroke="#3d444d" stroke-width="2" stroke-linejoin="round"/>
+<path d="M398 282q0 -3 3 -3h7l3 4h11q3 0 3 3v11q0 3 -3 3h-21q-3 0 -3 -3Z" fill="#9198a1"/>
+<text x="432" y="297" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="21" font-weight="400" text-anchor="start" fill="#f0f6fc">abc/</text>
+<path d="M410 302V328H423" fill="none" stroke="#3d444d" stroke-width="2" stroke-linejoin="round"/>
+<path d="M428 320q0 -3 3 -3h7l3 4h11q3 0 3 3v11q0 3 -3 3h-21q-3 0 -3 -3Z" fill="#9198a1"/>
+<text x="462" y="335" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="21" font-weight="400" text-anchor="start" fill="#f0f6fc">abc/</text>
+<path d="M440 340V366H453" fill="none" stroke="#3d444d" stroke-width="2" stroke-linejoin="round"/>
+<path d="M460 354h11l7 7v16h-18Z" fill="#12301c" stroke="#3fb950" stroke-width="2" stroke-linejoin="round"/><path d="M471 354v7h7" fill="none" stroke="#3fb950" stroke-width="2"/>
+<text x="490" y="373" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="21" font-weight="600" text-anchor="start" fill="#3fb950">abcabc</text>
+</svg>

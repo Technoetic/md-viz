@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 450" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Malgun Gothic', sans-serif">
+<!-- md-viz svg dark -->
+  <title>세 명령이 ZBook에서 하는 일</title>
+  <desc>llm-up은 설치된 모델 중 Qwen3.5-9B를 먼저 골라 127.0.0.1:8080에 서버를 켠다. llm-check는 서버 준비, 틀린 키 거부, 1+1의 답 2를 확인하면 PASS를 낸다. vgm-check는 BIOS의 GPU 메모리 16GB, 설치 RAM 64GiB, Windows에서 보이는 RAM 47.78GiB를 읽는다.</desc>
+  <rect width="640" height="450" rx="12" fill="#0d1117"/>
+  <path d="M20 146H620M20 306H620" stroke="#3d444d" stroke-width="1.5" fill="none"/>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#f0f6fc">
+    <text x="20" y="32">/zbook-llm:llm-up</text>
+    <text x="20" y="178">/zbook-llm:llm-check</text>
+    <text x="20" y="338">/zbook-llm:vgm-check</text>
+  </g>
+  <g fill="#9198a1">
+    <text x="620" y="32" text-anchor="end">설치된 모델로 서버를 켠다</text>
+    <text x="620" y="178" text-anchor="end">서버가 정말 답하는지 본다</text>
+    <text x="620" y="338" text-anchor="end">메모리 설정을 읽기만 한다</text>
+  </g>
+
+  <rect x="20" y="50" width="256" height="36" rx="6" fill="#172840" stroke="#4493f8" stroke-width="1.5"/>
+  <rect x="20" y="96" width="256" height="36" rx="6" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <text x="32" y="74" fill="#f0f6fc">Qwen3.5-9B-Q8_0.gguf</text>
+    <text x="32" y="120" fill="#9198a1">Qwen3.5-4B-Q8_0.gguf</text>
+  </g>
+  <text x="290" y="120" fill="#9198a1">9B가 없거나 직접 지정하면 사용</text>
+  <path d="M284 68H366" stroke="#4493f8" stroke-width="2.5" fill="none"/>
+  <path d="M364 61L376 68L364 75Z" fill="#4493f8"/>
+  <rect x="384" y="50" width="236" height="36" rx="6" fill="#172840" stroke="#4493f8" stroke-width="1.5"/>
+  <circle cx="402" cy="68" r="6" fill="#3fb950"/>
+  <text x="418" y="74" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">127.0.0.1:8080</text>
+
+  <rect x="230" y="196" width="150" height="96" rx="6" fill="#172840" stroke="#4493f8" stroke-width="1.5"/>
+  <text x="305" y="250" text-anchor="middle" fill="#f0f6fc">로컬 서버</text>
+  <g fill="#f0f6fc">
+    <text x="20" y="218">준비됐나?</text>
+    <text x="20" y="250">틀린 키</text>
+    <text x="20" y="282" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">1+1=?</text>
+    <text x="436" y="218" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">ok</text>
+    <text x="436" y="250">거부</text>
+    <text x="436" y="282" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">2</text>
+  </g>
+  <path d="M112 212H214M112 244H214M112 276H214M384 212H416M384 244H416M384 276H416" stroke="#9198a1" stroke-width="2" fill="none"/>
+  <path d="M212 206L222 212L212 218ZM212 238L222 244L212 250ZM212 270L222 276L212 282ZM416 206L426 212L416 218ZM416 238L426 244L416 250ZM416 270L426 276L416 282Z" fill="#9198a1"/>
+  <path d="M488 204H498V284H488" stroke="#3fb950" stroke-width="2" fill="none"/>
+  <text x="516" y="252" font-size="24" font-weight="600" fill="#3fb950">PASS</text>
+
+  <g fill="#f0f6fc">
+    <text x="20" y="372">GPU 메모리(BIOS)</text>
+    <text x="20" y="402">설치 RAM</text>
+    <text x="20" y="432">Windows 인식 RAM</text>
+    <text x="294" y="372">16 GB</text>
+    <text x="534" y="402">64 GiB</text>
+    <text x="453" y="432">47.78 GiB</text>
+  </g>
+  <rect x="204" y="358" width="80" height="18" rx="3" fill="#e76624"/>
+  <rect x="204" y="388" width="320" height="18" rx="3" fill="#767e89"/>
+  <rect x="204" y="418" width="239" height="18" rx="3" fill="#767e89"/>
+  <text x="516" y="376" font-size="24" font-weight="600" fill="#3fb950">PASS</text>
+</svg>

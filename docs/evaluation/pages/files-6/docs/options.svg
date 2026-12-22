@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 394" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg light -->
+<title>Which files of my_directory each option lets through</title>
+<desc>Without an option all files except the hidden one. With --include-hidden all five. With --ignore *.log not temp.log. With --ignore sub* not subdirectory/file3.txt. With -e txt only file1.txt, file2.txt and subdirectory/file3.txt.</desc>
+<rect width="640" height="394" rx="12" fill="#ffffff"/>
+<text x="232" y="184" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" transform="rotate(-45 232 184)">file1.txt</text>
+<text x="286" y="184" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" transform="rotate(-45 286 184)">file2.txt</text>
+<text x="340" y="184" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" transform="rotate(-45 340 184)">.hidden_file.txt</text>
+<text x="394" y="184" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" transform="rotate(-45 394 184)">temp.log</text>
+<text x="448" y="184" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" transform="rotate(-45 448 184)">subdirectory/file3.txt</text>
+<path d="M14 197H626" stroke="#e6eaef" stroke-width="1.5"/>
+<text x="14" y="222" fill="#1f2328">no option</text>
+<rect x="214" y="203" width="28" height="25" rx="4" fill="#0969da"/>
+<rect x="268" y="203" width="28" height="25" rx="4" fill="#f47230"/>
+<path d="M329 215H343" stroke="#8c959f" stroke-width="2.5"/>
+<rect x="376" y="203" width="28" height="25" rx="4" fill="#00b894"/>
+<rect x="430" y="203" width="28" height="25" rx="4" fill="#6a4ce2"/>
+<text x="480" y="222" fill="#59636e">4 files</text>
+<path d="M14 234H626" stroke="#e6eaef" stroke-width="1.5"/>
+<text x="14" y="259" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">--include-hidden</text>
+<rect x="214" y="240" width="28" height="25" rx="4" fill="#0969da"/>
+<rect x="268" y="240" width="28" height="25" rx="4" fill="#f47230"/>
+<rect x="322" y="240" width="28" height="25" rx="4" fill="#ee7fac"/>
+<rect x="376" y="240" width="28" height="25" rx="4" fill="#00b894"/>
+<rect x="430" y="240" width="28" height="25" rx="4" fill="#6a4ce2"/>
+<text x="480" y="259" fill="#59636e">5 files</text>
+<path d="M14 271H626" stroke="#e6eaef" stroke-width="1.5"/>
+<text x="14" y="296" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">--ignore "*.log"</text>
+<rect x="214" y="277" width="28" height="25" rx="4" fill="#0969da"/>
+<rect x="268" y="277" width="28" height="25" rx="4" fill="#f47230"/>
+<path d="M329 289H343" stroke="#8c959f" stroke-width="2.5"/>
+<path d="M383 289H397" stroke="#8c959f" stroke-width="2.5"/>
+<rect x="430" y="277" width="28" height="25" rx="4" fill="#6a4ce2"/>
+<text x="480" y="296" fill="#59636e">3 files</text>
+<path d="M14 308H626" stroke="#e6eaef" stroke-width="1.5"/>
+<text x="14" y="333" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">--ignore "sub*"</text>
+<rect x="214" y="314" width="28" height="25" rx="4" fill="#0969da"/>
+<rect x="268" y="314" width="28" height="25" rx="4" fill="#f47230"/>
+<path d="M329 326H343" stroke="#8c959f" stroke-width="2.5"/>
+<rect x="376" y="314" width="28" height="25" rx="4" fill="#00b894"/>
+<path d="M437 326H451" stroke="#8c959f" stroke-width="2.5"/>
+<text x="480" y="333" fill="#59636e">3 files</text>
+<path d="M14 345H626" stroke="#e6eaef" stroke-width="1.5"/>
+<text x="14" y="370" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">-e txt</text>
+<rect x="214" y="351" width="28" height="25" rx="4" fill="#0969da"/>
+<rect x="268" y="351" width="28" height="25" rx="4" fill="#f47230"/>
+<path d="M329 363H343" stroke="#8c959f" stroke-width="2.5"/>
+<path d="M383 363H397" stroke="#8c959f" stroke-width="2.5"/>
+<rect x="430" y="351" width="28" height="25" rx="4" fill="#6a4ce2"/>
+<text x="480" y="370" fill="#59636e">3 files</text>
+</svg>

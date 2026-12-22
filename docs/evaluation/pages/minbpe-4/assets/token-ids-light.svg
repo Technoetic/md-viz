@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 100" width="480" height="100" role="img" aria-labelledby="t d">
+<title id="t">Token id layout for vocab_size = 32768</title>
+<desc id="d">Ids 0 to 255 are raw bytes, 256 to 32767 are learned merges, and special tokens start at 32768. Not to scale.</desc>
+<rect x="16" y="2" width="112" height="46" rx="6" fill="#f6f8fa" stroke="#8c959f" stroke-width="2"/>
+<text x="72.0" y="32" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="18" font-weight="600" fill="#1f2328" text-anchor="middle">0–255</text>
+<text x="72.0" y="70" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#1f2328" text-anchor="middle">raw bytes</text>
+<text x="72.0" y="91" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="16" font-weight="400" fill="#59636e" text-anchor="middle">256 ids</text>
+<rect x="134" y="2" width="204" height="46" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+<text x="236.0" y="32" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="18" font-weight="600" fill="#0a3069" text-anchor="middle">256–32767</text>
+<text x="236.0" y="70" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#1f2328" text-anchor="middle">learned merges</text>
+<text x="236.0" y="91" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="16" font-weight="400" fill="#59636e" text-anchor="middle">32,512 ids</text>
+<rect x="344" y="2" width="120" height="46" rx="6" fill="#e9d8fd" stroke="#8250df" stroke-width="2"/>
+<text x="404.0" y="32" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="18" font-weight="600" fill="#3e1f79" text-anchor="middle">32768 …</text>
+<text x="404.0" y="70" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#1f2328" text-anchor="middle">special</text>
+<text x="404.0" y="91" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="16" font-weight="400" fill="#59636e" text-anchor="middle">you add these</text>
+</svg>

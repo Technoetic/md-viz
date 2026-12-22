@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 438" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg light -->
+  <title>What four diskv calls do in memory and on disk</title>
+  <desc>Write stores the value 123 in the file my-data-dir/alpha. The first Read takes it from the disk and leaves a copy in memory. The next Read takes it from memory. Erase removes the copy and the file.</desc>
+  <rect width="640" height="438" rx="12" fill="#ffffff"/>
+  <rect x="258" y="12" width="156" height="414" rx="8" fill="#f6f8fa"/>
+  <rect x="452" y="12" width="176" height="414" rx="8" fill="#f6f8fa"/>
+  <g font-weight="600" fill="#1f2328"><text x="20" y="38">Your call</text><text x="336" y="38" text-anchor="middle">Memory</text><text x="540" y="38" text-anchor="middle">Disk</text></g>
+  <g fill="#59636e"><text x="336" y="62" text-anchor="middle">cache</text><text x="540" y="62" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">my-data-dir/</text></g>
+  <path d="M12 76H628M12 164H628M12 252H628M12 340H628" stroke="#d1d9e0" stroke-width="1.5" fill="none"/>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">
+    <text x="20" y="114">d.Write(key,</text><text x="42" y="138">value)</text>
+    <text x="20" y="202">d.Read(key)</text>
+    <text x="20" y="290">d.Read(key)</text>
+    <text x="20" y="390">d.Erase(key)</text>
+  </g>
+  <g fill="#59636e"><text x="20" y="228">first time</text><text x="20" y="316">again</text></g>
+
+  <g stroke="#0969da" stroke-width="2.5" fill="none">
+    <path d="M168 120H460"/>
+    <path d="M468 208H404M276 208H168"/>
+    <path d="M276 296H168"/>
+  </g>
+  <g fill="#0969da">
+    <path d="M468 120l-13 -7v14z"/>
+    <path d="M396 208l13 -7v14z"/><path d="M160 208l13 -7v14z"/>
+    <path d="M160 296l13 -7v14z"/>
+  </g>
+
+  <g stroke="#0969da" stroke-width="2" fill="#ddf4ff">
+    <path d="M472 92H592L608 108V148H472Z"/>
+    <path d="M472 180H592L608 196V236H472Z"/>
+    <rect x="280" y="180" width="112" height="56" rx="6"/>
+    <rect x="280" y="268" width="112" height="56" rx="6"/>
+  </g>
+  <path d="M472 268H592L608 284V324H472Z" fill="#f6f8fa" stroke="#8c959f" stroke-width="2"/>
+  <g stroke="#8c959f" stroke-width="2" stroke-dasharray="5 4" fill="#f6f8fa">
+    <rect x="280" y="356" width="112" height="56" rx="6"/>
+    <path d="M472 356H592L608 372V412H472Z"/>
+  </g>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328">
+    <g font-weight="600"><text x="484" y="115">alpha</text><text x="484" y="203">alpha</text><text x="292" y="203">alpha</text><text x="292" y="291">alpha</text></g>
+    <text x="484" y="139">123</text><text x="484" y="227">123</text><text x="292" y="227">123</text><text x="292" y="315">123</text>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#59636e"><text x="484" y="291">alpha</text><text x="484" y="315">123</text></g>
+  <g fill="#59636e"><text x="336" y="390" text-anchor="middle">gone</text><text x="540" y="390" text-anchor="middle">gone</text></g>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 478" width="720" height="478" role="img" aria-label="files-to-prompt app joins main.py, utils.py and docs/notes.md into one prompt and skips .env and debug.log" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22">
+<rect x="0" y="0" width="720" height="478" rx="0" fill="#ffffff"/>
+<rect x="2" y="2" width="716" height="60" rx="10" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="2"/>
+<text x="24" y="40" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#1f2328" font-weight="600">$ files-to-prompt app</text>
+<text x="4" y="104" fill="#1f2328" font-weight="600">Your folder</text>
+<text x="396" y="104" fill="#1f2328" font-weight="600">One prompt</text>
+<rect x="2" y="120" width="314" height="356" rx="10" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="2"/>
+<rect x="394" y="120" width="324" height="356" rx="10" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="2"/>
+<text x="24" y="160" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#59636e">app/</text>
+<rect x="24" y="187" width="8" height="36" rx="3" fill="#0969da"/>
+<text x="46" y="212" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#1f2328">main.py</text>
+<rect x="24" y="245" width="8" height="36" rx="3" fill="#8250df"/>
+<text x="46" y="270" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#1f2328">utils.py</text>
+<rect x="24" y="303" width="8" height="36" rx="3" fill="#1a7f37"/>
+<text x="46" y="328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#1f2328">docs/notes.md</text>
+<text x="46" y="386" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#59636e" text-decoration="line-through">.env</text>
+<text x="300" y="386" fill="#bc4c00" text-anchor="end">hidden</text>
+<text x="46" y="444" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#59636e" text-decoration="line-through">debug.log</text>
+<text x="300" y="444" fill="#bc4c00" text-anchor="end">in .gitignore</text>
+<path d="M326 298H372" stroke="#0969da" stroke-width="4" fill="none"/><path d="M366 286L386 298L366 310Z" fill="#0969da"/>
+<rect x="412" y="138" width="8" height="96" rx="3" fill="#0969da"/>
+<text x="434" y="158" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#1f2328" font-weight="600">app/main.py</text>
+<text x="434" y="182" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#59636e">---</text>
+<rect x="434" y="192" width="190" height="8" rx="4" fill="#d1d9e0"/>
+<rect x="434" y="206" width="130" height="8" rx="4" fill="#d1d9e0"/>
+<text x="434" y="236" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#59636e">---</text>
+<rect x="412" y="250" width="8" height="96" rx="3" fill="#8250df"/>
+<text x="434" y="270" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#1f2328" font-weight="600">app/utils.py</text>
+<text x="434" y="294" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#59636e">---</text>
+<rect x="434" y="304" width="150" height="8" rx="4" fill="#d1d9e0"/>
+<rect x="434" y="318" width="200" height="8" rx="4" fill="#d1d9e0"/>
+<text x="434" y="348" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#59636e">---</text>
+<rect x="412" y="362" width="8" height="96" rx="3" fill="#1a7f37"/>
+<text x="434" y="382" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#1f2328" font-weight="600">app/docs/notes.md</text>
+<text x="434" y="406" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#59636e">---</text>
+<rect x="434" y="416" width="220" height="8" rx="4" fill="#d1d9e0"/>
+<rect x="434" y="430" width="160" height="8" rx="4" fill="#d1d9e0"/>
+<text x="434" y="460" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#59636e">---</text>
+</svg>

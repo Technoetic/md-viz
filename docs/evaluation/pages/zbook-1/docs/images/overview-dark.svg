@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="316" viewBox="0 0 840 316" role="img">
+<title>Claude Code와 Codex가 같은 스킬 세 개로 로컬 서버를 켜고 검증하고 GPU 메모리를 확인한다</title>
+<rect x="0.5" y="0.5" width="839" height="315" rx="12" fill="#161b22" stroke="#3d444d" stroke-width="1"/>
+<text x="24" y="38" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="14" font-weight="700" fill="#a5adb7" text-anchor="start">부르는 곳</text>
+<text x="252" y="38" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="14" font-weight="700" fill="#a5adb7" text-anchor="start">zbook-llm 플러그인</text>
+<text x="616" y="38" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="14" font-weight="700" fill="#a5adb7" text-anchor="start">이 PC 안</text>
+<rect x="24" y="82" width="168" height="76" rx="8" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
+<text x="40" y="115" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="18" font-weight="700" fill="#f0f6fc" text-anchor="start">Claude Code</text>
+<text x="40" y="140" font-family="Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="14" fill="#a5adb7" text-anchor="start">/zbook-llm:</text>
+<path d="M192 120 L222 120 L222 176 L246 176 M239 171 L246 176 L239 181" fill="none" stroke="#a5adb7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="24" y="194" width="168" height="76" rx="8" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
+<text x="40" y="227" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="18" font-weight="700" fill="#f0f6fc" text-anchor="start">Codex</text>
+<text x="40" y="252" font-family="Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="14" fill="#a5adb7" text-anchor="start">$zbook-llm:</text>
+<path d="M192 232 L222 232 L222 176 L246 176 M239 171 L246 176 L239 181" fill="none" stroke="#a5adb7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="252" y="54" width="300" height="72" rx="8" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
+<rect x="252" y="54" width="6" height="72" rx="3" fill="#4493f8"/>
+<text x="274" y="85" font-family="Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="18" font-weight="700" fill="#f0f6fc" text-anchor="start">llm-up</text>
+<text x="274" y="109" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="15" fill="#a5adb7" text-anchor="start">꺼져 있을 때 서버 켜기</text>
+<rect x="252" y="136" width="300" height="72" rx="8" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
+<rect x="252" y="136" width="6" height="72" rx="3" fill="#4493f8"/>
+<text x="274" y="167" font-family="Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="18" font-weight="700" fill="#f0f6fc" text-anchor="start">llm-check</text>
+<text x="274" y="191" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="15" fill="#a5adb7" text-anchor="start">API·인증·실제 답 검증</text>
+<rect x="252" y="218" width="300" height="72" rx="8" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
+<rect x="252" y="218" width="6" height="72" rx="3" fill="#f0883e"/>
+<text x="274" y="249" font-family="Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="18" font-weight="700" fill="#f0f6fc" text-anchor="start">vgm-check</text>
+<text x="274" y="273" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="15" fill="#a5adb7" text-anchor="start">GPU 메모리 16GB인지 조회</text>
+<rect x="616" y="54" width="200" height="154" rx="8" fill="#0d1117" stroke="#4493f8" stroke-width="1.5"/>
+<text x="634" y="90" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="18" font-weight="700" fill="#f0f6fc" text-anchor="start">llama-server</text>
+<text x="634" y="118" font-family="Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="15" fill="#a5adb7" text-anchor="start">127.0.0.1:8080</text>
+<text x="634" y="144" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="15" fill="#a5adb7" text-anchor="start">Qwen3.5 GGUF</text>
+<text x="634" y="184" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="15" font-weight="700" fill="#4493f8" text-anchor="start">외부에 열지 않음</text>
+<rect x="616" y="218" width="200" height="72" rx="8" fill="#0d1117" stroke="#f0883e" stroke-width="1.5"/>
+<text x="634" y="249" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="18" font-weight="700" fill="#f0f6fc" text-anchor="start">HP BIOS 설정</text>
+<text x="634" y="273" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="15" font-weight="700" fill="#f0883e" text-anchor="start">읽기만, 변경 없음</text>
+<path d="M552 90 L610 90 M603 85 L610 90 L603 95" fill="none" stroke="#4493f8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M552 172 L610 172 M603 167 L610 172 L603 177" fill="none" stroke="#4493f8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M552 254 L610 254 M603 249 L610 254 L603 259" fill="none" stroke="#f0883e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

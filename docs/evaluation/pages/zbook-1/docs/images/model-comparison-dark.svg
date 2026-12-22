@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="262" viewBox="0 0 840 262" role="img">
+<title>합성 한국어 추출 36건. 문서 전체 정답은 9B 32건(88.9%), 4B 27건(75.0%). 요청 지연 중앙값은 9B 2.8379초, 4B 1.5767초</title>
+<rect x="0.5" y="0.5" width="839" height="261" rx="12" fill="#161b22" stroke="#3d444d" stroke-width="1"/>
+<rect x="20" y="20" width="392" height="190" rx="8" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
+<text x="38" y="52" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="18" font-weight="700" fill="#f0f6fc" text-anchor="start">정확도는 9B가 높다</text>
+<text x="38" y="75" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="14" fill="#a5adb7" text-anchor="start">문서 전체 정답, 길수록 좋음</text>
+<text x="38" y="108" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="15" font-weight="700" fill="#f0f6fc" text-anchor="start">Qwen3.5-9B</text>
+<rect x="38" y="117" width="356" height="14" rx="3" fill="#2a313a"/>
+<text x="394" y="108" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="16" font-weight="700" fill="#4493f8" text-anchor="end">32/36 (88.9%)</text>
+<rect x="38" y="117" width="316.44" height="14" rx="3" fill="#4493f8"/>
+<text x="38" y="162" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="15" font-weight="700" fill="#f0f6fc" text-anchor="start">Qwen3.5-4B</text>
+<rect x="38" y="171" width="356" height="14" rx="3" fill="#2a313a"/>
+<text x="394" y="162" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="16" font-weight="700" fill="#f0883e" text-anchor="end">27/36 (75.0%)</text>
+<rect x="38" y="171" width="267" height="14" rx="3" fill="#f0883e"/>
+<rect x="428" y="20" width="392" height="190" rx="8" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
+<text x="446" y="52" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="18" font-weight="700" fill="#f0f6fc" text-anchor="start">속도는 4B가 빠르다</text>
+<text x="446" y="75" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="14" fill="#a5adb7" text-anchor="start">요청 지연 중앙값, 짧을수록 좋음</text>
+<text x="446" y="108" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="15" font-weight="700" fill="#f0f6fc" text-anchor="start">Qwen3.5-9B</text>
+<text x="802" y="108" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="16" font-weight="700" fill="#4493f8" text-anchor="end">2.8379초</text>
+<rect x="446" y="117" width="336.76" height="14" rx="3" fill="#4493f8"/>
+<text x="446" y="162" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="15" font-weight="700" fill="#f0f6fc" text-anchor="start">Qwen3.5-4B</text>
+<text x="802" y="162" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="16" font-weight="700" fill="#f0883e" text-anchor="end">1.5767초</text>
+<rect x="446" y="171" width="187.1" height="14" rx="3" fill="#f0883e"/>
+<text x="20" y="238" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="14" fill="#a5adb7" text-anchor="start">합성 한국어 추출 36건, 1슬롯, 컨텍스트 8192. 실제 업무 자료의 결과가 아님</text>
+</svg>

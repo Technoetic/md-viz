@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 428" font-size="18" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+<!-- md-viz svg dark -->
+  <title>Four xsv commands in one pipe turn cities.csv into a short sorted table</title>
+  <desc>cities.csv has five cities. search keeps the three with a population, select drops the Country column, sort puts the largest first and table aligns the columns: Lüdenscheid 80045, Puerto Real 36946, Moosburg 4602.</desc>
+  <rect width="640" height="428" rx="12" fill="#0d1117"/>
+  <text x="20" y="26" fill="#9198a1">cities.csv</text>
+  <rect x="20" y="36" width="600" height="160" rx="8" fill="#151b23" stroke="#3d444d"/>
+  <g fill="#172840"><rect x="21" y="91" width="598" height="25"/></g>
+  <g fill="#39221a"><rect x="21" y="116" width="598" height="25"/></g>
+  <g fill="#0a2f2e"><rect x="21" y="166" width="598" height="25"/></g>
+  <rect x="21" y="91" width="6" height="25" fill="#4493f8"/>
+  <rect x="21" y="116" width="6" height="25" fill="#e76624"/>
+  <rect x="21" y="166" width="6" height="25" fill="#00a888"/>
+  <g fill="#9198a1"><text x="40" y="59">Country</text><text x="40" y="84">cn</text><text x="40" y="109">de</text><text x="40" y="134">at</text><text x="40" y="159">us</text><text x="40" y="184">es</text></g>
+  <g fill="#f0f6fc" font-weight="600"><text x="142" y="59">City</text><text x="300" y="59">Population</text></g>
+  <g fill="#f0f6fc"><text x="142" y="109">Lüdenscheid</text><text x="142" y="134">Moosburg</text><text x="142" y="184">Puerto Real</text><text x="300" y="109">80045</text><text x="300" y="134">4602</text><text x="300" y="184">36946</text></g>
+  <g fill="#9198a1"><text x="142" y="84">Guankoushang</text><text x="142" y="159">Appleton</text></g>
+  <g fill="#9198a1" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif"><text x="300" y="84">empty, left out</text><text x="300" y="159">empty, left out</text></g>
+  <path d="M34 204V304M27 297L34 306L41 297" fill="none" stroke="#9198a1" stroke-width="2.5"/>
+  <g fill="#4493f8" font-weight="600"><text x="56" y="222">xsv search -s Population '[0-9]'</text><text x="56" y="247">xsv select City,Population</text><text x="56" y="272">xsv sort -N -R -s Population</text><text x="56" y="297">xsv table</text></g>
+  <g fill="#9198a1" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif"><text x="432" y="222">keeps 3 of 5 rows</text><text x="432" y="247">keeps 2 columns</text><text x="432" y="272">largest first</text><text x="432" y="297">aligned columns</text></g>
+  <rect x="20" y="312" width="600" height="108" rx="8" fill="#151b23" stroke="#3d444d"/>
+  <rect x="21" y="341" width="598" height="25" fill="#172840"/>
+  <rect x="21" y="366" width="598" height="25" fill="#0a2f2e"/>
+  <rect x="21" y="391" width="598" height="25" fill="#39221a"/>
+  <rect x="21" y="341" width="6" height="25" fill="#4493f8"/>
+  <rect x="21" y="366" width="6" height="25" fill="#00a888"/>
+  <rect x="21" y="391" width="6" height="25" fill="#e76624"/>
+  <g fill="#f0f6fc"><g font-weight="600"><text x="40" y="334">City</text><text x="198" y="334">Population</text></g><text x="40" y="359">Lüdenscheid</text><text x="198" y="359">80045</text><text x="40" y="384">Puerto Real</text><text x="198" y="384">36946</text><text x="40" y="409">Moosburg</text><text x="198" y="409">4602</text></g>
+</svg>

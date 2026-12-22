@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" width="640" height="300" role="img" aria-labelledby="t d">
+  <title id="t">From a key to a file</title>
+  <desc id="d">You write the key abcabc. Your Transform function turns it into the folders abc and abc. diskv stores the value in the plain file my-data-dir/abc/abc/abcabc.</desc>
+
+  <!-- 1: the call -->
+  <rect fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5" x="6" y="8" width="284" height="116" rx="10"/>
+  <circle fill="#0969da" cx="34" cy="42" r="14"/><text font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle" x="34" y="48">1</text>
+  <text font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="600" fill="#1f2328" x="58" y="50">You write a key</text>
+  <text font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="21" fill="#1f2328" x="22" y="98">Write("<tspan font-weight="700" fill="#1a7f37">abcabc</tspan>", v)</text>
+
+  <path fill="none" stroke="#0969da" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M148 132V164M139 155l9 9 9-9"/>
+
+  <!-- 2: the transform -->
+  <rect fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5" x="6" y="174" width="284" height="116" rx="10"/>
+  <circle fill="#0969da" cx="34" cy="208" r="14"/><text font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle" x="34" y="214">2</text>
+  <text font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="600" fill="#1f2328" x="58" y="216">Transform splits it</text>
+  <text font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="21" fill="#1f2328" x="22" y="264">["abc", "abc"]</text>
+
+  <path fill="none" stroke="#0969da" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M299 232H331M322 223l9 9-9 9"/>
+
+  <!-- 3: the file on disk -->
+  <rect fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5" x="342" y="8" width="292" height="282" rx="10"/>
+  <circle fill="#0969da" cx="370" cy="42" r="14"/><text font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle" x="370" y="48">3</text>
+  <text font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="600" fill="#1f2328" x="394" y="50">It is a plain file</text>
+
+  <path fill="none" stroke="#59636e" stroke-width="2" d="M373 106V143H390M405 158V191H422M437 206V239H454"/>
+  <path fill="#54aeff" d="M360 86h10l4 4h14v16h-28zM394 134h10l4 4h14v16h-28zM426 182h10l4 4h14v16h-28z"/>
+  <path fill="#1a7f37" d="M460 228h13l7 7v17h-20z"/>
+  <text font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="21" fill="#1f2328" x="396" y="103">my-data-dir</text>
+  <text font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="21" fill="#1f2328" x="430" y="151">abc</text>
+  <text font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="21" fill="#1f2328" x="462" y="199">abc</text>
+  <text font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="21" font-weight="700" fill="#1a7f37" x="488" y="247">abcabc</text>
+</svg>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 414" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+  <title>How one HTTP request becomes one command</title>
+  <desc>The request /hooks/redeploy-webhook?token=s3cret&amp;branch=master picks the hook redeploy-webhook, passes its rule and runs /var/scripts/redeploy.sh with the argument master. The same request with token=guess runs nothing and is answered with: Hook rules were not satisfied.</desc>
+  <rect width="640" height="414" rx="12" fill="#0d1117"/>
+
+  <text x="20" y="30" fill="#9198a1">A request with the right token</text>
+  <g stroke-width="1.5">
+    <rect x="100" y="42" width="188" height="34" rx="6" fill="#292942" stroke="#9887ef"/>
+    <rect x="306" y="42" width="142" height="34" rx="6" fill="#39221a" stroke="#e76624"/>
+    <rect x="466" y="42" width="154" height="34" rx="6" fill="#172840" stroke="#4493f8"/>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">
+    <text text-anchor="middle" x="58" y="65">/hooks/</text><text text-anchor="middle" x="194" y="65">redeploy-webhook</text><text text-anchor="middle" x="297" y="65">?</text><text text-anchor="middle" x="377" y="65">token=s3cret</text><text text-anchor="middle" x="457" y="65">&amp;</text><text text-anchor="middle" x="543" y="65">branch=master</text>
+  </g>
+
+  <g fill="none" stroke-width="2.5">
+    <path d="M194 76V106" stroke="#9887ef"/><path d="M377 76V106" stroke="#e76624"/><path d="M543 76V106" stroke="#4493f8"/>
+  </g>
+  <rect x="20" y="106" width="600" height="70" rx="8" fill="#151b23" stroke="#3d444d"/>
+  <text x="32" y="147" fill="#f0f6fc" font-weight="600">webhook</text>
+  <g fill="#f0f6fc">
+    <text text-anchor="middle" x="194" y="136">picks</text><text text-anchor="middle" x="194" y="160">the hook</text>
+    <text text-anchor="middle" x="370" y="136">is checked</text><text text-anchor="middle" x="370" y="160">by the rule</text>
+    <text text-anchor="middle" x="543" y="136">becomes an</text><text text-anchor="middle" x="543" y="160">argument</text>
+  </g>
+  <path d="M428 142l7 8l13 -17" fill="none" stroke="#3fb950" stroke-width="3.5"/>
+
+  <g fill="none" stroke-width="2.5">
+    <path d="M194 176C194 202 330 190 330 214" stroke="#9887ef"/><path d="M543 176V214" stroke="#4493f8"/>
+  </g>
+  <path d="M323 208h14l-7 11z" fill="#9887ef"/><path d="M536 208h14l-7 11z" fill="#4493f8"/>
+  <text x="20" y="243" fill="#9198a1">Your server runs</text>
+  <g stroke-width="1.5">
+    <rect x="214" y="220" width="280" height="34" rx="6" fill="#292942" stroke="#9887ef"/>
+    <rect x="503" y="220" width="80" height="34" rx="6" fill="#172840" stroke="#4493f8"/>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">
+    <text text-anchor="middle" x="354" y="243">/var/scripts/redeploy.sh</text><text text-anchor="middle" x="543" y="243">master</text>
+  </g>
+
+  <path d="M20 278H620" stroke="#3d444d" stroke-width="1.5"/>
+
+  <text x="20" y="310" fill="#9198a1">The same request with a wrong token</text>
+  <rect x="306" y="322" width="142" height="34" rx="6" fill="#39221a" stroke="#e76624" stroke-width="1.5"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#9198a1">
+    <text text-anchor="middle" x="58" y="345">/hooks/</text><text text-anchor="middle" x="194" y="345">redeploy-webhook</text><text text-anchor="middle" x="297" y="345">?</text><text text-anchor="middle" x="377" y="345" fill="#f0f6fc">token=guess</text><text text-anchor="middle" x="457" y="345">&amp;</text><text text-anchor="middle" x="543" y="345">branch=master</text>
+  </g>
+  <path d="M22 377l14 14M36 377l-14 14" fill="none" stroke="#f85149" stroke-width="3.5"/>
+  <text x="48" y="391" fill="#f0f6fc">Nothing runs. Answer:</text>
+  <text x="250" y="391" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">Hook rules were not satisfied.</text>
+</svg>

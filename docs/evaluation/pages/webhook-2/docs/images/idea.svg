@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg light -->
+  <title>A push to master runs redeploy.sh with the commit id, a push to dev runs nothing</title>
+  <desc>Two pushes are sent to http://yourserver:9000/hooks/redeploy-webhook. The hook has the rule "only master". Commit a1b2c3d on master passes and webhook runs redeploy.sh a1b2c3d. Commit e4f5a6b on dev is stopped and no command runs.</desc>
+  <rect width="640" height="300" rx="12" fill="#ffffff"/>
+  <rect x="16" y="14" width="608" height="42" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
+  <text x="30" y="41" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">http://yourserver:9000/hooks/redeploy-webhook</text>
+  <g fill="#59636e"><text x="16" y="90">requests from GitHub</text><text x="298" y="90" text-anchor="middle">rule: only master</text><text x="394" y="90">your server runs</text></g>
+  <path d="M298 102V284" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="6 5"/>
+  <path d="M206 142H380M370 135L381 142L370 149" fill="none" stroke="#0969da" stroke-width="2.5"/>
+  <path d="M206 236H280" fill="none" stroke="#8c959f" stroke-width="2.5"/>
+  <rect x="16" y="104" width="190" height="76" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+  <rect x="16" y="198" width="190" height="76" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
+  <text x="30" y="134" fill="#1f2328">push to master</text>
+  <text x="30" y="228" fill="#59636e">push to dev</text>
+  <circle cx="298" cy="142" r="17" fill="#1a7f37"/><path d="M290 142L296 149L307 135" fill="none" stroke="#ffffff" stroke-width="3"/>
+  <circle cx="298" cy="236" r="17" fill="#8c959f"/><path d="M291 229L305 243M305 229L291 243" fill="none" stroke="#ffffff" stroke-width="3"/>
+  <rect x="386" y="104" width="238" height="76" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+  <rect x="386" y="198" width="238" height="76" rx="8" fill="#ffffff" stroke="#8c959f" stroke-dasharray="6 5"/>
+  <text x="400" y="242" fill="#59636e">nothing</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <text x="30" y="162" fill="#0969da" font-weight="600">a1b2c3d</text>
+    <text x="30" y="256" fill="#59636e">e4f5a6b</text>
+    <text x="400" y="134" fill="#1f2328">redeploy.sh</text>
+    <text x="400" y="162" fill="#0969da" font-weight="600">a1b2c3d</text>
+  </g>
+</svg>

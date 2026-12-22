@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 226" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Malgun Gothic', sans-serif">
+<!-- md-viz svg dark -->
+  <title>BasicTokenizer sees one piece of text, RegexTokenizer sees six</title>
+  <desc>The text hello123!!!? (안녕하세요!) is split into hello, 123, !!!?, space and bracket, 안녕하세요, and !). Merges happen only inside a piece.</desc>
+  <rect width="640" height="226" rx="12" fill="#0d1117"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#f0f6fc"><text x="20" y="34">BasicTokenizer</text><text x="20" y="126">RegexTokenizer</text></g>
+  <g fill="#9198a1"><text x="206" y="34">one piece, any neighbors can merge</text><text x="206" y="126">six pieces, merges only inside each</text></g>
+  <rect x="20" y="46" width="600" height="40" rx="7" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+  <text x="320" y="73" text-anchor="middle" font-size="20" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">hello123!!!?␣(안녕하세요!)</text>
+  <rect x="20" y="138" width="110" height="40" rx="7" fill="#172840" stroke="#4493f8" stroke-width="1.5"/>
+  <text x="75" y="165" text-anchor="middle" font-size="20" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">hello</text>
+  <rect x="140" y="138" width="80" height="40" rx="7" fill="#39221a" stroke="#e76624" stroke-width="1.5"/>
+  <text x="180" y="165" text-anchor="middle" font-size="20" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">123</text>
+  <rect x="230" y="138" width="90" height="40" rx="7" fill="#151b23" stroke="#767e89" stroke-width="1.5"/>
+  <text x="275" y="165" text-anchor="middle" font-size="20" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">!!!?</text>
+  <rect x="330" y="138" width="60" height="40" rx="7" fill="#151b23" stroke="#767e89" stroke-width="1.5"/>
+  <text x="360" y="165" text-anchor="middle" font-size="20" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">␣(</text>
+  <rect x="400" y="138" width="140" height="40" rx="7" fill="#172840" stroke="#4493f8" stroke-width="1.5"/>
+  <text x="470" y="165" text-anchor="middle" font-size="20" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">안녕하세요</text>
+  <rect x="550" y="138" width="70" height="40" rx="7" fill="#151b23" stroke="#767e89" stroke-width="1.5"/>
+  <text x="585" y="165" text-anchor="middle" font-size="20" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">!)</text>
+  <rect x="20" y="194" width="14" height="14" rx="3" fill="#172840" stroke="#4493f8" stroke-width="1.5"/>
+  <text x="42" y="207" fill="#9198a1">letters</text>
+  <rect x="120" y="194" width="14" height="14" rx="3" fill="#39221a" stroke="#e76624" stroke-width="1.5"/>
+  <text x="142" y="207" fill="#9198a1">digits</text>
+  <rect x="210" y="194" width="14" height="14" rx="3" fill="#151b23" stroke="#767e89" stroke-width="1.5"/>
+  <text x="232" y="207" fill="#9198a1">everything else (␣ is a space)</text>
+</svg>

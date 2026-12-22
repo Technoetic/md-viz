@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 396" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+  <title>files-to-prompt turns the folder app into one text</title>
+  <desc>main.py, todo.md and lib/util.py follow each other in the output, each with its path above it and --- as separator. The hidden file .gitignore and run.log, which .gitignore lists, are left out.</desc>
+  <rect width="640" height="396" rx="12" fill="#0d1117"/>
+  <g fill="#9198a1"><text x="20" y="30">your folder</text><text x="330" y="30">one prompt</text></g>
+  <g stroke="#767e89" stroke-width="1.5" fill="none"><path d="M30 78V326H42M30 108H42M30 160H42M30 212H42M30 264H42M58 338V362H72"/></g>
+  <g fill="none" stroke-width="2.5"><path d="M144 108C230 108 240 99 326 99" stroke="#4493f8"/><path d="M144 160C230 160 240 211 326 211" stroke="#e76624"/><path d="M172 362C250 362 250 323 326 323" stroke="#00a888"/></g>
+  <rect x="42" y="92" width="102" height="32" rx="6" fill="#172840" stroke="#4493f8"/>
+  <rect x="42" y="144" width="102" height="32" rx="6" fill="#39221a" stroke="#e76624"/>
+  <rect x="72" y="346" width="100" height="32" rx="6" fill="#0a2f2e" stroke="#00a888"/>
+  <g fill="#151b23" stroke="#767e89" stroke-dasharray="4 3"><rect x="42" y="196" width="132" height="32" rx="6"/><rect x="42" y="248" width="102" height="32" rx="6"/></g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">
+    <text x="20" y="68">app/</text><text x="52" y="114">main.py</text><text x="52" y="166">todo.md</text><text x="48" y="332">lib/</text><text x="82" y="368">util.py</text>
+    <g fill="#9198a1"><text x="52" y="218">.gitignore</text><text x="52" y="270">run.log</text></g>
+  </g>
+  <g fill="#9198a1"><text x="184" y="218">hidden</text><text x="154" y="270">in .gitignore</text></g>
+  <rect x="330" y="44" width="290" height="110" fill="#172840"/><rect x="330" y="156" width="290" height="110" fill="#39221a"/><rect x="330" y="268" width="290" height="110" fill="#0a2f2e"/>
+  <rect x="330" y="44" width="6" height="110" fill="#4493f8"/><rect x="330" y="156" width="6" height="110" fill="#e76624"/><rect x="330" y="268" width="6" height="110" fill="#00a888"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">
+    <g font-weight="600"><text x="350" y="67">app/main.py</text><text x="350" y="179">app/todo.md</text><text x="350" y="291">app/lib/util.py</text></g>
+    <text x="350" y="110">print("Hello")</text><text x="350" y="222">- write tests</text><text x="350" y="334">LIMIT = 100</text>
+    <g fill="#9198a1"><text x="350" y="88">---</text><text x="350" y="146">---</text><text x="350" y="200">---</text><text x="350" y="258">---</text><text x="350" y="312">---</text><text x="350" y="370">---</text></g>
+  </g>
+</svg>

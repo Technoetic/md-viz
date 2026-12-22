@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="370" viewBox="0 0 440 370" role="img" aria-labelledby="t d">
+<title id="t">One pipeline, step by step</title>
+<desc id="d">worldcitiespop.csv has 3,173,958 rows and 7 columns. search leaves 47,980 rows, select leaves 3 columns, sample leaves 10 rows, table aligns them.</desc>
+<rect x="1" y="1" width="438" height="56" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
+<text x="16" y="25" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="15" font-weight="600" fill="#1f2328">worldcitiespop.csv</text>
+<text x="16" y="45" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#59636e">every city</text>
+<text x="424" y="25" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="end" fill="#1f2328">3,173,958 rows</text>
+<text x="424" y="45" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" text-anchor="end" fill="#59636e">7 columns</text>
+<path d="M220 61V74M215 69L220 74L225 69" fill="none" stroke="#59636e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1" y="79" width="438" height="56" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
+<text x="16" y="103" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="15" font-weight="600" fill="#0969da">search</text>
+<text x="16" y="123" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#59636e">keep rows with a population</text>
+<text x="424" y="103" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="end" fill="#1f2328">47,980 rows</text>
+<text x="424" y="123" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" text-anchor="end" fill="#59636e">7 columns</text>
+<path d="M220 139V152M215 147L220 152L225 147" fill="none" stroke="#59636e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1" y="157" width="438" height="56" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
+<text x="16" y="181" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="15" font-weight="600" fill="#0969da">select</text>
+<text x="16" y="201" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#59636e">keep three columns</text>
+<text x="424" y="181" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="end" fill="#1f2328">47,980 rows</text>
+<text x="424" y="201" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" text-anchor="end" fill="#59636e">3 columns</text>
+<path d="M220 217V230M215 225L220 230L225 225" fill="none" stroke="#59636e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1" y="235" width="438" height="56" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
+<text x="16" y="259" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="15" font-weight="600" fill="#0969da">sample 10</text>
+<text x="16" y="279" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#59636e">draw ten at random</text>
+<text x="424" y="259" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="end" fill="#1f2328">10 rows</text>
+<text x="424" y="279" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" text-anchor="end" fill="#59636e">3 columns</text>
+<path d="M220 295V308M215 303L220 308L225 303" fill="none" stroke="#59636e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1" y="313" width="438" height="56" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
+<text x="16" y="337" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="15" font-weight="600" fill="#0969da">table</text>
+<text x="16" y="357" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#59636e">align for reading</text>
+<text x="424" y="337" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="end" fill="#1f2328">10 rows</text>
+<text x="424" y="357" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" text-anchor="end" fill="#59636e">3 columns</text>
+</svg>

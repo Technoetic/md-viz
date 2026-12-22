@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="226" viewBox="0 0 440 226" role="img" aria-labelledby="t d">
+<title id="t">Statistics for 3,173,958 rows</title>
+<desc id="d">Another CSV toolkit takes about 2 minutes, xsv about 12 seconds, xsv with an index about 8 seconds.</desc>
+<text x="0" y="20" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#1f2328">Statistics for 3,173,958 rows</text>
+<text x="0" y="42" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#59636e">Rough time on one machine, shorter is better</text>
+<text x="0" y="74" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" fill="#1f2328">another CSV toolkit</text>
+<rect x="0" y="82" width="340.0" height="16" rx="3" fill="#818b98"/>
+<text x="348.0" y="95" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" fill="#1f2328">about 2 min</text>
+<text x="0" y="122" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" fill="#1f2328">xsv stats</text>
+<rect x="0" y="130" width="34.0" height="16" rx="3" fill="#0969da"/>
+<text x="42.0" y="143" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328">about 12 s</text>
+<text x="0" y="170" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" fill="#1f2328">xsv stats, with an index</text>
+<rect x="0" y="178" width="22.7" height="16" rx="3" fill="#0969da"/>
+<text x="30.7" y="191" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328">about 8 s</text>
+<text x="0" y="218" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#59636e">Creating the index takes less than 2 s, once.</text>
+</svg>

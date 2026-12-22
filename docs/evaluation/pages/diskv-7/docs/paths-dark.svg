@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 432" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+  <title>Three transform functions and the file each one chooses for a key</title>
+  <desc>SimpleTransform stores the key abcabc as my-data-dir/abcabc. A function that splits after every 3 characters stores it as my-data-dir/abc/abc/abcabc. AdvancedTransformExample stores the key alpha/beta/gamma as my-data-dir/alpha/beta/gamma.txt.</desc>
+  <rect width="640" height="432" rx="12" fill="#0d1117"/>
+  <g font-weight="600" fill="#f0f6fc"><text x="20" y="32">Key and function</text><text x="372" y="32">Files on disk</text></g>
+  <path d="M12 46H628M12 132H628M12 282H628" stroke="#3d444d" stroke-width="1.5" fill="none"/>
+
+  <g fill="#172840" stroke="#4493f8" stroke-width="2">
+    <rect x="20" y="58" width="92" height="32" rx="6"/>
+    <rect x="20" y="172" width="92" height="32" rx="6"/>
+    <rect x="20" y="322" width="204" height="32" rx="6"/>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">
+    <text x="31" y="80">abcabc</text><text x="31" y="194">abcabc</text><text x="31" y="344">alpha/beta/gamma</text>
+  </g>
+  <g fill="#9198a1">
+    <text x="20" y="116">all in the base folder</text>
+    <text x="20" y="230">split after every 3 characters</text>
+    <text x="20" y="380">split at each slash, add .txt</text>
+  </g>
+
+  <g stroke="#9198a1" stroke-width="2.5" fill="none"><path d="M124 74H346M124 188H346M236 338H346"/></g>
+  <g fill="#9198a1"><path d="M356 74l-13 -7v14z"/><path d="M356 188l-13 -7v14z"/><path d="M356 338l-13 -7v14z"/></g>
+
+  <g stroke="#767e89" stroke-width="2" fill="none">
+    <path d="M380 82V106H396"/>
+    <path d="M380 168V192H396M404 200V224H420M428 232V256H444"/>
+    <path d="M380 318V342H396M404 350V374H420M428 382V406H444"/>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#9198a1">
+    <text x="372" y="76">my-data-dir/</text>
+    <text x="372" y="162">my-data-dir/</text><text x="402" y="198">abc/</text><text x="426" y="230">abc/</text>
+    <text x="372" y="312">my-data-dir/</text><text x="402" y="348">alpha/</text><text x="426" y="380">beta/</text>
+  </g>
+  <g fill="#172840" stroke="#4493f8" stroke-width="2">
+    <path d="M400 91H480L490 101V121H400Z"/>
+    <path d="M448 241H528L538 251V271H448Z"/>
+    <path d="M448 391H562L572 401V421H448Z"/>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">
+    <text x="410" y="112">abcabc</text><text x="458" y="262">abcabc</text><text x="458" y="412">gamma.txt</text>
+  </g>
+</svg>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="252" viewBox="0 0 840 252" role="img" aria-labelledby="t d">
+<title id="t">How webhook handles a request</title>
+<desc id="d">A caller sends an HTTP request. webhook receives it, parses the headers, query and payload, and checks the rules of the hook. If the rules pass, it runs your command. If not, the command does not run.</desc>
+<rect x=".5" y=".5" width="839" height="251" rx="8" fill="#ffffff" stroke="#d1d9e0"/>
+<rect x="164" y="16" width="496" height="220" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1"/>
+<text x="178" y="41" fill="#1f2328" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="15" font-weight="600">webhook, on your server</text>
+<text x="16" y="41" fill="#1f2328" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="15" font-weight="600">Caller</text>
+<rect x="16" y="56" width="120" height="124" rx="6" fill="#ffffff" stroke="#d1d9e0" stroke-width="1"/>
+<text x="28" y="84" fill="#1f2328" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="15" font-weight="600">git push</text>
+<text x="28" y="105" fill="#59636e" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="13" font-weight="400">or a Slack</text>
+<text x="28" y="126" fill="#59636e" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="13" font-weight="400">command, a</text>
+<text x="28" y="147" fill="#59636e" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="13" font-weight="400">script, ...</text>
+<path d="M138 118H168" stroke="#59636e" stroke-width="2"/><path d="M166 113L174 118L166 123Z" fill="#59636e"/>
+<rect x="176" y="56" width="144" height="124" rx="6" fill="#ffffff" stroke="#d1d9e0" stroke-width="1"/>
+<circle cx="197" cy="79" r="11" fill="#0969da"/>
+<text x="197" y="83.5" fill="#ffffff" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="13" font-weight="700" text-anchor="middle">1</text>
+<text x="215" y="84" fill="#1f2328" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="15" font-weight="600">Receive</text>
+<text x="187" y="112" fill="#59636e" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="13" font-weight="400">HTTP request to</text>
+<text x="187" y="133" fill="#1f2328" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="12" font-weight="400">/hooks/</text>
+<text x="187" y="154" fill="#1f2328" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="12" font-weight="400">redeploy-webhook</text>
+<rect x="340" y="56" width="144" height="124" rx="6" fill="#ffffff" stroke="#d1d9e0" stroke-width="1"/>
+<circle cx="361" cy="79" r="11" fill="#0969da"/>
+<text x="361" y="83.5" fill="#ffffff" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="13" font-weight="700" text-anchor="middle">2</text>
+<text x="379" y="84" fill="#1f2328" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="15" font-weight="600">Parse</text>
+<text x="351" y="112" fill="#59636e" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="13" font-weight="400">headers</text>
+<text x="351" y="133" fill="#59636e" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="13" font-weight="400">query</text>
+<text x="351" y="154" fill="#59636e" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="13" font-weight="400">payload</text>
+<rect x="504" y="56" width="144" height="124" rx="6" fill="#ffffff" stroke="#0969da" stroke-width="2"/>
+<circle cx="525" cy="79" r="11" fill="#0969da"/>
+<text x="525" y="83.5" fill="#ffffff" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="13" font-weight="700" text-anchor="middle">3</text>
+<text x="543" y="84" fill="#1f2328" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="15" font-weight="600">Check rules</text>
+<text x="515" y="112" fill="#59636e" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="13" font-weight="400">for example, ref is</text>
+<text x="515" y="133" fill="#1f2328" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="12" font-weight="400">refs/heads/master</text>
+<path d="M322 118H332" stroke="#59636e" stroke-width="2"/><path d="M330 113L338 118L330 123Z" fill="#59636e"/>
+<path d="M486 118H496" stroke="#59636e" stroke-width="2"/><path d="M494 113L502 118L494 123Z" fill="#59636e"/>
+<path d="M650 118H688" stroke="#1a7f37" stroke-width="2"/><path d="M686 113L694 118L686 123Z" fill="#1a7f37"/>
+<text x="696" y="41" fill="#1f2328" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="15" font-weight="600">Your command</text>
+<rect x="696" y="56" width="128" height="124" rx="6" fill="#ffffff" stroke="#1a7f37" stroke-width="2"/>
+<circle cx="717" cy="79" r="11" fill="#1a7f37"/>
+<text x="717" y="83.5" fill="#ffffff" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="13" font-weight="700" text-anchor="middle">4</text>
+<text x="735" y="84" fill="#1f2328" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="15" font-weight="600">Run</text>
+<text x="707" y="112" fill="#1f2328" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="12" font-weight="400">redeploy.sh</text>
+<text x="707" y="137" fill="#59636e" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="13" font-weight="400">with arguments</text>
+<text x="707" y="158" fill="#59636e" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="13" font-weight="400">or env variables</text>
+<path d="M576 182V200" stroke="#d1242f" stroke-width="2"/><path d="M571 198L576 206L581 198Z" fill="#d1242f"/>
+<text x="648" y="225" fill="#d1242f" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="13" font-weight="600" text-anchor="end">Rules not met: the command does not run</text>
+</svg>
