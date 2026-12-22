@@ -1,8 +1,8 @@
 {
   "name": "md-viz",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "license": "MIT",
-  "description": "Create GitHub README visuals with Mermaid, MathJax, GeoJSON and Python standard-library tools. Generate badges, 10 SVG chart types, animated GIFs with a still PNG and annotated repository trees. Check values and preserve text outside named sections.",
+  "description": "Make a GitHub README easier to understand. Draws the real steps, structure and numbers of a repository as pictures for the light and dark theme and for phones, updates only marked sections, and checks links, headings and picture text. Python standard library only.",
   "author": {
     "name": "Technoetic"
   },
@@ -11,11 +11,11 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "MD-Viz",
-    "shortDescription": "GitHub README visuals with Python standard-library tools",
+    "shortDescription": "README pictures from real facts, for light and dark pages",
     "developerName": "Technoetic",
     "category": "Productivity",
     "defaultPrompt": [
-      "Visualize this README with md-viz. Use only supported data, preserve existing text and links, and verify the generated files."
+      "Make this README easier to take in at a glance on GitHub: visualize it."
     ]
   }
 }

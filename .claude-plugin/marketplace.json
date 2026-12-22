@@ -1,6 +1,6 @@
 {
   "name": "technoetic-md-viz",
-  "description": "Marketplace for MD-Viz — the zero-install GitHub README.md visual engine combining native Markdown diagrams with Python-stdlib-only SVG, GIF, badge, and directory-tree generators.",
+  "description": "The marketplace of MD-Viz, a plugin that helps coding agents make GitHub README files easier to understand.",
   "owner": {
     "name": "Technoetic"
   },
@@ -8,8 +8,8 @@
     {
       "name": "md-viz",
       "source": "./plugins/md-viz",
-      "description": "Create GitHub README visuals with Mermaid, MathJax, GeoJSON and Python standard-library tools. Generate badges, 10 SVG chart types, animated GIFs with a still PNG and annotated repository trees. Check values and preserve text outside named sections.",
-      "version": "0.5.0"
+      "description": "Make a GitHub README easier to understand. Draws the real steps, structure and numbers of a repository as pictures for the light and dark theme and for phones, updates only marked sections, and checks links, headings and picture text. Python standard library only.",
+      "version": "0.6.0"
     }
   ]
 }
