@@ -96,15 +96,19 @@ _FORMULA = re.compile(r"(?<![^\s(\0\1])\$\$(?![\s$])[^$\0\1]+\$\$(?!\w)", re.A)
 
 
 # How a Python project names the page that PyPI shows. NAME stands for the name of the page.
-# Where a project names a page as its description for PyPI.
 _DESCRIPTIONS = {
     "pyproject.toml": r"""^[ \t]*readme(?:\.file)?[ \t]*=[^#\n]*["'](?:\./)?NAME["']""",
     "setup.cfg": r"^long[_-]description[ \t]*=\s*file:[^#\n]*(?<![\w/.-])NAME(?![\w/.-])",
     "setup.py": r"""^(?=[^#\n]*(?:\bopen|\bread\w*)\()[^#\n]*["']NAME["'](?!\s*,\s*["'][wax])""",
 }
-# It writes full addresses into that page itself, or says that it is not published.
-_NO_RELATIVE_ON_PYPI = re.compile(r"""raw\.githubusercontent|github\.com/[^\s"']*/raw\b|\bPrivate ::|"""
-                                  r"""^[ \t]*(?:package|package-mode|distribution)[ \t]*=[ \t]*false""", re.M)
+# What only a package has. Without all of these a pyproject.toml belongs to a program that runs in its folder.
+_PACKAGE = re.compile(r"^[ \t]*(?:classifiers[ \t]*=|\[(?:build-system|tool\.(?:poetry|setuptools)|"
+                      r"project\.(?:scripts|gui-scripts|entry-points))\b)", re.M)
+_NOT_PUBLISHED = re.compile(r"^(?:[^#\n]*\bPrivate ::|"
+                            r"[ \t]*(?:package|package-mode|distribution)[ \t]*=[ \t]*false)", re.M)
+# A setup.py with both writes full addresses into the page.
+_REPLACES = re.compile(r"\b(?:replace|sub)\(")
+_FULL_ADDRESS = re.compile(r"""raw\.githubusercontent|github\.com/[^\s"']*/(?:raw|blob)\b""")
 
 
 class Report:
@@ -706,8 +710,8 @@ class Page:
         if leaves(self.root, file) or not file.is_file():
             return False
         text = file.read_bytes().decode("utf-8", errors="replace")
-        # Without a build system it is a program that uv runs in its folder, not a package.
-        if _NO_RELATIVE_ON_PYPI.search(text) or project == "pyproject.toml" and "[build-system]" not in text:
+        if (_NOT_PUBLISHED.search(text) or project == "pyproject.toml" and not _PACKAGE.search(text)
+                or project == "setup.py" and _REPLACES.search(text) and _FULL_ADDRESS.search(text)):
             return False
         return re.search(_DESCRIPTIONS[project].replace("NAME", re.escape(self.path.name)), text, re.M) is not None
 

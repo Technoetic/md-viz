@@ -2515,7 +2515,7 @@ class OwnDrawing(FolderCase):
                             (text.replace('x="20"', 'x="2ch"'), ["x=2ch"])):
             with self.subTest(body=body):
                 found = [w for w in self.own_warnings(body) if "overlap" not in w and "phone" not in w]
-                self.assertEqual(found, [f"Warning: {name!r} is not read, so the size check may miss texts. Use tag, *, .class, #id, 'a b' and 'a > b' in <style>, "
+                self.assertEqual(found, [f"Warning: {name!r} is not read, so the checks of size and color may miss texts. Use tag, *, .class, #id, 'a b' and 'a > b' in <style>, "
                                          "and lengths in px, em, rem or %." for name in names])
 
     def test_a_use_that_multiplies_itself_ends(self):

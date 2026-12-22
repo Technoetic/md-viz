@@ -467,6 +467,8 @@ class Reader:
         inner_svg = tag == "svg" and node is not self.root
         if tag == "use" or inner_svg:
             at = at.moved(self.number(node, "x", at.view[0], style), self.number(node, "y", at.view[1], style))
+            if any(key in style for key in GEOMETRY) or not math.isfinite(at.dx + at.dy):
+                at = at.at_most(1)  # CSS sets its place or its size, or a length is not read.
         if tag == "use":
             self.show(node, style, at, chain)
             return
@@ -554,12 +556,12 @@ class Reader:
 
     def paint(self, tag, style, at, box):
         """Remembers a shape that may lie behind the next texts. A thin line does not hide a text."""
-        fill, line = style.get("fill", "").lower(), 0.0
+        fill, line = style.get("fill", ""), 0.0
         if style.get("stroke", "none").lower() != "none":
             line = length(style.get("stroke-width", "1"), style[":size"], self.rem, math.nan)
             line = math.inf if line is None or math.isnan(line) else line * at.scale
         thick = line >= 8  # A text of the usual size has no room on a thinner line.
-        if not thick and (tag == "line" or fill in ("none", "transparent") and tag != "image"):
+        if not thick and (tag == "line" or fill.lower() in ("none", "transparent") and tag != "image"):
             return
         if box is None:
             self.painted.append((None, None))
@@ -846,7 +848,7 @@ class Drawing:
                    f"the smallest is {small[0][1]!r} with {small[0][0]:.1f} px. "
                    f"Draw {WIDTH} wide with text of {SMALL} px or more, and leave texts out.")
         for name in read["unread"]:
-            yield (f"{name!r} is not read, so the size check may miss texts. "
+            yield (f"{name!r} is not read, so the checks of size and color may miss texts. "
                    "Use tag, *, .class, #id, 'a b' and 'a > b' in <style>, and lengths in px, em, rem or %.")
         if scaled:
             names = ", ".join(repr(name[:60]) for name in scaled)
@@ -905,7 +907,9 @@ class Drawing:
         for color, found in texts.items():
             text, behind, *own = found[0]
             more, yours = f" and {len(found) - 1} more" if len(found) > 1 else "", ""
-            if own != [color, behind]:
+            if theme == "light":  # It has the colors of the drawing. They may be written in another way there.
+                color, behind = own
+            elif own != [color, behind]:
                 yours = f" ({own[0]} on {own[1]} in your drawing)"
                 same = [before for before, now in zip(own, (color, behind)) if before == now]
                 yours += f". {same[0]} is not a color of the light theme, so it stays the same" if same else ""

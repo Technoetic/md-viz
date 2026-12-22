@@ -620,7 +620,7 @@ class PyPI(CheckCase):
 
     def warned(self, project, text, page=PAGE, name="README.md"):
         file = self.folder / project
-        file.write_text(text + self.BUILD if project == "pyproject.toml" else text, encoding="utf-8")
+        file.write_text(f"{text}\n{self.BUILD}" if project == "pyproject.toml" else text, encoding="utf-8")
         self.addCleanup(lambda: file.unlink() if file.exists() else None)
         rows = self.report(page, name)["warnings"]
         file.unlink()
@@ -648,6 +648,8 @@ class PyPI(CheckCase):
             ("setup.py", 'setup(data_files=["README.md"])\n'), ("setup.py", '# open("README.md")\n'), ("setup.py", 'open("README.rst")\n'),
             ("setup.py", 'open("README.md", "w").write(text)\n'),
             ("setup.py", 'text = open("README.md").read().replace("p.png", "https://raw.githubusercontent.com/o/r/main/p.png")\n'),
+            ("setup.py", 'text = re.sub("p.png", "https://github.com/o/r/raw/main/p.png",\nopen("README.md").read())\n'),
+            ("setup.py", 'text = open("README.md").read().replace("](", "](https://github.com/o/r/blob/main/")\n'),
         ):
             with self.subTest(text):
                 self.assertEqual(self.warned(project, text), [])
@@ -656,16 +658,28 @@ class PyPI(CheckCase):
 
     def test_project_that_is_not_published_or_writes_full_addresses(self):
         for more, count in (
-            ("[tool.uv]\npackage = true\n", 1), ("# package = false\n", 1), ('a = "https://github.com/o/r/rawdata"\n', 1),
-            ('classifiers = ["Private :: Do Not Upload"]\n', 0), ("[tool.uv]\npackage = false\n", 0), ("[tool.poetry]\n  package-mode=false\n", 0),
-            ("[tool.pdm]\ndistribution = false\n", 0), ('a = "https://raw.githubusercontent.com/o/r/main/"\n', 0), ('a = "https://github.com/o/r/raw/main/"\n', 0),
+            ("[tool.uv]\npackage = true\n", 1), ("# package = false\n", 1), ('classifiers = [\n  # "Private :: Do Not Upload",\n]\n', 1),
+            ('[project.urls]\nLogo = "https://raw.githubusercontent.com/o/r/main/p.png"\n', 1),  # A link does not change the page.
+            ('classifiers = ["Private :: Do Not Upload"]\n', 0), ('classifiers = [\n  "Private :: x",\n]\n', 0), ("[tool.uv]\npackage = false\n", 0),
+            ("[tool.poetry]\n  package-mode=false\n", 0), ("[tool.pdm]\ndistribution = false\n", 0),
         ):
             with self.subTest(more):
                 self.assertEqual(len(self.warned("pyproject.toml", 'readme = "README.md"\n' + more)), count)
-        for text in ('open("README.md").read().replace("](p", "](https://github.com/o/r/raw/main/p")', 'open("README.md")\nclassifiers = ["Private :: x"]'):
-            self.assertEqual(self.warned("setup.py", text), [])
-        self.BUILD = ""  # A program that uv runs in its own folder.
-        self.assertEqual(self.warned("pyproject.toml", '[project]\nreadme = "README.md"\n'), [])
+        self.assertEqual(self.warned("setup.py", 'open("README.md")\nclassifiers = ["Private :: x"]'), [])
+        for more in ('url = "https://github.com/o/r/blob/main/a.md"', 'text.replace("a", "b")', 'url = "https://github.com/o/r"\ntext.replace("a", "b")'):
+            self.assertEqual(len(self.warned("setup.py", 'text = open("README.md").read()\n' + more)), 1, more)
+
+    def test_program_that_runs_in_its_folder(self):
+        """Without a build system it may still be a package, as files-to-prompt on PyPI. Then it has something that only a package needs."""
+        self.BUILD = ""
+        named = '[project]\nname = "x"\nreadme = "README.md"\nlicense = "MIT"\ndependencies = []\n'
+        for more, count in (
+            ("", 0), ('[project.urls]\nHomepage = "https://example.com"\n', 0), ("[tool.uv.sources]\n", 0), ("# [build-system]\n", 0),
+            ('classifiers = ["Programming Language :: Python :: 3"]\n', 1), ('[project.scripts]\nx = "x:main"\n', 1), ('[project.gui-scripts]\nx = "x:main"\n', 1),
+            ("[project.entry-points.llm]\n", 1), ("[tool.setuptools.packages.find]\n", 1), ("[tool.poetry.dependencies]\n", 1), ("[build-system]\n", 1),
+        ):
+            with self.subTest(more):
+                self.assertEqual(len(self.warned("pyproject.toml", named + more)), count)
 
 
 class LongPages(CheckCase):

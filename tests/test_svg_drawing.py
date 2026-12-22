@@ -93,6 +93,11 @@ class ColorsOfTexts(unittest.TestCase):
                 # A nested <svg> cuts the rectangle off, or nobody knows where.
                 f'<svg x="300" y="100" width="100" height="100"><rect x="-300" y="-100" width="500" height="200" fill="#eeeeee"/></svg>{ink}',
                 f'<svg width="calc(9px)" height="300"><rect width="500" height="300" fill="#eeeeee"/></svg>{ink}',
+                f'<svg x="calc(9px)" width="500" height="300">{rect("#eeeeee")}</svg>{ink}',
+                *(f'<style>.icon{{{css}}}</style><symbol id="s" viewBox="0 0 9 9"><rect width="9" height="9" fill="#111111"/></symbol>'
+                  f'<svg class="icon" y="80" viewBox="0 0 9 9"><rect width="9" height="9" fill="#111111"/></svg>{ink}'
+                  for css in ("width:24px;height:24px", "x:400px", "y:200px")),
+                f'<symbol id="s" viewBox="0 0 9 9"><rect width="9" height="9" fill="#111111"/></symbol><use href="#s" style="width:24px"/>{ink}',
                 # The outline of a text can lie behind another one.
                 text("#ffffff", more='stroke="#ffffff" stroke-width="6"') + ink,
                 text("#ffffff", more='stroke="#ffffff" transform="rotate(5)"') + ink,
@@ -164,6 +169,13 @@ class OwnDrawing(unittest.TestCase):
                 self.assertEqual(self.warnings(rect(box) + text(ink)), [
                     f"'Start' can hardly be read in the dark picture: {dark} on {dark} ({ink} on {box} in your drawing). "
                     f"{dark} is not a color of the light theme, so it stays the same. Use #1f2328 for the text, on the page or on a light box such as #f6f8fa."])
+
+    def test_the_light_picture_has_the_colors_of_the_drawing(self):
+        for box, ink, page in (("#f6f8fa", "#FFF", ""), ("#F6F8FA", "rgb(255, 255, 255)", ""), ("", "white", "#ffffff"), ("#D1D9E0", "#f6f8fa", "")):
+            with self.subTest(ink=ink):
+                self.assertEqual(self.warnings((rect(box) if box else "") + text(ink), "light"), [
+                    f"'Start' can hardly be read in the light picture: {ink} on {box or page}. "
+                    "Use #1f2328 for the text, on the page or on a light box such as #f6f8fa."])
 
     def test_a_drawing_that_follows_the_advice_has_no_warning(self):
         found = self.warnings(rect("#1a7f37") + text("#1f2328"))

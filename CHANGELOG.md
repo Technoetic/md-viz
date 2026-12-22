@@ -9,7 +9,7 @@ What users of md-viz notice. The format follows [Keep a Changelog](https://keepa
 ### Added
 
 - `readme_check.py` reports links that lead above the folder of the repository. An error when GitHub has no page there, as for `../../docs/setup.md`, a warning when md-viz does not know the page. Links such as `../../issues` and `../../releases` are fine.
-- `readme_check.py` warns about pictures with a relative address when `pyproject.toml`, `setup.cfg` or `setup.py` next to the README makes it the description of a package. PyPI does not show such pictures. There is no warning when the project has no build system, says that it is not published, or writes full addresses itself.
+- `readme_check.py` warns about pictures with a relative address when `pyproject.toml`, `setup.cfg` or `setup.py` next to the README makes it the description of a package. PyPI does not show such pictures. There is no warning for a program that is no package, for a project that says it is not published, and when `setup.py` writes full addresses into the page.
 - `readme_check.py` looks at the first word of a Mermaid diagram and warns when it is no type that it knows, with the closest type. An empty diagram or a type with a wrong capital letter does not work on GitHub, and the message says so.
 - `readme_check.py --since` ends with the number and the share of all sentences that are reworded or gone. `--json` has them under `sentences`.
 - `readme_check.py` and `svg_chart.py --type svg` warn about text that can hardly be read on what lies behind it (a contrast below 3:1), in the light and in the dark version. They say nothing when they do not know both colors for sure. For your own drawing the warning names the colors in your file, and the one that stays the same in the dark version.
