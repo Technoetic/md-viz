@@ -201,6 +201,12 @@ class OwnDrawing(unittest.TestCase):
         self.assertEqual(len(found), 1)
         self.assertIn("#336699 is not a color of the light theme, so it stays the same", found[0])
 
+    def test_a_box_of_another_color_is_named_also_when_only_the_light_picture_is_hard_to_read(self):
+        found = self.warnings(rect("#60d936") + text("white"))
+        self.assertEqual(len(found), 2)
+        self.assertIn("#60d936 is not a color of the light theme, so it stays the same in the dark picture", found[0])
+        self.assertIn("in the light picture: white on #60d936. Use", found[1])
+
     def test_text_without_a_fill_has_one_warning(self):
         found = self.warnings('<text x="100" y="100">Start</text>')
         self.assertEqual(len(found), 1)

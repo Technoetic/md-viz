@@ -649,7 +649,7 @@ class PyPI(CheckCase):
             ("setup.py", 'open("README.md", "w").write(text)\n'),
             ("setup.py", 'text = open("README.md").read().replace("p.png", "https://raw.githubusercontent.com/o/r/main/p.png")\n'),
             ("setup.py", 'text = re.sub("p.png", "https://github.com/o/r/raw/main/p.png",\nopen("README.md").read())\n'),
-            ("setup.py", 'text = open("README.md").read().replace("](", "](https://github.com/o/r/blob/main/")\n'),
+            ("setup.py", 'text = open("README.md").read()\ntext = "https://raw.githubusercontent.com/o/r/main/docs/".join(text.split("docs/"))\n'),
         ):
             with self.subTest(text):
                 self.assertEqual(self.warned(project, text), [])
@@ -660,13 +660,13 @@ class PyPI(CheckCase):
         for more, count in (
             ("[tool.uv]\npackage = true\n", 1), ("# package = false\n", 1), ('classifiers = [\n  # "Private :: Do Not Upload",\n]\n', 1),
             ('[project.urls]\nLogo = "https://raw.githubusercontent.com/o/r/main/p.png"\n', 1),  # A link does not change the page.
-            ('classifiers = ["Private :: Do Not Upload"]\n', 0), ('classifiers = [\n  "Private :: x",\n]\n', 0), ("[tool.uv]\npackage = false\n", 0),
+            ('classifiers = ["Private :: Do Not Upload"]\n', 0), ('classifiers = ["Programming Language :: C#", "Private :: Do Not Upload"]\n', 0), ('classifiers = [\n  "Private :: x",\n]\n', 0), ("[tool.uv]\npackage = false\n", 0),
             ("[tool.poetry]\n  package-mode=false\n", 0), ("[tool.pdm]\ndistribution = false\n", 0),
         ):
             with self.subTest(more):
                 self.assertEqual(len(self.warned("pyproject.toml", 'readme = "README.md"\n' + more)), count)
         self.assertEqual(self.warned("setup.py", 'open("README.md")\nclassifiers = ["Private :: x"]'), [])
-        for more in ('url = "https://github.com/o/r/blob/main/a.md"', 'text.replace("a", "b")', 'url = "https://github.com/o/r"\ntext.replace("a", "b")'):
+        for more in ('url = "https://github.com/o/r/blob/main/a.md"\nversion = version.replace("\\n", "")', 'text = text.replace("](", "](https://github.com/o/r/blob/main/")'):
             self.assertEqual(len(self.warned("setup.py", 'text = open("README.md").read()\n' + more)), 1, more)
 
     def test_program_that_runs_in_its_folder(self):

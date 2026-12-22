@@ -806,8 +806,8 @@ class Drawing:
         known = {color.lower() for color in self.colors("light")}
         written, (self.kept, masked) = set(), mask_parts(root)
         recolor(self.svg, lambda color: written.add(color.lower()) or color, self.kept)
-        named_later = {color.lower() for theme in ("light", "dark")  # In a warning of render.
-                       for _, _, *colors in self.hard_texts(self.recolored(theme), theme) for color in colors}
+        named_later = {color.lower()  # In a warning of render.
+                       for _, _, *colors in self.hard_texts(self.recolored("dark"), "dark") for color in colors}
         foreign = {color for color in written | named_colors(root, masked) if long_hex(color) not in known}
         for color in sorted(foreign - named_later):
             self.warn(f"{color} is not a color of the light theme, so it stays the same in the dark picture, "

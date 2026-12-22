@@ -104,11 +104,10 @@ _DESCRIPTIONS = {
 # What only a package has. Without all of these a pyproject.toml belongs to a program that runs in its folder.
 _PACKAGE = re.compile(r"^[ \t]*(?:classifiers[ \t]*=|\[(?:build-system|tool\.(?:poetry|setuptools)|"
                       r"project\.(?:scripts|gui-scripts|entry-points))\b)", re.M)
-_NOT_PUBLISHED = re.compile(r"^(?:[^#\n]*\bPrivate ::|"
+_NOT_PUBLISHED = re.compile(r"^(?:(?![ \t]*#).*\bPrivate ::|"
                             r"[ \t]*(?:package|package-mode|distribution)[ \t]*=[ \t]*false)", re.M)
-# A setup.py with both writes full addresses into the page.
-_REPLACES = re.compile(r"\b(?:replace|sub)\(")
-_FULL_ADDRESS = re.compile(r"""raw\.githubusercontent|github\.com/[^\s"']*/(?:raw|blob)\b""")
+# A setup.py that holds one writes full addresses into the page.
+_FULL_ADDRESS = re.compile(r"""raw\.githubusercontent|github\.com/[^\s"']*/raw\b""")
 
 
 class Report:
@@ -711,7 +710,7 @@ class Page:
             return False
         text = file.read_bytes().decode("utf-8", errors="replace")
         if (_NOT_PUBLISHED.search(text) or project == "pyproject.toml" and not _PACKAGE.search(text)
-                or project == "setup.py" and _REPLACES.search(text) and _FULL_ADDRESS.search(text)):
+                or project == "setup.py" and _FULL_ADDRESS.search(text)):
             return False
         return re.search(_DESCRIPTIONS[project].replace("NAME", re.escape(self.path.name)), text, re.M) is not None
 
