@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 378" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg light -->
+  <title>Two increments with get and set end at 1, with update they end at 2</title>
+  <desc>With get and set, both calls read undefined before either writes, so both write 1. With update, the second call waits for the first: undefined becomes 1, then 1 becomes 2.</desc>
+  <rect width="640" height="378" rx="12" fill="#ffffff"/>
+  <path d="M20 190H620" stroke="#d1d9e0" stroke-width="1.5"/>
+  <g fill="#59636e"><text x="20" y="75">1st call</text><text x="20" y="117">2nd call</text><text x="20" y="161">counter</text><text x="20" y="257">1st call</text><text x="20" y="299">2nd call</text><text x="20" y="343">counter</text></g>
+  <g stroke-width="1.5">
+    <g fill="#ddf4ff" stroke="#0969da"><rect x="104" y="52" width="166" height="34" rx="6"/><rect x="296" y="52" width="84" height="34" rx="6"/><rect x="104" y="234" width="166" height="34" rx="6"/></g>
+    <g fill="#fff1e5" stroke="#f47230"><rect x="122" y="94" width="166" height="34" rx="6"/><rect x="400" y="94" width="84" height="34" rx="6"/><rect x="296" y="276" width="84" height="34" rx="6"/></g>
+  </g>
+  <g fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="4 4"><path d="M380 88V138M484 130V138M270 270V320M380 312V320"/></g>
+  <g fill="#e6eaef"><rect x="104" y="140" width="274" height="32"/><rect x="382" y="140" width="100" height="32"/><rect x="104" y="322" width="164" height="32"/><rect x="272" y="322" width="106" height="32"/></g>
+  <g stroke-width="2"><rect x="486" y="140" width="133" height="32" fill="#ffebe9" stroke="#cf222e"/><rect x="382" y="322" width="237" height="32" fill="#dafbe1" stroke="#1a7f37"/></g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328">
+    <text x="20" y="33" font-weight="600">get, then set</text><text x="20" y="221" font-weight="600">update</text>
+    <text x="114" y="75">get undefined</text><text x="310" y="75">set 1</text><text x="132" y="117">get undefined</text><text x="414" y="117">set 1</text>
+    <text x="114" y="257">undefined → 1</text><text x="310" y="299">1 → 2</text>
+    <text x="114" y="162">undefined</text><text x="426" y="162">1</text><text x="114" y="344">undefined</text><text x="319" y="344">1</text>
+    <text x="547" y="162" font-weight="600">1</text><text x="495" y="344" font-weight="600">2</text>
+  </g>
+</svg>

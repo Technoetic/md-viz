@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 388" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+  <title>files-to-prompt my_directory --ignore "*.log" joins three of five files into one text</title>
+  <desc>Each file is preceded by its path and followed by ---. .hidden_file.txt is left out because it is hidden, temp.log because of --ignore.</desc>
+  <rect width="640" height="388" rx="12" fill="#0d1117"/>
+  <rect x="8" y="8" width="624" height="42" rx="8" fill="#151b23" stroke="#3d444d"/>
+  <text x="20" y="36" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="600">files-to-prompt my_directory --ignore "*.log"</text>
+  <text x="14" y="86" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">my_directory/</text>
+  <text x="28" y="114" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-decoration="line-through">.hidden_file.txt</text>
+  <text x="28" y="137" fill="#9198a1">hidden, left out</text>
+  <text x="28" y="176" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">file1.txt</text>
+  <text x="28" y="206" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">file2.txt</text>
+  <text x="28" y="240" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-decoration="line-through">temp.log</text>
+  <text x="28" y="263" fill="#9198a1">ignored, left out</text>
+  <text x="28" y="300" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">subdirectory/</text>
+  <text x="42" y="328" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">file3.txt</text>
+  <rect x="16" y="161" width="6" height="18" rx="2" fill="#4493f8"/>
+  <path d="M134 170C179 170 179 148 224 148" fill="none" stroke="#4493f8" stroke-width="2.5"/>
+  <rect x="224" y="62" width="408" height="104" fill="#172840"/><rect x="224" y="62" width="6" height="104" fill="#4493f8"/>
+  <text x="238" y="84" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">my_directory/file1.txt</text>
+  <text x="238" y="105" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">---</text>
+  <text x="238" y="127" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">Contents of file1.txt</text>
+  <text x="238" y="159" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">---</text>
+  <rect x="16" y="191" width="6" height="18" rx="2" fill="#e76624"/>
+  <path d="M134 200C179 200 179 214 224 214" fill="none" stroke="#e76624" stroke-width="2.5"/>
+  <rect x="224" y="168" width="408" height="104" fill="#39221a"/><rect x="224" y="168" width="6" height="104" fill="#e76624"/>
+  <text x="238" y="190" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">my_directory/file2.txt</text>
+  <text x="238" y="211" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">---</text>
+  <text x="238" y="233" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">Contents of file2.txt</text>
+  <text x="238" y="265" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">---</text>
+  <rect x="30" y="313" width="6" height="18" rx="2" fill="#00a888"/>
+  <path d="M148 322C193 322 193 322 224 322" fill="none" stroke="#00a888" stroke-width="2.5"/>
+  <rect x="224" y="274" width="408" height="104" fill="#0a2f2e"/><rect x="224" y="274" width="6" height="104" fill="#00a888"/>
+  <text x="238" y="296" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">my_directory/subdirectory/file3.txt</text>
+  <text x="238" y="317" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">---</text>
+  <text x="238" y="339" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">Contents of file3.txt</text>
+  <text x="238" y="371" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">---</text>
+</svg>

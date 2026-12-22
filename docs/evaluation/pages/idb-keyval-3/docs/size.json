@@ -1,0 +1,12 @@
+{
+  "title": "All 11 methods of idb-keyval fit in 573 bytes",
+  "subtitle": "Library size, shorter is better",
+  "note": "idb-keyval: compressed with brotli. The other two are approximate.",
+  "highlight": ["idb-keyval, get and set", "idb-keyval, all methods"],
+  "items": [
+    {"label": "idb-keyval, get and set", "value": 295, "text": "295 bytes"},
+    {"label": "idb-keyval, all methods", "value": 573, "text": "573 bytes"},
+    {"label": "idb", "value": 1000, "text": "~1k"},
+    {"label": "localForage", "value": 7000, "text": "~7k"}
+  ]
+}

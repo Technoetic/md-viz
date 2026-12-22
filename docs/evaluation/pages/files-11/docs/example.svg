@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 394" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg light -->
+  <title>files-to-prompt joins the files of my_directory into one prompt, each under its path</title>
+  <desc>With --ignore "*.log", file1.txt, file2.txt and subdirectory/file3.txt are printed one after the other. .hidden_file.txt is left out because it is hidden, temp.log because it is ignored.</desc>
+  <rect width="640" height="394" rx="12" fill="#ffffff"/>
+  <g fill="#59636e"><text x="12" y="28">Your files</text><text x="228" y="28">One prompt</text></g>
+  <g fill="#ddf4ff"><rect x="222" y="42" width="410" height="108" rx="6"/></g>
+  <g fill="#fff1e5"><rect x="222" y="158" width="410" height="108" rx="6"/></g>
+  <g fill="#d6f6ee"><rect x="222" y="274" width="410" height="108" rx="6"/></g>
+  <g fill="none" stroke-width="2.5">
+    <path d="M136 94H214M206 87L214 94L206 101" stroke="#0969da"/>
+    <path d="M136 180H214M206 173L214 180L206 187" stroke="#f47230"/>
+    <path d="M156 328H214M206 321L214 328L206 335" stroke="#00b894"/>
+  </g>
+  <rect x="222" y="42" width="5" height="108" fill="#0969da"/><rect x="222" y="158" width="5" height="108" fill="#f47230"/><rect x="222" y="274" width="5" height="108" fill="#00b894"/>
+  <rect x="14" y="80" width="5" height="22" fill="#0969da"/><rect x="14" y="166" width="5" height="22" fill="#f47230"/><rect x="34" y="314" width="5" height="22" fill="#00b894"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <g fill="#1f2328">
+      <text x="12" y="62">my_directory/</text><text x="26" y="100">file1.txt</text><text x="26" y="186">file2.txt</text><text x="26" y="306">subdirectory/</text><text x="46" y="334">file3.txt</text>
+      <text x="234" y="65" font-weight="600">my_directory/file1.txt</text><text x="234" y="109">Contents of file1.txt</text>
+      <text x="234" y="181" font-weight="600">my_directory/file2.txt</text><text x="234" y="225">Contents of file2.txt</text>
+      <text x="234" y="297" font-weight="600">my_directory/subdirectory/file3.txt</text><text x="234" y="341">Contents of file3.txt</text>
+    </g>
+    <g fill="#59636e">
+      <text x="26" y="218">.hidden_file.txt</text><text x="26" y="272">temp.log</text>
+      <text x="234" y="87">---</text><text x="234" y="139">---</text><text x="234" y="203">---</text><text x="234" y="255">---</text><text x="234" y="319">---</text><text x="234" y="371">---</text>
+    </g>
+  </g>
+  <g fill="#59636e"><text x="26" y="240">hidden, left out</text><text x="122" y="272">ignored</text></g>
+</svg>

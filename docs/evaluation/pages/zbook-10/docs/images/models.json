@@ -1,0 +1,10 @@
+{
+  "title": "이 측정에서 9B는 더 정확했고 4B는 더 빨랐습니다",
+  "panels": [
+    {"title": "문서 전체 정답", "subtitle": "길수록 좋음 · 합성 한국어 추출 36건", "unit": "%", "max": 100, "highlight": "9B Q8",
+     "items": [{"label": "4B Q8", "value": 75.0, "text": "27/36 (75.0%)"}, {"label": "9B Q8", "value": 88.9, "text": "32/36 (88.9%)"}]},
+    {"title": "요청 지연 중앙값", "subtitle": "짧을수록 좋음", "unit": "초", "highlight": "4B Q8",
+     "items": [{"label": "4B Q8", "value": 1.5767, "text": "1.5767초"}, {"label": "9B Q8", "value": 2.8379, "text": "2.8379초"}]}
+  ],
+  "note": "1슬롯·8192 컨텍스트, 모델별 2회 측정. 실제 업무 자료가 아닙니다."
+}

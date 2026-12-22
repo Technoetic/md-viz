@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 398" font-size="20" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg light -->
+  <title>Three functions and the file that each one makes from a key</title>
+  <desc>The simplest TransformFunc puts the key abcabc into the base directory. One that splits on every 3 characters puts it into abc/abc/abcabc. The AdvancedTransform example turns the key alpha/beta/gamma into alpha/beta/gamma.txt.</desc>
+  <rect width="640" height="398" rx="12" fill="#ffffff"/>
+  <g font-size="18" fill="#59636e"><text x="20" y="30">Key and function</text><text x="350" y="30">Where the file is</text></g>
+  <g fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"><rect x="336" y="44" width="284" height="78" rx="8"/><rect x="336" y="134" width="284" height="122" rx="8"/><rect x="336" y="268" width="284" height="118" rx="8"/></g>
+  <g fill="#ddf4ff" stroke="#0969da" stroke-width="2"><rect x="20" y="48" width="92" height="34" rx="6"/><rect x="20" y="156" width="92" height="34" rx="6"/><path d="M372 82H458L466 90V114H372Z"/><path d="M420 214H506L514 222V246H420Z"/></g>
+  <g fill="#fff1e5" stroke="#f47230" stroke-width="2"><rect x="20" y="288" width="216" height="34" rx="6"/><path d="M420 344H534L542 352V378H420Z"/></g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">
+    <text x="30" y="72">abcabc</text><text x="30" y="180">abcabc</text><text x="30" y="312">alpha/beta/gamma</text>
+    <text x="381" y="105">abcabc</text><text x="429" y="237">abcabc</text><text x="426" y="368">gamma.txt</text>
+  </g>
+  <g fill="#59636e" font-size="18"><text x="20" y="108">simplest TransformFunc</text><text x="20" y="216">split on every 3 characters</text><text x="20" y="348">AdvancedTransform example</text></g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#59636e">
+    <text x="350" y="70">&lt;base&gt;/</text><text x="350" y="160">&lt;base&gt;/</text><text x="374" y="182">abc/</text><text x="398" y="204">abc/</text>
+    <text x="350" y="292">&lt;base&gt;/</text><text x="374" y="314">alpha/</text><text x="398" y="336">beta/</text>
+  </g>
+  <g fill="none" stroke="#0969da" stroke-width="2.5"><path d="M118 65H322"/><path d="M118 173H322"/></g>
+  <path d="M242 305H322" fill="none" stroke="#f47230" stroke-width="2.5"/>
+  <g fill="#0969da"><path d="M332 65L320 58V72Z"/><path d="M332 173L320 166V180Z"/></g><path d="M332 305L320 298V312Z" fill="#f47230"/>
+</svg>

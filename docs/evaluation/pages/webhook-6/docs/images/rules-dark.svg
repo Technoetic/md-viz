@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 392" font-size="20" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+  <title>Three requests reach one hook, and only the signed push to master runs redeploy.sh</title>
+  <desc>webhook checks two rules, the signature and the branch. The push to master passes both and redeploy.sh runs with its commit id. The push to dev stops at the branch rule, the unsigned request at the signature rule.</desc>
+  <rect width="640" height="392" rx="12" fill="#0d1117"/>
+  <g font-size="18" fill="#9198a1"><text x="16" y="32">Requests</text><text x="454" y="32">Your server</text></g>
+  <rect x="222" y="10" width="216" height="372" rx="10" fill="#151b23" stroke="#3d444d"/>
+  <text x="330" y="36" text-anchor="middle" font-weight="600" fill="#f0f6fc">webhook</text>
+  <g stroke="#3d444d" stroke-width="6" stroke-linecap="round"><path d="M278 56V324"/><path d="M382 56V324"/></g>
+  <g font-size="18" fill="#f0f6fc"><text x="278" y="350" text-anchor="middle">right</text><text x="278" y="371" text-anchor="middle">secret?</text><text x="382" y="350" text-anchor="middle">master</text><text x="382" y="371" text-anchor="middle">branch?</text></g>
+  <g fill="#172840" stroke="#4493f8" stroke-width="1.5"><rect x="16" y="54" width="190" height="76" rx="8"/><rect x="454" y="54" width="170" height="76" rx="8"/></g>
+  <g fill="#151b23" stroke="#3d444d" stroke-width="1.5"><rect x="16" y="150" width="190" height="76" rx="8"/><rect x="16" y="246" width="190" height="76" rx="8"/></g>
+  <g fill="#f0f6fc"><text x="30" y="86">push to master</text><text x="30" y="182">push to dev</text><text x="30" y="278">from a stranger</text></g>
+  <g font-size="18" fill="#9198a1"><text x="30" y="113">commit 4f2a…</text><text x="30" y="209">commit 9c07…</text><text x="30" y="305">not signed</text></g>
+  <path d="M206 92H442" stroke="#4493f8" stroke-width="3" fill="none"/>
+  <path d="M440 85L453 92L440 99Z" fill="#4493f8"/>
+  <g stroke="#767e89" stroke-width="3" fill="none"><path d="M206 188H382"/><path d="M206 284H278"/></g>
+  <g fill="#4493f8"><circle cx="278" cy="92" r="14"/><circle cx="382" cy="92" r="14"/></g>
+  <circle cx="278" cy="188" r="14" fill="#767e89"/>
+  <g fill="none" stroke="#0d1117" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M271 92L276 98L285 86"/><path d="M375 92L380 98L389 86"/><path d="M271 188L276 194L285 182"/></g>
+  <g fill="#f85149"><circle cx="382" cy="188" r="14"/><circle cx="278" cy="284" r="14"/></g>
+  <g fill="none" stroke="#0d1117" stroke-width="3" stroke-linecap="round"><path d="M377 183L387 193M387 183L377 193"/><path d="M273 279L283 289M283 279L273 289"/></g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc"><text x="468" y="86" font-weight="600">redeploy.sh</text><text x="468" y="113">4f2a…</text></g>
+  <g font-size="18" fill="#9198a1"><text x="456" y="194">nothing runs</text><text x="456" y="290">nothing runs</text></g>
+</svg>

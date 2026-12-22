@@ -1,0 +1,44 @@
+{
+  "title": "Version 0.5 fell behind pages made without it, 0.6 and 0.7 are ahead",
+  "subtitle": "Rating by blind AI judges, 1 to 5. Longer is better",
+  "max": 5,
+  "series": [
+    "with md-viz",
+    "without it"
+  ],
+  "items": [
+    {
+      "label": "Version 0.5.0",
+      "values": [
+        3.56,
+        4.43
+      ],
+      "text": [
+        "3.56",
+        "4.43"
+      ]
+    },
+    {
+      "label": "Version 0.6.0",
+      "values": [
+        4.42,
+        3.9
+      ],
+      "text": [
+        "4.42",
+        "3.90"
+      ]
+    },
+    {
+      "label": "Version 0.7.0",
+      "values": [
+        4.51,
+        4.05
+      ],
+      "text": [
+        "4.51",
+        "4.05"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 412" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Malgun Gothic', sans-serif">
+<!-- md-viz svg light -->
+  <title>How the three tokenizers treat the text hello123!!!?</title>
+  <desc>BasicTokenizer does not cut the text. RegexTokenizer cuts it into hello, 123 and !!!? before merging. GPT4Tokenizer makes the same cuts and returns the tokens of GPT-4: 15339, 4513, 12340, 30.</desc>
+  <rect width="640" height="412" rx="12" fill="#ffffff"/>
+  <text x="20" y="32" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" font-size="20">BasicTokenizer</text>
+  <text x="620" y="32" fill="#59636e" text-anchor="end">you train it</text>
+  <rect x="20" y="45" width="432" height="36" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="38" y="69" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">h</text>
+  <text x="74" y="69" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">e</text>
+  <text x="110" y="69" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">l</text>
+  <text x="146" y="69" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">l</text>
+  <text x="182" y="69" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">o</text>
+  <text x="218" y="69" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">1</text>
+  <text x="254" y="69" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">2</text>
+  <text x="290" y="69" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">3</text>
+  <text x="326" y="69" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">!</text>
+  <text x="362" y="69" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">!</text>
+  <text x="398" y="69" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">!</text>
+  <text x="434" y="69" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">?</text>
+  <text x="20" y="105" fill="#59636e">No cuts: a merge may join any neighbors, even o and 1</text>
+  <text x="20" y="156" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" font-size="20">RegexTokenizer</text>
+  <text x="620" y="156" fill="#59636e" text-anchor="end">you train it</text>
+  <rect x="20" y="169" width="180" height="36" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+  <text x="38" y="193" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">h</text>
+  <text x="74" y="193" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">e</text>
+  <text x="110" y="193" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">l</text>
+  <text x="146" y="193" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">l</text>
+  <text x="182" y="193" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">o</text>
+  <rect x="216" y="169" width="108" height="36" rx="6" fill="#fff1e5" stroke="#f47230" stroke-width="2"/>
+  <text x="234" y="193" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">1</text>
+  <text x="270" y="193" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">2</text>
+  <text x="306" y="193" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">3</text>
+  <rect x="340" y="169" width="144" height="36" rx="6" fill="#d6f6ee" stroke="#00b894" stroke-width="2"/>
+  <text x="358" y="193" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">!</text>
+  <text x="394" y="193" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">!</text>
+  <text x="430" y="193" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">!</text>
+  <text x="466" y="193" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">?</text>
+  <text x="20" y="229" fill="#59636e">Cuts by category first: no merge crosses a cut</text>
+  <text x="20" y="253" fill="#59636e">Handles special tokens</text>
+  <text x="20" y="304" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" font-size="20">GPT4Tokenizer</text>
+  <text x="620" y="304" fill="#59636e" text-anchor="end">already trained</text>
+  <rect x="20" y="317" width="180" height="56" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+  <text x="38" y="341" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">h</text>
+  <text x="74" y="341" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">e</text>
+  <text x="110" y="341" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">l</text>
+  <text x="146" y="341" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">l</text>
+  <text x="182" y="341" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">o</text>
+  <text x="110" y="364" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">15339</text>
+  <rect x="216" y="317" width="108" height="56" rx="6" fill="#fff1e5" stroke="#f47230" stroke-width="2"/>
+  <text x="234" y="341" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">1</text>
+  <text x="270" y="341" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">2</text>
+  <text x="306" y="341" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">3</text>
+  <text x="270" y="364" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">4513</text>
+  <rect x="340" y="317" width="108" height="56" rx="6" fill="#d6f6ee" stroke="#00b894" stroke-width="2"/>
+  <text x="358" y="341" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">!</text>
+  <text x="394" y="341" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">!</text>
+  <text x="430" y="341" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">!</text>
+  <text x="394" y="364" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">12340</text>
+  <rect x="452" y="317" width="36" height="56" rx="6" fill="#d6f6ee" stroke="#00b894" stroke-width="2"/>
+  <text x="470" y="341" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">?</text>
+  <text x="470" y="364" fill="#1f2328" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">30</text>
+  <text x="20" y="397" fill="#59636e">The same cuts with GPT-4's merges: same tokens as tiktoken</text>
+</svg>

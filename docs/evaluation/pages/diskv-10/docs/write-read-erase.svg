@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 372" font-size="20" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg light -->
+  <title>What Write, Read and Erase do to one key</title>
+  <desc>Write saves the value 123 as the file "alpha" in the folder my-data-dir; the cache stays empty. Read returns 123 and keeps a copy in the cache. Erase deletes the file and the copy.</desc>
+  <rect width="640" height="372" rx="12" fill="#ffffff"/>
+  <g font-size="18" fill="#59636e"><text x="20" y="30">Your call</text><text x="292" y="30">Files on disk</text><text x="490" y="30">Cache (RAM)</text></g>
+  <g stroke="#d1d9e0" stroke-width="1.5"><path d="M20 152H620" fill="none"/><path d="M20 262H620" fill="none"/></g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">
+    <text x="20" y="88">d.Write(key, val)</text><text x="20" y="198">d.Read(key)</text><text x="20" y="308">d.Erase(key)</text>
+  </g>
+  <g font-size="18" fill="#59636e"><text x="20" y="118">key alpha, value 123</text><text x="20" y="228">returns 123</text><text x="20" y="338">deletes file and copy</text></g>
+  <g fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5">
+    <rect x="292" y="50" width="164" height="88" rx="8"/><rect x="292" y="160" width="164" height="88" rx="8"/><rect x="292" y="270" width="164" height="88" rx="8"/>
+    <rect x="490" y="50" width="130" height="88" rx="8"/><rect x="490" y="160" width="130" height="88" rx="8"/><rect x="490" y="270" width="130" height="88" rx="8"/>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#59636e"><text x="304" y="75">my-data-dir/</text><text x="304" y="185">my-data-dir/</text><text x="304" y="295">my-data-dir/</text></g>
+  <g fill="#ddf4ff" stroke="#0969da" stroke-width="2"><path d="M324 88H434L444 98V126H324Z"/><path d="M324 198H434L444 208V236H324Z"/><rect x="496" y="185" width="118" height="38" rx="6"/></g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328"><text x="330" y="114">alpha</text><text x="330" y="224">alpha</text><text x="502" y="211">alpha</text></g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#0969da"><text x="399" y="114">123</text><text x="399" y="224">123</text><text x="571" y="211">123</text></g>
+  <g font-size="18" fill="#59636e"><text x="555" y="100" text-anchor="middle">empty</text><text x="374" y="332" text-anchor="middle">empty</text><text x="555" y="320" text-anchor="middle">empty</text></g>
+  <g fill="none" stroke="#0969da" stroke-width="2.5"><path d="M240 82H280"/><path d="M284 192H172"/><path d="M448 204H484"/></g>
+  <g fill="#0969da"><path d="M288 82L276 75V89Z"/><path d="M164 192L176 185V199Z"/><path d="M491 204L479 197V211Z"/></g>
+</svg>

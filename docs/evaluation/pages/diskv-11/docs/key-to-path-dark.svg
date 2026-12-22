@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 410" font-size="20" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+  <title>Three transform functions and the folders and files that they make from a key</title>
+  <desc>An empty path puts the key alpha into the file my-data-dir/alpha. A split after every 3 characters puts abcabc into my-data-dir/abc/abc/abcabc. An AdvancedTransform that splits at the slashes puts alpha/beta/gamma into my-data-dir/alpha/beta/gamma.txt.</desc>
+  <rect width="640" height="410" rx="12" fill="#0d1117"/>
+  <g font-size="18" fill="#9198a1"><text x="20" y="28">Key and transform</text><text x="376" y="28">On disk:</text></g>
+  <g font-size="18"><text x="452" y="28" fill="#e76624">folder</text><text x="514" y="28" fill="#4493f8">file</text></g>
+  <g stroke="#3d444d" stroke-width="1.5"><path d="M20 42H620M20 126H620M20 266H620" fill="none"/></g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#4493f8">
+    <text x="20" y="76">"alpha"</text>
+    <text x="20" y="160">"abcabc"</text>
+    <text x="20" y="300"><tspan fill="#e76624">"alpha/beta/</tspan>gamma"</text>
+  </g>
+  <g font-size="18" fill="#9198a1">
+    <text x="20" y="104">Transform returns no folders</text>
+    <text x="20" y="188">Transform returns a folder</text><text x="20" y="212">for every 3 characters</text>
+    <text x="20" y="328">AdvancedTransform splits at</text><text x="20" y="352">each slash and adds .txt</text>
+  </g>
+  <g fill="none" stroke="#9198a1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M304 84H352M344 76L352 84L344 92"/><path d="M304 196H352M344 188L352 196L344 204"/><path d="M304 336H352M344 328L352 336L344 344"/>
+  </g>
+  <g fill="none" stroke="#767e89" stroke-width="1.5">
+    <path d="M384 80V102H398"/>
+    <path d="M384 166V186H398M406 196V216H420M428 226V246H442"/>
+    <path d="M384 306V326H398M406 336V356H420M428 366V386H442"/>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <g fill="#9198a1"><text x="376" y="74">my-data-dir/</text><text x="376" y="160">my-data-dir/</text><text x="376" y="300">my-data-dir/</text></g>
+    <g fill="#e76624"><text x="404" y="190">abc/</text><text x="426" y="220">abc/</text><text x="404" y="330">alpha/</text><text x="426" y="360">beta/</text></g>
+    <g fill="#4493f8" font-weight="600"><text x="404" y="108">alpha</text><text x="448" y="250">abcabc</text><text x="448" y="390">gamma.txt</text></g>
+  </g>
+</svg>

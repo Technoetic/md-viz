@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 266" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+  <title>set() puts a key and its value into IndexedDB, get() brings the value back</title>
+  <desc>set(123, 456) and set('hello', 'world') each add one row to the store in the browser. get('hello') gives 'world'.</desc>
+  <rect width="640" height="266" rx="12" fill="#0d1117"/>
+  <g fill="#9198a1"><text x="20" y="30">Your code</text><text x="400" y="30">IndexedDB in the browser</text><text x="416" y="69">key</text><text x="524" y="69">value</text></g>
+  <rect x="401" y="82" width="218" height="44" fill="#39221a"/>
+  <rect x="401" y="126" width="218" height="44" fill="#172840"/>
+  <g fill="none" stroke="#767e89" stroke-width="1.5"><rect x="400" y="44" width="220" height="127" rx="4"/><path d="M400 82H620M400 126H620M510 44V171"/></g>
+  <g stroke-width="1.5"><rect x="20" y="85" width="262" height="38" rx="6" fill="#39221a" stroke="#e76624"/><rect x="20" y="129" width="262" height="38" rx="6" fill="#172840" stroke="#4493f8"/><rect x="20" y="207" width="156" height="38" rx="6" fill="#151b23" stroke="#3d444d"/><rect x="238" y="207" width="100" height="38" rx="6" fill="#172840" stroke="#4493f8"/></g>
+  <g fill="none" stroke-width="2.5"><path d="M290 104H386M379 97L387 104L379 111" stroke="#e76624"/><path d="M290 148H386M379 141L387 148L379 155" stroke="#4493f8"/><path d="M565 179V226H350M357 219L349 226L357 233" stroke="#4493f8"/></g>
+  <text x="186" y="232" fill="#9198a1">gives</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">
+    <text x="32" y="110">set(123, 456)</text><text x="32" y="154">set('hello', 'world')</text><text x="32" y="232">get('hello')</text><text x="249" y="232">'world'</text>
+    <text x="416" y="110">123</text><text x="524" y="110">456</text><text x="416" y="154">'hello'</text><text x="524" y="154">'world'</text>
+  </g>
+</svg>

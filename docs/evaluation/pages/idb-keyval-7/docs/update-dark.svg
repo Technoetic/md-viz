@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 296" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+  <title>Two increments at the same time: get and set lose one, update keeps both</title>
+  <desc>With get, then set, both calls read undefined and both write 1, so the counter ends at 1. With update, the second call waits, reads 1 and writes 2, so the counter ends at 2.</desc>
+  <rect width="640" height="296" rx="12" fill="#0d1117"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#f0f6fc"><text x="20" y="32">get, then set</text><text x="20" y="180">update</text></g>
+  <g font-weight="600"><text text-anchor="end" x="620" y="32" fill="#f85149">counter ends at 1, one call is lost</text><text text-anchor="end" x="620" y="180" fill="#3fb950">counter ends at 2</text></g>
+  <path d="M20 148H620" stroke="#3d444d" stroke-width="1.5"/>
+  <g fill="#9198a1"><text x="20" y="69">1st call</text><text x="20" y="111">2nd call</text><text x="20" y="217">1st call</text><text x="20" y="259">2nd call</text></g>
+  <g fill="#172840" stroke="#4493f8"><rect x="104" y="46" width="160" height="34" rx="6"/><rect x="274" y="46" width="96" height="34" rx="6"/><rect x="104" y="194" width="160" height="34" rx="6"/><rect x="274" y="194" width="96" height="34" rx="6"/></g>
+  <g fill="#39221a" stroke="#e76624"><rect x="104" y="88" width="160" height="34" rx="6"/><rect x="380" y="88" width="96" height="34" rx="6"/><rect x="380" y="236" width="96" height="34" rx="6"/><rect x="486" y="236" width="96" height="34" rx="6"/></g>
+  <rect x="104" y="236" width="266" height="34" rx="6" fill="#0d1117" stroke="#767e89" stroke-dasharray="5 4"/>
+  <g fill="#f0f6fc"><text text-anchor="middle" x="184" y="69">reads undefined</text><text text-anchor="middle" x="322" y="69">writes 1</text><text text-anchor="middle" x="184" y="111">reads undefined</text><text text-anchor="middle" x="428" y="111">writes 1</text><text text-anchor="middle" x="184" y="217">reads undefined</text><text text-anchor="middle" x="322" y="217">writes 1</text><text text-anchor="middle" x="428" y="259">reads 1</text><text text-anchor="middle" x="534" y="259">writes 2</text></g>
+  <text x="237" y="259" fill="#9198a1" text-anchor="middle">waits</text>
+</svg>

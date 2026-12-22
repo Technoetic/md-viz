@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="217" viewBox="0 0 640 217" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz bar dark -->
+<title>idb-keyval is 295 bytes for get and set, 573 bytes with all methods</title>
+<desc>idb-keyval is 295 bytes for get and set, 573 bytes with all methods. Library size in bytes, shorter is smaller. idb-keyval, get/set only: 295; idb-keyval, all methods: 573; IDB: 1k; localForage: ~7k</desc>
+<rect x="0.75" y="0.75" width="638.5" height="215.5" rx="12" fill="#0d1117"/>
+<text x="20" y="34.64" font-size="18" fill="#9198a1">Library size in bytes, shorter is smaller</text>
+<text x="242.56" y="74" font-size="20" fill="#f0f6fc" text-anchor="end">idb-keyval, get/set only</text>
+<path data-from="256.56" data-to="269.83" d="M256.56 57H265.83Q269.83 57 269.83 61V73Q269.83 77 265.83 77H256.56Z" fill="#4493f8"/>
+<text x="277.83" y="74" font-size="20" fill="#f0f6fc" font-weight="600">295</text>
+<text x="242.56" y="111" font-size="20" fill="#f0f6fc" text-anchor="end">idb-keyval, all methods</text>
+<path data-from="256.56" data-to="282.34" d="M256.56 94H278.34Q282.34 94 282.34 98V110Q282.34 114 278.34 114H256.56Z" fill="#4493f8"/>
+<text x="290.34" y="111" font-size="20" fill="#f0f6fc" font-weight="600">573</text>
+<text x="242.56" y="148" font-size="20" fill="#f0f6fc" text-anchor="end">IDB</text>
+<path data-from="256.56" data-to="301.55" d="M256.56 131H297.55Q301.55 131 301.55 135V147Q301.55 151 297.55 151H256.56Z" fill="#767e89"/>
+<text x="309.55" y="148" font-size="20" fill="#f0f6fc" font-weight="600">1k</text>
+<text x="242.56" y="185" font-size="20" fill="#f0f6fc" text-anchor="end">localForage</text>
+<path data-from="256.56" data-to="571.52" d="M256.56 168H567.52Q571.52 168 571.52 172V184Q571.52 188 567.52 188H256.56Z" fill="#767e89"/>
+<text x="579.52" y="185" font-size="20" fill="#f0f6fc" font-weight="600">~7k</text>
+<line x1="256.56" y1="53" x2="256.56" y2="196" stroke="#767e89" stroke-width="1.5"/>
+</svg>

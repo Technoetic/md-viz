@@ -1,0 +1,13 @@
+{
+  "title": "Statistics on 3 million rows: about 2 minutes with csvkit, about 8 seconds with xsv and an index",
+  "show_title": false,
+  "subtitle": "Seconds for the statistics command, shorter is better",
+  "unit": "s",
+  "highlight": "xsv, indexed",
+  "items": [
+    {"label": "csvkit", "value": 120, "text": "about 2 min"},
+    {"label": "xsv", "value": 12, "text": "about 12 s"},
+    {"label": "xsv, indexed", "value": 8, "text": "about 8 s"}
+  ],
+  "note": "worldcitiespop.csv, on the author's machine. Creating the index takes less than 2 seconds more."
+}

@@ -1,0 +1,17 @@
+{
+  "title": "두 클라이언트가 같은 스크립트를 쓴다",
+  "layers": [
+    {"boxes": [{"label": "Claude Code", "outside": true}, {"label": "Codex", "outside": true}]},
+    {"title": "plugins/zbook-llm/skills/", "highlight": true, "boxes": [
+      {"label": "llm-up", "code": true, "to": ["llm-up.ps1"]},
+      {"label": "llm-check", "code": true, "to": ["llm-check.ps1"]},
+      {"label": "vgm-check", "code": true, "to": ["vgm-check.ps1"]}]},
+    {"title": "plugins/zbook-llm/scripts/", "highlight": true, "boxes": [
+      {"label": "llm-up.ps1", "code": true, "to": ["llama-server"]},
+      {"label": "llm-check.ps1", "code": true, "to": ["llama-server"]},
+      {"label": "vgm-check.ps1", "code": true, "to": ["HP BIOS"]}]},
+    {"boxes": [
+      {"label": "llama-server", "note": "127.0.0.1:8080", "span": 2, "outside": true},
+      {"label": "HP BIOS", "note": "읽기 전용", "outside": true}]}
+  ]
+}

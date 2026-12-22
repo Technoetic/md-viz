@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+  <title id="t">Two increments of the same counter, A and B</title>
+  <desc id="d">With get then set, A and B both read undefined and both write 1, so the counter ends at 1. With update, A writes 1 before B reads, so B writes 2 and the counter ends at 2.</desc>
+  <rect x="0.5" y="0.5" width="639" height="359" rx="10" fill="#ffffff" stroke="#d1d9e0"/>
+  <text x="22" y="44" font-size="24" font-weight="600" text-anchor="start" fill="#1f2328">get, then set</text>
+  <text x="302" y="74" font-size="20" font-weight="400" text-anchor="end" fill="#59636e">counter</text>
+  <rect x="16" y="86" width="296" height="42" rx="6" fill="#f6f8fa"/>
+  <circle cx="40" cy="107" r="15" fill="#0969da"/>
+  <text x="40" y="114" font-size="20" font-weight="700" text-anchor="middle" fill="#ffffff">A</text>
+  <text x="66" y="115" font-size="22" font-weight="400" text-anchor="start" fill="#1f2328">reads undefined</text>
+  <text x="302" y="115" font-size="22" font-weight="600" text-anchor="end" fill="#1f2328">none</text>
+  <rect x="16" y="136" width="296" height="42" rx="6" fill="#f6f8fa"/>
+  <circle cx="40" cy="157" r="15" fill="#bc4c00"/>
+  <text x="40" y="164" font-size="20" font-weight="700" text-anchor="middle" fill="#ffffff">B</text>
+  <text x="66" y="165" font-size="22" font-weight="400" text-anchor="start" fill="#1f2328">reads undefined</text>
+  <text x="302" y="165" font-size="22" font-weight="600" text-anchor="end" fill="#1f2328">none</text>
+  <rect x="16" y="186" width="296" height="42" rx="6" fill="#f6f8fa"/>
+  <circle cx="40" cy="207" r="15" fill="#0969da"/>
+  <text x="40" y="214" font-size="20" font-weight="700" text-anchor="middle" fill="#ffffff">A</text>
+  <text x="66" y="215" font-size="22" font-weight="400" text-anchor="start" fill="#1f2328">writes 1</text>
+  <text x="302" y="215" font-size="22" font-weight="600" text-anchor="end" fill="#1f2328">1</text>
+  <rect x="16" y="236" width="296" height="42" rx="6" fill="#f6f8fa"/>
+  <circle cx="40" cy="257" r="15" fill="#bc4c00"/>
+  <text x="40" y="264" font-size="20" font-weight="700" text-anchor="middle" fill="#ffffff">B</text>
+  <text x="66" y="265" font-size="22" font-weight="400" text-anchor="start" fill="#1f2328">writes 1</text>
+  <text x="302" y="265" font-size="22" font-weight="600" text-anchor="end" fill="#1f2328">1</text>
+  <rect x="16" y="294" width="296" height="48" rx="6" fill="#ffebe9"/>
+  <text x="164" y="326" font-size="22" font-weight="600" text-anchor="middle" fill="#cf222e">Ends at 1: one lost</text>
+  <text x="334" y="44" font-size="24" font-weight="600" text-anchor="start" fill="#1f2328">update</text>
+  <text x="614" y="74" font-size="20" font-weight="400" text-anchor="end" fill="#59636e">counter</text>
+  <rect x="328" y="86" width="296" height="42" rx="6" fill="#f6f8fa"/>
+  <circle cx="352" cy="107" r="15" fill="#0969da"/>
+  <text x="352" y="114" font-size="20" font-weight="700" text-anchor="middle" fill="#ffffff">A</text>
+  <text x="378" y="115" font-size="22" font-weight="400" text-anchor="start" fill="#1f2328">reads undefined</text>
+  <text x="614" y="115" font-size="22" font-weight="600" text-anchor="end" fill="#1f2328">none</text>
+  <rect x="328" y="136" width="296" height="42" rx="6" fill="#f6f8fa"/>
+  <circle cx="352" cy="157" r="15" fill="#0969da"/>
+  <text x="352" y="164" font-size="20" font-weight="700" text-anchor="middle" fill="#ffffff">A</text>
+  <text x="378" y="165" font-size="22" font-weight="400" text-anchor="start" fill="#1f2328">writes 1</text>
+  <text x="614" y="165" font-size="22" font-weight="600" text-anchor="end" fill="#1f2328">1</text>
+  <rect x="328" y="186" width="296" height="42" rx="6" fill="#f6f8fa"/>
+  <circle cx="352" cy="207" r="15" fill="#bc4c00"/>
+  <text x="352" y="214" font-size="20" font-weight="700" text-anchor="middle" fill="#ffffff">B</text>
+  <text x="378" y="215" font-size="22" font-weight="400" text-anchor="start" fill="#1f2328">reads 1</text>
+  <text x="614" y="215" font-size="22" font-weight="600" text-anchor="end" fill="#1f2328">1</text>
+  <rect x="328" y="236" width="296" height="42" rx="6" fill="#f6f8fa"/>
+  <circle cx="352" cy="257" r="15" fill="#bc4c00"/>
+  <text x="352" y="264" font-size="20" font-weight="700" text-anchor="middle" fill="#ffffff">B</text>
+  <text x="378" y="265" font-size="22" font-weight="400" text-anchor="start" fill="#1f2328">writes 2</text>
+  <text x="614" y="265" font-size="22" font-weight="600" text-anchor="end" fill="#1f2328">2</text>
+  <rect x="328" y="294" width="296" height="48" rx="6" fill="#dafbe1"/>
+  <text x="476" y="326" font-size="22" font-weight="600" text-anchor="middle" fill="#1a7f37">Ends at 2: both count</text>
+</svg>

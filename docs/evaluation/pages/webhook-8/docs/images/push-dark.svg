@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+  <title>webhook runs the redeploy script for a push to master and nothing for a push to another branch</title>
+  <desc>GitHub sends two pushes to the hook redeploy-webhook, whose rule is: only master. The push to master runs redeploy.sh with the commit 1481a2d as its argument. The push to the branch test does not match, so nothing runs.</desc>
+  <rect width="640" height="330" rx="12" fill="#0d1117"/>
+  <rect x="236" y="16" width="208" height="298" rx="10" fill="#172840" stroke="#4493f8" stroke-width="1.5"/>
+  <g fill="#9198a1"><text x="20" y="46">GitHub sends</text><text x="252" y="46">webhook checks</text><text x="478" y="46">Server runs</text></g>
+  <text x="252" y="76" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#f0f6fc">redeploy-webhook</text>
+  <text x="252" y="102" fill="#f0f6fc">Rule: only master</text>
+
+  <rect x="20" y="122" width="186" height="82" rx="8" fill="#151b23" stroke="#4493f8" stroke-width="2"/>
+  <text x="32" y="150" font-weight="600" fill="#f0f6fc">push to master</text>
+  <text x="32" y="184" fill="#f0f6fc">commit</text>
+  <rect x="98" y="164" width="98" height="28" rx="6" fill="#39221a" stroke="#e76624"/>
+  <text x="147" y="184" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">1481a2d</text>
+  <path d="M210 163H226M448 163H464" fill="none" stroke="#4493f8" stroke-width="2.5"/>
+  <path d="M224 156L234 163L224 170ZM462 156L472 163L462 170Z" fill="#4493f8"/>
+  <path d="M254 163L262 171L277 153" fill="none" stroke="#3fb950" stroke-width="3.5"/>
+  <text x="290" y="169" font-weight="600" fill="#f0f6fc">match</text>
+  <rect x="474" y="122" width="150" height="82" rx="8" fill="#151b23" stroke="#4493f8" stroke-width="2"/>
+  <text x="486" y="150" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#f0f6fc">redeploy.sh</text>
+  <rect x="486" y="164" width="98" height="28" rx="6" fill="#39221a" stroke="#e76624"/>
+  <text x="535" y="184" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">1481a2d</text>
+
+  <rect x="20" y="220" width="186" height="82" rx="8" fill="#151b23" stroke="#3d444d" stroke-width="2"/>
+  <text x="32" y="248" fill="#9198a1">push to test</text>
+  <text x="32" y="282" fill="#9198a1">commit</text>
+  <text x="147" y="282" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#9198a1">9f3c07b</text>
+  <path d="M210 261H226" fill="none" stroke="#767e89" stroke-width="2.5"/>
+  <path d="M224 254L234 261L224 268Z" fill="#767e89"/>
+  <path d="M256 253L272 269M272 253L256 269" fill="none" stroke="#f85149" stroke-width="3.5"/>
+  <text x="290" y="267" fill="#9198a1">no match</text>
+  <rect x="474" y="220" width="150" height="82" rx="8" fill="none" stroke="#767e89" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="549" y="267" text-anchor="middle" fill="#9198a1">nothing</text>
+</svg>

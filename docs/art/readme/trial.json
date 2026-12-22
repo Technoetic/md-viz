@@ -1,32 +1,50 @@
 {
-  "title": "Version 0.5 fell behind pages made without it, version 0.6 is ahead",
-  "subtitle": "Rating by blind AI judges, 1 to 5. Longer is better",
-  "max": 5,
-  "series": [
-    "with md-viz",
-    "without it"
-  ],
-  "items": [
+  "title": "Pages made with md-viz are rated higher, but most of their text changes",
+  "panels": [
     {
-      "label": "Version 0.5.0",
-      "values": [
-        3.56,
-        4.43
-      ],
-      "text": [
-        "3.56",
-        "4.43"
+      "title": "Overall rating by blind AI judges",
+      "subtitle": "1 to 5, longer is better",
+      "max": 5,
+      "highlight": "md-viz",
+      "items": [
+        {
+          "label": "md-viz",
+          "value": 4.51,
+          "text": "4.51"
+        },
+        {
+          "label": "md-viz, “Keep the text”",
+          "value": 3.92,
+          "text": "3.92"
+        },
+        {
+          "label": "without md-viz",
+          "value": 4.05,
+          "text": "4.05"
+        }
       ]
     },
     {
-      "label": "Version 0.6.0",
-      "values": [
-        4.42,
-        3.9
-      ],
-      "text": [
-        "4.42",
-        "3.90"
+      "title": "Sentences of the author that were changed or cut",
+      "subtitle": "Shorter is better",
+      "max": 100,
+      "highlight": "md-viz",
+      "items": [
+        {
+          "label": "md-viz",
+          "value": 65.0,
+          "text": "65%"
+        },
+        {
+          "label": "md-viz, “Keep the text”",
+          "value": 0.4,
+          "text": "0.4%"
+        },
+        {
+          "label": "without md-viz",
+          "value": 11.5,
+          "text": "11%"
+        }
       ]
     }
   ]

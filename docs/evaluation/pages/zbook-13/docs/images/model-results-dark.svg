@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="380" viewBox="0 0 640 380" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz bar dark -->
+<title>9B는 더 많이 맞히고, 4B는 더 빨리 답한다</title>
+<desc>9B는 더 많이 맞히고, 4B는 더 빨리 답한다. 문서 전체 정답: 길수록 좋음 · 36건 중. 요청 지연 중앙값: 짧을수록 좋음. 문서 전체 정답, Qwen3.5-9B-Q8_0: 32/36 (88.9%); 문서 전체 정답, Qwen3.5-4B-Q8_0: 27/36 (75.0%); 요청 지연 중앙값, Qwen3.5-9B-Q8_0: 2.8379초; 요청 지연 중앙값, Qwen3.5-4B-Q8_0: 1.5767초</desc>
+<rect x="0.75" y="0.75" width="638.5" height="378.5" rx="12" fill="#0d1117"/>
+<text x="20" y="39.52" font-size="24" fill="#f0f6fc" font-weight="600">9B는 더 많이 맞히고, 4B는 더 빨리 답한다</text>
+<text x="20" y="79.6" font-size="20" fill="#f0f6fc" font-weight="600">문서 전체 정답</text>
+<text x="20" y="103.64" font-size="18" fill="#9198a1">길수록 좋음 · 36건 중</text>
+<text x="197.22" y="135" font-size="20" fill="#f0f6fc" text-anchor="end">Qwen3.5-9B-Q8_0</text>
+<rect x="211.22" y="118" width="259.63" height="20" fill="#262c36" rx="4"/>
+<path data-from="211.22" data-to="442" d="M211.22 118H438Q442 118 442 122V134Q442 138 438 138H211.22Z" fill="#4493f8"/>
+<text x="478.85" y="135" font-size="20" fill="#f0f6fc" font-weight="600">32/36 (88.9%)</text>
+<text x="197.22" y="172" font-size="20" fill="#f0f6fc" text-anchor="end">Qwen3.5-4B-Q8_0</text>
+<rect x="211.22" y="155" width="259.63" height="20" fill="#262c36" rx="4"/>
+<path data-from="211.22" data-to="405.94" d="M211.22 155H401.94Q405.94 155 405.94 159V171Q405.94 175 401.94 175H211.22Z" fill="#e76624"/>
+<text x="478.85" y="172" font-size="20" fill="#f0f6fc" font-weight="600">27/36 (75.0%)</text>
+<line x1="211.22" y1="114" x2="211.22" y2="183" stroke="#767e89" stroke-width="1.5"/>
+<line x1="20" y1="194" x2="620" y2="194" stroke="#3d444d" stroke-width="1"/>
+<text x="20" y="227.6" font-size="20" fill="#f0f6fc" font-weight="600">요청 지연 중앙값</text>
+<text x="20" y="251.64" font-size="18" fill="#9198a1">짧을수록 좋음</text>
+<text x="197.22" y="283" font-size="20" fill="#f0f6fc" text-anchor="end">Qwen3.5-9B-Q8_0</text>
+<path data-from="211.22" data-to="470.85" d="M211.22 266H466.85Q470.85 266 470.85 270V282Q470.85 286 466.85 286H211.22Z" fill="#4493f8"/>
+<text x="478.85" y="283" font-size="20" fill="#f0f6fc" font-weight="600">2.8379초</text>
+<text x="197.22" y="320" font-size="20" fill="#f0f6fc" text-anchor="end">Qwen3.5-4B-Q8_0</text>
+<path data-from="211.22" data-to="355.46" d="M211.22 303H351.46Q355.46 303 355.46 307V319Q355.46 323 351.46 323H211.22Z" fill="#e76624"/>
+<text x="363.46" y="320" font-size="20" fill="#f0f6fc" font-weight="600">1.5767초</text>
+<line x1="211.22" y1="262" x2="211.22" y2="331" stroke="#767e89" stroke-width="1.5"/>
+<text x="20" y="359.64" font-size="18" fill="#9198a1">합성 한국어 추출 36건, 모델별 2회 · 1슬롯 · 8192 컨텍스트</text>
+</svg>

@@ -1,0 +1,12 @@
+{
+  "title": "idb-keyval is the smallest of the three",
+  "subtitle": "Library size, shorter is better",
+  "note": "idb-keyval: brotli'd. The other two: rounded, as given in this README.",
+  "highlight": ["idb-keyval, get/set", "idb-keyval, all methods"],
+  "items": [
+    {"label": "idb-keyval, get/set", "value": 295, "text": "295 bytes"},
+    {"label": "idb-keyval, all methods", "value": 573, "text": "573 bytes"},
+    {"label": "IDB", "value": 1000, "text": "1k"},
+    {"label": "localForage", "value": 7000, "text": "~7k"}
+  ]
+}

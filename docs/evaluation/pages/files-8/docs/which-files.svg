@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg light -->
+  <title>Which files of my_directory come out, for four calls</title>
+  <desc>No option: all but .hidden_file.txt. --include-hidden: all five files. --ignore "*.log": temp.log is left out too. --ignore "sub*": subdirectory/file3.txt is left out too.</desc>
+  <rect width="640" height="340" rx="12" fill="#ffffff"/>
+  <text x="628" y="30" fill="#59636e" text-anchor="end">gray: left out</text>
+  <text x="12" y="30" fill="#1f2328" font-size="20" font-weight="600">no option</text>
+  <rect x="12" y="40" width="140" height="32" rx="6" fill="#ffffff" stroke="#8c959f" stroke-dasharray="4 4"/>
+  <text x="82.0" y="62" fill="#59636e" text-anchor="middle" text-decoration="line-through">.hidden_file.txt</text>
+  <rect x="162" y="40" width="82" height="32" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+  <text x="203.0" y="62" fill="#1f2328" text-anchor="middle">file1.txt</text>
+  <rect x="254" y="40" width="82" height="32" rx="6" fill="#fff1e5" stroke="#f47230" stroke-width="2"/>
+  <text x="295.0" y="62" fill="#1f2328" text-anchor="middle">file2.txt</text>
+  <rect x="346" y="40" width="84" height="32" rx="6" fill="#f1ebff" stroke="#6a4ce2" stroke-width="2"/>
+  <text x="388.0" y="62" fill="#1f2328" text-anchor="middle">temp.log</text>
+  <rect x="440" y="40" width="188" height="32" rx="6" fill="#d6f6ee" stroke="#00b894" stroke-width="2"/>
+  <text x="534.0" y="62" fill="#1f2328" text-anchor="middle">subdirectory/file3.txt</text>
+  <text x="12" y="114" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="600">--include-hidden</text>
+  <rect x="12" y="124" width="140" height="32" rx="6" fill="#ffeff7" stroke="#ee7fac" stroke-width="2"/>
+  <text x="82.0" y="146" fill="#1f2328" text-anchor="middle">.hidden_file.txt</text>
+  <rect x="162" y="124" width="82" height="32" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+  <text x="203.0" y="146" fill="#1f2328" text-anchor="middle">file1.txt</text>
+  <rect x="254" y="124" width="82" height="32" rx="6" fill="#fff1e5" stroke="#f47230" stroke-width="2"/>
+  <text x="295.0" y="146" fill="#1f2328" text-anchor="middle">file2.txt</text>
+  <rect x="346" y="124" width="84" height="32" rx="6" fill="#f1ebff" stroke="#6a4ce2" stroke-width="2"/>
+  <text x="388.0" y="146" fill="#1f2328" text-anchor="middle">temp.log</text>
+  <rect x="440" y="124" width="188" height="32" rx="6" fill="#d6f6ee" stroke="#00b894" stroke-width="2"/>
+  <text x="534.0" y="146" fill="#1f2328" text-anchor="middle">subdirectory/file3.txt</text>
+  <text x="12" y="198" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="600">--ignore "*.log"</text>
+  <rect x="12" y="208" width="140" height="32" rx="6" fill="#ffffff" stroke="#8c959f" stroke-dasharray="4 4"/>
+  <text x="82.0" y="230" fill="#59636e" text-anchor="middle" text-decoration="line-through">.hidden_file.txt</text>
+  <rect x="162" y="208" width="82" height="32" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+  <text x="203.0" y="230" fill="#1f2328" text-anchor="middle">file1.txt</text>
+  <rect x="254" y="208" width="82" height="32" rx="6" fill="#fff1e5" stroke="#f47230" stroke-width="2"/>
+  <text x="295.0" y="230" fill="#1f2328" text-anchor="middle">file2.txt</text>
+  <rect x="346" y="208" width="84" height="32" rx="6" fill="#ffffff" stroke="#8c959f" stroke-dasharray="4 4"/>
+  <text x="388.0" y="230" fill="#59636e" text-anchor="middle" text-decoration="line-through">temp.log</text>
+  <rect x="440" y="208" width="188" height="32" rx="6" fill="#d6f6ee" stroke="#00b894" stroke-width="2"/>
+  <text x="534.0" y="230" fill="#1f2328" text-anchor="middle">subdirectory/file3.txt</text>
+  <text x="12" y="282" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="600">--ignore "sub*"</text>
+  <rect x="12" y="292" width="140" height="32" rx="6" fill="#ffffff" stroke="#8c959f" stroke-dasharray="4 4"/>
+  <text x="82.0" y="314" fill="#59636e" text-anchor="middle" text-decoration="line-through">.hidden_file.txt</text>
+  <rect x="162" y="292" width="82" height="32" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+  <text x="203.0" y="314" fill="#1f2328" text-anchor="middle">file1.txt</text>
+  <rect x="254" y="292" width="82" height="32" rx="6" fill="#fff1e5" stroke="#f47230" stroke-width="2"/>
+  <text x="295.0" y="314" fill="#1f2328" text-anchor="middle">file2.txt</text>
+  <rect x="346" y="292" width="84" height="32" rx="6" fill="#f1ebff" stroke="#6a4ce2" stroke-width="2"/>
+  <text x="388.0" y="314" fill="#1f2328" text-anchor="middle">temp.log</text>
+  <rect x="440" y="292" width="188" height="32" rx="6" fill="#ffffff" stroke="#8c959f" stroke-dasharray="4 4"/>
+  <text x="534.0" y="314" fill="#59636e" text-anchor="middle" text-decoration="line-through">subdirectory/file3.txt</text>
+</svg>

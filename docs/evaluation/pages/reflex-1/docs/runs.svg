@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 428" font-size="20" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg light -->
+  <title>What runs when you save a.c, then notes.txt, then a.c and b.c together</title>
+  <desc>With the pattern \.c$, plain make runs after a.c, not after notes.txt, and once for a.c and b.c together. A command with {} runs once for each changed file. With -s a server runs from the start and is restarted after each matching change.</desc>
+  <rect width="640" height="428" rx="12" fill="#ffffff"/>
+  <text x="20" y="32" font-size="18" fill="#59636e">You save</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">
+    <rect x="130" y="10" width="54" height="32" rx="6" fill="#ddf4ff" stroke="#0969da"/><text x="157" y="32" text-anchor="middle" fill="#1f2328">a.c</text>
+    <rect x="250" y="10" width="124" height="32" rx="6" fill="#f6f8fa" stroke="#d1d9e0"/><text x="312" y="32" text-anchor="middle" fill="#59636e">notes.txt</text>
+    <rect x="388" y="10" width="54" height="32" rx="6" fill="#ddf4ff" stroke="#0969da"/><text x="415" y="32" text-anchor="middle" fill="#1f2328">a.c</text>
+    <rect x="450" y="10" width="54" height="32" rx="6" fill="#fff1e5" stroke="#f47230"/><text x="477" y="32" text-anchor="middle" fill="#1f2328">b.c</text>
+  </g>
+  <g fill="#f6f8fa" stroke="#d1d9e0"><rect x="8" y="58" width="624" height="114" rx="8"/><rect x="8" y="182" width="624" height="114" rx="8"/><rect x="8" y="306" width="624" height="114" rx="8"/></g>
+  <g font-weight="600" fill="#1f2328"><text x="20" y="82">Rerun a command</text><text x="20" y="206">Run it for each changed file</text><text x="20" y="330">Restart a server</text></g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#1f2328">
+    <text x="20" y="108">reflex -r '\.c$' make</text>
+    <text x="20" y="232">reflex -r '\.c$' -- cc -c {}</text>
+    <text x="20" y="356">reflex -r '\.c$' -s -- sh -c 'make &amp;&amp; ./server'</text>
+  </g>
+  <g stroke="#8c959f" stroke-width="1.5" stroke-dasharray="5 4" fill="none"><path d="M130 42V58M130 118V166M130 242V290M130 366V414"/><path d="M250 42V58M250 118V166M250 242V290"/><path d="M388 42V58M388 118V166M388 242V290M388 366V414"/></g>
+  <g fill="#ffffff" stroke="#59636e" stroke-width="1.5">
+    <rect x="136" y="126" width="62" height="32" rx="5"/><rect x="394" y="126" width="62" height="32" rx="5"/>
+    <rect x="20" y="374" width="104" height="32" rx="5"/><rect x="136" y="374" width="246" height="32" rx="5"/><rect x="394" y="374" width="226" height="32" rx="5"/>
+  </g>
+  <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"><rect x="136" y="250" width="110" height="32" rx="5"/><rect x="394" y="250" width="110" height="32" rx="5"/></g>
+  <rect x="512" y="250" width="110" height="32" rx="5" fill="#fff1e5" stroke="#f47230" stroke-width="1.5"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#1f2328">
+    <text text-anchor="middle" x="167" y="148">make</text><text text-anchor="middle" x="425" y="148">make</text>
+    <text text-anchor="middle" x="191" y="272">cc -c a.c</text><text text-anchor="middle" x="449" y="272">cc -c a.c</text><text text-anchor="middle" x="567" y="272">cc -c b.c</text>
+  </g>
+  <g font-size="18" fill="#1f2328"><text text-anchor="middle" x="72" y="396">server</text><text text-anchor="middle" x="259" y="396">restarted server</text><text text-anchor="middle" x="507" y="396">restarted server</text></g>
+  <g font-size="18" fill="#59636e"><text x="260" y="148">no match</text><text x="260" y="272">no match</text><text x="468" y="148">once for both</text></g>
+</svg>

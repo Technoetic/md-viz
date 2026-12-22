@@ -1,0 +1,10 @@
+{
+  "title": "9B는 더 많이 맞히고, 4B는 더 빨리 답한다",
+  "panels": [
+    {"title": "문서 전체 정답", "subtitle": "길수록 좋음 · 36건 중", "max": 36,
+     "items": [{"label": "Qwen3.5-9B-Q8_0", "value": 32, "text": "32/36 (88.9%)", "color": "blue"}, {"label": "Qwen3.5-4B-Q8_0", "value": 27, "text": "27/36 (75.0%)", "color": "orange"}]},
+    {"title": "요청 지연 중앙값", "subtitle": "짧을수록 좋음", "unit": "초",
+     "items": [{"label": "Qwen3.5-9B-Q8_0", "value": 2.8379, "text": "2.8379초", "color": "blue"}, {"label": "Qwen3.5-4B-Q8_0", "value": 1.5767, "text": "1.5767초", "color": "orange"}]}
+  ],
+  "note": "합성 한국어 추출 36건, 모델별 2회 · 1슬롯 · 8192 컨텍스트"
+}

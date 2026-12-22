@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420" role="img" aria-labelledby="t">
+<title id="t">Library size of idb-keyval, IDB and localForage</title>
+<rect x="1" y="1" width="638" height="418" rx="10" fill="#0d1117" stroke="#3d444d" stroke-width="2"/>
+<g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="24" fill="#f0f6fc">
+<text font-weight="600" x="28" y="46">Library size</text>
+<text x="28" y="92"><tspan font-weight="600">idb-keyval</tspan><tspan font-size="22" fill="#9198a1" dx="10">get and set only</tspan></text>
+<rect x="28" y="106" width="19.47" height="28" rx="3" fill="#4493f8"/>
+<text font-weight="600" x="59.47" y="129">295 bytes (brotli)</text>
+<text x="28" y="180"><tspan font-weight="600">idb-keyval</tspan><tspan font-size="22" fill="#9198a1" dx="10">all methods</tspan></text>
+<rect x="28" y="194" width="37.818" height="28" rx="3" fill="#4493f8"/>
+<text font-weight="600" x="77.818" y="217">573 bytes (brotli)</text>
+<text x="28" y="268"><tspan font-weight="600">IDB</tspan><tspan font-size="22" fill="#9198a1" dx="10">iteration and indexing</tspan></text>
+<rect x="28" y="282" width="66" height="28" rx="3" fill="#656c76"/>
+<text font-weight="600" x="106" y="305">about 1k</text>
+<text x="28" y="356"><tspan font-weight="600">localForage</tspan><tspan font-size="22" fill="#9198a1" dx="10">works where IndexedDB is broken</tspan></text>
+<rect x="28" y="370" width="462" height="28" rx="3" fill="#656c76"/>
+<text font-weight="600" x="502" y="393">about 7k</text>
+</g>
+</svg>

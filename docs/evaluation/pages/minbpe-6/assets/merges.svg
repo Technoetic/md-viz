@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 404" font-size="20" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Malgun Gothic', sans-serif">
+<!-- md-viz svg light -->
+  <title>Three merges turn the 11 bytes of aaabdaaabac into 5 tokens</title>
+  <desc>Each merge makes one new token out of the most frequent pair: aa becomes 256, aaa becomes 257, aaab becomes 258. encode returns 258, 100, 258, 97, 99, and decode turns these numbers back into aaabdaaabac.</desc>
+  <rect width="640" height="404" rx="12" fill="#ffffff"/>
+  <text x="20" y="32" fill="#1f2328"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">train</tspan> joins the most frequent pair, again and again</text>
+  <text x="34" y="72" font-size="18" fill="#59636e">the text</text>
+  <text x="34" y="97" font-size="20" fill="#1f2328">11 bytes</text>
+  <rect x="169.5" y="50" width="38" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="188.5" y="73" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">a</text>
+  <text x="188.5" y="97" text-anchor="middle" font-size="18" fill="#59636e">97</text>
+  <rect x="210.5" y="50" width="38" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="229.5" y="73" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">a</text>
+  <text x="229.5" y="97" text-anchor="middle" font-size="18" fill="#59636e">97</text>
+  <rect x="251.5" y="50" width="38" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="270.5" y="73" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">a</text>
+  <text x="270.5" y="97" text-anchor="middle" font-size="18" fill="#59636e">97</text>
+  <rect x="292.5" y="50" width="38" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="311.5" y="73" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">b</text>
+  <text x="311.5" y="97" text-anchor="middle" font-size="18" fill="#59636e">98</text>
+  <rect x="333.5" y="50" width="38" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="352.5" y="73" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">d</text>
+  <text x="352.5" y="97" text-anchor="middle" font-size="18" fill="#59636e">100</text>
+  <rect x="374.5" y="50" width="38" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="393.5" y="73" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">a</text>
+  <text x="393.5" y="97" text-anchor="middle" font-size="18" fill="#59636e">97</text>
+  <rect x="415.5" y="50" width="38" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="434.5" y="73" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">a</text>
+  <text x="434.5" y="97" text-anchor="middle" font-size="18" fill="#59636e">97</text>
+  <rect x="456.5" y="50" width="38" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="475.5" y="73" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">a</text>
+  <text x="475.5" y="97" text-anchor="middle" font-size="18" fill="#59636e">97</text>
+  <rect x="497.5" y="50" width="38" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="516.5" y="73" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">b</text>
+  <text x="516.5" y="97" text-anchor="middle" font-size="18" fill="#59636e">98</text>
+  <rect x="538.5" y="50" width="38" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="557.5" y="73" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">a</text>
+  <text x="557.5" y="97" text-anchor="middle" font-size="18" fill="#59636e">97</text>
+  <rect x="579.5" y="50" width="38" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="598.5" y="73" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">c</text>
+  <text x="598.5" y="97" text-anchor="middle" font-size="18" fill="#59636e">99</text>
+  <rect x="20" y="118" width="6" height="56" rx="2" fill="#0969da"/>
+  <text x="34" y="140" font-size="18" fill="#59636e">merge 1</text>
+  <text x="34" y="165" font-size="18" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">aa = 256</text>
+  <rect x="169.5" y="118" width="79" height="56" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+  <text x="209" y="141" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">aa</text>
+  <text x="209" y="165" text-anchor="middle" font-size="18" fill="#59636e">256</text>
+  <rect x="251.5" y="118" width="38" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="270.5" y="141" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">a</text>
+  <text x="270.5" y="165" text-anchor="middle" font-size="18" fill="#59636e">97</text>
+  <rect x="292.5" y="118" width="38" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="311.5" y="141" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">b</text>
+  <text x="311.5" y="165" text-anchor="middle" font-size="18" fill="#59636e">98</text>
+  <rect x="333.5" y="118" width="38" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="352.5" y="141" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">d</text>
+  <text x="352.5" y="165" text-anchor="middle" font-size="18" fill="#59636e">100</text>
+  <rect x="374.5" y="118" width="79" height="56" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+  <text x="414" y="141" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">aa</text>
+  <text x="414" y="165" text-anchor="middle" font-size="18" fill="#59636e">256</text>
+  <rect x="456.5" y="118" width="38" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="475.5" y="141" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">a</text>
+  <text x="475.5" y="165" text-anchor="middle" font-size="18" fill="#59636e">97</text>
+  <rect x="497.5" y="118" width="38" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="516.5" y="141" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">b</text>
+  <text x="516.5" y="165" text-anchor="middle" font-size="18" fill="#59636e">98</text>
+  <rect x="538.5" y="118" width="38" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="557.5" y="141" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">a</text>
+  <text x="557.5" y="165" text-anchor="middle" font-size="18" fill="#59636e">97</text>
+  <rect x="579.5" y="118" width="38" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="598.5" y="141" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">c</text>
+  <text x="598.5" y="165" text-anchor="middle" font-size="18" fill="#59636e">99</text>
+  <rect x="20" y="186" width="6" height="56" rx="2" fill="#f47230"/>
+  <text x="34" y="208" font-size="18" fill="#59636e">merge 2</text>
+  <text x="34" y="233" font-size="18" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">aaa = 257</text>
+  <rect x="169.5" y="186" width="120" height="56" rx="6" fill="#fff1e5" stroke="#f47230" stroke-width="2"/>
+  <text x="229.5" y="209" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">aaa</text>
+  <text x="229.5" y="233" text-anchor="middle" font-size="18" fill="#59636e">257</text>
+  <rect x="292.5" y="186" width="38" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="311.5" y="209" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">b</text>
+  <text x="311.5" y="233" text-anchor="middle" font-size="18" fill="#59636e">98</text>
+  <rect x="333.5" y="186" width="38" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="352.5" y="209" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">d</text>
+  <text x="352.5" y="233" text-anchor="middle" font-size="18" fill="#59636e">100</text>
+  <rect x="374.5" y="186" width="120" height="56" rx="6" fill="#fff1e5" stroke="#f47230" stroke-width="2"/>
+  <text x="434.5" y="209" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">aaa</text>
+  <text x="434.5" y="233" text-anchor="middle" font-size="18" fill="#59636e">257</text>
+  <rect x="497.5" y="186" width="38" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="516.5" y="209" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">b</text>
+  <text x="516.5" y="233" text-anchor="middle" font-size="18" fill="#59636e">98</text>
+  <rect x="538.5" y="186" width="38" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="557.5" y="209" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">a</text>
+  <text x="557.5" y="233" text-anchor="middle" font-size="18" fill="#59636e">97</text>
+  <rect x="579.5" y="186" width="38" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="598.5" y="209" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">c</text>
+  <text x="598.5" y="233" text-anchor="middle" font-size="18" fill="#59636e">99</text>
+  <rect x="20" y="254" width="6" height="56" rx="2" fill="#00b894"/>
+  <text x="34" y="276" font-size="18" fill="#59636e">merge 3</text>
+  <text x="34" y="301" font-size="18" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">aaab = 258</text>
+  <rect x="169.5" y="254" width="161" height="56" rx="6" fill="#d6f6ee" stroke="#00b894" stroke-width="2"/>
+  <text x="250" y="277" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">aaab</text>
+  <text x="250" y="301" text-anchor="middle" font-size="18" fill="#59636e">258</text>
+  <rect x="333.5" y="254" width="38" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="352.5" y="277" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">d</text>
+  <text x="352.5" y="301" text-anchor="middle" font-size="18" fill="#59636e">100</text>
+  <rect x="374.5" y="254" width="161" height="56" rx="6" fill="#d6f6ee" stroke="#00b894" stroke-width="2"/>
+  <text x="455" y="277" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">aaab</text>
+  <text x="455" y="301" text-anchor="middle" font-size="18" fill="#59636e">258</text>
+  <rect x="538.5" y="254" width="38" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="557.5" y="277" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">a</text>
+  <text x="557.5" y="301" text-anchor="middle" font-size="18" fill="#59636e">97</text>
+  <rect x="579.5" y="254" width="38" height="56" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="598.5" y="277" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">c</text>
+  <text x="598.5" y="301" text-anchor="middle" font-size="18" fill="#59636e">99</text>
+  <path d="M20 328H620" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="34" y="358" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">encode</text>
+  <text x="168" y="358" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#1f2328">aaabdaaabac → [258, 100, 258, 97, 99]</text>
+  <text x="34" y="388" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328">decode</text>
+  <text x="168" y="388" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#1f2328">[258, 100, 258, 97, 99] → aaabdaaabac</text>
+</svg>

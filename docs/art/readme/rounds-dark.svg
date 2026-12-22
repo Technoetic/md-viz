@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="352" viewBox="0 0 640 352" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz bar dark -->
+<title>Version 0.5 fell behind pages made without it, 0.6 and 0.7 are ahead</title>
+<desc>Version 0.5 fell behind pages made without it, 0.6 and 0.7 are ahead. Rating by blind AI judges, 1 to 5. Longer is better. Version 0.5.0: with md-viz 3.56, without it 4.43; Version 0.6.0: with md-viz 4.42, without it 3.90; Version 0.7.0: with md-viz 4.51, without it 4.05</desc>
+<rect x="0.75" y="0.75" width="638.5" height="350.5" rx="12" fill="#0d1117"/>
+<text x="20" y="39.52" font-size="24" fill="#f0f6fc" font-weight="600">Version 0.5 fell behind pages made without it, 0.6</text>
+<text x="20" y="69.52" font-size="24" fill="#f0f6fc" font-weight="600">and 0.7 are ahead</text>
+<text x="20" y="94.64" font-size="18" fill="#9198a1">Rating by blind AI judges, 1 to 5. Longer is better</text>
+<rect x="20" y="118" width="14" height="14" fill="#4493f8" rx="3"/>
+<text x="41" y="132" font-size="18" fill="#9198a1">with md-viz</text>
+<rect x="162.09" y="118" width="14" height="14" fill="#e76624" rx="3"/>
+<text x="183.09" y="132" font-size="18" fill="#9198a1">without it</text>
+<text x="144.8" y="181" font-size="20" fill="#f0f6fc" text-anchor="end">Version 0.5.0</text>
+<rect x="158.8" y="151" width="409.18" height="20" fill="#262c36" rx="4"/>
+<path data-from="158.8" data-to="450.14" d="M158.8 151H446.14Q450.14 151 450.14 155V167Q450.14 171 446.14 171H158.8Z" fill="#4493f8"/>
+<text x="575.98" y="168" font-size="20" fill="#f0f6fc" font-weight="600">3.56</text>
+<rect x="158.8" y="177" width="409.18" height="20" fill="#262c36" rx="4"/>
+<path data-from="158.8" data-to="521.34" d="M158.8 177H517.34Q521.34 177 521.34 181V193Q521.34 197 517.34 197H158.8Z" fill="#e76624"/>
+<text x="575.98" y="194" font-size="20" fill="#f0f6fc" font-weight="600">4.43</text>
+<text x="144.8" y="244" font-size="20" fill="#f0f6fc" text-anchor="end">Version 0.6.0</text>
+<rect x="158.8" y="214" width="409.18" height="20" fill="#262c36" rx="4"/>
+<path data-from="158.8" data-to="520.52" d="M158.8 214H516.52Q520.52 214 520.52 218V230Q520.52 234 516.52 234H158.8Z" fill="#4493f8"/>
+<text x="575.98" y="231" font-size="20" fill="#f0f6fc" font-weight="600">4.42</text>
+<rect x="158.8" y="240" width="409.18" height="20" fill="#262c36" rx="4"/>
+<path data-from="158.8" data-to="477.96" d="M158.8 240H473.96Q477.96 240 477.96 244V256Q477.96 260 473.96 260H158.8Z" fill="#e76624"/>
+<text x="575.98" y="257" font-size="20" fill="#f0f6fc" font-weight="600">3.90</text>
+<text x="144.8" y="307" font-size="20" fill="#f0f6fc" text-anchor="end">Version 0.7.0</text>
+<rect x="158.8" y="277" width="409.18" height="20" fill="#262c36" rx="4"/>
+<path data-from="158.8" data-to="527.88" d="M158.8 277H523.88Q527.88 277 527.88 281V293Q527.88 297 523.88 297H158.8Z" fill="#4493f8"/>
+<text x="575.98" y="294" font-size="20" fill="#f0f6fc" font-weight="600">4.51</text>
+<rect x="158.8" y="303" width="409.18" height="20" fill="#262c36" rx="4"/>
+<path data-from="158.8" data-to="490.24" d="M158.8 303H486.24Q490.24 303 490.24 307V319Q490.24 323 486.24 323H158.8Z" fill="#e76624"/>
+<text x="575.98" y="320" font-size="20" fill="#f0f6fc" font-weight="600">4.05</text>
+<line x1="158.8" y1="147" x2="158.8" y2="331" stroke="#767e89" stroke-width="1.5"/>
+</svg>

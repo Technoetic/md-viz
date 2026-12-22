@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 276" font-size="20" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg light -->
+  <title>Which changed files run make with -r '\.c$' and -R '^third_party/'</title>
+  <desc>main.c and src/util.c run make. notes.txt does not match -r, third_party/zlib.c is excluded by -R, and .git/HEAD is ignored by default.</desc>
+  <rect width="640" height="276" rx="12" fill="#ffffff"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <text x="20" y="38" font-weight="600" fill="#1f2328">reflex <tspan fill="#0969da">-r '\.c$'</tspan> <tspan fill="#f47230">-R '^third_party/'</tspan> make</text>
+    <path d="M20 56H620" stroke="#d1d9e0" stroke-width="1.5"/>
+    <text x="20" y="90" fill="#1f2328">main<tspan fill="#0969da" font-weight="600">.c</tspan></text>
+    <text x="20" y="130" fill="#1f2328">src/util<tspan fill="#0969da" font-weight="600">.c</tspan></text>
+    <text x="20" y="170" fill="#59636e">notes.txt</text>
+    <text x="20" y="210" fill="#59636e"><tspan fill="#f47230" font-weight="600">third_party/</tspan>zlib<tspan fill="#0969da" font-weight="600">.c</tspan></text>
+    <text x="20" y="250" fill="#59636e">.git/HEAD</text>
+    <rect x="470" y="76" width="110" height="48" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+    <text x="525" y="107" text-anchor="middle" font-weight="600" fill="#1f2328">make</text>
+  </g>
+  <g fill="none" stroke="#0969da" stroke-width="2.5"><path d="M106 83C300 83 320 90 456 90"/><path d="M156 123C300 123 320 110 456 110"/></g>
+  <path d="M456 83L468 90L456 97ZM456 103L468 110L456 117Z" fill="#0969da"/>
+  <g font-size="18" fill="#59636e"><text x="330" y="169">does not match -r</text><text x="330" y="209">excluded by -R</text><text x="330" y="249">ignored by default</text></g>
+</svg>

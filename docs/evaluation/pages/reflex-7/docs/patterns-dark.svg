@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 296" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+  <title>A file is selected only if it passes every pattern</title>
+  <desc>Four files against -r foo -r bar -R baz -G x/*/y. foobar.txt passes all four and is selected. foo.txt does not match bar, foobarbaz.txt matches the inverse pattern baz, and x/foobar/y matches the inverse glob x/*/y, so these three are left out.</desc>
+  <rect width="640" height="296" rx="12" fill="#0d1117"/>
+  <g fill="#9198a1">
+    <text x="258" y="30" text-anchor="middle">must match</text>
+    <text x="430" y="30" text-anchor="middle">must not match</text>
+  </g>
+  <path d="M184 40H332M352 40H508" fill="none" stroke="#767e89" stroke-width="2"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#f0f6fc">
+    <text x="218" y="66" text-anchor="middle">-r foo</text>
+    <text x="298" y="66" text-anchor="middle">-r bar</text>
+    <text x="382" y="66" text-anchor="middle">-R baz</text>
+    <text x="470" y="66" text-anchor="middle">-G x/*/y</text>
+  </g>
+  <rect x="12" y="82" width="616" height="44" rx="6" fill="#0c3019" stroke="#0aac23" stroke-width="2"/>
+  <path d="M12 180H628M12 230H628" fill="none" stroke="#3d444d"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <text x="22" y="110" fill="#f0f6fc">foobar.txt</text>
+    <g fill="#9198a1"><text x="22" y="161">foo.txt</text><text x="22" y="211">foobarbaz.txt</text><text x="22" y="261">x/foobar/y</text></g>
+  </g>
+  <g fill="none" stroke="#3fb950" stroke-width="3">
+    <path d="M210 104L216 111L228 97M290 104L296 111L308 97M374 104L380 111L392 97M462 104L468 111L480 97"/>
+    <path d="M210 155L216 162L228 148M374 155L380 162L392 148M462 155L468 162L480 148"/>
+    <path d="M210 205L216 212L228 198M290 205L296 212L308 198M462 205L468 212L480 198"/>
+    <path d="M210 255L216 262L228 248M290 255L296 262L308 248M374 255L380 262L392 248"/>
+  </g>
+  <path d="M291 148L305 162M305 148L291 162M375 198L389 212M389 198L375 212M463 248L477 262M477 248L463 262" fill="none" stroke="#f85149" stroke-width="3"/>
+  <text x="532" y="110" font-weight="600" fill="#f0f6fc">selected</text>
+  <g fill="#9198a1"><text x="532" y="161">left out</text><text x="532" y="211">left out</text><text x="532" y="261">left out</text></g>
+</svg>

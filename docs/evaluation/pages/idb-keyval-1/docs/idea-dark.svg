@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 384" font-size="20" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+  <title>idb-keyval stores values under keys in IndexedDB and reads them back</title>
+  <desc>set(123, 456) and set('hello', 'world') make two rows in the store. get('hello') then gives 'world', keys() gives both keys, values() both values and entries() both pairs.</desc>
+  <rect width="640" height="384" rx="12" fill="#0d1117"/>
+  <text x="20" y="66" fill="#9198a1" font-size="18">You store</text>
+  <text x="380" y="28" fill="#9198a1" font-size="18">Store in IndexedDB</text>
+  <text x="20" y="105" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">set(</text>
+  <rect x="73.6" y="82" width="50" height="32" rx="6" fill="#172840" stroke="#4493f8" stroke-width="1.5"/>
+  <text x="98.6" y="105" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">123</text>
+  <text x="127.6" y="105" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">,</text>
+  <rect x="144.0" y="82" width="50" height="32" rx="6" fill="#172840" stroke="#4493f8" stroke-width="1.5"/>
+  <text x="169.0" y="105" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">456</text>
+  <text x="198.0" y="105" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">)</text>
+  <path d="M214 98H366M358 92L367 98L358 104" fill="none" stroke="#9198a1" stroke-width="2"/>
+  <text x="20" y="149" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">set(</text>
+  <rect x="73.6" y="126" width="98" height="32" rx="6" fill="#39221a" stroke="#e76624" stroke-width="1.5"/>
+  <text x="122.6" y="149" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">'hello'</text>
+  <text x="175.6" y="149" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">,</text>
+  <rect x="192.0" y="126" width="98" height="32" rx="6" fill="#39221a" stroke="#e76624" stroke-width="1.5"/>
+  <text x="241.0" y="149" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">'world'</text>
+  <text x="294.0" y="149" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">)</text>
+  <path d="M312 142H366M358 136L367 142L358 148" fill="none" stroke="#9198a1" stroke-width="2"/>
+  <rect x="380" y="42" width="240" height="122" rx="8" fill="#151b23" stroke="#3d444d"/>
+  <path d="M380 74H620M380 120H620M500 42V164" fill="none" stroke="#3d444d"/>
+  <text x="440" y="64" fill="#9198a1" font-size="18" text-anchor="middle">key</text>
+  <text x="560" y="64" fill="#9198a1" font-size="18" text-anchor="middle">value</text>
+  <rect x="415.0" y="81" width="50" height="32" rx="6" fill="#172840" stroke="#4493f8" stroke-width="1.5"/>
+  <text x="440.0" y="104" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">123</text>
+  <rect x="535.0" y="81" width="50" height="32" rx="6" fill="#172840" stroke="#4493f8" stroke-width="1.5"/>
+  <text x="560.0" y="104" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">456</text>
+  <rect x="391.0" y="126" width="98" height="32" rx="6" fill="#39221a" stroke="#e76624" stroke-width="1.5"/>
+  <text x="440.0" y="149" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">'hello'</text>
+  <rect x="511.0" y="126" width="98" height="32" rx="6" fill="#39221a" stroke="#e76624" stroke-width="1.5"/>
+  <text x="560.0" y="149" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">'world'</text>
+  <path d="M500 166V194M494 186L500 195L506 186" fill="none" stroke="#9198a1" stroke-width="2"/>
+  <text x="20" y="194" fill="#9198a1" font-size="18">You read it back</text>
+  <path d="M20 206H620" stroke="#3d444d" fill="none"/>
+  <text x="20" y="237" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">get('hello')</text>
+  <rect x="172" y="214" width="98" height="32" rx="6" fill="#39221a" stroke="#e76624" stroke-width="1.5"/>
+  <text x="221.0" y="237" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">'world'</text>
+  <text x="20" y="279" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">keys()</text>
+  <text x="172" y="279" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">[</text>
+  <rect x="188.4" y="256" width="50" height="32" rx="6" fill="#172840" stroke="#4493f8" stroke-width="1.5"/>
+  <text x="213.4" y="279" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">123</text>
+  <text x="242.4" y="279" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">,</text>
+  <rect x="258.8" y="256" width="98" height="32" rx="6" fill="#39221a" stroke="#e76624" stroke-width="1.5"/>
+  <text x="307.8" y="279" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">'hello'</text>
+  <text x="360.8" y="279" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">]</text>
+  <text x="20" y="321" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">values()</text>
+  <text x="172" y="321" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">[</text>
+  <rect x="188.4" y="298" width="50" height="32" rx="6" fill="#172840" stroke="#4493f8" stroke-width="1.5"/>
+  <text x="213.4" y="321" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">456</text>
+  <text x="242.4" y="321" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">,</text>
+  <rect x="258.8" y="298" width="98" height="32" rx="6" fill="#39221a" stroke="#e76624" stroke-width="1.5"/>
+  <text x="307.8" y="321" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">'world'</text>
+  <text x="360.8" y="321" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">]</text>
+  <text x="20" y="363" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">entries()</text>
+  <text x="172" y="363" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">[[</text>
+  <rect x="200.8" y="340" width="50" height="32" rx="6" fill="#172840" stroke="#4493f8" stroke-width="1.5"/>
+  <text x="225.8" y="363" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">123</text>
+  <text x="254.8" y="363" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">,</text>
+  <rect x="271.2" y="340" width="50" height="32" rx="6" fill="#172840" stroke="#4493f8" stroke-width="1.5"/>
+  <text x="296.2" y="363" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">456</text>
+  <text x="325.2" y="363" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">],[</text>
+  <rect x="366.4" y="340" width="98" height="32" rx="6" fill="#39221a" stroke="#e76624" stroke-width="1.5"/>
+  <text x="415.4" y="363" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">'hello'</text>
+  <text x="468.4" y="363" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">,</text>
+  <rect x="484.79999999999995" y="340" width="98" height="32" rx="6" fill="#39221a" stroke="#e76624" stroke-width="1.5"/>
+  <text x="533.8" y="363" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">'world'</text>
+  <text x="586.8" y="363" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">]]</text>
+</svg>

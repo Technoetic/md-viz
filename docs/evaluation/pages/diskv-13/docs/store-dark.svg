@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 376" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Malgun Gothic', sans-serif">
+<!-- md-viz svg dark -->
+  <title>One key is one file on disk</title>
+  <desc>Write puts the value 123 into the file my-data-dir/alpha, Read returns it, Erase removes the file.</desc>
+  <rect width="640" height="376" rx="12" fill="#0d1117"/>
+  <text x="20" y="30" fill="#9198a1">Your Go program</text>
+  <text x="384" y="30" fill="#9198a1">On the disk</text>
+  <rect x="384" y="46" width="236" height="96" rx="8" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+  <path d="M398 62h8l3 4h11v13h-22z" fill="#767e89"/>
+  <text x="428" y="77" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">my-data-dir/</text>
+  <rect x="414" y="92" width="72" height="36" rx="6" fill="#172840" stroke="#4493f8" stroke-width="1.5"/>
+  <text x="450" y="116" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">alpha</text>
+  <rect x="492" y="92" width="56" height="36" rx="6" fill="#39221a" stroke="#e76624" stroke-width="1.5"/>
+  <text x="520" y="116" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">123</text>
+  <text x="20" y="86" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">d.Write(<tspan fill="#4493f8" font-weight="600">key</tspan>, value)</text>
+  <text x="20" y="114" fill="#9198a1">one key is one ordinary file</text>
+  <path d="M300 94H365" stroke="#9198a1" stroke-width="2.5" fill="none"/>
+  <path d="M374 94l-11 -6v12z" fill="#9198a1"/>
+  <rect x="384" y="154" width="236" height="96" rx="8" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+  <path d="M398 170h8l3 4h11v13h-22z" fill="#767e89"/>
+  <text x="428" y="185" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">my-data-dir/</text>
+  <rect x="414" y="200" width="72" height="36" rx="6" fill="#172840" stroke="#4493f8" stroke-width="1.5"/>
+  <text x="450" y="224" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">alpha</text>
+  <rect x="492" y="200" width="56" height="36" rx="6" fill="#39221a" stroke="#e76624" stroke-width="1.5"/>
+  <text x="520" y="224" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">123</text>
+  <text x="20" y="194" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">value, _ := d.Read(<tspan fill="#4493f8" font-weight="600">key</tspan>)</text>
+  <text x="20" y="222" fill="#9198a1">first from disk, then from cache</text>
+  <path d="M374 202H309" stroke="#9198a1" stroke-width="2.5" fill="none"/>
+  <path d="M300 202l11 -6v12z" fill="#9198a1"/>
+  <rect x="384" y="262" width="236" height="96" rx="8" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+  <path d="M398 278h8l3 4h11v13h-22z" fill="#767e89"/>
+  <text x="428" y="293" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">my-data-dir/</text>
+  <text x="20" y="302" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">d.Erase(<tspan fill="#4493f8" font-weight="600">key</tspan>)</text>
+  <text x="20" y="330" fill="#9198a1">the file is gone</text>
+  <path d="M300 310H365" stroke="#9198a1" stroke-width="2.5" fill="none"/>
+  <path d="M374 310l-11 -6v12z" fill="#9198a1"/>
+  <rect x="414" y="308" width="72" height="36" rx="6" fill="none" stroke="#767e89" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <text x="450" y="332" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">alpha</text>
+  <path d="M420 326H480" stroke="#9198a1" stroke-width="2" fill="none"/>
+  <text x="496" y="332" fill="#9198a1">removed</text>
+</svg>

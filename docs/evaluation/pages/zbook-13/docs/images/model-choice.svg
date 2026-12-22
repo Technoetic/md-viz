@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 316" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Malgun Gothic', sans-serif">
+<!-- md-viz svg light -->
+  <title>네 가지 상황에서 llm-up이 쓰는 모델</title>
+  <desc>4B로 켜진 서버가 있으면 4B를 그대로 쓴다. default.txt가 4B를 지정하면 9B가 있어도 4B를 켠다. 지정이 없으면 9B가 4B보다 먼저다. 둘 다 없으면 mmproj 보조 파일을 뺀 가장 작은 모델을 켠다.</desc>
+  <rect width="640" height="316" rx="12" fill="#ffffff"/>
+  <g fill="#59636e"><text x="20" y="30">이런 상황이면 (예)</text><text x="508" y="30">쓰는 모델</text></g>
+  <path d="M20 44H620M20 112H620M20 180H620M20 248H620" stroke="#d1d9e0" fill="none"/>
+  <g fill="#1f2328" font-weight="600"><text x="20" y="84">1</text><text x="20" y="152">2</text><text x="20" y="220">3</text><text x="20" y="288">4</text></g>
+
+  <circle cx="58" cy="78" r="6" fill="#1a7f37"/><text x="74" y="84" fill="#1f2328">이미 켜진 서버</text>
+  <rect x="214" y="60" width="56" height="36" rx="6" fill="#fff1e5" stroke="#f47230" stroke-width="2"/>
+
+  <rect x="50" y="128" width="190" height="36" rx="6" fill="#f6f8fa" stroke="#d1d9e0"/>
+  <text x="62" y="152" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328">default.txt</text>
+  <text x="194" y="152" fill="#1f2328" font-weight="600">4B</text>
+  <rect x="256" y="128" width="56" height="36" rx="6" fill="#f6f8fa" stroke="#d1d9e0"/>
+  <rect x="324" y="128" width="56" height="36" rx="6" fill="#fff1e5" stroke="#f47230" stroke-width="2"/>
+
+  <text x="50" y="220" fill="#1f2328">유효한 지정 없음</text>
+  <rect x="256" y="196" width="56" height="36" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+  <rect x="324" y="196" width="56" height="36" rx="6" fill="#f6f8fa" stroke="#d1d9e0"/>
+
+  <text x="50" y="288" fill="#1f2328">9B·4B도 없음</text>
+  <rect x="184" y="264" width="86" height="36" rx="6" fill="#f6f8fa" stroke="#d1d9e0" stroke-dasharray="5 4"/>
+  <text x="227" y="288" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#59636e">mmproj</text>
+  <path d="M190 282H264" stroke="#59636e" stroke-width="1.5"/>
+  <rect x="282" y="264" width="56" height="36" rx="6" fill="#d6f6ee" stroke="#00b894" stroke-width="2"/>
+  <text x="310" y="288" text-anchor="middle" fill="#1f2328" font-weight="600">3GB</text>
+  <rect x="350" y="264" width="96" height="36" rx="6" fill="#f6f8fa" stroke="#d1d9e0"/>
+  <text x="398" y="288" text-anchor="middle" fill="#59636e">8GB</text>
+
+  <g fill="none" stroke="#59636e" stroke-width="2"><path d="M456 78H490M483 71L491 78L483 85M456 146H490M483 139L491 146L483 153M456 214H490M483 207L491 214L483 221M456 282H490M483 275L491 282L483 289"/></g>
+  <g stroke-width="2"><rect x="508" y="60" width="112" height="36" rx="6" fill="#fff1e5" stroke="#f47230"/><rect x="508" y="128" width="112" height="36" rx="6" fill="#fff1e5" stroke="#f47230"/><rect x="508" y="196" width="112" height="36" rx="6" fill="#ddf4ff" stroke="#0969da"/><rect x="508" y="264" width="112" height="36" rx="6" fill="#d6f6ee" stroke="#00b894"/></g>
+  <g font-weight="600" fill="#1f2328"><text text-anchor="middle" x="242" y="84">4B</text><text text-anchor="middle" x="352" y="152">4B</text><text text-anchor="middle" x="284" y="220">9B</text><text text-anchor="middle" x="564" y="84">4B 그대로</text><text text-anchor="middle" x="564" y="152">4B</text><text text-anchor="middle" x="564" y="220">9B</text><text text-anchor="middle" x="564" y="288">최소 3GB</text></g>
+  <g fill="#59636e"><text text-anchor="middle" x="284" y="152">9B</text><text text-anchor="middle" x="352" y="220">4B</text></g>
+</svg>

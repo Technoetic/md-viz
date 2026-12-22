@@ -1,0 +1,13 @@
+{
+  "title": "Size of idb-keyval and the two alternatives",
+  "show_title": false,
+  "subtitle": "Shorter is better",
+  "note": "295 and 573 bytes are brotli'd. 1k and ~7k are rounded.",
+  "highlight": ["idb-keyval, get and set", "idb-keyval, all methods"],
+  "items": [
+    {"label": "idb-keyval, get and set", "value": 295, "text": "295 bytes"},
+    {"label": "idb-keyval, all methods", "value": 573, "text": "573 bytes"},
+    {"label": "IDB", "value": 1000, "text": "1k"},
+    {"label": "localForage", "value": 7000, "text": "~7k"}
+  ]
+}

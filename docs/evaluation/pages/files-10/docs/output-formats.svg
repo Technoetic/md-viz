@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 372" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg light -->
+  <title>The same file in the three output formats</title>
+  <desc>By default the path stands above the contents, followed by ---. With --markdown the contents stand in a fenced code block. With --cxml the path and the contents stand in XML tags.</desc>
+  <rect width="640" height="372" rx="12" fill="#ffffff"/>
+  <text x="16" y="28" fill="#1f2328" font-weight="600">Default</text>
+  <rect x="16" y="38" width="250" height="148" fill="#f6f8fa" stroke="#d1d9e0" rx="8"/>
+  <rect x="17" y="45" width="248" height="27" fill="#ddf4ff"/>
+  <rect x="17" y="45" width="5" height="27" fill="#0969da"/>
+  <text x="32" y="64" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"><tspan fill="#1f2328">src/util.py</tspan></text>
+  <text x="32" y="91" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">---</text>
+  <rect x="17" y="99" width="248" height="27" fill="#fff1e5"/>
+  <rect x="17" y="99" width="5" height="27" fill="#f47230"/>
+  <text x="32" y="118" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"><tspan fill="#1f2328">PORT = 8080</tspan></text>
+  <text x="32" y="172" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">---</text>
+  <text x="16" y="226" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">--markdown</text>
+  <rect x="16" y="236" width="250" height="121" fill="#f6f8fa" stroke="#d1d9e0" rx="8"/>
+  <rect x="17" y="243" width="248" height="27" fill="#ddf4ff"/>
+  <rect x="17" y="243" width="5" height="27" fill="#0969da"/>
+  <text x="32" y="262" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"><tspan fill="#1f2328">src/util.py</tspan></text>
+  <text x="32" y="289" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">```python</text>
+  <rect x="17" y="297" width="248" height="27" fill="#fff1e5"/>
+  <rect x="17" y="297" width="5" height="27" fill="#f47230"/>
+  <text x="32" y="316" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"><tspan fill="#1f2328">PORT = 8080</tspan></text>
+  <text x="32" y="343" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">```</text>
+  <text x="286" y="28" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">--cxml</text>
+  <rect x="286" y="38" width="338" height="229" fill="#f6f8fa" stroke="#d1d9e0" rx="8"/>
+  <text x="302" y="64" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">&lt;documents&gt;</text>
+  <text x="302" y="91" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">&lt;document index="1"&gt;</text>
+  <rect x="287" y="99" width="336" height="27" fill="#ddf4ff"/>
+  <rect x="287" y="99" width="5" height="27" fill="#0969da"/>
+  <text x="302" y="118" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">&lt;source&gt;<tspan fill="#1f2328">src/util.py</tspan>&lt;/source&gt;</text>
+  <text x="302" y="145" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">&lt;document_content&gt;</text>
+  <rect x="287" y="153" width="336" height="27" fill="#fff1e5"/>
+  <rect x="287" y="153" width="5" height="27" fill="#f47230"/>
+  <text x="302" y="172" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"><tspan fill="#1f2328">PORT = 8080</tspan></text>
+  <text x="302" y="199" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">&lt;/document_content&gt;</text>
+  <text x="302" y="226" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">&lt;/document&gt;</text>
+  <text x="302" y="253" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">&lt;/documents&gt;</text>
+  <rect x="286" y="283" width="24" height="24" fill="#ddf4ff"/>
+  <rect x="286" y="283" width="5" height="24" fill="#0969da"/>
+  <text x="322" y="300" fill="#59636e">path of the file</text>
+  <rect x="286" y="315" width="24" height="24" fill="#fff1e5"/>
+  <rect x="286" y="315" width="5" height="24" fill="#f47230"/>
+  <text x="322" y="332" fill="#59636e">contents of the file</text>
+</svg>

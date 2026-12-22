@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 448" font-size="18" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+<!-- md-viz svg dark -->
+  <title>files-to-prompt my_directory prints every file of the folder one after the other, each below its path</title>
+  <desc>file1.txt, file2.txt, temp.log and subdirectory/file3.txt become one text. The hidden file .hidden_file.txt is left out.</desc>
+  <rect width="640" height="448" rx="12" fill="#0d1117"/>
+  <text x="10" y="27" fill="#f0f6fc" font-weight="600">my_directory/</text>
+  <text x="218" y="27" fill="#f0f6fc" font-weight="600">$ files-to-prompt my_directory</text>
+  <rect x="206" y="42" width="428" height="97" fill="#172840"/>
+  <rect x="206" y="42" width="5" height="97" fill="#4493f8"/>
+  <text x="20" y="60" fill="#f0f6fc">file1.txt</text>
+  <path d="M127 54H206" stroke="#4493f8" stroke-width="3" fill="none"/>
+  <text x="218" y="59" fill="#f0f6fc" font-weight="600">my_directory/file1.txt</text>
+  <text x="218" y="78" fill="#9198a1">---</text>
+  <text x="218" y="97" fill="#f0f6fc">Contents of file1.txt</text>
+  <text x="218" y="134" fill="#9198a1">---</text>
+  <rect x="206" y="142" width="428" height="97" fill="#39221a"/>
+  <rect x="206" y="142" width="5" height="97" fill="#e76624"/>
+  <text x="20" y="160" fill="#f0f6fc">file2.txt</text>
+  <path d="M127 154H206" stroke="#e76624" stroke-width="3" fill="none"/>
+  <text x="218" y="159" fill="#f0f6fc" font-weight="600">my_directory/file2.txt</text>
+  <text x="218" y="178" fill="#9198a1">---</text>
+  <text x="218" y="197" fill="#f0f6fc">Contents of file2.txt</text>
+  <text x="218" y="234" fill="#9198a1">---</text>
+  <rect x="206" y="242" width="428" height="97" fill="#0a2f2e"/>
+  <rect x="206" y="242" width="5" height="97" fill="#00a888"/>
+  <text x="20" y="260" fill="#f0f6fc">temp.log</text>
+  <path d="M116 254H206" stroke="#00a888" stroke-width="3" fill="none"/>
+  <text x="218" y="259" fill="#f0f6fc" font-weight="600">my_directory/temp.log</text>
+  <text x="218" y="278" fill="#9198a1">---</text>
+  <text x="218" y="297" fill="#f0f6fc">Contents of temp.log</text>
+  <text x="218" y="334" fill="#9198a1">---</text>
+  <rect x="206" y="342" width="428" height="97" fill="#292942"/>
+  <rect x="206" y="342" width="5" height="97" fill="#9887ef"/>
+  <text x="20" y="350" fill="#f0f6fc">subdirectory/</text>
+  <text x="34" y="372" fill="#f0f6fc">file3.txt</text>
+  <path d="M141 366H206" stroke="#9887ef" stroke-width="3" fill="none"/>
+  <text x="218" y="359" fill="#f0f6fc" font-weight="600">my_directory/subdirectory/file3.txt</text>
+  <text x="218" y="378" fill="#9198a1">---</text>
+  <text x="218" y="397" fill="#f0f6fc">Contents of file3.txt</text>
+  <text x="218" y="434" fill="#9198a1">---</text>
+  <text x="20" y="206" fill="#9198a1">.hidden_file.txt</text>
+  <text x="20" y="229" fill="#9198a1" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">hidden, left out</text>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 128" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Malgun Gothic', sans-serif">
+<!-- md-viz svg dark -->
+  <title>The first special token gets the id right after the last merge</title>
+  <desc>With vocab_size=32768, ids 0 to 255 are raw bytes, 256 to 32767 are merges and 32768 is &lt;|endoftext|&gt;. The widths are not to scale.</desc>
+  <rect width="640" height="128" rx="12" fill="#0d1117"/>
+  <rect x="20" y="46" width="140" height="66" rx="6" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+  <text x="90" y="74" fill="#f0f6fc" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">0 … 255</text>
+  <text x="90" y="100" fill="#f0f6fc" text-anchor="middle">raw bytes</text>
+  <rect x="168" y="46" width="262" height="66" rx="6" fill="#172840" stroke="#4493f8" stroke-width="2"/>
+  <text x="299" y="74" fill="#f0f6fc" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">256 … 32767</text>
+  <text x="299" y="100" fill="#f0f6fc" text-anchor="middle">merges from training</text>
+  <rect x="438" y="46" width="182" height="66" rx="6" fill="#39221a" stroke="#e76624" stroke-width="2"/>
+  <text x="529" y="74" fill="#f0f6fc" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">32768</text>
+  <text x="529" y="100" fill="#f0f6fc" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">&lt;|endoftext|&gt;</text>
+  <text x="20" y="30" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">vocab_size=32768</text>
+  <text x="620" y="30" fill="#9198a1" text-anchor="end">first special token</text>
+</svg>

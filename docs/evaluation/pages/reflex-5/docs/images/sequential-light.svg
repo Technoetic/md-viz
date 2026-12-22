@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="326" viewBox="0 0 640 326" role="img">
+  <title>Output order with and without --sequential</title>
+  <g font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="20" fill="#1f2328">
+  <rect x="1" y="1" width="638" height="324" rx="10" fill="#f6f8fa" stroke="#d1d9e0"/>
+  <text x="20" y="40" fill="#59636e">Each block is one line of output</text>
+  <text x="620" y="40" fill="#59636e" text-anchor="end">time →</text>
+  <text x="20" y="84" font-weight="600">Default: commands overlap</text>
+  <text x="20" y="124" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">[01] second</text>
+  <path d="M184 117H620" fill="none" stroke="#d1d9e0" stroke-width="2"/>
+  <rect x="188" y="102" width="36" height="30" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+  <rect x="274" y="102" width="36" height="30" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+  <rect x="403" y="102" width="36" height="30" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+  <rect x="446" y="102" width="36" height="30" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+  <rect x="532" y="102" width="36" height="30" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+  <text x="20" y="164" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">[00] first</text>
+  <path d="M184 157H620" fill="none" stroke="#d1d9e0" stroke-width="2"/>
+  <rect x="231" y="142" width="36" height="30" rx="4" fill="#dafbe1" stroke="#1a7f37" stroke-width="2"/>
+  <rect x="317" y="142" width="36" height="30" rx="4" fill="#dafbe1" stroke="#1a7f37" stroke-width="2"/>
+  <rect x="360" y="142" width="36" height="30" rx="4" fill="#dafbe1" stroke="#1a7f37" stroke-width="2"/>
+  <rect x="489" y="142" width="36" height="30" rx="4" fill="#dafbe1" stroke="#1a7f37" stroke-width="2"/>
+  <rect x="575" y="142" width="36" height="30" rx="4" fill="#dafbe1" stroke="#1a7f37" stroke-width="2"/>
+  <text x="20" y="218" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">--sequential</text>
+  <text x="20" y="258" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">[01] second</text>
+  <path d="M184 251H620" fill="none" stroke="#d1d9e0" stroke-width="2"/>
+  <rect x="188" y="236" width="36" height="30" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+  <rect x="231" y="236" width="36" height="30" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+  <rect x="274" y="236" width="36" height="30" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+  <rect x="317" y="236" width="36" height="30" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+  <rect x="360" y="236" width="36" height="30" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+  <text x="20" y="298" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">[00] first</text>
+  <path d="M184 291H620" fill="none" stroke="#d1d9e0" stroke-width="2"/>
+  <rect x="403" y="276" width="36" height="30" rx="4" fill="#dafbe1" stroke="#1a7f37" stroke-width="2"/>
+  <rect x="446" y="276" width="36" height="30" rx="4" fill="#dafbe1" stroke="#1a7f37" stroke-width="2"/>
+  <rect x="489" y="276" width="36" height="30" rx="4" fill="#dafbe1" stroke="#1a7f37" stroke-width="2"/>
+  <rect x="532" y="276" width="36" height="30" rx="4" fill="#dafbe1" stroke="#1a7f37" stroke-width="2"/>
+  <rect x="575" y="276" width="36" height="30" rx="4" fill="#dafbe1" stroke="#1a7f37" stroke-width="2"/>
+  </g>
+</svg>

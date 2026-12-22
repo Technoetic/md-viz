@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 412" font-size="20" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+  <title>One hook, three requests: only the signed push to master runs redeploy.sh</title>
+  <desc>All three requests go to http://yourserver:9000/hooks/redeploy-webhook. The trigger-rule asks for a valid signature and the branch master. The signed push to master passes, and redeploy.sh runs with the commit id 1481a2d. A push to development and a request without a signature run nothing and get the answer "Hook rules were not satisfied."</desc>
+  <rect width="640" height="412" rx="12" fill="#0d1117"/>
+  <rect x="20" y="14" width="600" height="40" rx="8" fill="#151b23" stroke="#3d444d"/>
+  <text x="320" y="40" text-anchor="middle" font-size="18" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">http://yourserver:9000/hooks/redeploy-webhook</text>
+  <rect x="228" y="68" width="196" height="330" rx="8" fill="#151b23" stroke="#3d444d"/>
+  <text x="326" y="94" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#f0f6fc">trigger-rule</text>
+  <g font-size="18" fill="#9198a1"><text text-anchor="middle" x="279" y="122">signed?</text><text text-anchor="middle" x="373" y="122">master?</text></g>
+  <g fill="#0d1117" stroke="#3d444d"><rect x="20" y="136" width="180" height="92" rx="8"/><rect x="20" y="240" width="180" height="70" rx="8"/><rect x="20" y="322" width="180" height="70" rx="8"/></g>
+  <g fill="none" stroke-width="3"><path d="M200 182H440" stroke="#3fb950"/><path d="M200 275H360M200 357H266" stroke="#767e89"/></g>
+  <path d="M438 174L452 182L438 190Z" fill="#3fb950"/>
+  <g fill="#3fb950"><circle cx="279" cy="182" r="17"/><circle cx="373" cy="182" r="17"/><circle cx="279" cy="275" r="17"/></g>
+  <g fill="#f85149"><circle cx="373" cy="275" r="17"/><circle cx="279" cy="357" r="17"/></g>
+  <g fill="none" stroke="#0d1117" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M271 182L277 188L288 176M365 182L371 188L382 176M271 275L277 281L288 269"/><path d="M366 268L380 282M380 268L366 282M272 350L286 364M286 350L272 364"/></g>
+  <g fill="#f0f6fc">
+    <text x="34" y="164">Push to</text><text x="34" y="264">Push to</text><text x="34" y="352">Someone else</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600"><text x="106" y="164">master</text><text x="34" y="292">development</text></g>
+  </g>
+  <g font-size="18" fill="#9198a1"><text x="34" y="189">commit id</text><text x="34" y="378">no signature</text></g>
+  <g font-size="18" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#4493f8"><text x="34" y="215">1481a2d…</text><text x="470" y="215">1481a2d…</text></g>
+  <rect x="456" y="136" width="164" height="92" rx="8" fill="none" stroke="#3fb950" stroke-width="2"/>
+  <text x="470" y="164" font-size="18" fill="#9198a1">Command runs</text>
+  <text x="470" y="190" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#f0f6fc">redeploy.sh</text>
+  <rect x="456" y="240" width="164" height="152" rx="8" fill="none" stroke="#767e89" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="470" y="268" fill="#f0f6fc">Nothing runs</text>
+  <g font-size="18" fill="#9198a1"><text x="470" y="302">It answers:</text><text x="470" y="326">Hook rules were</text><text x="470" y="350">not satisfied.</text></g>
+</svg>

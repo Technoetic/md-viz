@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 372" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg light -->
+  <title>A write goes to the disk, the first read fills the cache, the next read stays in memory</title>
+  <desc>One value with cache and compression. d.Write compresses it into the file and does not cache it. The first d.Read takes the file, keeps a compressed copy in the cache and decompresses it. The next d.Read decompresses the copy from the cache and does not touch the disk.</desc>
+  <rect width="640" height="372" rx="12" fill="#ffffff"/>
+  <g fill="#f6f8fa" stroke="#d1d9e0"><rect x="250" y="12" width="140" height="318" rx="8"/><rect x="490" y="12" width="130" height="318" rx="8"/></g>
+  <g fill="#59636e"><text x="20" y="38">Your code</text><g><text text-anchor="middle" x="320" y="38">Cache</text><text text-anchor="middle" x="555" y="38">Disk</text></g></g>
+
+  <g fill="none" stroke="#e6eaef" stroke-width="1.5"><path d="M20 146H620M20 240H620"/></g>
+
+  <g fill="#0969da"><rect x="20" y="92" width="110" height="28" rx="4"/><rect x="20" y="186" width="110" height="28" rx="4"/><rect x="20" y="280" width="110" height="28" rx="4"/>
+    <rect x="530" y="92" width="50" height="28" rx="4"/><rect x="530" y="186" width="50" height="28" rx="4"/><rect x="295" y="186" width="50" height="28" rx="4"/><rect x="295" y="280" width="50" height="28" rx="4"/></g>
+  <rect x="530" y="280" width="50" height="28" rx="4" fill="#8c959f"/>
+
+  <g fill="none" stroke="#59636e" stroke-width="2.5"><path d="M136 106H516M524 200H359M289 200H144M289 294H144"/></g>
+  <g fill="#59636e"><path d="M514 99L526 106L514 113Z"/><path d="M361 193L349 200L361 207Z"/><path d="M146 193L134 200L146 207Z"/><path d="M146 287L134 294L146 301Z"/></g>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#1f2328"><text x="20" y="78">d.Write</text><text x="20" y="172">d.Read</text><text x="20" y="266">d.Read</text></g>
+  <g fill="#59636e"><text x="94" y="172">first time</text><text x="94" y="266">again</text>
+    <g><text text-anchor="middle" x="192" y="96">compress</text><text text-anchor="middle" x="196" y="221">decompress</text><text text-anchor="middle" x="196" y="315">decompress</text><text text-anchor="middle" x="320" y="96">not cached</text><text text-anchor="middle" x="320" y="176">keeps a copy</text><text text-anchor="middle" x="555" y="266">not read</text></g>
+    <text x="20" y="356">The cache needs CacheSizeMax. Compression is optional.</text></g>
+</svg>

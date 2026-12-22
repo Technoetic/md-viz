@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 412" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg light -->
+  <title>webhook runs the redeploy script for a push to master and nothing for a push to another branch</title>
+  <desc>Two pushes call the same hook, /hooks/redeploy-webhook on port 9000. Its rule asks for ref refs/heads/master. The push by amy to master satisfies it, so webhook runs /var/scripts/redeploy.sh amy. The push by ben to dev does not, so no command runs.</desc>
+  <rect width="640" height="412" rx="12" fill="#ffffff"/>
+  <g fill="#59636e"><text x="20" y="28">Push to master</text><text x="380" y="28">Push to another branch</text></g>
+  <g fill="#f6f8fa" stroke="#d1d9e0"><rect x="20" y="40" width="344" height="92" rx="8"/><rect x="380" y="40" width="240" height="92" rx="8"/></g>
+  <g fill="none" stroke="#59636e" stroke-width="2"><path d="M192 132V160"/><path d="M500 132V160"/></g>
+  <g fill="#59636e"><path d="M186 158H198L192 168Z"/><path d="M494 158H506L500 168Z"/></g>
+  <rect x="20" y="170" width="600" height="96" rx="8" fill="#f6f8fa" stroke="#59636e" stroke-width="2"/>
+  <path d="M192 266V312" fill="none" stroke="#1a7f37" stroke-width="3"/><path d="M184 310H200L192 322Z" fill="#1a7f37"/>
+  <path d="M500 266V318" fill="none" stroke="#8c959f" stroke-width="2.5" stroke-dasharray="6 5"/>
+  <text x="208" y="300" font-weight="600" fill="#1a7f37">satisfied</text>
+  <text x="514" y="300" fill="#59636e">not satisfied</text>
+  <rect x="20" y="324" width="344" height="76" rx="8" fill="#f6f8fa" stroke="#1a7f37" stroke-width="2"/>
+  <rect x="380" y="324" width="240" height="76" rx="8" fill="#ffffff" stroke="#8c959f" stroke-dasharray="6 5"/>
+  <text x="34" y="352" fill="#59636e">Your command runs</text>
+  <text x="500" y="368" text-anchor="middle" fill="#59636e">No command runs</text>
+  <g stroke-width="1.5">
+    <g fill="#d6f6ee" stroke="#00b894"><rect x="92" y="52" width="204" height="28" rx="6"/><rect x="222" y="224" width="204" height="28" rx="6"/></g>
+    <g fill="#ddf4ff" stroke="#0969da"><rect x="172" y="92" width="48" height="28" rx="6"/><rect x="306" y="363" width="46" height="28" rx="6"/></g>
+    <g fill="#e6eaef" stroke="#8c959f"><rect x="442" y="52" width="170" height="28" rx="6"/><rect x="528" y="92" width="48" height="28" rx="6"/></g>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328">
+    <text x="34" y="72">ref</text><text x="194" y="72" text-anchor="middle">refs/heads/master</text>
+    <text x="34" y="112">pusher.name</text><text x="196" y="112" text-anchor="middle">amy</text>
+    <text x="34" y="200" font-size="20" font-weight="600">webhook</text>
+    <text x="150" y="244">ref</text><text x="324" y="244" text-anchor="middle">refs/heads/master</text>
+    <text x="298" y="383" text-anchor="end">/var/scripts/redeploy.sh</text><text x="329" y="383" text-anchor="middle">amy</text>
+    <g fill="#59636e">
+      <text x="392" y="72">ref</text><text x="527" y="72" text-anchor="middle">refs/heads/dev</text>
+      <text x="392" y="112">pusher.name</text><text x="552" y="112" text-anchor="middle">ben</text>
+      <text x="136" y="200">:9000/hooks/redeploy-webhook</text>
+    </g>
+  </g>
+  <text x="34" y="244" fill="#59636e">runs only if</text><text x="196" y="244" fill="#59636e">is</text>
+</svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 438" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+  <title>files-to-prompt joins the files of a folder into one prompt</title>
+  <desc>files-to-prompt src --ignore "*.log" prints src/app.py, src/util.py and src/lib/db.py one after the other, each with its path above its contents and separated by ---. The hidden file .draft.py and debug.log are left out.</desc>
+  <rect width="640" height="438" rx="12" fill="#0d1117"/>
+  <rect x="16" y="14" width="608" height="40" fill="#151b23" stroke="#3d444d" rx="8"/>
+  <text x="32" y="40" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">$ files-to-prompt src --ignore "*.log"</text>
+  <text x="20" y="86" fill="#9198a1">Your files</text>
+  <text x="352" y="86" fill="#9198a1">One prompt</text>
+  <rect x="352" y="98" width="272" height="326" fill="#151b23" stroke="#3d444d" rx="8"/>
+  <path d="M28 130V348" fill="none" stroke="#767e89" stroke-width="1.5"/>
+  <text x="20" y="124" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">src/</text>
+  <path d="M28 130V164H40" fill="none" stroke="#767e89" stroke-width="1.5"/>
+  <text x="48" y="170" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">.draft.py</text>
+  <text x="161" y="170" fill="#9198a1">left out: hidden</text>
+  <path d="M28 176V210H40" fill="none" stroke="#767e89" stroke-width="1.5"/>
+  <rect x="44" y="195" width="90" height="30" fill="#172840" stroke="#4493f8" rx="6"/>
+  <text x="54" y="216" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">app.py</text>
+  <path d="M28 222V256H40" fill="none" stroke="#767e89" stroke-width="1.5"/>
+  <text x="48" y="262" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">debug.log</text>
+  <text x="161" y="262" fill="#9198a1">left out: --ignore</text>
+  <path d="M28 268V302H40" fill="none" stroke="#767e89" stroke-width="1.5"/>
+  <rect x="44" y="287" width="101" height="30" fill="#39221a" stroke="#e76624" rx="6"/>
+  <text x="54" y="308" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">util.py</text>
+  <path d="M28 314V348H40" fill="none" stroke="#767e89" stroke-width="1.5"/>
+  <text x="48" y="354" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">lib/</text>
+  <path d="M60 360V394H72" fill="none" stroke="#767e89" stroke-width="1.5"/>
+  <rect x="76" y="379" width="79" height="30" fill="#0a2f2e" stroke="#00a888" rx="6"/>
+  <text x="86" y="400" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">db.py</text>
+  <rect x="360" y="106" width="256" height="72" fill="#172840"/>
+  <rect x="360" y="106" width="5" height="72" fill="#4493f8"/>
+  <text x="376" y="126" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">src/app.py</text>
+  <text x="376" y="148" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">---</text>
+  <text x="376" y="169" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">from lib import db</text>
+  <text x="376" y="198" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">---</text>
+  <path d="M134 210H294C324 210 324 142 354 142" fill="none" stroke="#4493f8" stroke-width="2.5"/>
+  <rect x="360" y="212" width="256" height="72" fill="#39221a"/>
+  <rect x="360" y="212" width="5" height="72" fill="#e76624"/>
+  <text x="376" y="232" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">src/util.py</text>
+  <text x="376" y="254" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">---</text>
+  <text x="376" y="275" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">PORT = 8080</text>
+  <text x="376" y="304" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">---</text>
+  <path d="M145 302H294C324 302 324 248 354 248" fill="none" stroke="#e76624" stroke-width="2.5"/>
+  <rect x="360" y="318" width="256" height="72" fill="#0a2f2e"/>
+  <rect x="360" y="318" width="5" height="72" fill="#00a888"/>
+  <text x="376" y="338" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600">src/lib/db.py</text>
+  <text x="376" y="360" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">---</text>
+  <text x="376" y="381" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">rows = []</text>
+  <text x="376" y="410" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">---</text>
+  <path d="M155 394H294C324 394 324 354 354 354" fill="none" stroke="#00a888" stroke-width="2.5"/>
+</svg>

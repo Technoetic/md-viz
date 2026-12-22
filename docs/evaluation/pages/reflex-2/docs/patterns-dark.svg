@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+  <title>Which changed files run the command, for five sets of patterns</title>
+  <desc>Example with four files. No pattern: main.c, lib/util.c and notes.txt, but not the editor file .main.c.swp. -g '*.c': only main.c. -r '\.c$': main.c and lib/util.c. -r '\.c$' together with -r '^lib/': only lib/util.c. -R '^lib/': main.c and notes.txt.</desc>
+  <rect width="640" height="330" rx="12" fill="#0d1117"/>
+  <text x="20" y="34" fill="#9198a1">You use</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" fill="#f0f6fc">
+    <text x="208" y="34">main.c</text><text x="318" y="34">lib/util.c</text><text x="434" y="34">notes.txt</text>
+    <text x="560" y="34" fill="#9198a1">.main.c.swp</text>
+  </g>
+  <path d="M20 50H620M20 98H620M20 146H620M20 194H620M20 264H620" stroke="#3d444d" stroke-width="1" fill="none"/>
+  <text x="20" y="80" fill="#f0f6fc">no pattern</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#f0f6fc">
+    <text x="20" y="129">-g '*.c'</text>
+    <text x="20" y="177">-r '\.c$'</text>
+    <text x="20" y="223">-r '\.c$'</text><text x="20" y="250">-r '^lib/'</text>
+    <text x="20" y="296">-R '^lib/'</text>
+  </g>
+  <g fill="#4493f8">
+    <circle cx="208" cy="74" r="11"/><circle cx="318" cy="74" r="11"/><circle cx="434" cy="74" r="11"/>
+    <circle cx="208" cy="122" r="11"/>
+    <circle cx="208" cy="170" r="11"/><circle cx="318" cy="170" r="11"/>
+    <circle cx="318" cy="229" r="11"/>
+    <circle cx="208" cy="289" r="11"/><circle cx="434" cy="289" r="11"/>
+  </g>
+  <g stroke="#767e89" stroke-width="2.5" fill="none">
+    <path d="M552 74h16M310 122h16M426 122h16M552 122h16M426 170h16M552 170h16M200 229h16M426 229h16M552 229h16M310 289h16M552 289h16"/>
+  </g>
+</svg>

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 336" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+  <title>Reflex runs make when a .c file changes</title>
+  <desc>Three changes, one after the other. main.c changes: make runs. notes.txt changes: it does not match, so nothing runs. main.c and util.c change together: make runs once for both.</desc>
+  <rect width="640" height="336" rx="12" fill="#0d1117"/>
+  <g fill="#9198a1">
+    <text x="20" y="32">These files change</text>
+    <text x="620" y="32" text-anchor="end">time</text>
+  </g>
+  <path d="M190 26H568M560 20L568 26L560 32" fill="none" stroke="#9198a1" stroke-width="2"/>
+
+  <g stroke-width="2">
+    <rect x="30" y="74" width="140" height="38" rx="6" fill="#172840" stroke="#4493f8"/>
+    <rect x="250" y="74" width="140" height="38" rx="6" fill="#151b23" stroke="#3d444d"/>
+    <rect x="470" y="52" width="140" height="38" rx="6" fill="#172840" stroke="#4493f8"/>
+    <rect x="470" y="96" width="140" height="38" rx="6" fill="#39221a" stroke="#e76624"/>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <text x="100" y="99" fill="#f0f6fc" text-anchor="middle">main.c</text>
+    <text x="320" y="99" fill="#9198a1" text-anchor="middle">notes.txt</text>
+    <text x="540" y="77" fill="#f0f6fc" text-anchor="middle">main.c</text>
+    <text x="540" y="121" fill="#f0f6fc" text-anchor="middle">util.c</text>
+  </g>
+
+  <g fill="none" stroke-width="3">
+    <path d="M100 113V162M100 200V240M92 231L100 241L108 231" stroke="#4493f8"/>
+    <path d="M320 113V150" stroke="#767e89"/>
+    <path d="M311 141L329 159M329 141L311 159" stroke="#767e89"/>
+    <path d="M530 135V162M530 200V240M522 231L530 241L538 231" stroke="#4493f8"/>
+    <path d="M550 135V162M550 200V240M542 231L550 241L558 231" stroke="#e76624"/>
+  </g>
+
+  <rect x="20" y="164" width="600" height="36" rx="6" fill="#262c36"/>
+  <text x="320" y="188" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#f0f6fc">reflex -r '\.c$' make</text>
+
+  <g fill="#f0f6fc">
+    <rect x="30" y="246" width="140" height="42" rx="6"/>
+    <rect x="470" y="246" width="140" height="42" rx="6"/>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#0d1117">
+    <text x="100" y="273" text-anchor="middle">make</text>
+    <text x="540" y="273" text-anchor="middle">make</text>
+  </g>
+  <g fill="#9198a1">
+    <text x="100" y="314" text-anchor="middle">runs</text>
+    <text x="320" y="252" text-anchor="middle">not a .c file:</text>
+    <text x="320" y="276" text-anchor="middle">nothing runs</text>
+    <text x="540" y="314" text-anchor="middle">runs once for both</text>
+  </g>
+</svg>

@@ -44,7 +44,7 @@ def load(name):
     return module
 
 
-LAST_ROUND = load("evaluation").MAIN  # The version of the main comparison. Later versions may only hold corrections.
+LAST_ROUND = load("evaluation").MAIN  # The version of the last comparison. Later versions may only hold corrections.
 
 
 def blocks(text, language):
@@ -93,12 +93,12 @@ class ReadmeTests(unittest.TestCase):
                 self.assertTrue(commands[0])
         self.assertEqual(*(len(re.findall(r"^#+ ", text, re.M)) for text in (english, korean)))
         # Each shows a page in its own language. All other targets are the same.
-        own = re.compile(r"zbook|webhook|trial|before-after|^#|^README")
+        own = re.compile(r"zbook|files-|trial|before-after|^#|^README")
         targets = [{t for t in re.findall(r'\]\(([^)\s]+)\)|(?:src|srcset)="([^"]+)"', text) for t in t if t and not own.search(t)} for text in (english, korean)]
         self.assertEqual(*targets)
         for text in (english, korean):
-            self.assertLessEqual(text.count("\n"), 200)
-            self.assertEqual(len(re.findall(r"^<picture>$", text, re.M)), 3)
+            self.assertLessEqual(text.count("\n"), 180)
+            self.assertEqual(len(re.findall(r"^<picture>$", text, re.M)), 2)
             self.assertIn("<kbd>$md-viz:md-viz</kbd>", text)
 
     def test_the_request_is_the_one_that_was_tested(self):
@@ -109,10 +109,18 @@ class ReadmeTests(unittest.TestCase):
         for page in ("plugins/md-viz/README.md", f"docs/releases/v{LAST_ROUND}.md"):
             self.assertIn(f'"{request}"', read(page), page)
         self.assertEqual(json.loads(read("plugins/md-viz/plugin.json"))["suggestedPrompts"], [request])
-        for name, words in (("before-after", request), ("before-after-ko", blocks(read("README.ko.md"), "text")[0].strip())):
-            with self.subTest(picture=name):
-                spoken = "".join(re.findall(r">([^<>]*[\u201c\u201d][^<>]*)<", read(f"docs/art/readme/{name}.svg")))
-                self.assertEqual(re.sub(r"[\s\u201c\u201d]", "", spoken), re.sub(r"\s", "", words))
+
+    def test_the_screenshots_show_the_pages_that_the_text_links_to(self):
+        """Each README has its picture in four files: light, dark, and both for a phone."""
+        for name, picture, page, repository in (("README.md", "before-after", "files-7", "simonw/files-to-prompt"),
+                                                ("README.ko.md", "before-after-ko", "zbook-9", "Technoetic/zbook-llm-plugin")):
+            with self.subTest(page=name):
+                text, first = read(name), read(name).partition("</picture>")[0]
+                self.assertEqual(re.findall(r'(?:srcset|src)="docs/art/readme/([^"]+)"', first),
+                                 [f"{picture}{kind}.png" for kind in ("-phone-dark", "-dark", "-phone", "")])
+                self.assertIn(f"](docs/evaluation/pages/{page}/README.md)", text)
+                commit = load("evaluation").REPOSITORIES[repository][1]
+                self.assertIn(f"](https://github.com/{repository}/blob/{commit}/README.md)", text)
 
     def test_every_install_link_and_heading_names_this_version(self):
         address = re.compile(r"Technoetic/md-viz(?:/(?:tree|blob|releases/tag)/|@)v(\d+(?:\.\d+)*)")  # The last form is for GitHub Actions.
@@ -205,9 +213,9 @@ class PluginReadmeTests(unittest.TestCase):
 class ContributingTests(unittest.TestCase):
     def test_the_map_of_the_large_scripts_has_their_order(self):
         section = read("CONTRIBUTING.md").partition("### Where to change something\n")[2].partition("\n## ")[0]
-        self.assertLessEqual(section.count("\n"), 30)
+        self.assertLessEqual(section.count("\n"), 38)
         tables = re.findall(r"^\| `(\w+\.py)` \|.*\n\|.*\n((?:\|.*\n)+)", section, re.M)
-        self.assertEqual([script for script, _ in tables], ["svg_chart.py", "svg_drawing.py", "readme_check.py"])
+        self.assertEqual([script for script, _ in tables], ["svg_chart.py", "svg_canvas.py", "svg_drawing.py", "readme_check.py"])
         for script, rows in tables:
             names = [name for row in rows.splitlines() for name in re.findall(r"`(\w+)`", row.split("|")[1])]
             code = (SCRIPTS / script).read_text(encoding="utf-8")
@@ -244,160 +252,170 @@ class GeneratedFiles(unittest.TestCase):
             with self.subTest(page=page, section=name):
                 self.assertIn(f"<!-- md-viz:start:{name} -->\n{text}\n<!-- md-viz:end:{name} -->", read(page))
 
-    def test_own_drawings_of_the_readme(self):
-        sys.path.insert(0, str(SCRIPTS))
-        self.addCleanup(sys.path.remove, str(SCRIPTS))
-        import svg_chart
-        folder, files = ROOT / "docs/art/readme", {}
-        for name in ("before-after", "before-after-ko"):
-            made, drawing, _ = svg_chart.draw_files("svg", (folder / f"{name}.svg").read_text(encoding="utf-8"), folder / f"{name}.svg")
-            self.assertEqual(drawing.warnings, [])
-            files.update(made)
-        self.assert_same(files)
-        charts = {f"trial{language}{suffix}" for language in ("", "-ko") for suffix in (".svg", "-dark.svg", ".json")}
-        self.assertEqual({path.name for path in folder.iterdir()}, {path.name for path in files} | charts)
+    def test_no_other_file_is_beside_the_charts_of_the_readme(self):
+        made = {path.name for path in load("evaluation").build()[0]}
+        shots = {f"before-after{language}{kind}.png" for language in ("", "-ko") for kind in ("", "-dark", "-phone", "-phone-dark")}
+        self.assertEqual({path.name for path in (ROOT / "docs/art/readme").iterdir()}, made | shots)
 
 
 class NumbersInTheText(unittest.TestCase):
-    """Numbers in sentences are the ones that the data gives."""
+    """Numbers in sentences are the ones that the data gives, also where md-viz is behind."""
 
     @classmethod
     def setUpClass(cls):
         cls.data = load("evaluation")
         cls.rows = cls.data.ratings()
-        cls.last = [r for r in cls.rows if r["trial"] == LAST_ROUND]
+        cls.last = cls.data.of_round(cls.rows, LAST_ROUND)
         assert cls.last, f"docs/evaluation/ratings.json has no ratings for {LAST_ROUND!r}, which is MAIN in examples/evaluation.py"
+        cls.reports = {report["page"]: report for report in cls.data.load("reports.json")}
         cls.report = " ".join(read(EVALUATION).split())
+        cls.notes = " ".join(read(f"docs/releases/v{LAST_ROUND}.md").split())
 
-    def test_results(self):
-        used, plain = self.data.two_means(self.last)
-        ahead, compared = self.data.pairs(self.last)
-        self.assertGreater(used, plain)
-        for text in (f"**{used:.2f} of 5** and the other pages **{plain:.2f}**", f"In {ahead} of {compared} direct comparisons",
-                     f"holds all {len(self.rows)} ratings", f"Each number is the mean of {len(self.last) // 2} ratings",
-                     f"{len({(r['repository'], r['view'], r['judge']) for r in self.last})} in the main round"):
-            self.assertIn(text, self.report)
-        self.assertIn(f"In {ahead} of {compared} direct comparisons", read("README.md"))
-        notes = read(f"docs/releases/v{LAST_ROUND}.md")
-        old = self.data.two_means([r for r in self.rows if r["trial"] == "0.5.0"])
-        for text in (f"{used:.2f} of 5 and the others {plain:.2f}", f"{ahead} of {compared} direct comparisons", f"{old[0]:.2f} to {old[1]:.2f}"):
-            self.assertIn(text, notes)
-        self.assertIn(f"{compared}번 가운데 {ahead}번", read("README.ko.md"))
-        lost = [trial for trial in self.data.ROUNDS if self.data.two_means([r for r in self.rows if r["trial"] == trial])[0]
-                < self.data.two_means([r for r in self.rows if r["trial"] == trial])[1]]
-        self.assertEqual(lost, ["0.5.0", "second draft"])  # Both README files say so.
+    def means(self, trial=LAST_ROUND, question="overall"):
+        """The mean of every way in one round, as text."""
+        rows = self.data.of_round(self.rows, trial)
+        return {way: f"{self.data.average(rows, way, question):.2f}" for way in {r["way"] for r in rows}}
+
+    def judged(self, way):
+        return [r for r in self.last if r["way"] == way]
+
+    def says(self, text, *sentences):
+        for sentence in sentences:
+            with self.subTest(sentence=sentence):
+                self.assertIn(sentence, text)
+
+    def test_the_result_and_its_price(self):
+        data, last = self.data, self.last
+        used, keep, plain = (self.means()[way] for way in (data.DEFAULT, data.KEEP, data.PLAIN))
+        ahead, compared = data.pairs(last, data.DEFAULT)
+        cut, kept, normal = (data.percent(last, way) for way in (data.DEFAULT, data.KEEP, data.PLAIN))
+        errors = [f"{data.errors(last, way):.1f}" for way in (data.DEFAULT, data.PLAIN)]
+        minutes = [f"{data.minutes(last, way):.1f}" for way in (data.DEFAULT, data.PLAIN)]
+        self.says(self.report, f"Pages made with md-viz got **{used}**, pages made without it **{plain}**. In {ahead} of {compared} direct comparisons",
+                  f"reworded or cut **{cut:.0f}%** of the author's sentences, without it {normal:.0f}%", f"more errors for such a page, {errors[0]} against {errors[1]}.",
+                  f"the rating falls to **{keep}**, below the pages made without md-viz", f"worked longer, {minutes[0]} minutes against {minutes[1]}.",
+                  f"The {compared} comparisons stand on {len(data.lists(last))} lists, two on each")
+        low, high = (f"{abs(value):.2f}" for value in data.interval(last, data.DEFAULT))
+        lead = f"{float(used) - float(plain):.2f}"
+        self.says(" ".join(read("README.md").split()), f"In {ahead} of {compared} direct comparisons", f"reworded or cut {cut:.0f}% of the old sentences",
+                  f"The lead is {lead}, with a 95% interval from {low} to {high}.", f"wrote down {errors[0]} errors for a page made with it and {errors[1]} for a page made without it",
+                  f"worked longer, {minutes[0]} minutes against {minutes[1]}")
+        self.says(" ".join(read("README.ko.md").split()), f"{compared}번 가운데 {ahead}번", f"원래 문장의 {cut:.0f}%", f"점수 차이는 {lead}이고, 95% 신뢰 구간은 {low}에서 {high}까지",
+                  f"평균 {errors[0]}개", f"페이지의 {errors[1]}개", f"{minutes[0]}분", f"{minutes[1]}분")
+        self.says(self.notes, f"| md-viz | {used} | {cut:.0f}% |", f"| {keep} | {kept:.1f}% |", f"| no md-viz | {plain} | {normal:.0f}% |", f"{errors[0]} against {errors[1]}")
+
+    def test_what_speaks_against_md_viz_stands_in_every_document(self):
+        """When a number gets better, this test has to be changed on purpose."""
+        used, keep, plain = (self.means()[way] for way in (self.data.DEFAULT, self.data.KEEP, self.data.PLAIN))
+        self.assertLess(keep, plain)
+        self.says(" ".join(read("README.md").split()), "so we do not recommend it", "version 0.5.0 lost this comparison", "Agents and judges were Claude models", "No people rated the pages")
+        self.says(" ".join(read("README.ko.md").split()), "점수가 낮아서 권하지 않습니다", "0.5.0은 같은 비교에서 졌습니다", "모두 Claude 모델입니다", "사람이 매긴 점수는 없고")
+        self.says(self.notes, "Both missed it", "not people", "still rewrites your text")
+        facts = self.means(question="facts")
+        self.assertLess(facts[self.data.DEFAULT], facts[self.data.PLAIN])
+        self.says(self.report, "For the facts the pages with md-viz are behind.", "We have no ratings from people.")
+        lost = [name for (trial, way), name in self.data.ROUNDS.items() if self.means(trial)[way] < self.means(trial)[None]]
+        self.assertEqual(lost, ["Version 0.5.0", "Second draft of 0.6.0", "**Version 0.7.0, \u201cKeep the text\u201d**"])
+        self.assertEqual(self.data.pairs(self.data.of_round(self.rows, "0.5.0"), "0.5.0")[0], 0)
+        self.says(self.report, "**Version 0.5.0 lost every comparison.**", "**The second draft of 0.6.0 lost.**")
+
+    def test_two_tests_that_missed_their_bar(self):
+        data = self.data
+        draft, keep = self.means("0.7.0 draft"), self.means()
+        self.assertGreater(float(draft[data.DEFAULT]) - float(draft["0.7.0 draft"]), 0.1)
+        self.says(self.report, f"Its 16 pages got {draft['0.7.0 draft']}, and the pages of version 0.6.0 on the same lists {draft[data.DEFAULT]}. The bar allowed a difference of 0.1.")
+        self.says(self.notes, f"keeps every sentence got {draft['0.7.0 draft']}, and the present ones {draft[data.DEFAULT]} on the same lists")
+        for view in data.VIEWS:
+            rows = [r for r in self.last if r["view"] == view]
+            self.assertLess(data.average(rows, data.KEEP), data.average(rows, data.PLAIN), view)
+        gone, every = data.kept(self.last, data.KEEP)
+        facts = self.means("0.7.0 draft", "facts"), self.means(question="facts")
+        self.assertEqual(facts[0]["0.7.0 draft"], facts[1][data.KEEP])
+        self.says(self.report, f"Only {gone} of {every:,} sentences changed.",
+                  f"{facts[1][data.KEEP]} in both tests, against {facts[0][data.DEFAULT]} and {facts[1][data.DEFAULT]} for the pages made with the released text")
+        for plan in ("plan-0.7.0.md", "plan-keep-the-text.md"):
+            self.assertIn(f"](evaluation/{plan})", self.report)
+            self.assertIn("When one of them fails, ", " ".join(read(f"docs/evaluation/{plan}").split()))
+        self.assertEqual({way: len({r["page"] for r in data.of_round(self.rows, trial) if r["way"] == way}) for trial, way in (("0.7.0 draft",) * 2, (LAST_ROUND, data.KEEP))},
+                         {"0.7.0 draft": 16, data.KEEP: 16})
+        self.assertGreater(float(keep[data.DEFAULT]), float(keep[data.PLAIN]))
+
+    def test_how_sure_the_numbers_are(self):
+        data = self.data
+        used, keep, plain = (float(self.means()[way]) for way in (data.DEFAULT, data.KEEP, data.PLAIN))
+        low, high = data.interval(self.last, data.DEFAULT)
+        self.says(self.report, f"It is {used - plain:.2f}. When the eight repositories are drawn again and again at random, 95% of the differences lie between {low:.2f} and {high:.2f}.",
+                  "It is {:.2f} behind, and the interval goes from {} to {}.".format(plain - keep, *map(data.signed, data.interval(self.last, data.KEEP))))
+        for name in data.REPOSITORIES:
+            rows = [r for r in self.last if r["repository"] == name]
+            self.assertGreater(data.average(rows, data.DEFAULT), data.average(rows, data.PLAIN), name)
+        again = {r["page"] for r in data.of_round(self.rows, "0.6.0 again")}
+        def mean(trial, way):
+            return data.average([r for r in data.of_round(self.rows, trial) if r["page"] in again], way)
+        rounds = ("0.6.0 again", "0.7.0 draft", LAST_ROUND)
+        self.assertEqual(len({page for page in again if self.reports[page]["way"] == data.DEFAULT}), 6)
+        self.says(self.report, "and got {:.2f}, {:.2f} and {:.2f}.".format(*(mean(trial, data.DEFAULT) for trial in rounds)))
+        values = [mean(trial, data.PLAIN) for trial in ("0.6.0", *rounds)]
+        self.says(self.report, f"got between {min(values):.2f} and {max(values):.2f} in four rounds")
 
     def test_pages(self):
-        folder = ROOT / "docs/evaluation/pages"
+        folder, data = ROOT / "docs/evaluation/pages", self.data
         judged, last = {r["page"] for r in self.rows}, {r["page"] for r in self.last}
         self.assertEqual({path.name for path in folder.iterdir()}, judged | {"licenses"})
-        self.assertIn(f"These are the {len(last)} pages of the main round", self.report)
-        repeat = {r["page"] for r in self.rows if r["trial"] == self.data.REPEAT}
-        self.assertIn(f"The {len(judged - last - repeat)} pages that were judged only in the earlier rounds", self.report)
-        self.assertIn(f"[All {len(judged)} pages, all ratings", read("README.md"))
-        self.assertIn(f"[페이지 {len(judged)}개, 전체 점수", read("README.ko.md"))
-        projects = {name.split("/")[1] for name in {r["repository"] for r in self.last} if not name.startswith("Technoetic/")}
-        self.assertEqual({path.stem.replace("-LICENSE-MIT", "").replace("-UNLICENSE", "").replace("-COPYING", "")
-                          for path in (folder / "licenses").iterdir()}, projects)
+        self.assertEqual(set(self.reports), judged)
+        judges = len(data.lists(self.last))
+        self.says(self.report, f"These are the {len(last)} pages of the last round", f"holds all {len(self.rows)} ratings", f"{judges} in the last round")
+        self.says(" ".join(read("README.md").split()), f"{judges} judges who did not know how a page was made rated the {len(last)} results")
+        self.says(" ".join(read("README.ko.md").split()), f"AI 심사자 {judges}명이 결과 {len(last)}쪽을")
+        names = {name.split("/")[1] for name in data.REPOSITORIES}
+        self.assertEqual({path.stem for path in (ROOT / "docs/evaluation/before").iterdir()}, names)
+        self.assertEqual({r["repository"] for r in self.last}, set(data.REPOSITORIES))
+        self.assertEqual({re.sub(r"-(?:COPYING|LICENSE-MIT|UNLICENSE)$", "", path.stem) for path in (folder / "licenses").iterdir()}, names - {"zbook-llm-plugin"})
+        older = {r["page"] for r in self.rows if r["trial"] != LAST_ROUND}
+        self.assertEqual({page for page in last if page not in older}, {r["page"] for r in self.judged(data.KEEP)})  # Only these are new.
+        used = {name: {r["trial"] for r in self.rows if r["repository"] == name} for name in data.REPOSITORIES}
+        late = {name.split("/")[1] for name, trials in used.items() if not trials & {"0.5.0", "first draft", "second draft"}}
+        self.assertEqual(late, {"minbpe", "webhook", "reflex", "idb-keyval"})
+        self.says(self.report, "minbpe, webhook, reflex and idb-keyval were first used after `SKILL.md` was finished")
 
-    def test_the_readme_says_how_good_its_examples_are(self):
-        means = self.data.page_means([r for r in self.last if r["md_viz"]])
-        best, lowest = max(means, key=means.get), min(means, key=means.get)
-        self.assertIn(f"the best rated of {len(means)} pages. ", read("README.md"))
-        self.assertIn(f"{len(means)}개 페이지 가운데 점수가 가장 높았던", read("README.ko.md"))
-        for name, after, low in (("README.md", "after", "page with the lowest rating"), ("README.ko.md", "바꾼 뒤", "점수가 가장 낮았던 페이지")):
-            self.assertIn(f"[{after}](docs/evaluation/pages/{best}/README.md)", read(name))
-            self.assertIn(f"[{low}](docs/evaluation/pages/{lowest}/README.md)", read(name))
+    def test_criticism(self):
+        rows = self.judged(self.data.DEFAULT)
+        first, rewritten = sum(r["rank"] == 1 for r in rows), sum("rewr" in r["worst"].lower() for r in rows)
+        found = sum(len(r["errors"]) for r in rows)
+        self.says(self.report, f"They stand first on {first} of the {len(rows)} lists. But {rewritten} of the {len(rows)} judges name as the weakest point that the agent rewrote much of the text.",
+                  f"They wrote down {found} errors. By our count 44 of these")
+        self.assertGreater(44, found / 2)  # README.md says: more than half of them.
+        for page in {r["page"] for r in rows}:
+            self.assertIn(f"- [{page}](evaluation/pages/{page}/README.md) ", self.report)
+        best = sorted({r["page"] for r in self.judged(self.data.KEEP)}, key=lambda page: -sum(r["overall"] for r in self.last if r["page"] == page))[:3]
+        self.assertIn("The best ones are {}, {} and {}.".format(*(f"[{page}](evaluation/pages/{page}/README.md)" for page in best)), self.report)
 
-    def test_the_repeat(self):
-        """The section about the repeat says how it came out, also where md-viz was behind."""
-        rows = [r for r in self.rows if r["trial"] == self.data.REPEAT]
-        used, plain = self.data.two_means(rows)
-        ahead, compared = self.data.pairs(rows)
-        own = [r for r in rows if r["md_viz"]]
-        self.assertEqual({r["rank"] for r in own}, {1})
-        self.assertIn(f"stood first on all {len(own)} lists: **{used:.2f}** against **{plain:.2f}**, ahead in {ahead} of {compared} comparisons", self.report)
-        behind = {self.data.QUESTIONS[q]: self.data.two_means(rows, q) for q in self.data.QUESTIONS if self.data.two_means(rows, q)[0] < self.data.two_means(rows, q)[1]}
-        self.assertEqual(list(behind), ["Facts kept and correct"])
-        self.assertIn('For "{}" the pages with md-viz got {:.2f} and the others {:.2f}.'.format(*behind, *behind["Facts kept and correct"]), self.report)
-        cut = {r["page"] for r in own if re.search("rewr|shorten|cut", r["worst"], re.I)}
-        self.assertIn(f"for {len(cut)} of the {len({r['page'] for r in own})} pages", self.report)
-        reports = {r["page"]: r["minutes"] for r in json.loads(read("docs/evaluation/reports.json"))}
-        minutes = [reports[page] for page in {r["page"] for r in own}]
-        self.assertIn(f"these six agents took {sum(minutes) / len(minutes):.1f} minutes on average", self.report)
-        self.assertIn(f"in all {compared} of a small repeat", read("README.md"))
-        self.assertIn(f"{compared}번 모두 위였습니다", read("README.ko.md"))
-        self.assertIn(f"in all {compared} of a small repeat", read(f"docs/releases/v{LAST_ROUND}.md"))
-        used, plain = behind["Facts kept and correct"]
-        self.assertIn(f"its pages were behind, with {used:.2f} against {plain:.2f}", read("README.md"))
-        self.assertIn(f"{used:.2f} 대 {plain:.2f}로 뒤졌습니다", read("README.ko.md"))
-
-    def test_facts_and_time_by_repository(self):
-        def means(rows, question="overall"):
-            return self.data.two_means(rows, question)
-        behind = [name for name in self.data.REPOSITORIES if (lambda m: m[0] < m[1])(means([r for r in self.last if r["repository"] == name], "facts"))]
-        words = ("no", "one", "two", "three", "four", "five", "six")
-        self.assertIn(f"behind in {words[len(behind)]} of the {words[len(self.data.REPOSITORIES)]} repositories", self.report)
-        self.assertGreater(*means(self.last, "facts"))
-        used, plain = means([r for r in self.last if r["repository"] != "karpathy/minbpe"], "facts")
-        self.assertLess(used, plain)
-        self.assertIn(f"Without minbpe the means are {used:.2f} and {plain:.2f}.", self.report)
-        drafts = (means([r for r in self.rows if r["trial"] == trial], "facts") for trial in ("first draft", "second draft"))
-        self.assertIn("behind in both drafts ({:.2f} against {:.2f}, {:.2f} against {:.2f})".format(*(value for draft in drafts for value in draft)), self.report)
-        minutes = {r["page"]: r["minutes"] for r in json.loads(read("docs/evaluation/reports.json"))}
-        new = [r for r in self.last if r["repository"] in ("karpathy/minbpe", "adnanh/webhook")]
-        self.assertFalse({r["repository"] for r in new} & {r["repository"] for r in self.rows if r["trial"] in ("0.5.0", "first draft", "second draft")})
-        times = [[minutes[page] for page in {r["page"] for r in new if r["md_viz"] is used}] for used in (True, False)]
-        self.assertIn(f"it was {words[round(sum(times[0]) / len(times[0]) - sum(times[1]) / len(times[1]))]} minutes", self.report)
-        leads = [sum(r["overall"] * (1 if r["md_viz"] else -1) for r in rows) * 2 / len(rows) for rows in (new, [r for r in self.last if r not in new])]
-        self.assertIn(f"the lead was also larger: {leads[0]:+.2f} against {leads[1]:+.2f} on the other four", self.report)
-        self.assertIn(f"The {self.data.pairs(self.last)[1]} comparisons are four pairs on each of {self.data.pairs(self.last)[1] // 4} lists", self.report)
+    def test_length_of_the_pages_that_keep_the_text(self):
+        sys.path.insert(0, str(SCRIPTS))
+        self.addCleanup(sys.path.remove, str(SCRIPTS))
+        import readme_check
+        def words(path):
+            return len(re.findall(r"\w+", readme_check.shown_text(readme_check.read_page(path))[0]))
+        pages = {r["page"]: r["repository"] for r in self.judged(self.data.KEEP)}
+        more = [round(100 * words(self.data.PAGES / page / "README.md") / words(self.data.before(name)) - 100) for page, name in pages.items()]
+        self.says(self.report, f"All {len(pages)} have more words than the old page, by {min(more)} to {max(more)}%.")
 
     def test_the_skill_text_is_the_one_that_was_tested(self):
         digest = hashlib.sha256((PLUGIN / "skills/md-viz/SKILL.md").read_bytes().replace(b"\r\n", b"\n")).hexdigest()
         self.assertIn(f"The SHA-256 of the tested `SKILL.md` is `{digest}`", self.report,
                       "SKILL.md has changed. A new text needs a new comparison, see CONTRIBUTING.md. For corrected spelling write the new checksum")
-
-    def test_size_of_the_main_round(self):
-        used, plain = (len({r["page"] for r in self.last if r["md_viz"] is with_it}) for with_it in (True, False))
-        judges = len({(r["repository"], r["view"], r["judge"]) for r in self.last})
-        self.assertIn(f"{used} pages with md-viz and {plain} without. {judges} judges", read("README.md"))
-        self.assertIn(f"쓴 페이지가 {used}개, 쓰지 않은 페이지가 {plain}개입니다. 어느 쪽인지 모르는 심사자 {judges}명이", read("README.ko.md"))
-        self.assertIn(f"These are {used} pages on each side and {judges} judges", self.report)
+        self.assertIn(digest, read("docs/evaluation/plan-keep-the-text.md"))
 
     def test_ratings_of_two_rounds(self):
-        """The report says why bars of different rounds cannot be compared."""
-        def mean(rows):
-            return f"{sum(r['overall'] for r in rows) / len(rows) + 1e-9:.2f}"
-        before = [r for r in self.rows if r["trial"] == "second draft" and not r["md_viz"]]
-        again = {r["page"] for r in before} & {r["page"] for r in self.last}
-        self.assertEqual((len(again), len({r["page"] for r in before})), (8, 8))
-        self.assertIn(f"the same eight pages without md-viz got {mean(before)} in one round and {mean([r for r in self.last if r['page'] in again])} in the next", self.report)
-        shared = {r["repository"] for r in self.rows if r["trial"] == "0.5.0"}
-        used, plain = self.data.two_means([r for r in self.last if r["repository"] in shared])
-        self.assertIn(f"On the two repositories that both rounds share, version 0.6.0 stands at {used:.2f} against {plain:.2f}", self.report)
-
-    def test_reports_of_the_agents(self):
-        reports = {r["page"]: r for r in json.loads(read("docs/evaluation/reports.json"))}
-        self.assertEqual({page: r["md_viz"] for page, r in reports.items()}, {r["page"]: r["md_viz"] for r in self.rows})
-        for name, page in (("README.md", "files-5"), ("README.ko.md", "zbook-7")):
-            quote = "\n".join(("> " + line).rstrip() for line in reports[page]["message"].split("\n"))
-            self.assertIn(f"</summary>\n\n{quote}\n\n", read(name))
-        minutes = [[reports[page]["minutes"] for page in {r["page"] for r in self.last if r["md_viz"] is used}] for used in (True, False)]
-        used, plain = (f"{sum(part) / len(part):.1f}" for part in minutes)
-        self.assertIn(f"the agents with md-viz took {used} minutes on average and the others {plain}", self.report)
-        self.assertIn(f"The agents without md-viz had taken {plain} in the main round", self.report)
+        """The report says why numbers of different rounds cannot be compared."""
+        before = [r for r in self.data.of_round(self.rows, "second draft") if r["way"] is None]
+        again = [r for r in self.data.of_round(self.rows, "0.6.0") if r["page"] in {b["page"] for b in before}]
+        self.assertEqual([len({r["page"] for r in rows}) for rows in (before, again)], [8, 8])
+        self.says(self.report, "the same eight pages without md-viz got {:.2f} in one round and {:.2f} in the next".format(*(self.data.average(rows, None) for rows in (before, again))))
 
     def test_no_judge_names_md_viz(self):
         self.assertIn("No judge mentions md-viz", self.report)
         self.assertEqual([r["page"] for r in self.rows for key in ("best", "worst", "errors") if re.search("md-?viz", str(r[key]), re.I)], [])
-
-    def test_criticism(self):
-        notes = [r for r in self.last if r["md_viz"]]
-        small = {r["page"] for r in notes if r["view"] != "dark" and re.search("phone", r["worst"]) and re.search("small|tiny|shrinks", r["worst"], re.I)}
-        self.assertIn(f"Named for {len(small)} of the {len({r['page'] for r in notes})} pages", self.report)
-        for page in ("xsv-7", "zbook-8"):
-            self.assertTrue(all(re.search("dense|study|packs", r["worst"], re.I) for r in notes if r["page"] == page), page)
 
     def test_headings_compared_with_github(self):
         pages = json.loads(read("docs/evaluation/readmes.json"))

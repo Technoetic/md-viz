@@ -1,28 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="289" viewBox="0 0 640 289" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="456" viewBox="0 0 640 456" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
 <!-- md-viz bar light -->
-<title>Version 0.5 fell behind pages made without it, version 0.6 is ahead</title>
-<desc>Version 0.5 fell behind pages made without it, version 0.6 is ahead. Rating by blind AI judges, 1 to 5. Longer is better. Version 0.5.0: with md-viz 3.56, without it 4.43; Version 0.6.0: with md-viz 4.42, without it 3.90</desc>
-<rect x="0.75" y="0.75" width="638.5" height="287.5" rx="12" fill="#ffffff"/>
-<text x="20" y="39.52" font-size="24" fill="#1f2328" font-weight="600">Version 0.5 fell behind pages made without it,</text>
-<text x="20" y="69.52" font-size="24" fill="#1f2328" font-weight="600">version 0.6 is ahead</text>
-<text x="20" y="94.64" font-size="18" fill="#59636e">Rating by blind AI judges, 1 to 5. Longer is better</text>
-<rect x="20" y="118" width="14" height="14" fill="#0969da" rx="3"/>
-<text x="41" y="132" font-size="18" fill="#59636e">with md-viz</text>
-<rect x="162.09" y="118" width="14" height="14" fill="#f47230" rx="3"/>
-<text x="183.09" y="132" font-size="18" fill="#59636e">without it</text>
-<text x="144.8" y="181" font-size="20" fill="#1f2328" text-anchor="end">Version 0.5.0</text>
-<rect x="158.8" y="151" width="409.18" height="20" fill="#e6eaef" rx="4"/>
-<path data-from="158.8" data-to="450.14" d="M158.8 151H446.14Q450.14 151 450.14 155V167Q450.14 171 446.14 171H158.8Z" fill="#0969da"/>
-<text x="575.98" y="168" font-size="20" fill="#1f2328" font-weight="600">3.56</text>
-<rect x="158.8" y="177" width="409.18" height="20" fill="#e6eaef" rx="4"/>
-<path data-from="158.8" data-to="521.34" d="M158.8 177H517.34Q521.34 177 521.34 181V193Q521.34 197 517.34 197H158.8Z" fill="#f47230"/>
-<text x="575.98" y="194" font-size="20" fill="#1f2328" font-weight="600">4.43</text>
-<text x="144.8" y="244" font-size="20" fill="#1f2328" text-anchor="end">Version 0.6.0</text>
-<rect x="158.8" y="214" width="409.18" height="20" fill="#e6eaef" rx="4"/>
-<path data-from="158.8" data-to="520.52" d="M158.8 214H516.52Q520.52 214 520.52 218V230Q520.52 234 516.52 234H158.8Z" fill="#0969da"/>
-<text x="575.98" y="231" font-size="20" fill="#1f2328" font-weight="600">4.42</text>
-<rect x="158.8" y="240" width="409.18" height="20" fill="#e6eaef" rx="4"/>
-<path data-from="158.8" data-to="477.96" d="M158.8 240H473.96Q477.96 240 477.96 244V256Q477.96 260 473.96 260H158.8Z" fill="#f47230"/>
-<text x="575.98" y="257" font-size="20" fill="#1f2328" font-weight="600">3.90</text>
-<line x1="158.8" y1="147" x2="158.8" y2="268" stroke="#8c959f" stroke-width="1.5"/>
+<title>Pages made with md-viz are rated higher, but most of their text changes</title>
+<desc>Pages made with md-viz are rated higher, but most of their text changes. Overall rating by blind AI judges: 1 to 5, longer is better. Sentences of the author that were changed or cut: Shorter is better. Overall rating by blind AI judges, md-viz: 4.51; Overall rating by blind AI judges, md-viz, “Keep the text”: 3.92; Overall rating by blind AI judges, without md-viz: 4.05; Sentences of the author that were changed or cut, md-viz: 65%; Sentences of the author that were changed or cut, md-viz, “Keep the text”: 0.4%; Sentences of the author that were changed or cut, without md-viz: 11%</desc>
+<rect x="0.75" y="0.75" width="638.5" height="454.5" rx="12" fill="#ffffff"/>
+<text x="20" y="39.52" font-size="24" fill="#1f2328" font-weight="600">Pages made with md-viz are rated higher, but</text>
+<text x="20" y="69.52" font-size="24" fill="#1f2328" font-weight="600">most of their text changes</text>
+<text x="20" y="109.6" font-size="20" fill="#1f2328" font-weight="600">Overall rating by blind AI judges</text>
+<text x="20" y="133.64" font-size="18" fill="#59636e">1 to 5, longer is better</text>
+<text x="250.46" y="165" font-size="20" fill="#1f2328" text-anchor="end">md-viz</text>
+<rect x="264.46" y="148" width="297.07" height="20" fill="#e6eaef" rx="4"/>
+<path data-from="264.46" data-to="532.42" d="M264.46 148H528.42Q532.42 148 532.42 152V164Q532.42 168 528.42 168H264.46Z" fill="#0969da"/>
+<text x="569.54" y="165" font-size="20" fill="#1f2328" font-weight="600">4.51</text>
+<text x="250.46" y="202" font-size="20" fill="#1f2328" text-anchor="end">md-viz, “Keep the text”</text>
+<rect x="264.46" y="185" width="297.07" height="20" fill="#e6eaef" rx="4"/>
+<path data-from="264.46" data-to="497.37" d="M264.46 185H493.37Q497.37 185 497.37 189V201Q497.37 205 493.37 205H264.46Z" fill="#8c959f"/>
+<text x="569.54" y="202" font-size="20" fill="#1f2328" font-weight="600">3.92</text>
+<text x="250.46" y="239" font-size="20" fill="#1f2328" text-anchor="end">without md-viz</text>
+<rect x="264.46" y="222" width="297.07" height="20" fill="#e6eaef" rx="4"/>
+<path data-from="264.46" data-to="505.09" d="M264.46 222H501.09Q505.09 222 505.09 226V238Q505.09 242 501.09 242H264.46Z" fill="#8c959f"/>
+<text x="569.54" y="239" font-size="20" fill="#1f2328" font-weight="600">4.05</text>
+<line x1="264.46" y1="144" x2="264.46" y2="250" stroke="#8c959f" stroke-width="1.5"/>
+<line x1="20" y1="261" x2="620" y2="261" stroke="#d1d9e0" stroke-width="1"/>
+<text x="20" y="294.6" font-size="20" fill="#1f2328" font-weight="600">Sentences of the author that were changed or cut</text>
+<text x="20" y="318.64" font-size="18" fill="#59636e">Shorter is better</text>
+<text x="250.46" y="350" font-size="20" fill="#1f2328" text-anchor="end">md-viz</text>
+<rect x="264.46" y="333" width="297.07" height="20" fill="#e6eaef" rx="4"/>
+<path data-from="264.46" data-to="457.56" d="M264.46 333H453.56Q457.56 333 457.56 337V349Q457.56 353 453.56 353H264.46Z" fill="#0969da"/>
+<text x="569.54" y="350" font-size="20" fill="#1f2328" font-weight="600">65%</text>
+<text x="250.46" y="387" font-size="20" fill="#1f2328" text-anchor="end">md-viz, “Keep the text”</text>
+<rect x="264.46" y="370" width="297.07" height="20" fill="#e6eaef" rx="4"/>
+<path data-from="264.46" data-to="265.65" d="M264.46 370H265.06Q265.65 370 265.65 370.59V389.41Q265.65 390 265.06 390H264.46Z" fill="#8c959f"/>
+<text x="569.54" y="387" font-size="20" fill="#1f2328" font-weight="600">0.4%</text>
+<text x="250.46" y="424" font-size="20" fill="#1f2328" text-anchor="end">without md-viz</text>
+<rect x="264.46" y="407" width="297.07" height="20" fill="#e6eaef" rx="4"/>
+<path data-from="264.46" data-to="298.63" d="M264.46 407H294.63Q298.63 407 298.63 411V423Q298.63 427 294.63 427H264.46Z" fill="#8c959f"/>
+<text x="569.54" y="424" font-size="20" fill="#1f2328" font-weight="600">11%</text>
+<line x1="264.46" y1="329" x2="264.46" y2="435" stroke="#8c959f" stroke-width="1.5"/>
 </svg>

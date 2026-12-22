@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 392" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg light -->
+  <title>Which saves make reflex run the command, for three forms of the command</title>
+  <desc>Example: you save main.c, then notes.txt, then util.c and list.c together. With the pattern \.c$, make runs once for main.c and once for the last two files; notes.txt starts nothing. With echo {} there is one run for each file. With -s, make run is started at once and restarted at each save of a .c file.</desc>
+  <rect width="640" height="392" rx="12" fill="#ffffff"/>
+
+  <g fill="none" stroke-width="2" stroke-dasharray="5 4">
+    <path d="M124 48V378" stroke="#0969da"/>
+    <path d="M350 48V378" stroke="#f47230"/>
+  </g>
+  <g fill="#ffffff">
+    <rect x="16" y="88" width="608" height="36"/>
+    <rect x="16" y="190" width="608" height="36"/>
+    <rect x="16" y="292" width="608" height="36"/>
+  </g>
+  <g fill="none" stroke="#d1d9e0" stroke-width="1"><path d="M20 86H620M20 188H620M20 290H620"/></g>
+
+  <text x="20" y="38" fill="#59636e">You save</text>
+  <g stroke-width="2">
+    <rect x="124" y="15" width="92" height="34" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+    <rect x="224" y="15" width="118" height="34" rx="6" fill="#f6f8fa" stroke="#8c959f" stroke-dasharray="4 3"/>
+    <rect x="350" y="15" width="88" height="34" rx="6" fill="#fff1e5" stroke="#f47230"/>
+    <rect x="446" y="15" width="88" height="34" rx="6" fill="#fff1e5" stroke="#f47230"/>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">
+    <g font-size="20" fill="#1f2328"><text x="170" y="38">main.c</text><text x="394" y="38">util.c</text><text x="490" y="38">list.c</text></g>
+    <text x="283" y="38" fill="#59636e">notes.txt</text>
+  </g>
+  <text x="283" y="72" text-anchor="middle" fill="#59636e">no match</text>
+  <text x="542" y="38" fill="#59636e">together</text>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#1f2328">
+    <text x="20" y="114">reflex -r '\.c$' make</text>
+    <text x="20" y="216">reflex -r '\.c$' echo {}</text>
+    <text x="20" y="318">reflex -r '\.c$' -s make run</text>
+  </g>
+  <g text-anchor="end" fill="#59636e">
+    <text x="620" y="114">one run for each save</text>
+    <text x="620" y="216">one run for each file</text>
+    <text x="620" y="318">keeps it running, restarts</text>
+  </g>
+
+  <g stroke-width="2">
+    <g fill="#ddf4ff" stroke="#0969da">
+      <rect x="124" y="132" width="66" height="36" rx="6"/>
+      <rect x="124" y="234" width="136" height="36" rx="6"/>
+      <rect x="124" y="336" width="220" height="36" rx="6"/>
+    </g>
+    <g fill="#fff1e5" stroke="#f47230">
+      <rect x="350" y="132" width="66" height="36" rx="6"/>
+      <rect x="350" y="234" width="132" height="36" rx="6"/>
+      <rect x="488" y="234" width="132" height="36" rx="6"/>
+      <rect x="350" y="336" width="270" height="36" rx="6"/>
+    </g>
+    <rect x="20" y="336" width="98" height="36" rx="6" fill="#ffffff" stroke="#59636e"/>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" fill="#1f2328">
+    <text x="157" y="156">make</text><text x="383" y="156">make</text>
+    <text x="192" y="258">echo main.c</text><text x="416" y="258">echo util.c</text><text x="554" y="258">echo list.c</text>
+    <text x="69" y="360">make run</text><text x="234" y="360">make run</text><text x="485" y="360">make run</text>
+  </g>
+</svg>

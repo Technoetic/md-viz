@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 436" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+  <title>The same file in the three output formats: default, --cxml and --markdown</title>
+  <desc>By default the path and the contents are separated by lines of three hyphens. --cxml puts them into XML tags, --markdown puts the contents into a fenced code block with the language.</desc>
+  <rect width="640" height="436" rx="12" fill="#0d1117"/>
+  <g fill="#151b23" stroke="#3d444d"><rect x="180" y="12" width="448" height="108" rx="8"/><rect x="180" y="130" width="448" height="184" rx="8"/><rect x="180" y="324" width="448" height="100" rx="8"/></g>
+  <g fill="#172840"><rect x="190" y="19" width="112" height="22" rx="4"/><rect x="286" y="181" width="106" height="22" rx="4"/><rect x="190" y="330" width="112" height="22" rx="4"/></g>
+  <g fill="#39221a"><rect x="190" y="63" width="168" height="22" rx="4"/><rect x="190" y="225" width="168" height="22" rx="4"/><rect x="190" y="374" width="168" height="22" rx="4"/></g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <g fill="#f0f6fc" font-weight="600"><text x="16" y="156">--cxml</text><text x="16" y="350">--markdown</text></g>
+    <g fill="#f0f6fc">
+      <text x="196" y="36">myfile.py</text><text x="196" y="80">print("Hello")</text>
+      <text x="196" y="242">print("Hello")</text>
+      <text x="196" y="347">myfile.py</text><text x="196" y="391">print("Hello")</text>
+    </g>
+    <g fill="#9198a1">
+      <text x="196" y="58">---</text><text x="196" y="110">---</text>
+      <text x="196" y="154">&lt;documents&gt;</text><text x="196" y="176">&lt;document index="1"&gt;</text>
+      <text x="284" y="198" text-anchor="end">&lt;source&gt;</text><text x="339" y="198" text-anchor="middle" fill="#f0f6fc">myfile.py</text><text x="394" y="198">&lt;/source&gt;</text>
+      <text x="196" y="220">&lt;document_content&gt;</text><text x="196" y="264">&lt;/document_content&gt;</text>
+      <text x="196" y="286">&lt;/document&gt;</text><text x="196" y="308">&lt;/documents&gt;</text>
+      <text x="196" y="369">```python</text><text x="196" y="413">```</text>
+    </g>
+  </g>
+  <g fill="#f0f6fc"><text x="16" y="38" font-weight="600">no option</text></g>
+</svg>

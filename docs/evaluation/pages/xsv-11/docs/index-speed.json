@@ -1,0 +1,13 @@
+{
+  "title": "On 1,000,000 rows, an index more than halves these times",
+  "subtitle": "Seconds for one command, shorter is better",
+  "note": "Very basic and unscientific, from BENCHMARKS.md",
+  "unit": "s",
+  "series": ["without index", "with index"],
+  "highlight": "with index",
+  "items": [
+    {"label": "stats --everything", "values": [1.94, 0.93]},
+    {"label": "stats", "values": [1.09, 0.15]},
+    {"label": "slice -i 500000", "values": [0.08, 0.01]}
+  ]
+}

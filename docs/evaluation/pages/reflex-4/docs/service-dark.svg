@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 396" width="720" height="396" role="img">
+<title>Timeline: by default each save starts one run that ends by itself; with -s the command runs from the start and is restarted at each save</title>
+<text x="250" y="28" fill="#f0f6fc" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="26" font-weight="600" text-anchor="middle" xml:space="preserve">file saved</text>
+<text x="500" y="28" fill="#f0f6fc" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="26" font-weight="600" text-anchor="middle" xml:space="preserve">file saved</text>
+<path d="M250 40V62M250 108V206M250 260V346" stroke="#7d8590" stroke-width="3" stroke-dasharray="4 7"/>
+<path d="M500 40V62M500 108V206M500 260V346" stroke="#7d8590" stroke-width="3" stroke-dasharray="4 7"/>
+<text x="1" y="94" fill="#f0f6fc" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="27" font-weight="400" text-anchor="start" xml:space="preserve">Default: each save starts a run that ends by itself</text>
+<path d="M1 150H719" stroke="#7d8590" stroke-width="2"/>
+<rect x="264" y="118" width="130" height="64" rx="8" fill="#58a6ff" stroke="none" stroke-width="2"/>
+<text x="329" y="159" fill="#0d1117" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="26" font-weight="600" text-anchor="middle" xml:space="preserve">run</text>
+<rect x="514" y="118" width="130" height="64" rx="8" fill="#58a6ff" stroke="none" stroke-width="2"/>
+<text x="579" y="159" fill="#0d1117" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="26" font-weight="600" text-anchor="middle" xml:space="preserve">run</text>
+<text x="1" y="246" fill="#f0f6fc" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="27" font-weight="400" text-anchor="start" xml:space="preserve">With -s: runs from the start, each save restarts it</text>
+<rect x="1" y="270" width="249" height="64" rx="8" fill="#58a6ff" stroke="none" stroke-width="2"/>
+<text x="125.5" y="311" fill="#0d1117" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="26" font-weight="600" text-anchor="middle" xml:space="preserve">server</text>
+<rect x="264" y="270" width="236" height="64" rx="8" fill="#58a6ff" stroke="none" stroke-width="2"/>
+<text x="382.0" y="311" fill="#0d1117" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="26" font-weight="600" text-anchor="middle" xml:space="preserve">server</text>
+<rect x="514" y="270" width="205" height="64" rx="8" fill="#58a6ff" stroke="none" stroke-width="2"/>
+<text x="616.5" y="311" fill="#0d1117" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="26" font-weight="600" text-anchor="middle" xml:space="preserve">server</text>
+<text x="1" y="384" fill="#b1bac4" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="26" font-weight="400" text-anchor="start" xml:space="preserve">start</text>
+<path d="M76 376H628M617 367L628 376L617 385" fill="none" stroke="#7d8590" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="719" y="384" fill="#b1bac4" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="26" font-weight="400" text-anchor="end" xml:space="preserve">time</text>
+</svg>

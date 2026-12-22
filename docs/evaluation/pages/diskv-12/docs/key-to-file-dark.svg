@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 352" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+  <title>diskv stores every value in a file that has the name of its key</title>
+  <desc>Example: three calls write the keys alpha, beta and gamma. The folder my-data-dir then holds three files with these names. The value of beta comes back with d.ReadString in Go, or with cat on the command line.</desc>
+  <rect width="640" height="352" rx="12" fill="#0d1117"/>
+  <g fill="#9198a1"><text x="20" y="28">Your Go code</text><text x="446" y="28">Your disk</text></g>
+
+  <g fill="#151b23" stroke="#3d444d"><rect x="20" y="40" width="386" height="148" rx="8"/><rect x="446" y="40" width="174" height="148" rx="8"/></g>
+
+  <g fill="none" stroke="#767e89" stroke-width="1.5"><path d="M462 78V162H472M462 95H472M462 129H472"/></g>
+  <g stroke-width="1.5">
+    <g fill="#172840" stroke="#4493f8"><rect x="186" y="53" width="88" height="28" rx="5"/><path d="M474 81H568L576 89V109H474Z"/></g>
+    <g fill="#39221a" stroke="#e76624"><rect x="186" y="99" width="88" height="28" rx="5"/><path d="M474 115H568L576 123V143H474Z"/></g>
+    <g fill="#0a2f2e" stroke="#00a888"><rect x="186" y="145" width="88" height="28" rx="5"/><path d="M474 149H568L576 157V177H474Z"/></g>
+  </g>
+
+  <g fill="none" stroke-width="2.5">
+    <path d="M410 67C430 67 420 95 434 95" stroke="#4493f8"/>
+    <path d="M410 113C428 113 420 129 434 129" stroke="#e76624"/>
+    <path d="M410 159C426 159 420 163 434 163" stroke="#00a888"/>
+    <path d="M576 129H604V228" stroke="#e76624"/>
+    <path d="M604 208H165V228" stroke="#e76624"/>
+  </g>
+  <path d="M433 89L443 95L433 101Z" fill="#4493f8"/><path d="M433 123L443 129L433 135Z" fill="#e76624"/><path d="M433 157L443 163L433 169Z" fill="#00a888"/>
+  <g fill="#e76624"><path d="M598 224H610L604 233Z"/><path d="M159 224H171L165 233Z"/></g>
+
+  <g fill="#151b23" stroke="#3d444d"><rect x="20" y="234" width="290" height="102" rx="8"/><rect x="330" y="234" width="290" height="102" rx="8"/></g>
+  <g fill="#9198a1"><text x="34" y="260">Back in Go</text><text x="344" y="260">Or without Go</text></g>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">
+    <g><text text-anchor="end" x="182" y="73">d.WriteString(</text><text text-anchor="end" x="182" y="119">d.WriteString(</text><text text-anchor="end" x="182" y="165">d.WriteString(</text></g>
+    <g><text text-anchor="middle" x="230" y="73">"alpha"</text><text text-anchor="middle" x="230" y="119">"beta"</text><text text-anchor="middle" x="230" y="165">"gamma"</text></g>
+    <text x="278" y="73">, "123")</text><text x="278" y="119">, "¡Hola!")</text><text x="278" y="165">, "3.14")</text>
+    <text x="456" y="68" font-weight="600">my-data-dir/</text>
+    <text x="484" y="101">alpha</text><text x="484" y="135">beta</text><text x="484" y="169">gamma</text>
+    <text x="34" y="290">d.ReadString("beta")</text><text x="34" y="320">¡Hola!</text>
+    <text x="344" y="290">$ cat my-data-dir/beta</text><text x="344" y="320">¡Hola!</text>
+  </g>
+</svg>
