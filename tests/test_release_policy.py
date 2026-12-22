@@ -1,20 +1,24 @@
-"""Exercise the release policy in temporary copies of the plugin and builder."""
+"""Exercise the release policy in temporary copies of the plugin and builder, and compare CI and documents with it."""
+import ast
 from contextlib import contextmanager
 import hashlib
 import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = ROOT / "plugins/md-viz/skills/md-viz/scripts"
 
 
 @contextmanager
@@ -38,7 +42,7 @@ class ReleasePolicyTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.base = Path(tmp.name)
+        self.base = Path(tmp.name).resolve()  # The temporary folder of macOS is a link.
         self.root = self.base / "fixture repo"
         self.plugin = self.root / "plugins/md-viz"
         self.script = self.root / "tools/build_release_zip.py"
@@ -76,8 +80,9 @@ class ReleasePolicyTests(unittest.TestCase):
         meta = json.loads(result.stdout)
         data = self.archive.read_bytes()
         digest = hashlib.sha256(data).hexdigest()
+        released = time.gmtime(self.builder.DEFAULT_EPOCH)
         payload = self.builder.read_payload()
-        self.assertEqual(len(payload), 14)
+        self.assertEqual(len(payload), 17)
         self.assertEqual(set(payload), self.builder.PLUGIN_FILES)
         names = ["md-viz/" + key for key in sorted(payload)]
         self.assertEqual(meta, {
@@ -89,19 +94,23 @@ class ReleasePolicyTests(unittest.TestCase):
             self.assertEqual(zip_file.namelist(), names)
             for key, contents in payload.items():
                 info = zip_file.getinfo("md-viz/" + key)
-                self.assertEqual(info.date_time, (2026, 11, 22, 0, 0, 0))
+                self.assertEqual(info.date_time, released[:3] + (0, 0, 0))
                 self.assertEqual(info.compress_type, zipfile.ZIP_STORED)
+                # What else could differ between two computers: the system, the file mode and the version numbers.
+                self.assertEqual((info.create_system, info.external_attr >> 16), (3, 0o100644))
+                self.assertEqual((info.create_version, info.extract_version, info.flag_bits, info.extra), (20, 20, 0, b""))
                 self.assertEqual(zip_file.read(info), contents)
-                self.assertEqual(contents, (self.plugin / key).read_bytes())
+                source = (self.plugin / key).read_bytes()  # The checkout may have CRLF, the ZIP never has.
+                self.assertEqual(contents, source if key.endswith(".png") else source.replace(b"\r\n", b"\n"))
         # A CRLF checkout and a tagged release must produce the default ZIP bytes.
         (self.plugin / "README.md").write_bytes(payload["README.md"].replace(b"\n", b"\r\n"))
-        self.builder.build_zip("v" + self.version, self.out, epoch=1795305600)
+        self.builder.build_zip("v" + self.version, self.out, epoch=self.builder.DEFAULT_EPOCH)
         self.assertEqual(data, self.archive.read_bytes())
-        with mock.patch.dict(os.environ, {"SOURCE_DATE_EPOCH": "1795392000"}):
+        with mock.patch.dict(os.environ, {"SOURCE_DATE_EPOCH": "1797984000"}):
             self.builder.build_zip(self.version, self.out)
             with zipfile.ZipFile(self.archive) as zip_file:
-                self.assertEqual(zip_file.infolist()[0].date_time, (2026, 11, 23, 0, 0, 0))
-            self.builder.build_zip(self.version, self.out, epoch=1795305600)
+                self.assertEqual(zip_file.infolist()[0].date_time, (2026, 12, 23, 0, 0, 0))
+            self.builder.build_zip(self.version, self.out, epoch=self.builder.DEFAULT_EPOCH)
             self.assertEqual(data, self.archive.read_bytes())
 
     def test_extra_missing_and_unexpected_directories_are_rejected(self):
@@ -166,9 +175,10 @@ class ReleasePolicyTests(unittest.TestCase):
                                ("1:alt", "invalid plugin version"),
                                ("0.0.0-mismatch", "Manifest version mismatch")):
             with self.subTest(version=version):
-                obj["version"] = version
-                manifest.write_text(json.dumps(obj), encoding="utf-8")
+                manifest.write_text(json.dumps(dict(obj, version=version)), encoding="utf-8")
                 self.assert_rejected(error)
+        manifest.write_text(json.dumps(dict(obj, name="other")), encoding="utf-8")
+        self.assert_rejected("invalid plugin identity")
 
     def test_output_may_not_overlap_payload_or_follow_links(self):
         with self.assertRaisesRegex(ValueError, "filesystem root"):
@@ -195,14 +205,206 @@ class ReleasePolicyTests(unittest.TestCase):
         self.assert_preserved()
 
     def test_failed_final_rename_restores_checksum(self):
-        replace = os.replace
+        replace = Path.replace
 
         def fail_archive(src, dst):
             if Path(dst) == self.archive:
                 raise PermissionError("archive locked")
             return replace(src, dst)
 
-        with mock.patch.object(os, "replace", side_effect=fail_archive):
+        # Patching os.replace has no effect on Python 3.9, where pathlib keeps its own reference.
+        with mock.patch.object(Path, "replace", autospec=True, side_effect=fail_archive):
             with self.assertRaisesRegex(PermissionError, "archive locked"):
                 self.builder.build_zip("auto", self.out)
-        self.assert_preserved()
+            self.assert_preserved()
+            # A first release leaves nothing behind.
+            self.archive.unlink()
+            self.sums.unlink()
+            with self.assertRaisesRegex(PermissionError, "archive locked"):
+                self.builder.build_zip("auto", self.out)
+            self.assertEqual(list(self.out.iterdir()), [])
+
+
+def workflow(name="ci.yml"):
+    return (ROOT / ".github/workflows" / name).read_text(encoding="utf-8")
+
+
+class WorkflowTests(unittest.TestCase):
+    """The standard library cannot read YAML, so these tests read the lines."""
+
+    def test_every_action_is_pinned_to_a_full_commit_hash(self):
+        found = 0
+        for path in sorted((ROOT / ".github/workflows").glob("*.y*ml")):
+            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                if not re.match(r"\s*(?:-\s+)?[\"']?uses[\"']?\s*:", line):
+                    continue
+                found += 1
+                with self.subTest(file=path.name, line=number):
+                    self.assertRegex(line, r"uses: [\w.-]+/[\w./-]+@[0-9a-f]{40} # v\d+(?:\.\d+)*$")
+        self.assertGreaterEqual(found, 8)
+
+    def test_no_plain_value_breaks_the_yaml(self):
+        # ": " inside a value without quotes makes the whole file invalid, and GitHub then runs no check at all.
+        files = [*(ROOT / ".github").rglob("*.yml")]
+        self.assertGreaterEqual(len(files), 5)
+        for path in files:
+            block = None
+            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                indent = len(line) - len(line.lstrip(" "))
+                if block is not None and (not line.strip() or indent > block):
+                    continue
+                block = indent if re.search(r": [|>][+-]?$", line) else None
+                value = re.match(r" *(?:- )?[\w-]+: +([^'\"{\[|>#].*)", line)
+                with self.subTest(file=path.name, line=number):
+                    self.assertNotIn("\t", line)
+                    self.assertFalse(value and re.search(r":(?: |$)", value[1]), line)
+
+    def test_ci_can_only_read_and_every_job_ends(self):
+        text = workflow()
+        self.assertEqual(re.findall(r"^( *)permissions:(.*)\n((?:\1 +.*\n)*)", text, re.M), [("", "", "  contents: read\n")])
+        self.assertNotIn("pull_request_target", text)
+        self.assertNotIn("secrets.", text)
+        jobs = re.split(r"^  (?=[\w-]+:\n)", text.partition("\njobs:\n")[2], flags=re.M)[1:]
+        self.assertEqual([job.partition(":")[0] for job in jobs], ["verify", "versions", "markdown", "faults"])
+        for job in jobs:
+            with self.subTest(job=job.partition(":")[0]):
+                self.assertRegex(job, r"(?m)^    timeout-minutes: [1-9]\d?$")
+                self.assertEqual(job.count("actions/checkout@"), 1)
+                self.assertEqual(job.count("persist-credentials: false"), 1)
+
+    def test_the_names_that_branch_protection_requires_stay(self):
+        job = workflow().partition("\n  verify:\n")[2].partition("\n  versions:\n")[0]
+        self.assertIn("    name: Verify plugin, badges, gallery & deterministic release (${{ matrix.os }})\n", job)
+        self.assertIn("        os: [ubuntu-latest, windows-latest]\n", job)
+        self.assertNotIn("\n    if:", job)
+
+    def test_the_oldest_supported_python_is_tested_on_every_system(self):
+        rows = re.findall(r"- \{ os: (\w+)-[\w.]+, python: '([\d.]+)' \}", workflow())
+        self.assertEqual({system for system, version in rows if version == "3.9"}, {"ubuntu", "macos", "windows"})
+        for name in ("CONTRIBUTING.md", "plugins/md-viz/skills/md-viz/SKILL.md"):
+            self.assertIn("Python 3.9 or later", (ROOT / name).read_text(encoding="utf-8"), name)
+
+    def test_packages_for_ci_have_a_version_and_a_hash(self):
+        self.assertIn("--require-hashes -r tests/requirements-markdown.txt", workflow())
+        text = (ROOT / "tests/requirements-markdown.txt").read_text(encoding="utf-8").replace("\\\n", " ")
+        lines = [line for line in text.splitlines() if line.strip() and not line.startswith("#")]
+        self.assertEqual([line.partition("==")[0] for line in lines], ["markdown-it-py", "mdurl"])
+        for line in lines:
+            self.assertRegex(line, r"^[\w-]+==[\d.]+\s+--hash=sha256:[0-9a-f]{64}$")
+
+    def test_files_that_ci_runs_exist(self):
+        files = set(re.findall(r"(?:tools|examples|tests|plugins)/[\w./-]+\.\w+", workflow()))
+        self.assertIn("tools/build_release_zip.py", files)
+        for name in sorted(files):
+            with self.subTest(file=name):
+                self.assertTrue((ROOT / name).is_file(), name)
+
+
+class DocumentedGuaranteeTests(unittest.TestCase):
+    """What SECURITY.md, CONTRIBUTING.md and the release notes promise has to be true for the code."""
+
+    def setUp(self):
+        self.version = json.loads((ROOT / "plugins/md-viz/plugin.json").read_bytes())["version"]
+        self.security = (ROOT / "SECURITY.md").read_text(encoding="utf-8")
+        self.trees = {path.name: ast.parse(path.read_bytes()) for path in sorted(SCRIPTS.glob("*.py"))}
+
+    def test_release_notes_match_the_builder(self):
+        spec = importlib.util.spec_from_file_location("release_builder", ROOT / "tools/build_release_zip.py")
+        builder = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(builder)
+        notes = (ROOT / f"docs/releases/v{self.version}.md").read_text(encoding="utf-8")
+        date = "%04d-%02d-%02d %02d:%02d" % builder.fixed_zip_time(builder.DEFAULT_EPOCH)[:5]
+        self.assertRegex(notes.splitlines()[0], rf"^# MD-Viz {re.escape(self.version)}: \S")
+        self.assertIn(f"The ZIP holds the {len(builder.PLUGIN_FILES)} files of the plugin", notes)
+        self.assertIn(f"with the date {date} UTC", notes)
+        self.assertEqual(set(re.findall(r"md-viz-plugin-([\d.]+)\.zip", notes)), {self.version})
+        self.assertEqual(set(re.findall(r"/(?:tree|blob)/v([\d.]+)/", notes)), {self.version})
+
+    def test_changelog_and_security_policy_name_this_version(self):
+        changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        dates = dict(re.findall(r"^## \[([\d.]+)\] - (\d{4}-\d\d-\d\d)$", changelog, re.M))
+        versions = list(dates)
+        self.assertEqual(versions[0], self.version)
+        epoch = re.search(r"^DEFAULT_EPOCH = (\d+)", (ROOT / "tools/build_release_zip.py").read_text(encoding="utf-8"), re.M)[1]
+        self.assertEqual(dates[self.version], time.strftime("%Y-%m-%d", time.gmtime(int(epoch))))
+        self.assertEqual(re.findall(r"^\[([\d.]+)\]: https://", changelog, re.M), versions)
+        self.assertIn(f"| {self.version.rpartition('.')[0]}.x | yes |", self.security)
+
+    def test_scripts_run_only_the_documented_git_commands(self):
+        used, starts = set(), []
+        for name, tree in self.trees.items():
+            for node in ast.walk(tree):
+                if not isinstance(node, ast.Call):
+                    continue
+                target = ast.unparse(node.func)
+                if target in ("git", "core.git"):
+                    used.add(ast.literal_eval(node.args[1]))
+                elif re.match(r"subprocess\.|os\.(?:system|popen|exec|spawn|startfile|posix_spawn)", target):
+                    starts.append((name, target, ast.unparse(node.args[0]).partition(",")[0]))
+        self.assertEqual(used, {"ls-files", "check-ignore", "rev-parse", "cat-file"})
+        self.assertEqual(starts, [("mdviz_core.py", "subprocess.run", "[program")])
+        program = next(node for node in self.trees["mdviz_core.py"].body if isinstance(node, ast.FunctionDef) and node.name == "git_program")
+        self.assertEqual({node.value for node in ast.walk(program) if isinstance(node, ast.Constant) and "git" in str(node.value)},
+                         {ast.get_docstring(program), "git", "git.exe"})
+        self.assertEqual(set(re.findall(r"`git ([\w-]+)`", self.security)), used)
+
+    def test_scripts_import_nothing_that_opens_a_connection_or_needs_an_installation(self):
+        # A new name in this list needs a look at what SECURITY.md says.
+        allowed = set("argparse ast bisect decimal difflib fnmatch html importlib json math os pathlib re shutil stat struct subprocess sys "
+                      "tempfile unicodedata urllib.parse xml.etree.ElementTree xml.sax.saxutils zlib".split())
+        self.assertEqual(len(self.trees), 7)
+        for name, tree in self.trees.items():
+            found = set()
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    found.update(alias.name for alias in node.names)
+                elif isinstance(node, ast.ImportFrom):
+                    found.add(node.module)
+                elif isinstance(node, ast.Call):
+                    self.assertNotIn(ast.unparse(node.func), ("__import__", "importlib.import_module", "eval", "exec"), name)
+            found -= {path[:-3] for path in self.trees}
+            self.assertEqual({module for module in found if module not in allowed and module != "importlib.util"}, set(), name)
+
+    # For the bare name "git", Windows looks for git.exe in the current folder first, and that folder is the repository.
+    @unittest.skipUnless(os.name == "nt", "only Windows starts programs from the current folder")
+    def test_a_program_in_the_repository_is_not_started_instead_of_git(self):
+        with tempfile.TemporaryDirectory() as folder:
+            shutil.copyfile(Path(os.environ["SystemRoot"]) / "System32/whoami.exe", Path(folder) / "git.exe")
+            env = {k: v for k, v in os.environ.items() if k.lower() != "nodefaultcurrentdirectoryinexepath"}
+            code = f"import sys; sys.path.insert(0, {str(SCRIPTS)!r}); import mdviz_core; print(mdviz_core.git('.', '--version'))"
+            done = subprocess.run([sys.executable, "-B", "-c", code], cwd=folder, env=env, capture_output=True, timeout=30)
+        self.assertIn(b"git version", done.stdout, done.stderr)
+
+    # When a version is missing in a partial clone, git cat-file would ask the server for it. The settings of the
+    # repository say how to reach the server, and that can be any program.
+    def test_reading_an_old_version_does_not_connect_to_a_server(self):
+        with tempfile.TemporaryDirectory() as td:
+            folder = Path(td).resolve()
+            env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+            env.pop("GIT_NO_LAZY_FETCH", None)
+
+            def git(*args):
+                return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args], cwd=folder, env=env,
+                                      check=True, capture_output=True, timeout=30).stdout.decode().strip()
+
+            git("init", "-q")
+            (folder / "README.md").write_bytes(b"# Old\n")
+            git("add", "README.md")
+            git("commit", "-q", "-m", "old")
+            blob = git("rev-parse", "HEAD:README.md")
+            stored = folder / ".git/objects" / blob[:2] / blob[2:]
+            stored.chmod(0o600)  # Windows does not delete a file that is read-only.
+            stored.unlink()
+            for key, value in (("core.repositoryformatversion", "1"), ("extensions.partialClone", "origin"),
+                               ("remote.origin.promisor", "true"), ("remote.origin.url", "ssh://example.invalid/x"),
+                               ("core.sshCommand", "echo started > started.txt; false")):
+                git("config", key, value)
+            done = subprocess.run([sys.executable, "-B", str(SCRIPTS / "readme_check.py"), "README.md", "--since", "HEAD"],
+                                  cwd=folder, env=env, capture_output=True, timeout=30)
+            self.assertIn(b"neither a file nor a version in git", done.stderr)
+            self.assertEqual(done.returncode, 1)
+            self.assertFalse((folder / "started.txt").exists(), "git started the program that connects to the server")
+
+
+if __name__ == "__main__":
+    unittest.main()

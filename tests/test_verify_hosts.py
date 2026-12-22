@@ -37,6 +37,7 @@ class HostVerificationTests(unittest.TestCase):
         self.assertTrue(Path(cwd).is_relative_to(home.parent))
         self.assertNotIn("PRIVATE_TEST_VALUE", env)
         self.assertEqual(stdin, subprocess.DEVNULL)
+        self.assertEqual((env["GIT_CONFIG_GLOBAL"], env["GIT_CONFIG_NOSYSTEM"], env["GIT_TERMINAL_PROMPT"]), (os.devnull, "1", "0"))
         for key in ("USERPROFILE", "CODEX_HOME", "CLAUDE_CONFIG_DIR", "XDG_CONFIG_HOME", "TMPDIR"):
             self.assertTrue(Path(env[key]).is_relative_to(home))
         self.homes.add(home)

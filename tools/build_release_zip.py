@@ -16,7 +16,7 @@ import zipfile
 
 ROOT = Path(__file__).absolute().parents[1]
 PLUGIN_DIR = ROOT / "plugins" / "md-viz"
-DEFAULT_EPOCH = 1795305600  # 2026-11-22T00:00:00Z
+DEFAULT_EPOCH = 1797897600  # 2026-12-22T00:00:00Z
 
 PLUGIN_FILES = frozenset({
     ".claude-plugin/icon.png",
@@ -28,9 +28,12 @@ PLUGIN_FILES = frozenset({
     "skills/md-viz/SKILL.md",
     "skills/md-viz/agents/openai.yaml",
     "skills/md-viz/references/markdown-patterns.md",
+    "skills/md-viz/references/pictures.md",
     "skills/md-viz/scripts/badge.py",
     "skills/md-viz/scripts/check_env.py",
     "skills/md-viz/scripts/gif_anim.py",
+    "skills/md-viz/scripts/mdviz_core.py",
+    "skills/md-viz/scripts/readme_check.py",
     "skills/md-viz/scripts/svg_chart.py",
     "skills/md-viz/scripts/tree_gen.py",
 })
