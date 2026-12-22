@@ -48,6 +48,7 @@ class ReleasePolicyTests(unittest.TestCase):
         self.script = self.root / "tools/build_release_zip.py"
         self.script.parent.mkdir(parents=True)
         shutil.copyfile(ROOT / "tools/build_release_zip.py", self.script)
+        shutil.copyfile(ROOT / "CHANGELOG.md", self.root / "CHANGELOG.md")
         shutil.copytree(ROOT / "plugins/md-viz", self.plugin, symlinks=True,
                         ignore=shutil.ignore_patterns("__pycache__"))
         spec = importlib.util.spec_from_file_location("release_fixture", self.script)
@@ -71,7 +72,7 @@ class ReleasePolicyTests(unittest.TestCase):
             self.builder.build_zip("auto", self.out)
         self.assert_preserved()
 
-    def test_cli_exact_payload_canonical_order_default_epoch_and_checksum(self):
+    def test_cli_exact_payload_canonical_order_date_of_the_changelog_and_checksum(self):
         env = os.environ.copy()
         env.pop("SOURCE_DATE_EPOCH", None)
         args = [sys.executable, "-B", str(self.script), "--version", "auto", "--out", str(self.out)]
@@ -80,7 +81,8 @@ class ReleasePolicyTests(unittest.TestCase):
         meta = json.loads(result.stdout)
         data = self.archive.read_bytes()
         digest = hashlib.sha256(data).hexdigest()
-        released = time.gmtime(self.builder.DEFAULT_EPOCH)
+        epoch = self.builder.release_epoch(self.version)
+        released = time.gmtime(epoch)
         payload = self.builder.read_payload()
         self.assertEqual(len(payload), 17)
         self.assertEqual(set(payload), self.builder.PLUGIN_FILES)
@@ -104,14 +106,41 @@ class ReleasePolicyTests(unittest.TestCase):
                 self.assertEqual(contents, source if key.endswith(".png") else source.replace(b"\r\n", b"\n"))
         # A CRLF checkout and a tagged release must produce the default ZIP bytes.
         (self.plugin / "README.md").write_bytes(payload["README.md"].replace(b"\n", b"\r\n"))
-        self.builder.build_zip("v" + self.version, self.out, epoch=self.builder.DEFAULT_EPOCH)
+        self.builder.build_zip("v" + self.version, self.out, epoch=epoch)
         self.assertEqual(data, self.archive.read_bytes())
         with mock.patch.dict(os.environ, {"SOURCE_DATE_EPOCH": "1797984000"}):
             self.builder.build_zip(self.version, self.out)
             with zipfile.ZipFile(self.archive) as zip_file:
                 self.assertEqual(zip_file.infolist()[0].date_time, (2026, 12, 23, 0, 0, 0))
-            self.builder.build_zip(self.version, self.out, epoch=self.builder.DEFAULT_EPOCH)
+            self.builder.build_zip(self.version, self.out, epoch=epoch)
             self.assertEqual(data, self.archive.read_bytes())
+
+    def test_the_date_comes_from_the_heading_of_this_version(self):
+        log = self.root / "CHANGELOG.md"
+        other = "## [9.9.9] - 2030-01-01\n\n## [{}] - {}\n"
+        for ends in ("\n", "\r\n"):
+            log.write_bytes(other.format(self.version, "2027-02-03").replace("\n", ends).encode())
+            self.assertEqual(self.builder.fixed_zip_time(self.builder.release_epoch(self.version)), (2027, 2, 3, 0, 0, 0))
+        env = {key: value for key, value in os.environ.items() if key != "SOURCE_DATE_EPOCH"}
+        with mock.patch.dict(os.environ, env, clear=True):
+            for version, date, reason in ((self.version, "Unreleased", "CHANGELOG.md has no heading"), (self.version, "2027-13-01", "2027-13-01"),
+                                          (self.version.replace(".", "x"), "2027-02-03", "CHANGELOG.md has no heading")):
+                with self.subTest(version=version, date=date):
+                    log.write_bytes(other.format(version, date).encode())
+                    self.assert_rejected(reason)
+
+    def test_a_refusal_is_one_line_and_not_a_traceback(self):
+        for args, message in ((["--version", "9.9.9"], f"Version mismatch: requested 9.9.9, plugin manifests have {self.version}"),
+                              (["--version", "auto", "--epoch", "0"], "ZIP timestamps must be in 1980-2107"),
+                              (["--version", "auto", "--epoch", "1" + "0" * 30], None)):  # The words of this one come from Python.
+            with self.subTest(args=args):
+                done = subprocess.run([sys.executable, "-B", str(self.script), *args, "--out", str(self.out)], cwd=self.base,
+                                      capture_output=True, encoding="utf-8", timeout=60)
+                self.assertEqual((done.returncode, done.stdout), (1, ""), done.stderr)
+                self.assertRegex(done.stderr, r"\AERROR: .+\n\Z")
+                if message:
+                    self.assertEqual(done.stderr, f"ERROR: {message}\n")
+                self.assert_preserved()
 
     def test_extra_missing_and_unexpected_directories_are_rejected(self):
         extra = self.plugin / ".local-note"
@@ -229,13 +258,21 @@ def workflow(name="ci.yml"):
     return (ROOT / ".github/workflows" / name).read_text(encoding="utf-8")
 
 
+def workflow_jobs():
+    """{name: its lines} of ci.yml."""
+    parts = re.split(r"^  ([\w-]+):\n", workflow().partition("\njobs:\n")[2], flags=re.M)
+    return dict(zip(parts[1::2], parts[2::2]))
+
+
 class WorkflowTests(unittest.TestCase):
     """The standard library cannot read YAML, so these tests read the lines."""
 
     def test_every_action_is_pinned_to_a_full_commit_hash(self):
         found = 0
-        for path in sorted((ROOT / ".github/workflows").glob("*.y*ml")):
+        for path in [*sorted((ROOT / ".github/workflows").glob("*.y*ml")), ROOT / "action.yml"]:
             for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                if line.strip() == "uses: ./":  # The action of this repository.
+                    continue
                 if not re.match(r"\s*(?:-\s+)?[\"']?uses[\"']?\s*:", line):
                     continue
                 found += 1
@@ -245,8 +282,8 @@ class WorkflowTests(unittest.TestCase):
 
     def test_no_plain_value_breaks_the_yaml(self):
         # ": " inside a value without quotes makes the whole file invalid, and GitHub then runs no check at all.
-        files = [*(ROOT / ".github").rglob("*.yml")]
-        self.assertGreaterEqual(len(files), 5)
+        files = [*(ROOT / ".github").rglob("*.yml"), ROOT / "action.yml"]
+        self.assertGreaterEqual(len(files), 6)
         for path in files:
             block = None
             for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
@@ -264,19 +301,40 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(re.findall(r"^( *)permissions:(.*)\n((?:\1 +.*\n)*)", text, re.M), [("", "", "  contents: read\n")])
         self.assertNotIn("pull_request_target", text)
         self.assertNotIn("secrets.", text)
-        jobs = re.split(r"^  (?=[\w-]+:\n)", text.partition("\njobs:\n")[2], flags=re.M)[1:]
-        self.assertEqual([job.partition(":")[0] for job in jobs], ["verify", "versions", "markdown", "faults"])
-        for job in jobs:
-            with self.subTest(job=job.partition(":")[0]):
+        jobs = workflow_jobs()
+        self.assertEqual(list(jobs), ["verify", "versions", "macos", "markdown", "faults"])
+        for name, job in jobs.items():
+            with self.subTest(job=name):
                 self.assertRegex(job, r"(?m)^    timeout-minutes: [1-9]\d?$")
                 self.assertEqual(job.count("actions/checkout@"), 1)
                 self.assertEqual(job.count("persist-credentials: false"), 1)
 
     def test_the_names_that_branch_protection_requires_stay(self):
-        job = workflow().partition("\n  verify:\n")[2].partition("\n  versions:\n")[0]
+        job = workflow_jobs()["verify"]
         self.assertIn("    name: Verify plugin, badges, gallery & deterministic release (${{ matrix.os }})\n", job)
         self.assertIn("        os: [ubuntu-latest, windows-latest]\n", job)
-        self.assertNotIn("\n    if:", job)
+
+    def test_the_required_job_fails_with_every_job_that_it_waits_for(self):
+        jobs = workflow_jobs()
+        needs = re.search(r"^    needs: \[(.+)\]$", jobs["verify"], re.M)[1].split(", ")
+        self.assertEqual(needs, [name for name in jobs if name not in ("verify", "macos")])
+        # Without always() GitHub leaves the job out when another one fails, and that counts as passed.
+        self.assertIn("\n    if: always()\n", jobs["verify"])
+        first = jobs["verify"].partition("    steps:\n")[2].partition("\n\n")[0]
+        self.assertIn("          RESULTS: ${{ join(needs.*.result, ' ') }}\n", first)
+        self.assertIn(f'          test "$RESULTS" = "{" ".join(["success"] * len(needs))}"\n', first)
+        self.assertNotIn("continue-on-error", first)
+        self.assertEqual(re.findall(r"^      - .*\n        if:", jobs["verify"], re.M), [])
+        for name in needs:
+            self.assertNotIn("macos-", jobs[name], name)
+
+    def test_the_action_is_tried_with_good_pages_and_with_a_broken_one(self):
+        job = workflow_jobs()["verify"]
+        self.assertEqual(job.count("        uses: ./\n"), 2)
+        self.assertIn("          files: |\n            README.md\n            README.ko.md\n            docs/*.md\n", job)
+        self.assertEqual(job.count("continue-on-error"), 1)
+        self.assertIn("        id: broken\n        uses: ./\n        continue-on-error: true\n", job)
+        self.assertIn("          OUTCOME: ${{ steps.broken.outcome }}\n        run: test \"$OUTCOME\" = failure\n", job)
 
     def test_the_oldest_supported_python_is_tested_on_every_system(self):
         rows = re.findall(r"- \{ os: (\w+)-[\w.]+, python: '([\d.]+)' \}", workflow())
@@ -300,6 +358,65 @@ class WorkflowTests(unittest.TestCase):
                 self.assertTrue((ROOT / name).is_file(), name)
 
 
+# What came after Python 3.9: names, and parameters of functions as {function: names}.
+NEW_NAMES = set("pairwise batched bit_count file_digest hardlink_to is_junction full_match from_uri enterContext enterClassContext assertNoLogs add_note cbrt "
+                "exp2 tomllib StrEnum ExceptionGroup BaseExceptionGroup stdlib_module_names orig_argv anext aiter EncodingWarning UTC".split())
+NEW_PARAMETERS = {"write_text": {"newline"}, "read_text": {"newline"}, "zip": {"strict"}, "map": {"strict"}, "bisect": {"key"}, "bisect_left": {"key"},
+                  "bisect_right": {"key"}, "insort": {"key"}, "TemporaryDirectory": {"ignore_cleanup_errors", "delete"}, "rmtree": {"onexc"},
+                  "NamedTemporaryFile": {"delete_on_close"}, "glob": {"root_dir", "dir_fd", "include_hidden", "case_sensitive", "recurse_symlinks"},
+                  "rglob": {"case_sensitive", "recurse_symlinks"}, "relative_to": {"walk_up"}, "dataclass": {"slots", "kw_only", "match_args"}}
+
+
+def newer_than_39(source):
+    """[(line, what)] of the syntax, names and parameters that Python 3.9 does not have, as far as the text shows them."""
+    try:
+        tree = ast.parse(source, feature_version=(3, 9))  # Refuses match, except* and type parameters.
+    except SyntaxError as exc:
+        return [(exc.lineno, exc.msg)]
+    types = set("None bool bytes dict float frozenset int list object set str tuple".split())
+    found, unread = [], set()  # With this import Python does not evaluate the types behind : and ->.
+    if any(isinstance(node, ast.ImportFrom) and node.module == "__future__" and "annotations" in {a.name for a in node.names} for node in tree.body):
+        hints = [getattr(node, field, None) for node in ast.walk(tree) for field in ("annotation", "returns")]
+        unread = {id(part) for hint in hints if hint for part in ast.walk(hint)}
+    for node in ast.walk(tree):
+        if id(node) in unread:
+            continue
+        if isinstance(node, ast.Call):
+            name = getattr(node.func, "attr", getattr(node.func, "id", ""))
+            found += [(node.lineno, f"{name}({key.arg}=...)") for key in node.keywords if key.arg in NEW_PARAMETERS.get(name, ())]
+            if name == "write_text" and len(node.args) > 3:
+                found.append((node.lineno, "write_text with 4 values"))
+        elif isinstance(node, (ast.Name, ast.Attribute)) and getattr(node, "attr", getattr(node, "id", "")) in NEW_NAMES:
+            found.append((node.lineno, getattr(node, "attr", getattr(node, "id", ""))))
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            names = {alias.name for alias in node.names} | {getattr(node, "module", None)}
+            found += [(node.lineno, name) for name in sorted(names & NEW_NAMES)]
+        elif isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr) and types & {ast.unparse(node.left), ast.unparse(node.right)}:
+            found.append((node.lineno, ast.unparse(node)))
+    return found
+
+
+class OldestPython(unittest.TestCase):
+    def test_no_file_needs_a_newer_python_than_3_9(self):
+        files = [path for path in ROOT.rglob("*.py") if not {".git", "node_modules", "output", "dist"} & set(path.relative_to(ROOT).parts)]
+        self.assertLessEqual({"svg_chart.py", "compare_with_github.py", "test_docs.py", "evaluation.py"}, {path.name for path in files})
+        for path in files:
+            with self.subTest(file=path.relative_to(ROOT).as_posix()):
+                self.assertEqual(newer_than_39(path.read_bytes()), [])
+
+    def test_what_it_finds(self):
+        for source in ("p.write_text('a', encoding='utf-8', newline='')", "p.write_text('a', 'utf-8', 'strict', '')", "zip(a, b, strict=True)",
+                       "match a:\n    case 1:\n        pass", "try:\n    pass\nexcept* ValueError:\n    pass", "isinstance(a, int | str)",
+                       "def f(a: str | None): pass", "from __future__ import annotations\ndef f(a: int | str = int | str): pass", "from itertools import pairwise", "import tomllib", "datetime.UTC", "bisect.bisect(a, 1, key=f)"):
+            with self.subTest(source=source):
+                self.assertEqual(len(newer_than_39(source)), 1, source)
+        for source in ("p.write_text('a', encoding='utf-8', errors='strict')", "open(p, 'w', newline='')", "zip(a, b)", "p.resolve(strict=True)", "f(key=1)",
+                       "match = 1", "a | b", "re.M | re.S", "names |= {'pairwise'}", "sorted(a, key=f)",
+                       "from __future__ import annotations\nb: int | None = 1\ndef f(a: str | None) -> list | None: pass", "x.removeprefix('a')"):
+            with self.subTest(source=source):
+                self.assertEqual(newer_than_39(source), [], source)
+
+
 class DocumentedGuaranteeTests(unittest.TestCase):
     """What SECURITY.md, CONTRIBUTING.md and the release notes promise has to be true for the code."""
 
@@ -313,7 +430,7 @@ class DocumentedGuaranteeTests(unittest.TestCase):
         builder = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(builder)
         notes = (ROOT / f"docs/releases/v{self.version}.md").read_text(encoding="utf-8")
-        date = "%04d-%02d-%02d %02d:%02d" % builder.fixed_zip_time(builder.DEFAULT_EPOCH)[:5]
+        date = "%04d-%02d-%02d %02d:%02d" % builder.fixed_zip_time(builder.release_epoch(self.version))[:5]
         self.assertRegex(notes.splitlines()[0], rf"^# MD-Viz {re.escape(self.version)}: \S")
         self.assertIn(f"The ZIP holds the {len(builder.PLUGIN_FILES)} files of the plugin", notes)
         self.assertIn(f"with the date {date} UTC", notes)
@@ -322,11 +439,8 @@ class DocumentedGuaranteeTests(unittest.TestCase):
 
     def test_changelog_and_security_policy_name_this_version(self):
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-        dates = dict(re.findall(r"^## \[([\d.]+)\] - (\d{4}-\d\d-\d\d)$", changelog, re.M))
-        versions = list(dates)
+        versions = re.findall(r"^## \[([\d.]+)\] - \d{4}-\d\d-\d\d$", changelog, re.M)
         self.assertEqual(versions[0], self.version)
-        epoch = re.search(r"^DEFAULT_EPOCH = (\d+)", (ROOT / "tools/build_release_zip.py").read_text(encoding="utf-8"), re.M)[1]
-        self.assertEqual(dates[self.version], time.strftime("%Y-%m-%d", time.gmtime(int(epoch))))
         self.assertEqual(re.findall(r"^\[([\d.]+)\]: https://", changelog, re.M), versions)
         self.assertIn(f"| {self.version.rpartition('.')[0]}.x | yes |", self.security)
 
@@ -350,7 +464,7 @@ class DocumentedGuaranteeTests(unittest.TestCase):
 
     def test_scripts_import_nothing_that_opens_a_connection_or_needs_an_installation(self):
         # A new name in this list needs a look at what SECURITY.md says.
-        allowed = set("argparse ast bisect decimal difflib fnmatch html importlib json math os pathlib re shutil stat struct subprocess sys "
+        allowed = set("argparse ast bisect collections datetime decimal difflib fnmatch html importlib itertools json math os pathlib re shutil stat struct subprocess sys "
                       "tempfile unicodedata urllib.parse xml.etree.ElementTree xml.sax.saxutils zlib".split())
         self.assertEqual(len(self.trees), 7)
         for name, tree in self.trees.items():

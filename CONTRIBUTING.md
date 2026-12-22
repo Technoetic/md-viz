@@ -10,7 +10,7 @@ python -m unittest tests.test_release_policy  # one file
 python tools/planted_faults.py                # breaks the scripts on purpose and lists the faults that no test notices
 ```
 
-CI runs them on Linux, Windows and macOS. One more job compares the Markdown rules of md-viz with the parser markdown-it-py. To run it yourself, install `tests/requirements-markdown.txt` into a virtual environment.
+CI runs them on Linux, Windows and macOS. A pull request can be merged when the two checks "Verify ..." pass, and they wait for all other jobs except macOS. One more job compares the Markdown rules of md-viz with the parser markdown-it-py. To run it yourself, install `tests/requirements-markdown.txt` into a virtual environment.
 
 ## How the parts fit together
 
@@ -27,12 +27,37 @@ Everything that users get is in `plugins/md-viz/`. Paths below start at `skills/
 | `scripts/mdviz_core.py` | Shared: text width, numbers, markers in the README, safe writing, git |
 | `scripts/check_env.py` | Tells whether the scripts are complete |
 
+`action.yml` in the top folder runs `readme_check.py` as a GitHub Action, also in other repositories. `.github/readme-check-matcher.json` turns its lines into notes in the pull request, so a new form of these lines needs a change there.
+
 Do not edit these by hand:
 
 - `docs/gallery.md` and `docs/art/gallery/` are made by `python examples/gallery.py`,
 - the charts about the comparison and the tables in `docs/evaluation.md` by `python examples/evaluation.py`.
 
 `python tools/compare_with_github.py` compares the rule for links to headings with the pages that GitHub makes from 70 README files. It needs the network and the command line tool `gh`, so CI does not run it. Run it after a change of `slug` or `anchors` in `readme_check.py`.
+
+### Where to change something
+
+The two large scripts, from top to bottom. Their tests are in `tests/test_svg_chart.py` and `tests/test_readme_check.py`.
+
+| `svg_chart.py` | Go there to change |
+|---|---|
+| `THEMES`, `KEYS`, `check_keys`, `check_spec` | sizes, colors, the keys of a type and the messages about a wrong key |
+| `contrast`, `visible`, `ink_on` | which color stays readable on which background |
+| `Canvas` | what every picture has: title, legend, wrapped text, arrows, warnings about text, alt text |
+| `draw_flow` to `draw_hero`, `DRAWERS` | one picture type. Its helpers stand next to it |
+| `recolor`, `css_rules`, `read_drawing`, `Drawing` | `--type svg`: how a drawing is read, checked and made dark |
+| `draw_files`, `markdown_table`, `main` | names of the files, the folded table, the options |
+
+| `readme_check.py` | Go there to change |
+|---|---|
+| `LONG_CODE`, `TALL`, `_INLINE`, `_TAG` | limits, and what counts as a link, a tag or a number |
+| `visible_text`, `markdown_only`, `definitions`, `bracketed` | which part of a page is text, code or HTML, and which links it has |
+| `slug`, `anchors` | the address of a heading |
+| `svg_facts`, `Picture` | how large a picture and its text are on a screen |
+| `check` | the order of all checks, and whether the target of a link exists |
+| `check_unread_links` to `check_shape` | one rule each |
+| `old_page`, `contents`, `linked`, `compare` | `--since`: what the page lost |
 
 ## Add a picture type
 
@@ -56,16 +81,16 @@ First name the question of a reader that no present type answers. Then, in `scri
 
 ## A change of the skill text needs a comparison
 
-Whether a new `SKILL.md` leads to better pages cannot be seen in the text. So we compare README files that were made with the old and with the new text, and the judges do not know which is which. The method and the results are in [docs/evaluation.md](docs/evaluation.md). A pull request that changes what the skill tells the agent needs a new comparison there. Corrected spelling does not.
+Whether a new `SKILL.md` leads to better pages cannot be seen in the text. So we compare README files that were made with the old and with the new text, and the judges do not know which is which. The method and the results are in [docs/evaluation.md](docs/evaluation.md). A pull request that changes what the skill tells the agent needs a new comparison there: its ratings in `docs/evaluation/ratings.json`, its name in `ROUNDS` in `examples/evaluation.py`, and there `MAIN` when its numbers replace those of the last one. Corrected spelling does not.
 
 ## Release
 
 Releases are made by hand. Published releases and `v*` tags cannot be changed, so check before you publish.
 
-1. On a branch `release/vX.Y.Z`, set the version in the three `plugin.json` files, in `.claude-plugin/marketplace.json` and in the Antigravity install links of the README files. Set `DEFAULT_EPOCH` in `tools/build_release_zip.py` to the date of the release.
-2. Add the version to `CHANGELOG.md` and write `docs/releases/vX.Y.Z.md`. Its first line is the title of the release, the rest is the text.
+1. On a branch `release/vX.Y.Z`, set the version in the three `plugin.json` files and in `.claude-plugin/marketplace.json`. Then look at each line of `git grep -nF vOLD -- README.md README.ko.md plugins docs/*.md`, where OLD is the last version. Change every address and the name of its link, and the heading of `plugins/md-viz/README.md`. Sentences about the comparison keep the version that was compared.
+2. Add the version and its date at the top of `CHANGELOG.md` and its link at the end. The files in the ZIP get this date. Copy `docs/releases/vOLD.md` to `docs/releases/vX.Y.Z.md` and write the new text, with the new version and date also in the parts about the installation and the download. The first line is the title of the release, the rest is the text. For a new minor version, change the table in `SECURITY.md`.
 3. Run the tests and `python tools/verify_hosts.py`. It installs the plugin in temporary profiles of the agents on your computer.
-4. Open a pull request, wait for all checks and merge it. Wait for CI on `main`.
+4. Open a pull request, wait for all checks, also those on macOS, and merge it. Wait for CI on `main`.
 5. Tag the merge commit and push the tag: `git tag -a vX.Y.Z -m "md-viz vX.Y.Z"`, then `git push origin vX.Y.Z`. Wait for CI on the tag.
 6. In a clean checkout of the tag, run `python tools/build_release_zip.py --version vX.Y.Z --out dist` and compare the checksum with the one that CI prints for the tag.
 7. Publish: `tail -n +3 docs/releases/vX.Y.Z.md | gh release create vX.Y.Z --verify-tag --title "TITLE" --notes-file - dist/md-viz-plugin-X.Y.Z.zip dist/SHA256SUMS.txt`

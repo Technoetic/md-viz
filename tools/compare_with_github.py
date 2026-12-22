@@ -56,7 +56,7 @@ def main():
     with ThreadPoolExecutor(8) as pool:
         found = list(pool.map(lambda row: compare(row["repository"], None if args.update else row["commit"]), rows))
     if args.update:
-        DATA.write_text("[\n" + ",\n".join("  " + json.dumps(row) for row in found) + "\n]\n", encoding="utf-8", newline="\n")
+        DATA.write_bytes(("[\n" + ",\n".join("  " + json.dumps(row) for row in found) + "\n]\n").encode("utf-8"))
     print(f"{len(found)} README files, {sum(r['headings'] for r in found)} headings, {sum(r['other_anchor'] for r in found)} with another anchor on GitHub")
     print(f"{sum(r['dead_links'] for r in found)} links to missing headings in {sum(r['dead_links'] > 0 for r in found)} files, "
           f"{sum(r['not_dead_on_github'] for r in found)} of them work on GitHub")
