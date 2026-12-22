@@ -2,6 +2,32 @@
 
 What users of md-viz notice. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the version numbers follow [Semantic Versioning](https://semver.org/). Before 1.0.0 a new minor version may change the look and the options.
 
+## [0.7.0] - 2026-12-23
+
+`SKILL.md`, the instructions for the agent, is the same as in 0.6.0. Two tests of a way to keep more of the author's words [missed the bar](docs/evaluation.md#two-tests-that-missed-their-bar) that we had published before.
+
+### Added
+
+- `readme_check.py` reports links that lead above the folder of the repository. An error when GitHub has no page there, as for `../../docs/setup.md`, a warning when md-viz does not know the page. Links such as `../../issues` and `../../releases` are fine.
+- `readme_check.py` warns about pictures with a relative address when `pyproject.toml`, `setup.cfg` or `setup.py` next to the README uses it as the page for PyPI. PyPI does not show such pictures.
+- `readme_check.py` looks at the first word of a Mermaid diagram and warns when it is no type that it knows, with the closest type. An empty diagram or a type with a wrong capital letter does not work on GitHub, and the message says so.
+- `readme_check.py --since` ends with the number and the share of all sentences that are reworded or gone. `--json` has them under `sentences`.
+- `readme_check.py` and `svg_chart.py --type svg` warn about text that can hardly be read on what lies behind it (a contrast below 3:1), in the light and in the dark version. They say nothing when they do not know both colors for sure.
+- `svg_chart.py`: `row_name` gives the first column of the table from `--table` a heading.
+- [docs/evaluation.md](docs/evaluation.md): two more rounds with two new repositories, how many of the author's sentences each page changed, the errors that the judges counted, 95% intervals, the [plans](docs/evaluation/plan-0.7.0.md) that were published before the tests, and the README files before the change.
+- CodeQL looks for security problems in every pull request. Dependabot also proposes new versions of the agents and of the Markdown parser that CI uses.
+
+### Changed
+
+- In `line` and `radar` a series has its name in `label`, and the names along a `line` are `labels`, as in the other types. `name` and `x` still work.
+- `--readme` with a name that does not exist stops when it looks like a typing mistake for the `README.md` in the same folder, or when the same name is there in other capital letters. Every other new name makes a new file, as before, and says so.
+- The README files are shorter. They show how much text md-viz changes, and two pages as GitHub shows them.
+- `svg_chart.py` is now two files. The new `svg_canvas.py` holds what all pictures share.
+
+### Fixed
+
+- `readme_check.py --since` said that the code `./` was gone when it was still on the page.
+
 ## [0.6.0] - 2026-12-22
 
 ### Added
@@ -113,6 +139,7 @@ What users of md-viz notice. The format follows [Keep a Changelog](https://keepa
 
 - First public version for Antigravity, Claude Code and Codex, with examples of 25 visualization tools.
 
+[0.7.0]: https://github.com/Technoetic/md-viz/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Technoetic/md-viz/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Technoetic/md-viz/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Technoetic/md-viz/compare/v0.3.0...v0.4.0

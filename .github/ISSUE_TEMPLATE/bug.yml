@@ -7,7 +7,7 @@ body:
     attributes:
       label: Version of md-viz
       description: It stands in plugin.json and in the plugin list of your tool.
-      placeholder: 0.6.0
+      placeholder: 0.7.0
     validations:
       required: true
   - type: dropdown
