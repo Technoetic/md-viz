@@ -365,7 +365,7 @@ class WorkflowTests(unittest.TestCase):
         lines = [line for line in text.splitlines() if line.strip() and not line.startswith("#")]
         self.assertEqual([line.partition("==")[0] for line in lines], ["markdown-it-py", "mdurl"])
         for line in lines:
-            self.assertRegex(line, r"^[\w-]+==[\d.]+\s+--hash=sha256:[0-9a-f]{64}$")
+            self.assertRegex(line, r"^[\w-]+==[\d.]+(?:\s+--hash=sha256:[0-9a-f]{64})+$")  # Dependabot writes one for each file.
         self.assertIn("npm ci --prefix tools/agents ", workflow("agents.yml"))  # npm ci refuses a lock file that does not fit package.json.
         wanted, lock = (json.loads((ROOT / "tools/agents" / name).read_text(encoding="utf-8")) for name in ("package.json", "package-lock.json"))
         self.assertEqual(lock["packages"].pop("")["dependencies"], wanted["dependencies"])
