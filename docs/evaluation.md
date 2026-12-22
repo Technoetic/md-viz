@@ -2,7 +2,7 @@
 
 Agents reworked the README files of six repositories after one short request, half of them with md-viz 0.6.0 and half without it. Judges who did not know which page was which gave the pages with md-viz **4.42 of 5** and the other pages **3.90**. In 90 of 96 direct comparisons the page with md-viz stood higher. These are 12 pages on each side and 24 judges.
 
-Agents and judges were Claude models, not people. Version 0.5.0 and one draft of 0.6.0 lost the same kind of comparison.
+A small [repeat with the finished files](#once-more-with-the-finished-files) came out the same way. Agents and judges were Claude models, not people. Version 0.5.0 and one draft of 0.6.0 lost the same kind of comparison.
 
 <!-- md-viz:start:trial -->
 <picture>
@@ -13,11 +13,11 @@ Agents and judges were Claude models, not people. Version 0.5.0 and one draft of
 
 The chart shows two separate rounds: version 0.5.0 on two repositories, version 0.6.0 on six. Compare the two bars of one version, not bars of different versions, because every round had other judges: the same eight pages without md-viz got 4.26 in one round and 3.96 in the next. On the two repositories that both rounds share, version 0.6.0 stands at 4.33 against 3.93.
 
-[Open the pages](#open-the-pages-and-judge) · [Ratings](#ratings-by-question) · [Criticism](#what-the-judges-criticized) · [Method](#how-it-was-done) · [Lost rounds](#the-earlier-rounds) · [Limits](#limits) · [Headings and links](#headings-and-links-compared-with-github) · [Compute it again](#compute-it-again)
+[Open the pages](#open-the-pages-and-judge) · [Ratings](#ratings-by-question) · [Criticism](#what-the-judges-criticized) · [Repeat](#once-more-with-the-finished-files) · [Method](#how-it-was-done) · [All rounds](#all-rounds) · [Limits](#limits) · [Headings and links](#headings-and-links-compared-with-github) · [Compute it again](#compute-it-again)
 
 ## Open the pages and judge
 
-These are the 24 pages of the last round. GitHub shows them as the judges saw them, so you can also open them on a phone or in the other color theme. The number is the mean of four overall ratings. The pages of the other rounds are [further below](#the-earlier-rounds).
+These are the 24 pages of the main round. GitHub shows them as the judges saw them, so you can also open them on a phone or in the other color theme. The number is the mean of four overall ratings. The pages of the [repeat](#once-more-with-the-finished-files) and of the [earlier rounds](#all-rounds) are further below.
 
 <!-- md-viz:start:pages -->
 | Repository | Before | With md-viz | Without |
@@ -51,7 +51,7 @@ md-viz helped most where it should: the pictures say something, and a visitor un
 
 ## What the judges criticized
 
-These points come from their notes on the pages with md-viz in the last round:
+These points come from their notes on the pages with md-viz in the main round:
 
 - **Small text in pictures on a phone.** Named for 9 of the 12 pages. The smallest text was 10 px high in all of them.
 - **Main pictures that hold too much.** All judges called two of them dense, on both screens: [xsv-7](evaluation/pages/xsv-7/README.md) with six small tables and [zbook-8](evaluation/pages/zbook-8/README.md) with three commands in one block. The one of [webhook-1](evaluation/pages/webhook-1/README.md) "needs study".
@@ -63,13 +63,33 @@ These points come from their notes on the pages with md-viz in the last round:
 
 So read the diff before you commit, above all where text became shorter.
 
+## Once more with the finished files
+
+After the main round the scripts were corrected in two reviews. So six more agents got the finished files, one agent for each repository, and 12 new judges compared each page with the two pages without md-viz from the main round. The page with md-viz stood first on all 12 lists: **4.54** against **4.04**, ahead in 24 of 24 comparisons.
+
+<!-- md-viz:start:repeat -->
+| Repository | With md-viz | Without |
+|:--|:--|:--|
+| xsv | [xsv-9](evaluation/pages/xsv-9/README.md) 4.50 | [xsv-2](evaluation/pages/xsv-2/README.md) 3.85<br>[xsv-4](evaluation/pages/xsv-4/README.md) 4.20 |
+| zbook-llm-plugin | [zbook-9](evaluation/pages/zbook-9/README.md) 4.40 | [zbook-1](evaluation/pages/zbook-1/README.md) 4.00<br>[zbook-3](evaluation/pages/zbook-3/README.md) 4.00 |
+| diskv | [diskv-9](evaluation/pages/diskv-9/README.md) 4.55 | [diskv-2](evaluation/pages/diskv-2/README.md) 4.35<br>[diskv-3](evaluation/pages/diskv-3/README.md) 4.00 |
+| files-to-prompt | [files-7](evaluation/pages/files-7/README.md) 4.50 | [files-3](evaluation/pages/files-3/README.md) 3.85<br>[files-4](evaluation/pages/files-4/README.md) 4.25 |
+| minbpe | [minbpe-5](evaluation/pages/minbpe-5/README.md) 4.65 | [minbpe-3](evaluation/pages/minbpe-3/README.md) 4.25<br>[minbpe-4](evaluation/pages/minbpe-4/README.md) 3.85 |
+| webhook | [webhook-5](evaluation/pages/webhook-5/README.md) 4.65 | [webhook-3](evaluation/pages/webhook-3/README.md) 4.20<br>[webhook-4](evaluation/pages/webhook-4/README.md) 3.70 |
+<!-- md-viz:end:repeat -->
+
+- **One question went the other way.** For "Facts kept and correct" the pages with md-viz got 4.35 and the others 4.58.
+- **Too much of the author's text was rewritten or cut.** That is the main criticism, for 5 of the 6 pages. In the main round it was named less often.
+- **New mistakes in the text.** [webhook-5](evaluation/pages/webhook-5/README.md) promises complete hooks for JIRA, but the linked page only names a guide. [minbpe-5](evaluation/pages/minbpe-5/README.md) says that `train.py` trains "the first two", which does not fit the order of its own table. [zbook-9](evaluation/pages/zbook-9/README.md) shows the output of a check that the agent ran on our computer, and a reader cannot find these numbers in the repository.
+- By their own count these six agents took 11.5 minutes on average.
+
 ## How it was done
 
 1. **The bar came first.** Before the first round we wrote down: 0.6.0 may only be published when its pages are not more than 0.2 below the pages without md-viz, on each of the two screens.
-2. **Repositories.** Tools and libraries whose README is mostly text, picked by hand, each at a fixed commit. minbpe and webhook were used for the first time in the last round, so the skill text could not have been fitted to them.
-3. **The work.** Each agent had a fresh copy of one repository and got one sentence from its maintainer: "Make this README easier to take in at a glance on GitHub: visualize it." For the Korean page it was the same sentence in Korean. Two agents per repository had md-viz. Two others had the same tools, but no skill, and were told not to look for one. All were asked to take about 8 to 10 minutes. By their own count the agents with md-viz took 8.7 minutes on average and the others 5.6. [What each agent reported at the end](evaluation/reports.json)
+2. **Repositories.** Tools and libraries whose README is mostly text, picked by hand, each at a fixed commit. minbpe and webhook were used for the first time in the main round, so the skill text could not have been fitted to them.
+3. **The work.** Each agent had a fresh copy of one repository and got one sentence from its maintainer: "Make this README easier to take in at a glance on GitHub: visualize it." For the Korean page it was the same sentence in Korean. Two agents per repository had md-viz. Two others had the same tools, but no skill, and were told not to look for one. All were asked to take about 8 to 10 minutes. By their own count, in the main round, the agents with md-viz took 8.7 minutes on average and the others 5.6. [What each agent reported at the end](evaluation/reports.json)
 4. **The pictures for the judges.** GitHub's own service turned each README into HTML. A browser showed it with GitHub's style sheet at the width of a README on a desktop, light and dark, and on a phone 390 px wide.
-5. **The judges.** Two judges for each repository and screen, 24 in the last round. Each one saw four results under random letters and the page before the change. The second judge read them in another order. The text of the README that they got did not have the marker lines of md-viz (`<!-- md-viz:start:… -->`), which the pages here still have. They could compare the pages with the source code. They answered six questions from 1 to 5 and put the pages in order.
+5. **The judges.** Two judges for each repository and screen, 24 in the main round. Each one saw four results under random letters and the page before the change. In the repeat there was one judge for each repository and screen, who saw three results. The second judge read them in another order. The text of the README that they got did not have the marker lines of md-viz (`<!-- md-viz:start:… -->`), which the pages here still have. They could compare the pages with the source code. They answered six questions from 1 to 5 and put the pages in order.
 
 <details>
 <summary>The exact words for the agents and the judges</summary>
@@ -120,7 +140,7 @@ The questions, each from 1 to 5:
 
 </details>
 
-## The earlier rounds
+## All rounds
 
 "Ahead" counts how often a page with md-viz stood above a page without it on the list of one judge.
 
@@ -135,6 +155,8 @@ The questions, each from 1 to 5:
 | Second draft of 0.6.0 | dark | 4.01 | 4.29 | −0.28 | 3 of 32 |
 | **Version 0.6.0** | light, phone | 4.44 | 3.91 | +0.53 | 45 of 48 |
 | **Version 0.6.0** | dark | 4.40 | 3.89 | +0.51 | 45 of 48 |
+| Version 0.6.0, repeat | light, phone | 4.52 | 4.05 | +0.47 | 12 of 12 |
+| Version 0.6.0, repeat | dark | 4.57 | 4.03 | +0.54 | 12 of 12 |
 <!-- md-viz:end:summary -->
 
 - **Version 0.5.0 lost every comparison.** The judges named dark neon pictures on a white page, badges that repeat the text, commands that appear twice, and the longest pages of all.
@@ -168,12 +190,12 @@ The numbers are the mean overall ratings of that round.
 ## Limits
 
 - The same family of models made and judged the pages. Models can like what models make. We have no ratings from people.
-- There are 12 pages with md-viz and 12 without in the last round. That shows a clear difference for these six repositories, not an exact number for yours.
+- There are 12 pages with md-viz and 12 without in the main round, and six more with it in the repeat. That shows a clear difference for these six repositories, not an exact number for yours.
 - Four of the six repositories were also used while the text was being written.
 - The agents with md-viz worked about three minutes longer. A part of the difference may come from that.
 - The picture files kept their names in the README text that the judges got, for example `idea-dark.svg`. Somebody who knows md-viz could have recognized its pages. No judge mentions md-viz.
 - In the first two rounds of 0.6.0 one page without md-viz (zbook-1) was shown to the judges with the wrong pictures for a phone.
-- `SKILL.md` is exactly the text that was tested. After the last round the scripts were corrected in two reviews: they refuse more wrong input and name more problems. In the two references for the agent a few sentences were corrected: the paths of the commands, what some keys do, and two rules that contradicted `SKILL.md`. The rounds were not repeated after that.
+- `SKILL.md` is exactly the text that was tested in the main round and in the repeat. The scripts changed between the two: two reviews made them refuse more wrong input and name more problems. In the two references for the agent a few sentences were corrected: the paths of the commands, what some keys do, and two rules that contradicted `SKILL.md`.
 
 ## Headings and links, compared with GitHub
 
@@ -190,4 +212,4 @@ python examples/evaluation.py            # the tables and charts from docs/evalu
 python tools/compare_with_github.py      # the comparison of the headings, needs the GitHub command line tool gh
 ```
 
-[ratings.json](evaluation/ratings.json) holds all 240 ratings with the praise, the criticism and the errors that each judge wrote down.
+[ratings.json](evaluation/ratings.json) holds all 276 ratings with the praise, the criticism and the errors that each judge wrote down.

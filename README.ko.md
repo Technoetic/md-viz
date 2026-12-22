@@ -113,7 +113,7 @@ codex plugin marketplace upgrade technoetic-md-viz
 </picture>
 <!-- md-viz:end:trial -->
 
-둘씩 견준 96번 가운데 90번은 0.6.0으로 만든 페이지가 쓰지 않은 페이지보다 위였습니다. 0.5.0은 그 가운데 저장소 두 곳에서 따로 한 시험에서 졌고, 0.6.0의 초안 하나도 졌습니다. 작업한 쪽도 심사한 쪽도 사람이 아니라 Claude 모델이었으므로, 증명이 아니라 참고 자료로 읽어 주세요. [페이지 46개, 전체 점수, 심사자가 지적한 점](docs/evaluation.md) (영어)
+둘씩 견준 96번 가운데 90번은 0.6.0으로 만든 페이지가 쓰지 않은 페이지보다 위였습니다. 완성된 파일로 작게 다시 한 시험에서는 24번 모두 위였습니다. 이때 심사자가 가장 많이 꼽은 약점은 원저자의 글을 부탁받은 것보다 많이 고치고 줄인다는 점입니다. 0.5.0은 그 가운데 저장소 두 곳에서 따로 한 시험에서 졌고, 0.6.0의 초안 하나도 졌습니다. 작업한 쪽도 심사한 쪽도 사람이 아니라 Claude 모델이었으므로, 증명이 아니라 참고 자료로 읽어 주세요. [페이지 52개, 전체 점수, 심사자가 지적한 점](docs/evaluation.md) (영어)
 
 ## 아무 README나 검사하기
 
@@ -140,7 +140,7 @@ README.md: 1 errors, 2 warnings; checked 1 links, 1 pictures, 0 web addresses (n
 위에서부터 대소문자가 다른 링크, 휴대폰에서 글자가 너무 작은 그림, 어두운 화면용이 없는 그림, 옛 판에는 있었는데 사라진 제목·숫자·명령입니다. 오류가 있으면 종료 코드가 1입니다. GitHub Actions에서는 아래처럼 쓰고, 결과는 풀 리퀘스트의 해당 줄에 표시됩니다.
 
 ```yaml
-- uses: actions/checkout@v4
+- uses: actions/checkout@v7
 - uses: Technoetic/md-viz@v0.6.0
   with:
     files: |

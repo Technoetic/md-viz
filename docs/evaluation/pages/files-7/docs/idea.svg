@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 424" font-size="18" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+<!-- md-viz svg light -->
+  <title>files-to-prompt turns the files of a directory into one text</title>
+  <desc>files-to-prompt my_directory --ignore "*.log" puts file1.txt, file2.txt and subdirectory/file3.txt into one text, each below its path. The hidden file and temp.log are left out.</desc>
+  <rect width="640" height="424" rx="12" fill="#ffffff"/>
+  <rect x="10" y="10" width="620" height="40" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
+  <text x="24" y="36" fill="#1f2328" font-weight="600">files-to-prompt my_directory --ignore "*.log"</text>
+  <text x="16" y="80" fill="#1f2328">my_directory/</text>
+  <text x="214" y="80" fill="#59636e" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">one text for the LLM</text>
+  <text x="16" y="116" fill="#59636e">.hidden_file.txt</text>
+  <text x="16" y="138" fill="#59636e" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">hidden: left out</text>
+  <text x="16" y="278" fill="#59636e">temp.log</text>
+  <text x="16" y="300" fill="#59636e" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">ignored: left out</text>
+  <text x="16" y="344" fill="#1f2328">subdirectory/</text>
+  <rect x="16" y="157" width="116" height="30" rx="6" fill="#ddf4ff" stroke="#0969da"/>
+  <text x="25" y="178" fill="#1f2328">file1.txt</text>
+  <path d="M132 172H200" stroke="#0969da" stroke-width="2.5" fill="none"/><path d="M199 166L210 172L199 178Z" fill="#0969da"/>
+  <rect x="214" y="94" width="416" height="104" rx="6" fill="#ddf4ff"/><rect x="214" y="94" width="5" height="104" fill="#0969da"/>
+  <text x="228" y="114" fill="#1f2328" font-weight="600">my_directory/file1.txt</text>
+  <text x="228" y="133" fill="#59636e">---</text>
+  <text x="228" y="152" fill="#1f2328">Contents of file1.txt</text>
+  <text x="228" y="190" fill="#59636e">---</text>
+  <rect x="16" y="215" width="116" height="30" rx="6" fill="#fff1e5" stroke="#f47230"/>
+  <text x="25" y="236" fill="#1f2328">file2.txt</text>
+  <path d="M132 230H200" stroke="#f47230" stroke-width="2.5" fill="none"/><path d="M199 224L210 230L199 236Z" fill="#f47230"/>
+  <rect x="214" y="202" width="416" height="104" rx="6" fill="#fff1e5"/><rect x="214" y="202" width="5" height="104" fill="#f47230"/>
+  <text x="228" y="222" fill="#1f2328" font-weight="600">my_directory/file2.txt</text>
+  <text x="228" y="241" fill="#59636e">---</text>
+  <text x="228" y="260" fill="#1f2328">Contents of file2.txt</text>
+  <text x="228" y="298" fill="#59636e">---</text>
+  <rect x="36" y="361" width="116" height="30" rx="6" fill="#d6f6ee" stroke="#00b894"/>
+  <text x="45" y="382" fill="#1f2328">file3.txt</text>
+  <path d="M152 376H200" stroke="#00b894" stroke-width="2.5" fill="none"/><path d="M199 370L210 376L199 382Z" fill="#00b894"/>
+  <rect x="214" y="310" width="416" height="104" rx="6" fill="#d6f6ee"/><rect x="214" y="310" width="5" height="104" fill="#00b894"/>
+  <text x="228" y="330" fill="#1f2328" font-weight="600">my_directory/subdirectory/file3.txt</text>
+  <text x="228" y="349" fill="#59636e">---</text>
+  <text x="228" y="368" fill="#1f2328">Contents of file3.txt</text>
+  <text x="228" y="406" fill="#59636e">---</text>
+</svg>

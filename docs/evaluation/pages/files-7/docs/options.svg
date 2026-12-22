@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 318" font-size="18" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+<!-- md-viz svg light -->
+  <title>Which files of my_directory each option puts into the prompt</title>
+  <desc>Without an option: file1.txt, file2.txt, temp.log and subdirectory/file3.txt. --include-hidden adds .hidden_file.txt. --ignore "*.log" and -e txt each leave out temp.log. --ignore "sub*" leaves out subdirectory/file3.txt.</desc>
+  <rect width="640" height="318" rx="12" fill="#ffffff"/>
+  <text x="250" y="28" fill="#1f2328" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" text-anchor="middle">.hidden_</text>
+  <text x="250" y="50" fill="#1f2328" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" text-anchor="middle">file.txt</text>
+  <text x="336" y="50" fill="#1f2328" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" text-anchor="middle">file1.txt</text>
+  <text x="412" y="50" fill="#1f2328" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" text-anchor="middle">file2.txt</text>
+  <text x="490" y="50" fill="#1f2328" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" text-anchor="middle">temp.log</text>
+  <text x="578" y="28" fill="#1f2328" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" text-anchor="middle">subdirectory/</text>
+  <text x="578" y="50" fill="#1f2328" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" text-anchor="middle">file3.txt</text>
+  <rect x="8" y="66" width="624" height="42" rx="6" fill="#f6f8fa"/>
+  <text x="18" y="93" fill="#59636e" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">no option</text>
+  <path d="M242 87H258" stroke="#8c959f" stroke-width="2.5"/>
+  <rect x="323" y="74" width="26" height="26" rx="5" fill="#0969da"/>
+  <rect x="399" y="74" width="26" height="26" rx="5" fill="#f47230"/>
+  <rect x="477" y="74" width="26" height="26" rx="5" fill="#f2a600"/>
+  <rect x="565" y="74" width="26" height="26" rx="5" fill="#00b894"/>
+  <text x="18" y="135" fill="#1f2328" font-weight="600">--include-hidden</text>
+  <rect x="237" y="116" width="26" height="26" rx="5" fill="#6a4ce2"/>
+  <rect x="323" y="116" width="26" height="26" rx="5" fill="#0969da"/>
+  <rect x="399" y="116" width="26" height="26" rx="5" fill="#f47230"/>
+  <rect x="477" y="116" width="26" height="26" rx="5" fill="#f2a600"/>
+  <rect x="565" y="116" width="26" height="26" rx="5" fill="#00b894"/>
+  <rect x="8" y="150" width="624" height="42" rx="6" fill="#f6f8fa"/>
+  <text x="18" y="177" fill="#1f2328" font-weight="600">--ignore "*.log"</text>
+  <path d="M242 171H258" stroke="#8c959f" stroke-width="2.5"/>
+  <rect x="323" y="158" width="26" height="26" rx="5" fill="#0969da"/>
+  <rect x="399" y="158" width="26" height="26" rx="5" fill="#f47230"/>
+  <path d="M482 171H498" stroke="#8c959f" stroke-width="2.5"/>
+  <rect x="565" y="158" width="26" height="26" rx="5" fill="#00b894"/>
+  <text x="18" y="219" fill="#1f2328" font-weight="600">--ignore "sub*"</text>
+  <path d="M242 213H258" stroke="#8c959f" stroke-width="2.5"/>
+  <rect x="323" y="200" width="26" height="26" rx="5" fill="#0969da"/>
+  <rect x="399" y="200" width="26" height="26" rx="5" fill="#f47230"/>
+  <rect x="477" y="200" width="26" height="26" rx="5" fill="#f2a600"/>
+  <path d="M570 213H586" stroke="#8c959f" stroke-width="2.5"/>
+  <rect x="8" y="234" width="624" height="42" rx="6" fill="#f6f8fa"/>
+  <text x="18" y="261" fill="#1f2328" font-weight="600">-e txt</text>
+  <path d="M242 255H258" stroke="#8c959f" stroke-width="2.5"/>
+  <rect x="323" y="242" width="26" height="26" rx="5" fill="#0969da"/>
+  <rect x="399" y="242" width="26" height="26" rx="5" fill="#f47230"/>
+  <path d="M482 255H498" stroke="#8c959f" stroke-width="2.5"/>
+  <rect x="565" y="242" width="26" height="26" rx="5" fill="#00b894"/>
+  <rect x="18" y="287" width="18" height="18" rx="4" fill="#8c959f"/>
+  <text x="44" y="302" fill="#59636e" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">in the prompt</text>
+  <path d="M186 296H202" stroke="#8c959f" stroke-width="2.5"/>
+  <text x="212" y="302" fill="#59636e" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">left out</text>
+</svg>

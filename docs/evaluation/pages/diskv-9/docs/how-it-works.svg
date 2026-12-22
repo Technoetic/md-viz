@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 436" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg light -->
+  <title>What Write, Read and Erase do with the key alpha</title>
+  <desc>Write saves the value 123 as the file my-data-dir/alpha. The first Read takes it from the file and keeps a copy in the cache. The next Read takes the copy and skips the disk. Erase deletes the file and the copy.</desc>
+  <rect width="640" height="436" rx="12" fill="#ffffff"/>
+  <g font-weight="600" fill="#1f2328"><text x="20" y="30">Your code</text><text x="366" y="30">Disk</text><text x="512" y="30">Cache</text></g>
+  <g fill="#59636e"><text x="20" y="54">key is "alpha"</text><text x="366" y="54" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">my-data-dir</text><text x="512" y="54">in memory</text></g>
+  <g fill="#e6eaef"><rect x="20" y="68" width="602" height="1.5"/><rect x="20" y="156" width="602" height="1.5"/><rect x="20" y="244" width="602" height="1.5"/><rect x="20" y="346" width="602" height="1.5"/></g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328">
+    <text x="20" y="106">d.Write(key, []byte("123"))</text><text x="20" y="194">d.Read(key)</text><text x="20" y="282">d.Read(key)</text><text x="20" y="384">d.Erase(key)</text>
+  </g>
+  <g fill="#59636e"><text x="20" y="132">saves a file</text><text x="20" y="220">reads the file, keeps a copy</text><text x="20" y="308">uses the copy</text><text x="20" y="410">deletes both</text></g>
+  <g fill="#ddf4ff" stroke="#0969da" stroke-width="1.5">
+    <path d="M366 84H460L476 100V142H366Z"/><path d="M366 172H460L476 188V230H366Z"/><path d="M366 260H460L476 276V318H366Z"/>
+    <rect x="512" y="172" width="110" height="58" rx="10"/><rect x="512" y="260" width="110" height="58" rx="10"/>
+  </g>
+  <g fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="5 4"><rect x="512" y="84" width="110" height="58" rx="10"/><rect x="366" y="362" width="110" height="58"/><rect x="512" y="362" width="110" height="58" rx="10"/></g>
+  <g fill="#59636e"><text x="567" y="119" text-anchor="middle">empty</text><text x="421" y="397" text-anchor="middle">no file</text><text x="567" y="397" text-anchor="middle">empty</text></g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <g fill="#0969da" font-weight="600"><text x="378" y="108">alpha</text><text x="378" y="196">alpha</text><text x="378" y="284">alpha</text><text x="524" y="196">alpha</text><text x="524" y="284">alpha</text></g>
+    <g fill="#1f2328"><text x="378" y="132">123</text><text x="378" y="220">123</text><text x="378" y="308">123</text><text x="524" y="220">123</text><text x="524" y="308">123</text></g>
+  </g>
+  <g fill="none" stroke="#59636e" stroke-width="2.5"><path d="M326 113H352"/><path d="M362 188H164"/><path d="M480 201H500"/><path d="M567 322V326Q567 334 559 334H250Q242 334 242 326V286Q242 276 232 276H164"/></g>
+  <g fill="#59636e"><path d="M362 113L350 106V120Z"/><path d="M152 188L164 181V195Z"/><path d="M509 201L498 194V208Z"/><path d="M152 276L164 269V283Z"/></g>
+</svg>

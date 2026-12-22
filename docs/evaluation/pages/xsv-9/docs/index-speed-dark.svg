@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="350" viewBox="0 0 640 350" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz bar dark -->
+<title>An index cuts the time by half or more</title>
+<desc>An index cuts the time by half or more. stats --everything: without index 1.94 s, with index 0.93 s; stats: without index 1.09 s, with index 0.15 s; slice -i 500000: without index 0.08 s, with index 0.01 s</desc>
+<rect x="0.75" y="0.75" width="638.5" height="348.5" rx="12" fill="#0d1117"/>
+<text x="20" y="39.52" font-size="24" fill="#f0f6fc" font-weight="600">An index cuts the time by half or more</text>
+<text x="20" y="64.64" font-size="18" fill="#9198a1">Seconds for 1,000,000 rows, shorter is better</text>
+<rect x="20" y="88" width="14" height="14" fill="#767e89" rx="3"/>
+<text x="41" y="102" font-size="18" fill="#9198a1">without index</text>
+<rect x="178.38" y="88" width="14" height="14" fill="#4493f8" rx="3"/>
+<text x="199.38" y="102" font-size="18" fill="#9198a1">with index</text>
+<text x="188.48" y="151" font-size="20" fill="#f0f6fc" text-anchor="end">stats --everything</text>
+<path data-from="202.48" data-to="550.51" d="M202.48 121H546.51Q550.51 121 550.51 125V137Q550.51 141 546.51 141H202.48Z" fill="#767e89"/>
+<text x="558.51" y="138" font-size="20" fill="#f0f6fc" font-weight="600">1.94 s</text>
+<path data-from="202.48" data-to="369.32" d="M202.48 147H365.32Q369.32 147 369.32 151V163Q369.32 167 365.32 167H202.48Z" fill="#4493f8"/>
+<text x="377.32" y="164" font-size="20" fill="#f0f6fc" font-weight="600">0.93 s</text>
+<text x="188.48" y="214" font-size="20" fill="#f0f6fc" text-anchor="end">stats</text>
+<path data-from="202.48" data-to="398.02" d="M202.48 184H394.02Q398.02 184 398.02 188V200Q398.02 204 394.02 204H202.48Z" fill="#767e89"/>
+<text x="406.02" y="201" font-size="20" fill="#f0f6fc" font-weight="600">1.09 s</text>
+<path data-from="202.48" data-to="229.39" d="M202.48 210H225.39Q229.39 210 229.39 214V226Q229.39 230 225.39 230H202.48Z" fill="#4493f8"/>
+<text x="237.39" y="227" font-size="20" fill="#f0f6fc" font-weight="600">0.15 s</text>
+<text x="188.48" y="277" font-size="20" fill="#f0f6fc" text-anchor="end">slice -i 500000</text>
+<path data-from="202.48" data-to="216.83" d="M202.48 247H212.83Q216.83 247 216.83 251V263Q216.83 267 212.83 267H202.48Z" fill="#767e89"/>
+<text x="224.83" y="264" font-size="20" fill="#f0f6fc" font-weight="600">0.08 s</text>
+<path data-from="202.48" data-to="204.27" d="M202.48 273H203.38Q204.27 273 204.27 273.9V292.1Q204.27 293 203.38 293H202.48Z" fill="#4493f8"/>
+<text x="212.27" y="290" font-size="20" fill="#f0f6fc" font-weight="600">0.01 s</text>
+<line x1="202.48" y1="117" x2="202.48" y2="301" stroke="#767e89" stroke-width="1.5"/>
+<text x="20" y="329.64" font-size="18" fill="#9198a1">From BENCHMARKS.md: Intel i7-6900K, 64 GB of memory</text>
+</svg>

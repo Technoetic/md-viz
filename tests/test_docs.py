@@ -43,7 +43,7 @@ def load(name):
     return module
 
 
-LAST_ROUND = load("evaluation").MAIN  # The version of the last large comparison. Later versions may only hold corrections.
+LAST_ROUND = load("evaluation").MAIN  # The version of the main comparison. Later versions may only hold corrections.
 
 
 def blocks(text, language):
@@ -262,7 +262,7 @@ class NumbersInTheText(unittest.TestCase):
         cls.data = load("evaluation")
         cls.rows = cls.data.ratings()
         cls.last = [r for r in cls.rows if r["trial"] == LAST_ROUND]
-        assert cls.last, f"docs/evaluation/ratings.json has no ratings for {LAST_ROUND!r}, the last name in ROUNDS of examples/evaluation.py"
+        assert cls.last, f"docs/evaluation/ratings.json has no ratings for {LAST_ROUND!r}, which is MAIN in examples/evaluation.py"
         cls.report = " ".join(read(EVALUATION).split())
 
     def test_results(self):
@@ -271,7 +271,7 @@ class NumbersInTheText(unittest.TestCase):
         self.assertGreater(used, plain)
         for text in (f"**{used:.2f} of 5** and the other pages **{plain:.2f}**", f"In {ahead} of {compared} direct comparisons",
                      f"holds all {len(self.rows)} ratings", f"Each number is the mean of {len(self.last) // 2} ratings",
-                     f"{len({(r['repository'], r['view'], r['judge']) for r in self.last})} in the last round"):
+                     f"{len({(r['repository'], r['view'], r['judge']) for r in self.last})} in the main round"):
             self.assertIn(text, self.report)
         self.assertIn(f"In {ahead} of {compared} direct comparisons", read("README.md"))
         notes = read(f"docs/releases/v{LAST_ROUND}.md")
@@ -287,8 +287,9 @@ class NumbersInTheText(unittest.TestCase):
         folder = ROOT / "docs/evaluation/pages"
         judged, last = {r["page"] for r in self.rows}, {r["page"] for r in self.last}
         self.assertEqual({path.name for path in folder.iterdir()}, judged | {"licenses"})
-        self.assertIn(f"These are the {len(last)} pages of the last round", self.report)
-        self.assertIn(f"The {len(judged - last)} pages that were judged only in the earlier rounds", self.report)
+        self.assertIn(f"These are the {len(last)} pages of the main round", self.report)
+        repeat = {r["page"] for r in self.rows if r["trial"] == self.data.REPEAT}
+        self.assertIn(f"The {len(judged - last - repeat)} pages that were judged only in the earlier rounds", self.report)
         self.assertIn(f"[All {len(judged)} pages, all ratings", read("README.md"))
         self.assertIn(f"[페이지 {len(judged)}개, 전체 점수", read("README.ko.md"))
         projects = {name.split("/")[1] for name in {r["repository"] for r in self.last} if not name.startswith("Technoetic/")}
@@ -304,7 +305,27 @@ class NumbersInTheText(unittest.TestCase):
             self.assertIn(f"[{after}](docs/evaluation/pages/{best}/README.md)", read(name))
             self.assertIn(f"[{low}](docs/evaluation/pages/{lowest}/README.md)", read(name))
 
-    def test_size_of_the_last_round(self):
+    def test_the_repeat(self):
+        """The section about the finished files says how it came out, also where md-viz was behind."""
+        rows = [r for r in self.rows if r["trial"] == self.data.REPEAT]
+        used, plain = self.data.two_means(rows)
+        ahead, compared = self.data.pairs(rows)
+        own = [r for r in rows if r["md_viz"]]
+        self.assertEqual({r["rank"] for r in own}, {1})
+        self.assertIn(f"stood first on all {len(own)} lists: **{used:.2f}** against **{plain:.2f}**, ahead in {ahead} of {compared} comparisons", self.report)
+        behind = {self.data.QUESTIONS[q]: self.data.two_means(rows, q) for q in self.data.QUESTIONS if self.data.two_means(rows, q)[0] < self.data.two_means(rows, q)[1]}
+        self.assertEqual(list(behind), ["Facts kept and correct"])
+        self.assertIn('For "{}" the pages with md-viz got {:.2f} and the others {:.2f}.'.format(*behind, *behind["Facts kept and correct"]), self.report)
+        cut = {r["page"] for r in own if re.search("rewr|shorten|cut", r["worst"], re.I)}
+        self.assertIn(f"for {len(cut)} of the {len({r['page'] for r in own})} pages", self.report)
+        reports = {r["page"]: r["minutes"] for r in json.loads(read("docs/evaluation/reports.json"))}
+        minutes = [reports[page] for page in {r["page"] for r in own}]
+        self.assertIn(f"these six agents took {sum(minutes) / len(minutes):.1f} minutes on average", self.report)
+        self.assertIn(f"in all {compared} of a small repeat", read("README.md"))
+        self.assertIn(f"{compared}번 모두 위였습니다", read("README.ko.md"))
+        self.assertIn(f"in all {compared} of a small repeat", read(f"docs/releases/v{LAST_ROUND}.md"))
+
+    def test_size_of_the_main_round(self):
         used, plain = (len({r["page"] for r in self.last if r["md_viz"] is with_it}) for with_it in (True, False))
         judges = len({(r["repository"], r["view"], r["judge"]) for r in self.last})
         self.assertIn(f"{used} pages with md-viz and {plain} without. {judges} judges", read("README.md"))

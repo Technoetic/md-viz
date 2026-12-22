@@ -116,7 +116,7 @@ Agents reworked the README files of six repositories after the same request: 12 
 </picture>
 <!-- md-viz:end:trial -->
 
-In 90 of 96 direct comparisons the page made with version 0.6.0 stood above the one made without it. Version 0.5.0 had lost its own test on two of these repositories, and a draft of 0.6.0 had lost too. The agents and the judges were Claude models, not people, so read this as a hint and not as proof. [All 46 pages, all ratings and what the judges criticized](docs/evaluation.md)
+In 90 of 96 direct comparisons the page made with version 0.6.0 stood above the one made without it, and in all 24 of a small repeat with the finished files. The judges' main criticism there: it rewrites and shortens more of the author's text than it was asked to. Version 0.5.0 had lost its own test on two of these repositories, and a draft of 0.6.0 had lost too. The agents and the judges were Claude models, not people, so read this as a hint and not as proof. [All 52 pages, all ratings and what the judges criticized](docs/evaluation.md)
 
 ## Check any README
 
@@ -143,7 +143,7 @@ README.md: 1 errors, 2 warnings; checked 1 links, 1 pictures, 0 web addresses (n
 It ends with 1 when it finds an error. In GitHub Actions these lines run it, and the findings appear at the lines of the pull request:
 
 ```yaml
-- uses: actions/checkout@v4
+- uses: actions/checkout@v7
 - uses: Technoetic/md-viz@v0.6.0
   with:
     files: |
