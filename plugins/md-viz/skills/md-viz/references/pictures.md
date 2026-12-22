@@ -18,31 +18,31 @@ The main picture of a README shows the project at work on one small real example
 python SCRIPTS/svg_chart.py --type svg --spec docs/idea.svg --out docs/idea.svg --readme README.md --slot idea
 ```
 
-This writes `docs/idea-dark.svg` with the dark colors. It also names every text that is too small for a phone, leaves the picture or its box, or lies on other text. It cannot check the place of text that is turned, skewed, stretched, on a path or moved by CSS. One warning names such texts: look at the picture yourself. The place of text with `textLength` is not checked either. Run the command again after each change.
+This writes `docs/idea-dark.svg` with the dark colors. It also names every text that is too small for a phone, leaves the picture or its box, or lies on other text, and texts that can hardly be read in the light or the dark picture (a contrast below 3:1). It says nothing about a text when it does not know the color of the text or what lies behind it, for example on a gradient. It cannot check the place of text that is turned, skewed, stretched, on a path or moved by CSS. One warning names such texts: look at the picture yourself. The place of text with `textLength` is not checked either. Run the command again after each change.
 
 The example shows what an invented log tool does with six lines:
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 286" font-size="20" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 278" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Malgun Gothic', sans-serif">
   <title>slowlog keeps the requests over one second and groups them by address</title>
   <desc>Four of six log lines take longer than one second. They become two groups: /search with a median of 1.8 seconds and /export with 4.3 seconds.</desc>
-  <rect width="640" height="286" rx="12" fill="#ffffff"/>
-  <g font-size="18" fill="#59636e"><text x="20" y="28">access.log</text><text x="428" y="28">slowlog</text><text x="162" y="28" text-anchor="middle">1 s</text></g>
-  <g fill="#0969da"><rect x="118" y="53" width="84" height="16" rx="3"/><rect x="118" y="129" width="75" height="16" rx="3"/></g>
-  <g fill="#f47230"><rect x="118" y="167" width="185" height="16" rx="3"/><rect x="118" y="243" width="194" height="16" rx="3"/></g>
-  <g fill="#8c959f"><rect x="118" y="91" width="4" height="16"/><rect x="118" y="205" width="9" height="16"/></g>
-  <path d="M162 38V270" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <rect width="640" height="278" rx="12" fill="#ffffff"/>
+  <g fill="#59636e"><text x="20" y="28">access.log</text><text x="424" y="28">slowlog</text><text x="150" y="28" text-anchor="middle">1 s</text></g>
+  <g fill="#0969da"><rect x="106" y="52" width="84" height="16" rx="3"/><rect x="106" y="126" width="75" height="16" rx="3"/></g>
+  <g fill="#f47230"><rect x="106" y="163" width="185" height="16" rx="3"/><rect x="106" y="237" width="194" height="16" rx="3"/></g>
+  <g fill="#8c959f"><rect x="106" y="89" width="4" height="16"/><rect x="106" y="200" width="9" height="16"/></g>
+  <path d="M150 38V262" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="5 4"/>
   <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328">
-    <text x="20" y="68">/search</text><text x="20" y="144">/search</text><text x="20" y="182">/export</text><text x="20" y="258">/export</text>
-    <g fill="#59636e"><text x="20" y="106">/login</text><text x="20" y="220">/home</text></g>
+    <text x="20" y="66">/search</text><text x="20" y="140">/search</text><text x="20" y="177">/export</text><text x="20" y="251">/export</text>
+    <g fill="#59636e"><text x="20" y="103">/login</text><text x="20" y="214">/home</text></g>
   </g>
-  <g fill="#1f2328"><text x="210" y="68">1.9 s</text><text x="201" y="144">1.7 s</text><text x="311" y="182">4.2 s</text><text x="320" y="258">4.4 s</text></g>
-  <g font-size="18" fill="#59636e"><text x="174" y="105">0.1 s, left out</text><text x="174" y="219">0.2 s, left out</text></g>
-  <g fill="none" stroke-width="2.5"><path d="M268 61C350 61 350 90 420 90M259 137C350 137 350 106 420 106" stroke="#0969da"/><path d="M369 175C398 175 393 205 420 205M378 251C400 251 396 221 420 221" stroke="#f47230"/></g>
-  <g fill="#f6f8fa" stroke="#d1d9e0"><rect x="428" y="46" width="192" height="104" rx="8"/><rect x="428" y="161" width="192" height="104" rx="8"/></g>
-  <rect x="428" y="46" width="6" height="104" fill="#0969da"/><rect x="428" y="161" width="6" height="104" fill="#f47230"/>
-  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="22" font-weight="600" fill="#1f2328"><text x="448" y="77">/search</text><text x="448" y="192">/export</text></g>
-  <g fill="#59636e"><text x="448" y="105">2 slow requests</text><text x="448" y="133">median 1.8 s</text><text x="448" y="220">2 slow requests</text><text x="448" y="248">median 4.3 s</text></g>
+  <g fill="#1f2328"><text x="198" y="66">1.9 s</text><text x="189" y="140">1.7 s</text><text x="299" y="177">4.2 s</text><text x="308" y="251">4.4 s</text></g>
+  <g fill="#59636e"><text x="162" y="103">0.1 s, left out</text><text x="162" y="214">0.2 s, left out</text></g>
+  <g fill="none" stroke-width="2.5"><path d="M252 60C340 60 340 88 416 88M243 134C340 134 340 104 416 104" stroke="#0969da"/><path d="M356 171C390 171 385 199 416 199M362 245C390 245 385 215 416 215" stroke="#f47230"/></g>
+  <g fill="#f6f8fa" stroke="#d1d9e0"><rect x="424" y="46" width="196" height="100" rx="8"/><rect x="424" y="157" width="196" height="100" rx="8"/></g>
+  <rect x="424" y="46" width="6" height="100" fill="#0969da"/><rect x="424" y="157" width="6" height="100" fill="#f47230"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#1f2328"><text x="444" y="76">/search</text><text x="444" y="187">/export</text></g>
+  <g fill="#59636e"><text x="444" y="102">2 slow requests</text><text x="444" y="128">median 1.8 s</text><text x="444" y="213">2 slow requests</text><text x="444" y="239">median 4.3 s</text></g>
 </svg>
 ```
 
@@ -55,8 +55,8 @@ Why a reader understands it without a caption:
 
 When you draw:
 
-- 640 wide, at most 450 high. Text of 20 px for what carries the idea and 18 px for the rest. That is 11 and 10 px on a phone.
-- A letter of 20 px is about 11 px wide, 12 px in a fixed-width font, 20 px in Korean, Chinese or Japanese. Leave 10 % room, because every computer has other fonts.
+- 640 wide, at most 450 high, text of 18 px or more. That is 10 px on a phone.
+- A letter of 18 px is about 10 px wide, 11 px in a fixed-width font, 18 px in Korean, Chinese or Japanese. Leave 10 % room, because every computer has other fonts.
 - Everything is inside the file: no scripts, no web fonts, no external images. The command refuses them because GitHub blocks them.
 - Give every text and every shape a `fill`. Without one it is black in both pictures.
 - Use only these colors. Each has a partner for the dark theme. Inside a `<mask>`, a color says how much shows and stays as it is, so write it there as an attribute and not in `<style>`:
@@ -85,8 +85,10 @@ When you draw:
 | `subtitle` | How to read it: unit, direction ("shorter is better"), period. Up to 2 lines. Also part of the alt text |
 | `note` | Source, date or condition, below the picture. Up to 3 lines |
 | `accent` | Main color: a name (`blue`, `orange`, `teal`, `yellow`, `pink`, `green`, `purple`, `red`) or a hex color. `kpi` has no main color: there each card takes a `color` |
+| `row_name` | Heading of the first column in the table of `--table`, for example `"Month"`. It changes only that table. Not for `hero`, which has no table |
 
 - A key that does not exist stops the command, so a spelling mistake cannot disappear.
+- A series of `line` and `radar` has its name in `label`, like the entries of the other types. The names along a `line` are `labels`, as in `timeline`. The older keys `name` and `x` still work there.
 - Colors also accept `good`, `warn`, `bad`, `rest` (gray) and `accent`. Names fit both themes. A hex color is moved toward black or white until it stands out from the background. An entry without a color gets one by itself: the first series, part or source gets `accent`, unless you give a color that looks like it to another one, and each further one gets a color that looks different from `accent` and from the colors you give, as long as enough are left. Bars without `series`, the tracks of a `timeline` and the increases of a `waterfall` all get `accent`.
 - Numbers are written without separators: `1234567.5`. The picture shows 1,234,567.5. A year in `note` or `detail` has to be a text: `"2026"`. When a number needs its own form, such as `"about 3 GB"`, `flow` and `kpi` take the text as `value`, and `bar` has the key `text` for it.
 - The width is 640 because text of 18 px is then 10 px on a phone. Leave `width` and `height` out.
@@ -181,15 +183,15 @@ A development over time.
   "unit": "%",
   "min": 95,
   "max": 100,
-  "x": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"],
+  "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"],
   "series": [
-    {"name": "API", "values": [96, 97.1, 98.8, 98.2, 97.5, 98.9, 99.1]},
-    {"name": "Web", "values": [95.5, 96, 96.4, 97.2, 97, 97.3, 97.9]}
+    {"label": "API", "values": [96, 97.1, 98.8, 98.2, 97.5, 98.9, 99.1]},
+    {"label": "Web", "values": [95.5, 96, 96.4, 97.2, 97, 97.3, 97.9]}
   ]
 }
 ```
 
-The axis starts at zero unless you set `min`. When you do, say so in the subtitle. `"area": false` removes the light area below a single line. The name of a single line stands below the title; when there is a `subtitle`, it takes that place and the name is only in the alt text and the table.
+The axis starts at zero unless you set `min`. When you do, say so in the subtitle. `"area": false` removes the light area below a single line. The `label` of a single line stands below the title; when there is a `subtitle`, it takes that place and the label is only in the alt text and the table.
 
 `null` is a value that was not measured. It leaves a gap in the line. The number at the end of the line is the last measured value.
 
@@ -303,7 +305,7 @@ The profile of one or two things on 3 to 12 scales with the same maximum. For ex
   "title": "Version 2 is stronger in tests, weaker in docs",
   "max": 5,
   "axes": ["Tests", "Docs", "Speed", "Security", "Setup"],
-  "series": [{"name": "Version 1", "values": [2, 4, 3, 3, 4]}, {"name": "Version 2", "values": [5, 3, 4, 4, 4]}]
+  "series": [{"label": "Version 1", "values": [2, 4, 3, 3, 4]}, {"label": "Version 2", "values": [5, 3, 4, 4, 4]}]
 }
 ```
 

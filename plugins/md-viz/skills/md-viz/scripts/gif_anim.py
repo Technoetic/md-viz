@@ -12,8 +12,8 @@ import zlib
 sys.dont_write_bytecode = True  # Leave no cache files in the installed plugin.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mdviz_core as core  # noqa: E402
-from mdviz_core import prepare_readme_slot, update_readme_slot  # noqa: E402,F401
-from svg_chart import PAD, Canvas, check_keys, rows_of, whole  # noqa: E402
+from mdviz_core import prepare_readme_slot  # noqa: E402
+from svg_canvas import PAD, Canvas, check_keys, rows_of, whole  # noqa: E402
 
 KEYS = "title tracks steps labels duration_ms loops width height"
 OLD_PNG = b"PLTE\x0b\x0f\x1a\x13\x16\x21\x1e\x29\x3b"  # Still pictures of version 0.5 had no name in the file.
@@ -136,20 +136,24 @@ def encode_gif89a(frames, palette, delays_cs, loops):
 
 def encode_png(frame, palette):
     def chunk(tag, payload):
-        return struct.pack(">I", len(payload)) + tag + payload + struct.pack(">I", zlib.crc32(tag + payload) & 0xFFFFFFFF)
+        checksum = zlib.crc32(tag + payload) & 0xFFFFFFFF
+        return struct.pack(">I", len(payload)) + tag + payload + struct.pack(">I", checksum)
 
+    header = struct.pack(">IIBBBBB", frame.width, frame.height, 8, 3, 0, 0, 0)
     rows = b"".join(b"\0" + bytes(frame.data[y * frame.width:(y + 1) * frame.width]) for y in range(frame.height))
-    return b"".join([b"\x89PNG\r\n\x1a\n", chunk(b"IHDR", struct.pack(">IIBBBBB", frame.width, frame.height, 8, 3, 0, 0, 0)),
+    return b"".join([b"\x89PNG\r\n\x1a\n", chunk(b"IHDR", header),
                      chunk(b"PLTE", b"".join(bytes(rgb) for rgb in palette)), chunk(b"tEXt", b"Software\0md-viz"),
                      chunk(b"IDAT", zlib.compress(rows, 9)), chunk(b"IEND", b"")])
 
 
 def drawable(canvas, text, room, scale):
-    """The text in pixel letters, shortened to the room. Nothing for a script that the pixel letters do not have."""
+    """The text in pixel letters, shortened to the room.
+
+    Nothing for a script that the pixel letters do not have."""
     text = " ".join(core.clean_text(text).split())
     if any(glyph(char) is None for char in text):
-        canvas.warn(f"The GIF has only the characters of an English keyboard, so {text!r} is not in the picture. Write it in "
-                    "English, or use svg_chart.py --type timeline, which shows every script.")
+        canvas.warn(f"The GIF has only the characters of an English keyboard, so {text!r} is not in the picture. "
+                    "Write it in English, or use svg_chart.py --type timeline, which shows every script.")
         return ""
     if pixel_width(text, scale) > room:
         cut = text
@@ -195,12 +199,16 @@ def draw_frames(spec, theme):
     cell = (width - PAD - left - gap * (steps - 1)) // steps
     if cell < 5:
         raise ValueError(f"{steps} steps are too narrow. Use shorter labels or fewer steps.")
-    heads = [drawable(canvas, name, cell, 2) for name in names] if names and max(pixel_width(str(n), 2) for n in names) <= cell else []
+    fit = names and max(pixel_width(str(name), 2) for name in names) <= cell
+    heads = [drawable(canvas, name, cell, 2) for name in names] if fit else []
     if names and not heads:
         canvas.warn("The step labels are wider than the steps and are left out. Use shorter labels.")
     top = PAD + (36 if title else 0)
     grid = top + (26 if heads else 0) + 12
-    row = 28 if "height" not in spec else (whole(spec["height"], "height", 60, 1200) - grid - PAD - 10 * (len(tracks) - 1)) // len(tracks)
+    row = 28
+    if "height" in spec:
+        room = whole(spec["height"], "height", 60, 1200) - grid - PAD - 10 * (len(tracks) - 1)
+        row = room // len(tracks)
     if row < 18:
         raise ValueError(f"{len(tracks)} tracks do not fit into this height. Leave out 'height'.")
     base = Frame(width, grid + len(tracks) * (row + 10) - 10 + PAD)
@@ -246,19 +254,33 @@ def draw_files(spec, out, theme="pair"):
     return paths, files, canvas, (frames[0].width, frames[0].height, len(frames))
 
 
+def default_alt(spec):
+    """The title, and for each track the steps in which it is active."""
+    names = [str(n) for n in spec["labels"]] if spec.get("labels") else None
+    parts = []
+    for number, track in enumerate(spec["tracks"], 1):
+        active = [names[s] if names else str(s + 1) for s in sorted(set(track.get("active", [])))]
+        parts.append(f"{track.get('label') or f'Track {number}'}: {', '.join(active) or '–'}")
+    return ". ".join(filter(None, [str(spec.get("title") or ""), "; ".join(parts)]))
+
+
 def main():
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--spec", type=Path, required=True, help="JSON file with the tracks and steps")
-    parser.add_argument("--out", type=Path, required=True, help="Output .gif. The still picture gets the same name with .png")
+    parser.add_argument("--out", type=Path, required=True,
+                        help="Output .gif. The still picture gets the same name with .png")
     parser.add_argument("--theme", choices=("pair", "light", "dark", "neon"), default="pair",
-                        help="pair: a light and a dark animation (default). neon: one in the dark colors of version 0.5")
+                        help="pair: a light and a dark animation (default). "
+                             "neon: one in the dark colors of version 0.5")
     parser.add_argument("--readme", type=Path, help="README to put the picture into")
     parser.add_argument("--slot", help="Name of the place in the README: <!-- md-viz:start:NAME -->")
-    parser.add_argument("--no-append", action="store_true", help="Fail if the slot is missing instead of adding it at the end")
-    parser.add_argument("--alt", default="", help="Text for readers who cannot see the picture (default: title and steps)")
+    parser.add_argument("--no-append", action="store_true",
+                        help="Fail if the slot is missing instead of adding it at the end")
+    parser.add_argument("--alt", default="",
+                        help="Text for readers who cannot see the picture (default: title and steps)")
     parser.add_argument("--link", help="Address that opens when the picture is clicked")
     parser.add_argument("--json", action="store_true", help="Print a JSON report instead of the Markdown")
     args = parser.parse_args()
@@ -269,21 +291,22 @@ def main():
     paths, files, canvas, (width, height, count) = draw_files(spec, args.out, args.theme)
     if any(core.same_file(path, args.spec) for path in files):
         parser.error("The output cannot replace the input")
-    write_readme = prepare_readme_slot(args.readme, args.slot, not args.no_append, tuple(files)) if args.readme else None
-    urls = {role: core.relative_url(path, args.readme.parent if args.readme else Path.cwd()) for role, path in paths.items()}
-    names = [str(n) for n in spec["labels"]] if spec.get("labels") else None
-    steps = "; ".join(f"{t.get('label') or f'Track {i + 1}'}: " + (", ".join(names[s] if names else str(s + 1) for s in sorted(set(t.get("active", [])))) or "–")
-                      for i, t in enumerate(spec["tracks"]))
-    alt = args.alt or ". ".join(filter(None, [str(spec.get("title") or ""), steps]))
-    snippet = core.picture_html(urls["gif"], alt, width, urls.get("dark"), urls["still"], args.link, urls.get("still_dark"))
+    write_readme = None
+    if args.readme:
+        write_readme = prepare_readme_slot(args.readme, args.slot, not args.no_append, tuple(files))
+    folder = args.readme.parent if args.readme else Path.cwd()
+    urls = {role: core.relative_url(path, folder) for role, path in paths.items()}
+    snippet = core.picture_html(urls["gif"], args.alt or default_alt(spec), width, urls.get("dark"), urls["still"],
+                                args.link, urls.get("still_dark"))
     for path in core.ignored_by_git(*files):
         canvas.warn(f"{path} is ignored by git, so the picture will be missing on GitHub.")
     action = core.publish(files, write_readme, snippet)
     full = {path: str(core.disk_path(path).resolve()) for path in files}
     report = {"gif_path": full[paths["gif"]], "png_path": full[paths["still"]], "files": list(full.values()),
               "width": width, "height": height, "frames": count, "gif_bytes": len(files[paths["gif"]]),
-              "png_bytes": len(files[paths["still"]]), "warnings": canvas.warnings, "markdown": snippet,
-              **({"readme": str(core.disk_path(args.readme).resolve()), "readme_action": action} if args.readme else {})}
+              "png_bytes": len(files[paths["still"]]), "warnings": canvas.warnings, "markdown": snippet}
+    if args.readme:
+        report.update(readme=str(core.disk_path(args.readme).resolve()), readme_action=action)
     print(json.dumps(report, ensure_ascii=False, indent=2) if args.json else snippet)
     for warning in canvas.warnings:
         print(f"Warning: {warning}", file=sys.stderr)

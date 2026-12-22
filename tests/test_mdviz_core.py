@@ -1,4 +1,5 @@
 """The shared module: Markdown lines, README slots, text size, numbers, links and files."""
+import io
 import os
 from pathlib import Path
 import random
@@ -365,6 +366,85 @@ def set_read_only(case, path):
     case.addCleanup(lambda: path.exists() and path.chmod(0o644))
     if os.access(path, os.W_OK):
         case.skipTest("this user may write to every file")
+
+
+class NewReadme(FolderCase):
+    """--readme with the name of a file that does not exist."""
+
+    def prepare(self, name, *there):
+        folder = Path(tempfile.mkdtemp(dir=self.root))
+        for other in there:
+            (folder / other).write_text("# There\n", encoding="utf-8")
+        return core.prepare_readme_slot(folder / name, "a"), folder / name
+
+    def test_a_mistyped_name_stops_and_names_the_file(self):
+        for name, there, meant in (
+                ("REDME.md", ["README.md", "NOTES.md"], "README.md"),
+                ("REAMDE.md", ["README.md", "README.ko.md"], "README.md"),
+                ("REDME.ko.md", ["README.md", "README.ko.md"], "README.ko.md"),
+                ("readmee.md", ["Readme.markdown"], "Readme.markdown"),
+                ("REDME-2.md", ["README-1.md", "README-2.md"], "README-2.md"),
+                ("REDME", ["README.md"], "README.md")):
+            with self.subTest(name=name), self.assertRaises(ValueError) as caught:
+                self.prepare(name, *there)
+            self.assertIn(f"{name} does not exist. Did you mean {meant}? If you want a new file", str(caught.exception))
+
+    def test_another_case_is_a_mistake_where_the_disk_tells_them_apart(self):
+        self.assertEqual(core.meant_file(self.root / "guide.md"), None)
+        (self.root / "GUIDE.md").write_text("", encoding="utf-8")
+        self.assertEqual(core.meant_file(self.root / "guide.md"), "GUIDE.md")
+
+    def test_a_name_that_differs_on_purpose_makes_a_new_file_and_says_so(self):
+        for name, there in (("README.md", []), ("README.ko.md", ["README.md"]), ("README.md", ["README.ko.md"]),
+                            ("README.en.md", ["README.es.md"]), ("part-2.md", ["part-1.md"]), ("guide2.md", ["guide1.md"]),
+                            ("20261223.md", ["20261222.md"]), ("projectB.md", ["projectA.md"]), ("guides.md", ["guide.md"]), ("GUDIE.md", ["GUIDE.md"]),
+                            ("README2.md", ["README.md"]), ("READMEko.md", ["README.md"]), ("README.txt", ["README.md"]), ("guide.mdx", ["guide.md"]),
+                            ("REDME.ko.md", ["README.md"]), ("resume.md", ["README.md"]), ("TREADME.md", ["README.md"]),
+                            ("b.md", ["a.md"]), ("c++.md", ["c.md"]), ("uninstall.md", ["install.md"]), ("README.md", ["README.txt", "REDME.py"]),
+                            ("CHANGELOG.md", ["README.md"])):
+            with self.subTest(name=name, there=there):
+                write, path = self.prepare(name, *there)
+                self.assertFalse(path.exists())
+                with patch("sys.stderr", io.StringIO()) as stderr:
+                    self.assertEqual(write("new"), "appended")
+                    self.assertEqual(stderr.getvalue(), f"Warning: {path} did not exist, so a new file was made.\n")
+                    self.assertEqual(core.update_readme_slot(path, "a", "new"), "replaced")
+                self.assertEqual(stderr.getvalue().count("\n"), 1)
+
+    def test_a_file_that_exists_is_used_whatever_its_name_is(self):
+        (self.root / "README.md").write_text("# There\n", encoding="utf-8")
+        typed = self.root / "REDME.md"
+        typed.write_bytes(b"")
+        with patch("sys.stderr", io.StringIO()) as stderr:
+            self.assertEqual(core.update_readme_slot(typed, "a", "new"), "appended")
+        self.assertEqual(stderr.getvalue(), "")
+
+    def test_every_script_with_readme(self):
+        """The command stops before it writes a picture, or makes the new file and says so."""
+        (self.root / "bar.json").write_text('{"items": [{"label": "a", "value": 1}]}', encoding="utf-8")
+        (self.root / "gif.json").write_text('{"tracks": [{"label": "a", "active": [0]}], "steps": 2}', encoding="utf-8")
+        docs = self.root / "docs"
+        docs.mkdir()
+        (docs / "README.md").write_text("# There\n", encoding="utf-8")
+        for script, options in (("svg_chart.py", ["--type", "bar", "--spec", "bar.json", "--out", "docs/a.svg"]),
+                                ("gif_anim.py", ["--spec", "gif.json", "--out", "docs/a.gif"]),
+                                ("tree_gen.py", ["--root", "docs"])):
+            def run(name):
+                command = [sys.executable, "-B", str(SCRIPTS / script), *options, "--readme", f"docs/{name}", "--slot", "a"]
+                return subprocess.run(command, cwd=str(self.root), capture_output=True, encoding="utf-8")
+
+            with self.subTest(script=script):
+                there = sorted(docs.iterdir())
+                done = run("REDME.md")
+                self.assertEqual(done.returncode, 1, done.stderr)
+                self.assertIn("Error: ", done.stderr)
+                self.assertIn("Did you mean README.md?", done.stderr)
+                self.assertEqual(sorted(docs.iterdir()), there)
+                new = f"NEW-{script[:3]}.md"
+                done = run(new)
+                self.assertEqual(done.returncode, 0, done.stderr)
+                self.assertIn(f"{new} did not exist, so a new file was made.\n", done.stderr)
+                self.assertTrue((docs / new).is_file())
 
 
 class TextSize(unittest.TestCase):

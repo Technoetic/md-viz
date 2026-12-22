@@ -1,4 +1,7 @@
-"""Draw every example of references/pictures.md and write docs/gallery.md. Run it after changing an example or a script."""
+"""Draw every example of references/pictures.md and write docs/gallery.md.
+
+Run it after changing an example or a script.
+"""
 import json
 from pathlib import Path
 import re
@@ -13,14 +16,19 @@ import gif_anim  # noqa: E402
 import mdviz_core as core  # noqa: E402
 import svg_chart  # noqa: E402
 
-INTRO = """# Gallery
-
-The picture types of md-viz. Each picture is drawn from the example below it by [`examples/gallery.py`](../examples/gallery.py), and the tests draw them again. All keys: [pictures.md](../plugins/md-viz/skills/md-viz/references/pictures.md). [Back to the README](../README.md)
-"""
-OUTRO = """## From earlier versions
-
-25 drawings that external tools made for earlier versions of this page, in Korean: [structure](structure.md), [data](data.md), [code and formulas](notation.md).
-"""
+INTRO = (
+    "# Gallery\n\n"
+    "The picture types of md-viz. "
+    "Each picture is drawn from the example below it by [`examples/gallery.py`](../examples/gallery.py), "
+    "and the tests draw them again. "
+    "All keys: [pictures.md](../plugins/md-viz/skills/md-viz/references/pictures.md). "
+    "[Back to the README](../README.md)\n"
+)
+OUTRO = (
+    "## From earlier versions\n\n"
+    "25 drawings that external tools made for earlier versions of this page, in Korean: "
+    "[structure](structure.md), [data](data.md), [code and formulas](notation.md).\n"
+)
 
 
 def examples():
@@ -52,7 +60,7 @@ def build():
             out = ART / "steps.gif"
             paths, made, _, (width, _, _) = gif_anim.draw_files(json.loads(source), out)
             alt = json.loads(source)["title"]
-            paths = {"light": paths["gif"], "dark": paths["dark"], "still": paths["still"], "still_dark": paths["still_dark"]}
+            paths["light"] = paths["gif"]
         else:
             out = ART / f"{name}.svg"
             kind, spec = ("svg", source) if language == "svg" else (heading, json.loads(source))
@@ -61,7 +69,8 @@ def build():
                 raise SystemExit(f"{name}: {canvas.warnings}")
             alt, width, paths = canvas.describe(320), canvas.width, {"light": out, "dark": svg_chart.dark_path(out)}
         files.update(made)
-        page.append(f"{picture(paths, alt, width)}\n\n<details><summary>{'SVG' if language == 'svg' else 'JSON'} of this picture</summary>\n\n"
+        page.append(f"{picture(paths, alt, width)}\n\n"
+                    f"<details><summary>{language.upper()} of this picture</summary>\n\n"
                     f"```{language}\n{source}```\n\n</details>\n")
     files[ROOT / "docs/gallery.md"] = "\n".join([*page, OUTRO]).encode("utf-8")
     return files

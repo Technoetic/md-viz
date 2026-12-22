@@ -52,7 +52,7 @@ class ReadmePreservationTests(unittest.TestCase):
 
     def test_replace_preserves_surrounding_bytes_and_fenced_examples(self):
         for name in ("svg_chart", "gif_anim", "tree_gen"):
-            update = importlib.import_module(name).update_readme_slot
+            prepare = importlib.import_module(name).prepare_readme_slot
             for nl, bom in (("\n", b""), ("\r\n", codecs.BOM_UTF8)):
                 with self.subTest(script=name, newline=nl):
                     lines = ["# 설명", "````md", START, "```", END, "````", "~~~text",
@@ -60,17 +60,16 @@ class ReadmePreservationTests(unittest.TestCase):
                     original = bom + nl.join(lines).encode()
                     self.doc.write_bytes(original)
                     for _ in range(2):
-                        self.assertEqual(update(self.doc, "demo", "one\ntwo"), "replaced")
+                        self.assertEqual(prepare(self.doc, "demo")("one\ntwo"), "replaced")
                         self.assertEqual(self.doc.read_bytes(), original.replace(b"old", f"one{nl}two".encode()))
 
     def test_append_ignores_fenced_markers_and_keeps_newlines(self):
         original = f"~~~md\r\n{START}\r\n{END}\r\n~~~\r\n".encode()
         self.doc.write_bytes(original)
-        update = tree_gen.update_readme_slot
-        self.assertEqual(update(self.doc, "demo", "new"), "appended")
+        self.assertEqual(tree_gen.prepare_readme_slot(self.doc, "demo")("new"), "appended")
         expected = original + f"\r\n{START}\r\nnew\r\n{END}\r\n".encode()
         self.assertEqual(self.doc.read_bytes(), expected)
-        self.assertEqual(update(self.doc, "demo", "new"), "replaced")
+        self.assertEqual(tree_gen.prepare_readme_slot(self.doc, "demo")("new"), "replaced")
         self.assertEqual(self.doc.read_bytes(), expected)
 
     def test_malformed_or_nested_markers_never_remove_content(self):
@@ -85,7 +84,7 @@ class ReadmePreservationTests(unittest.TestCase):
                 original = "\n".join(markers).encode()
                 self.doc.write_bytes(original)
                 with self.assertRaisesRegex(ValueError, message):
-                    tree_gen.update_readme_slot(self.doc, "demo", "new")
+                    tree_gen.prepare_readme_slot(self.doc, "demo")("new")
                 self.assertEqual(self.doc.read_bytes(), original)
 
     def test_failed_replace_and_competing_edits_leave_current_bytes_intact(self):

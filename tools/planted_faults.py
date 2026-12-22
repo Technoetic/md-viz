@@ -23,12 +23,13 @@ COPIED = ("plugins", "tests", "examples")
 MODULES = {
     "mdviz_core.py": ("test_mdviz_core", "test_readme_preservation", "test_readme_check", "test_svg_chart"),
     "svg_chart.py": ("test_svg_chart",),
-    "svg_drawing.py": ("test_svg_chart", "test_readme_check"),
+    "svg_canvas.py": ("test_svg_chart",),
+    "svg_drawing.py": ("test_svg_drawing", "test_svg_chart", "test_readme_check"),
     "tree_gen.py": ("test_tree_gen",),
     "gif_anim.py": ("test_gif_anim",),
     "badge.py": ("test_badges",),
     "check_env.py": ("test_check_env",),
-    "readme_check.py": ("test_readme_check",),
+    "readme_check.py": ("test_svg_drawing", "test_readme_check"),
 }
 TIME_LIMIT = 180  # Seconds for one run. A fault that makes the tests hang counts as noticed.
 
@@ -51,7 +52,8 @@ def flat(suite):
             yield from flat(test)
         else:
             yield test
-tests = [t for t in flat(unittest.defaultTestLoader.loadTestsFromNames(call["modules"])) if t.id() not in call["without"]]
+found = unittest.defaultTestLoader.loadTestsFromNames(call["modules"])
+tests = [t for t in flat(found) if t.id() not in call["without"]]
 if call["only"]:
     tests = [t for t in tests if t.id() in call["only"]]
 tests.sort(key=lambda t: round(call["seconds"].get(t.id(), 0), 1))  # Quick tests first, tests of one class together.
@@ -104,15 +106,19 @@ def copy_repository(target):
 
 
 def run_tests(copy, modules, without=(), only=(), stop=True, seconds=None):
-    """Runs test modules in a copy: (names of the failed tests, seconds of each test). A failed subtest has its values in the name."""
+    """Runs test modules in a copy: (names of the failed tests, seconds of each test).
+
+    A failed subtest has its values in the name."""
     answer = copy / "answer.json"
     if answer.exists():
         answer.unlink()
-    call = {"modules": [f"tests.{name}" for name in modules], "without": list(without), "only": list(only), "stop": stop, "seconds": seconds or {}}
+    call = {"modules": [f"tests.{name}" for name in modules], "without": list(without), "only": list(only),
+            "stop": stop, "seconds": seconds or {}}
     (copy / "call.json").write_text(json.dumps(call), encoding="utf-8")
+    quiet = dict.fromkeys(("stdin", "stdout", "stderr"), subprocess.DEVNULL)
     try:
-        subprocess.run([sys.executable, "-B", "-c", RUNNER], cwd=str(copy), env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"),
-                       timeout=TIME_LIMIT, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run([sys.executable, "-B", "-c", RUNNER], cwd=str(copy), timeout=TIME_LIMIT,
+                       env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"), **quiet)
     except subprocess.TimeoutExpired:
         return ["(time limit)"], {}
     if not answer.exists():
@@ -126,6 +132,22 @@ def method(name):
     return name.partition(" ")[0]
 
 
+def plant(copy, fault, failing, seconds):
+    """The name of a test that fails because of the fault, or None. failing: the tests that fail without a fault."""
+    script, modules = copy / SCRIPTS / fault["file"], MODULES[fault["file"]]
+    red = sorted({method(name) for name in failing})
+    original = script.read_bytes()
+    script.write_bytes(source_of(fault["file"], copy).replace(fault["old"], fault["new"]).encode("utf-8"))
+    try:
+        failed, _ = run_tests(copy, modules, without=red, seconds=seconds)
+        again = [name for name in red if name.split(".")[1] in modules]
+        if not failed and again:
+            failed = [name for name in run_tests(copy, modules, only=again, stop=False)[0] if name not in failing]
+        return " ".join(failed[0].split()) if failed else None
+    finally:
+        script.write_bytes(original)
+
+
 def main():
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -133,10 +155,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--only", action="append", metavar="ID", help="Plant only this fault. May be repeated")
     parser.add_argument("--list", action="store_true", help="List the faults and run nothing")
-    parser.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1), help="Runs at the same time (default: %(default)s)")
+    parser.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1),
+                        help="Runs at the same time (default: %(default)s)")
     parser.add_argument("--verbose", action="store_true", help="Also name the test that noticed each fault")
     parser.add_argument("--despite-failures", action="store_true",
-                        help="Go on when tests fail without a fault, and count only new failures. The exit code stays 1")
+                        help="Go on when tests fail without a fault, and count only new failures. "
+                             "The exit code stays 1")
     args = parser.parse_args()
     faults = load_faults()
     if args.only:
@@ -169,20 +193,6 @@ def main():
             finally:
                 copies.put(copy)
 
-        def plant(copy, fault):
-            """The name of a test that fails because of the fault, or None."""
-            script, modules = copy / SCRIPTS / fault["file"], MODULES[fault["file"]]
-            original = script.read_bytes()
-            script.write_bytes(source_of(fault["file"], copy).replace(fault["old"], fault["new"]).encode("utf-8"))
-            try:
-                failed, _ = run_tests(copy, modules, without=red, seconds=seconds)
-                again = [name for name in red if name.split(".")[1] in modules]
-                if not failed and again:
-                    failed = [name for name in run_tests(copy, modules, only=again, stop=False)[0] if name not in failing]
-                return " ".join(failed[0].split()) if failed else None
-            finally:
-                script.write_bytes(original)
-
         with ThreadPoolExecutor(jobs) as pool:
             needed = sorted({module for fault in faults for module in MODULES[fault["file"]]})
             unchanged = list(pool.map(lambda module: in_copy(run_tests, [module], (), (), False), needed))
@@ -194,7 +204,7 @@ def main():
             if failing and (not args.despite_failures or any(name.startswith("(") for name in failing)):
                 print("The unchanged tests must pass first.")
                 return 1
-            running = {pool.submit(in_copy, plant, fault): fault for fault in faults}
+            running = {pool.submit(in_copy, plant, fault, failing, seconds): fault for fault in faults}
             missed = 0
             for done in as_completed(running):
                 fault, noticed = running[done], done.result()

@@ -481,7 +481,7 @@ class Readme(GifCase):
         readme = self.tmp / "docs/README.md"
         readme.parent.mkdir()
         code, out, err = self.run_main(SPEC, "--readme", readme, "--slot", "steps", "--link", "https://example.com/?a=1&b=2", out="art/my steps.gif")
-        self.assertEqual((code, err), (0, ""))
+        self.assertEqual((code, err), (0, f"Warning: {readme} did not exist, so a new file was made.\n"))
         self.assertEqual(readme.read_text(encoding="utf-8"), f"<!-- md-viz:start:steps -->\n{out}<!-- md-viz:end:steps -->\n")
         link, picture, *rest = tags(out)
         self.assertEqual(link, ("a", {"href": "https://example.com/?a=1&b=2"}))
@@ -560,8 +560,9 @@ class Readme(GifCase):
         with mock.patch.object(Path, "resolve", resolve):
             for out in ("a.gif", "new/a.gif"):
                 with self.subTest(out):
+                    said = "" if (self.tmp / "README.md").exists() else "Warning: README.md did not exist, so a new file was made.\n"
                     code, text, err = self.run_main(SPEC, "--theme", "light", "--readme", "README.md", "--slot", Path(out).parent.name or "top", out=out)
-                    self.assertEqual((code, err), (0, ""))
+                    self.assertEqual((code, err), (0, said))
                     self.assertIn(f'src="{out}"', text)
                     self.assertIn(text, (self.tmp / "README.md").read_text(encoding="utf-8"))
 
