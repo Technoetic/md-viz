@@ -627,11 +627,15 @@ class FilesAndLinks(FolderCase):
         readme.write_bytes(b"# T\n")
         typed = self.root / "docs/flow.svg"
         same = typed.exists()  # Linux tells upper and lower case apart.
-        core.publish({typed: b"new", self.root / "docs/New.svg": b"new"}, core.prepare_readme_slot(self.root / "readme.md", "a", outputs=(typed,)), "x")
-        slot = f"{START.format('a')}\nx\n{END.format('a')}\n".encode()
+        other = self.root / "readme.md"
+        if not same:
+            with self.assertRaisesRegex(ValueError, "Did you mean README.md"):
+                core.prepare_readme_slot(other, "a", outputs=(typed,))
+        core.publish({typed: b"new", self.root / "docs/New.svg": b"new"}, core.prepare_readme_slot(other if same else readme, "a", outputs=(typed,)), "x")
+        page = f"# T\n\n{START.format('a')}\nx\n{END.format('a')}\n".encode()
         found = {p.relative_to(self.root).as_posix(): p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
-        self.assertEqual(found, {"Docs/Flow.svg": b"new", "Docs/New.svg": b"new", "README.md": b"# T\n\n" + slot} if same else {
-            "Docs/Flow.svg": b"old", "docs/flow.svg": b"new", "docs/New.svg": b"new", "README.md": b"# T\n", "readme.md": slot})
+        self.assertEqual(found, {"Docs/Flow.svg": b"new", "Docs/New.svg": b"new", "README.md": page} if same else {
+            "Docs/Flow.svg": b"old", "docs/flow.svg": b"new", "docs/New.svg": b"new", "README.md": page})
         self.assertEqual(core.relative_url(typed, self.root), "Docs/Flow.svg" if same else "docs/flow.svg")
 
     def test_a_file_is_written_under_the_name_of_the_disk(self):

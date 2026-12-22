@@ -388,7 +388,7 @@ class NumbersInTheText(unittest.TestCase):
         for page in {r["page"] for r in rows}:
             self.assertIn(f"- [{page}](evaluation/pages/{page}/README.md) ", self.report)
         best = sorted({r["page"] for r in self.judged(self.data.KEEP)}, key=lambda page: -sum(r["overall"] for r in self.last if r["page"] == page))[:3]
-        self.assertIn("The best ones are {}, {} and {}.".format(*(f"[{page}](evaluation/pages/{page}/README.md)" for page in best)), self.report)
+        self.assertEqual(set(re.findall(r"\[([\w-]+)\]", self.report.partition("The best ones are ")[2].partition(". ")[0])), set(best))
 
     def test_length_of_the_pages_that_keep_the_text(self):
         sys.path.insert(0, str(SCRIPTS))

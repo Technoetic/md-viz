@@ -505,10 +505,10 @@ class Readme(GifCase):
         (self.tmp / "docs/Flow-dark.png").rename(self.tmp / "docs/FLOW-dark.png")
         same = (self.tmp / "docs/flow.gif").exists()  # Linux tells upper and lower case apart.
         old = {p.name: p.read_bytes() for p in (self.tmp / "docs").iterdir()}
-        code, out, err = self.run_main({**SPEC, "title": "New"}, "--json", *fill[:1], "readme.md", *fill[2:], out="DOCS/flow.gif")
+        code, out, err = self.run_main({**SPEC, "title": "New"}, "--json", *fill[:1], "readme.md" if same else "README.md", *fill[2:], out="DOCS/flow.gif")
         self.assertEqual((code, err), (0, ""))
-        self.assertEqual(sorted(p.name for p in self.tmp.iterdir()), sorted(["README.md", "docs", "spec.json", *([] if same else ["DOCS", "readme.md"])]))
-        folder, page = (self.tmp / "docs", self.tmp / "README.md") if same else (self.tmp / "DOCS", self.tmp / "readme.md")
+        self.assertEqual(sorted(p.name for p in self.tmp.iterdir()), sorted(["README.md", "docs", "spec.json", *([] if same else ["DOCS"])]))
+        folder, page = self.tmp / ("docs" if same else "DOCS"), self.tmp / "README.md"
         files = {p.name: p.read_bytes() for p in folder.iterdir()}
         self.assertEqual(sorted(files), ["FLOW-dark.png", "Flow-dark.gif", "Flow.gif", "Flow.png"] if same
                          else ["flow-dark.gif", "flow-dark.png", "flow.gif", "flow.png"])
