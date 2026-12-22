@@ -87,7 +87,7 @@ When you draw:
 | `accent` | Main color: a name (`blue`, `orange`, `teal`, `yellow`, `pink`, `green`, `purple`, `red`) or a hex color. `kpi` has no main color: there each card takes a `color` |
 
 - A key that does not exist stops the command, so a spelling mistake cannot disappear.
-- Colors also accept `good`, `warn`, `bad`, `rest` (gray) and `accent`. Names fit both themes. A hex color is moved toward black or white until it stands out from the background. Entries without a color get one that looks different from `accent` and from every color you give.
+- Colors also accept `good`, `warn`, `bad`, `rest` (gray) and `accent`. Names fit both themes. A hex color is moved toward black or white until it stands out from the background. An entry without a color gets one by itself: the first series, part or source gets `accent`, unless you give a color that looks like it to another one, and each further one gets a color that looks different from `accent` and from the colors you give, as long as enough are left. Bars without `series`, the tracks of a `timeline` and the increases of a `waterfall` all get `accent`.
 - Numbers are written without separators: `1234567.5`. The picture shows 1,234,567.5. A year in `note` or `detail` has to be a text: `"2026"`. When a number needs its own form, such as `"about 3 GB"`, `flow` and `kpi` take the text as `value`, and `bar` has the key `text` for it.
 - The width is 640 because text of 18 px is then 10 px on a phone. Leave `width` and `height` out.
 
@@ -168,7 +168,7 @@ Several values for each label:
 }
 ```
 
-`null` is a value that was not measured. It is shown as "–", not as zero. A `text` for it, such as "timeout", stands in the place of the dash. With `series`, `highlight` names one of the series, and the bars are always horizontal.
+`null` is a value that was not measured. It is shown as "–", not as zero. A `text` for it, such as "timeout", stands in the place of the dash. With `series`, `text` is a list with one entry for each value and `null` where the number stays, for example `[null, "timeout"]`. An empty text counts as `null`. With `series`, `highlight` names one of the series, and the bars are always horizontal.
 
 ## line
 

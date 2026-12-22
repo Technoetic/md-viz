@@ -737,37 +737,69 @@ class HonestMarks(unittest.TestCase):
             near = bytes.fromhex(rnd.choice([*LIGHT["series"], *DARK["series"], *chart.NEON])[1:])
             return "#" + "".join(f"{max(0, min(255, v + rnd.randint(-30, 30))):02x}" for v in near)
 
-        refused = 0
+        enough, crowded = 0, 0
         for number in range(600):
             kind, themes = ("donut", "line", "radar", "sankey")[number % 4], rnd.choice((("light", "dark"), ("light", "dark"), ("neon",)))
             colors = [color() if rnd.random() < 0.3 else None for _ in range(rnd.randint(1, 8))]
             main = color() if rnd.random() < 0.7 else "accent"
             more = {} if main == "accent" and rnd.random() < 0.5 else {"accent": main}
-            free = [name for name in chart.COLOR_NAMES if all(self.apart(self.as_shown(name, t), self.as_shown(main if c == "accent" else c, t)) >= gaps[t]
-                                                              for c in {main, *filter(None, colors)} for t in themes)]
+            chosen = [i for i, c in enumerate(colors) if c is None or kind == "sankey"]
+
+            def free(taken):
+                return sum(all(self.apart(self.as_shown(name, t), self.as_shown(main if c == "accent" else c, t)) >= gaps[t] for c in taken for t in themes)
+                           for name in chart.COLOR_NAMES)
+            all_apart = free({main, *filter(None, colors)}) >= len(chosen)
+            sources_apart = all_apart or (kind == "sankey" and free({main}) >= len(chosen))  # The flows of other sources come second.
+            enough, crowded = enough + all_apart, crowded + (not all_apart)
             with self.subTest(number=number, kind=kind, themes=themes, accent=main, colors=colors):
-                try:
-                    pictures = [self.row_colors(kind, theme, colors, more) for theme in themes]
-                except ValueError as exc:
-                    refused += 1
-                    self.assertRegex(str(exc), r"\AThere are not enough colors that can be told apart: [1-8] of the 8 colors of the palette look like the given '.*'\. "
-                                               r"Leave out some of the given colors, or show fewer entries\.\Z")
-                    self.assertLess(len(free), colors.count(None) if kind != "sankey" else len(colors))
-                    for theme in themes:
-                        self.assertRaises(ValueError, self.row_colors, kind, theme, colors, more)
-                    continue
-                chosen = [i for i, c in enumerate(colors) if c is None or kind == "sankey"]
+                pictures = [self.row_colors(kind, theme, colors, more) for theme in themes]  # Given colors never stop the command.
                 for theme, shown in zip(themes, pictures):
                     accent = self.as_shown(main, theme)
-                    given = [accent if c == "accent" else c and self.as_shown(c, theme) for c in colors]
-                    self.assertEqual(len(shown), len(colors))
-                    for i in chosen:
+                    given = [accent if c == "accent" else c and self.as_shown(c, theme) for c in colors] if all_apart else [None] * len(colors)
+                    self.assertEqual((len(shown), len({shown[i] for i in chosen})), (len(colors), len(chosen)))
+                    for i in chosen if sources_apart else ():
                         others = [c for k in range(len(colors)) if k != i for c in (shown[k], given[k]) if c] + ([accent] if shown[i] != accent else [])
                         self.assertGreaterEqual(min((self.apart(shown[i], c) for c in others), default=999), gaps[theme], (theme, i, shown))
                 places = [[None if shown[i] == self.as_shown(main, theme) else chart.THEMES[theme]["series"].index(shown[i]) for i in chosen]
                           for theme, shown in zip(themes, pictures)]
                 self.assertEqual(places[0], places[-1])
-        self.assertIn(refused, range(10, 200))
+        self.assertGreater(min(enough, crowded), 50)
+
+    def test_given_colors_never_stop_the_command(self):
+        """The places in the palette of what is chosen, when the given colors leave too few that look different."""
+        def flows(count, *colors):
+            return [{"source": f"s{i}", "target": f"t{j}", "value": 20 - j, "color": c} for i in range(count) for j, c in enumerate(colors)]
+        many = {"series": [f"s{i}" for i in range(8)], "items": [{"label": "x", "values": [1] * 8}]}
+        for theme in ("light", "dark"):
+            series = chart.THEMES[theme]["series"]
+            for count, colors, places in ((3, ("good", "bad"), (0, 2, 3)), (6, ("good", "bad"), (0, 2, 3, 4, 6, 1)), (8, ("good", "bad"), (0, 2, 3, 4, 6, 1, 5, 7)),
+                                          (5, ("good", "bad", "rest", "warn"), (0, 2, 4, 6, 1))):
+                with self.subTest(theme=theme, count=count, colors=colors):
+                    root, canvas = draw("sankey", theme, links=flows(count, *colors))
+                    nodes = [e.get("fill") for e in root.iter(f"{SVG}rect") if e.get("data-value")][:count]
+                    self.assertEqual((nodes, canvas.warnings), ([series[i] for i in places], []))
+            for accent, places in (("#f05c40", (2, 3, 4, 5, 6, 0, 1)), ("red", (1, 2, 3, 4, 5, 6, 0))):  # #f05c40 lies between orange and red.
+                self.assertEqual(self.row_colors("line", theme, [None] * 8, {"accent": accent}), [self.as_shown(accent, theme), *(series[i] for i in places)])
+            shown = self.bar_fills(theme, panels=[many, {"items": items(1, 2, 3, color="bad")}])
+            self.assertEqual(sorted(shown[:8]), sorted(series))
+
+    def test_a_waterfall_chooses_only_the_colors_that_it_needs(self):
+        def fills(theme, *rows):
+            rows = [{"label": f"n{i}", "value": value, "color": color, "type": kind} for i, (value, color, kind) in enumerate(rows)]
+            root, canvas = draw("waterfall", theme, items=rows)
+            self.assertEqual(canvas.warnings, [])
+            return [e.get("fill") for e in root.iter() if e.get("data-from")]
+        values = (100, -20, 45, -15, -10, 5, 105, 1)
+        kinds = ("total", None, None, None, None, None, "total", "change")
+        for theme in ("light", "dark"):
+            series, rest = chart.THEMES[theme]["series"], chart.THEMES[theme]["rest"]
+            for own in (LIGHT["series"], chart.COLOR_NAMES, "#3b82f6 #ef4444 #22c55e #f97316 #8b5cf6 #eab308 #ec4899 #14b8a6".split()):
+                with self.subTest(theme=theme, own=own):
+                    self.assertEqual(fills(theme, *zip(values, own, kinds)), [self.as_shown(c, theme) for c in own])
+            crowded = [*zip(values, chart.COLOR_NAMES, kinds), (9, None, None), (-9, None, None), (106, None, "total")]
+            self.assertEqual(fills(theme, *crowded)[8:], [series[0], series[1], rest])
+            self.assertEqual(fills(theme, (100, "blue", "total"), (-20, None, None), (80, None, "total")), [series[0], series[1], rest])
+            self.assertEqual(fills(theme, (100, "blue", "total"), (20, None, None), (120, None, "total")), [series[0], series[1], rest])
 
     def test_colors_that_look_like_a_color_of_the_palette(self):
         light, dark = LIGHT["series"], DARK["series"]
@@ -939,6 +971,70 @@ class HonestMarks(unittest.TestCase):
                       ["x1", "y2", "z3"], ["market", "marble", "mars"], ["1", "1", "1"], ["1", "5", "2"], [f"{'9' * 30}-1-1", "2-1-1", "3-1-9"], ["a"]):
             with self.subTest(names):
                 self.assertFalse(chart.counts_evenly(names))
+
+    def test_dates_and_times_need_no_warning(self):
+        days = [date(2026, 1, 1) + timedelta(i) for i in range(90)]
+        work = [day for day in days if day.weekday() < 5]
+        ends = [date(2024 + i // 12, i % 12 + 1, 1) - timedelta(1) for i in range(1, 40)]
+        dates = [
+            [str(day) for day in ends], [f"{i % 12 or 12} {'AM' if i < 12 else 'PM'}" for i in range(24)], [str(day) for day in work[:32]],
+            [f"{('Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun')[day.weekday()]} {day.day:02}" for day in days[:31]],
+            [f"{day.month:02}/{day.day:02}({'월화수목금토일'[day.weekday()]})" for day in days[:31]], [f"H{i % 2 + 1} {2010 + i // 2}" for i in range(24)],
+            [f"{'오전' if i < 12 else '오후'} {i % 12 or 12}시" for i in range(24)], [f"{day.year}년 {day.month}월 {day.day}일" for day in ends],
+            [f"{2010 + i // 2}년 {'상하'[i % 2]}반기" for i in range(24)], [f"{day.month}/{day.day}" for day in work], [f"{day.day}.{day.month}.{day.year}" for day in work],
+            [f"{day}T09:30" for day in work], [f"{day.day}/{day.month}" for day in work], [f"January {day.day}, {day.year}" for day in work[:20]],
+            [f"2025-W{i:02}" for i in range(1, 53) if i % 5], [f"{i}주" for i in (*range(1, 20), *range(21, 40))],
+            [f"Q{i} {year}" for year in range(2010, 2022) for i in (1, 2, 4)],
+        ]
+        for names in dates:
+            with self.subTest(names[:3]):
+                self.assertTrue(chart.dates_or_times(names))
+                self.assertFalse(chart.counts_evenly(names))
+                for kind in ("line", "timeline", "heatmap"):
+                    _, canvas, shown = self.axis_names(kind, names[:40])
+                    self.assertEqual([w for w in canvas.warnings if "axis" in w], [])
+                    self.assertTrue(1 < len(shown) < len(names[:40]))
+        for names in (["2025-01-31T10:00:00Z"], ["9:30 a.m.", "1 p.m."], ["2025. 1. 31.", "2025. 2. 28."], ["1Q25", "4Q25"], ["Q1'25"], ["12/30", "1/2"], ["2.1.", "5.1."],
+                      ["1월 1일 목", "1월 5일 (월)"], ["25년 1분기"], ["Sept 3rd"], ["10:00-11:30"], ["Mon", "Wed"], ["Jan", "Mar"]):
+            self.assertTrue(chart.dates_or_times(names), names)
+        others = [[str(2 ** i) for i in range(30)], [f"1.{i + i // 5}" for i in range(60)], [f"gpt-{i * i}" for i in range(40)], [f"2024.{i}" for i in range(1, 60, 1) if i % 7],
+                  [f"1/{128 - i * i}" for i in range(11)] * 4, [f"{i * i}시간" for i in range(30)], [f"PM{i * i / 2}" for i in range(30)], [f"H{i * i}" for i in range(1, 30)]]
+        for names in others:
+            with self.subTest(names[:3]):
+                _, canvas, shown = self.axis_names("line", names)
+                self.assertEqual(len([w for w in canvas.warnings if w.startswith("The axis has no room for the names ")]), 1)
+        for names in (["1", "2", "5"], ["1.9", "1.10", "2.0"], ["2019", "2021"], ["1/8", "1/4", "1/2"], ["16:9", "4:3"], ["18-24", "25-34"], ["1년", "3년"], ["30일", "90일"],
+                      ["월", "화"], ["Jan", "total"], ["Q1", "Q7"], ["Marble"], ["May 5000"], ["", "Jan"], ["1.2.3"]):
+            self.assertFalse(chart.dates_or_times(names), names)
+
+    def test_the_name_of_a_line_that_is_not_drawn_is_in_the_text(self):
+        def one(*names, **more):
+            root, canvas = draw("line", x=["Jan", "Feb"], unit="%", series=[{"values": [1, 2], **({} if name is None else {"name": name})} for name in names], **more)
+            self.assertEqual(root.find(f"{SVG}desc").text, canvas.describe())
+            return strings(root), canvas.describe(320)
+        drawn, text = one("API", title="Up", subtitle="Period")
+        self.assertEqual(("API" in drawn, text), (False, "Up. API. Jan: 1%; Feb: 2%"))
+        self.assertEqual(one("API", subtitle="Period")[1], "API. Jan: 1%; Feb: 2%")
+        for names, more, wanted in ((["API"], {"title": "Up"}, "Up. Jan: 1%; Feb: 2%"), ([None], {"title": "Up", "subtitle": "Period"}, "Up. Jan: 1%; Feb: 2%"),
+                                    (["API", "Web"], {"title": "Up", "subtitle": "Period"}, "Up. Jan: API 1%, Web 1%; Feb: API 2%, Web 2%")):
+            self.assertEqual(one(*names, **more)[1], wanted)
+
+    def test_an_empty_text_hides_no_number(self):
+        for empty in ("", " ", None):
+            root, canvas = draw("bar", unit="s", series=["x", "y"], items=[{"label": "a", "values": [18.4, None], "text": [empty, "timeout"]},
+                                                                           {"label": "b", "values": [None, 0], "text": [empty, 0]}])
+            self.assertEqual((strings(root)[2:], canvas.warnings), (["a", "18.4 s", "timeout", "b", "–", "0"], []))
+            self.assertIn("5 s", strings(draw("bar", unit="s", items=[{"label": "a", "value": 5, "text": empty}])[0]))
+
+    def test_null_as_the_target_of_a_box_is_a_missing_key(self):
+        def arrows(*more):
+            root, canvas = draw("layers", layers=[{"boxes": [{"label": name, **own} for name, own in zip("AB", more)]}, {"boxes": [{"label": "C"}, {"label": "D"}]}])
+            self.assertEqual(canvas.warnings, [])
+            return [e.get("d") for e in root.iter(f"{SVG}path")]
+        self.assertEqual(len(arrows({}, {})), 4)
+        self.assertEqual(arrows({"to": None}, {"to": None}), arrows({}, {}))
+        self.assertEqual(arrows({"to": ["C"]}, {"to": None}), arrows({"to": ["C"]}, {}))
+        self.assertEqual(arrows({"to": []}, {"to": []}), [])
 
     def test_the_number_0_is_a_text(self):
         cases = [
@@ -1664,6 +1760,18 @@ class Refusals(FolderCase):
         draw("waterfall", items=[*rounded, {"label": "sum", "value": 100.0, "type": "total"}])  # Rounded parts may miss the sum a little.
         self.refuse("waterfall", {"items": [*rounded, {"label": "sum", "value": 100.3, "type": "total"}]}, "The total 'sum' is 100.3, but .* add up to 99.9")
 
+    def test_a_total_is_right_when_every_digit_that_it_shows_is_right(self):
+        for values, right, wrong in (((540, 33.333333333333336), (573.33, 573.3, 573), (573.34, 573.4, 574)), ((12.5, 3.25), (15.75, 15.8, 15.7, 16), (15.6, 15.9, 15, 15.77)),
+                                     ((0.25, 0.25), (0.5, 0, 1), (0.6, 2)), ((540, -210), (330, 330.0), (331, 329, 330.5)), ((1000, 200.4), (1200, 1200.0), (1201, 1000))):
+            for last in ({"type": "total"}, {}):
+                for total in right:
+                    with self.subTest(values=values, total=total, last=last):
+                        _, canvas = draw("waterfall", items=[*items(*values), {"label": "end", "value": total, **last}])
+                        self.assertEqual((canvas.rows[-1], len(canvas.warnings)), (["end", core.number_text(total)], 0 if last else 1))
+                for total in wrong:
+                    with self.subTest(values=values, wrong=total, last=last), self.assertRaisesRegex(ValueError, "The total 'end' is |The last item is "):
+                        draw("waterfall", items=[*items(*values), {"label": "end", "value": total, **last}])
+
     def test_a_calculated_total_may_have_a_rounding_error(self):
         chance = random.Random(8)
         cases = [[540.0, 100 / 3], [412.0, -250 / 7, -90 / 7], [0.1] * 10, [1e17 / 3, 1e16 / 7], [1e-5 / 3, 1e-6 / 7], [2e6 / 3, -2e6 / 3 + 1e-3]]
@@ -1709,12 +1817,8 @@ class Refusals(FolderCase):
         self.refuse("donut", {"accent": "#123456", "items": items(*range(1, 10))}, "More than 8 colors cannot be told apart")
         self.refuse("line", {"x": ["a", "b"], "series": [{"values": [i, i]} for i in range(9)]}, "More than 8 colors")
         self.refuse("sankey", {"links": [{"source": str(i), "target": "t", "value": 1} for i in range(9)]}, "at most 8 sources")
-        for theme in ("light", "dark"):  # #f05c40 lies between orange and red.
-            with self.assertRaises(ValueError) as caught:
-                draw("donut", theme, accent="#f05c40", items=items(*range(1, 9)))
-            self.assertEqual(str(caught.exception), "There are not enough colors that can be told apart: 2 of the 8 colors of the palette look like "
-                             "the given '#f05c40'. Leave out some of the given colors, or show fewer entries.")
-        draw("donut", accent="#f05c40", items=items(*range(1, 8)))
+        eight = [{"label": name, "value": 1, "color": name} for name in chart.COLOR_NAMES]
+        self.refuse("donut", {"items": [*items(1), *eight]}, "More than 8 colors cannot be told apart")
         for color in ("gray", "#fff", "0969da", "url(#a)", "#0969da\" onload=\"x"):
             self.refuse("bar", {"items": items(1), "accent": color}, "Unknown color .*Use a name")
             self.refuse("bar", {"items": items(1, color=color)}, "Unknown color .*Use a name")
@@ -2527,6 +2631,24 @@ class SafeSvg(unittest.TestCase):
         self.assertIsNotNone(self.refused(f"<rect><animate attributeName='mask' values=\"'; url({where}); '\"/></rect>"))
         self.assertIsNone(self.refused("<rect><animate attributeName='mask' values=\"none; url(#a)\"/></rect>"))
 
+    def test_the_address_of_a_namespace_loads_nothing(self):
+        name, where = "http://www.w3.org/2000/svg", "https://example.com/a"
+        for css in (f"@namespace svg url({name});", f"@namespace url({name});", f"@namespace svg url( '{name}' );", f'@namespace url("{name}");', f'@namespace "{name}";', f"@namespace svg'{name}';",
+                    f"@NameSpace svg URL({name})", f" /* url({where}) */ @namespace/**/svg/* ; */url({name}) /***/ ;", f"@charset \"utf-8\";\n@namespace url({name});\n@namespace x\nurl({name});",
+                    f"@namespace s\\76 g url(http\\:\\2f\\2fwww.w3.org\\));", f"@namespace a url('\\'{name}');", "@namespace url();", f"@namespace é url({name});"):
+            for after in ("", " svg|g{fill:url(#a)}") if css.endswith(";") else ("",):
+                with self.subTest(css=css + after):
+                    self.assertIsNone(self.refused(f"<style>{css}{after}</style>"))
+        load = f"g{{fill:url({where})}}"
+        for css in (f"@namespace url({name}); {load}", f"@namespace url({name});@import '{where}';", f"@namespace url({name});@import url({where});", f"@namespace url({name}) {load}",
+                    f"@namespace url({name})\n@import '{where}';", f"@namespace{{{load}}}", f"@namespace svg {{ {load} }}", f"@namespace url({name}) url({where});", f"@namespace a/*;*/{load};",
+                    f"@namespace a url({name}/* ); */ {load} /* */;", f"/* */ {load} /* */ @namespace url({name});", f"@namespace a '\\'; {load} a{{b:'x'}}", f"@namespace a '; {load}",
+                    f"@namespace a \"x\"; {load} /* \";*/", f"@namespace a url(x\\); {load}", f"@namespace a url(\"x\n); {load}", f"@namespaces url({where});", f"@font-face{{src:url({where})}}",
+                    f"@namespace url({name});g{{mask:image-set('{where}' 1x)}}", f"@namespace a;{load}", f"/* @namespace */{load}", f"'@namespace'url({where});"):
+            with self.subTest(css=css):
+                self.assertIsNotNone(self.refused(f"<style>{css}</style>"))
+        self.assertIsNotNone(self.refused(f'<g style="@namespace url({where});"/>'))
+
     def test_random_style_sheets_with_and_without_a_load(self):
         chance = random.Random(14)
         quiet = ["/* {} */", "/*'{}*/", '/*"{}*/', "/*/{}*/", "a{{b:'{}'}}", 'a{{b:"{}"}}', "a{{b:'/*{}'}}", "a{{b:'*/{}'}}", 'a{{b:"\'{}"}}', "a{{b:'\"{}'}}", "a{{fill:url(#a)}}", "a{{fill:url('#a')}}", " ", "a{{b:c}}"]
@@ -2558,6 +2680,8 @@ class SafeSvg(unittest.TestCase):
                 with self.subTest(part=part, css=css[:9]):
                     start = time.perf_counter()
                     core.css_loads(css)
+                    core._CSS_NAMESPACES.sub("", f"@namespace {css}")
+                    chart.dates_or_times([css])
                     self.assertLess(time.perf_counter() - start, 3)  # Well below 0.2 s. With a square of the length it is minutes.
 
     def test_less_common_ways_to_load_something(self):

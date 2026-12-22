@@ -182,7 +182,7 @@ _LONE_TAG = re.compile(rf" {{0,3}}(?:<[A-Za-z][A-Za-z0-9-]*{_ATTRIBUTE} */?>|</[
 class Line:
     """One Markdown line: kind is text, blank, code, raw (comment, <pre>) or html. nested: inside a list, quotation or footnote.
 
-    fence: opens or closes a code block. begins: the first line of a raw block or of a code block with a fence."""
+    fence: opens or closes a code block. begins: the first line of a raw block, of a code block with a fence, or of a text such as a paragraph."""
     __slots__ = ("kind", "body", "nested", "fence", "begins")
 
     def __init__(self, kind, body, nested, fence=False, begins=False):
@@ -283,8 +283,9 @@ def scan_markdown(lines):
             tag, paragraph = True, False
             out.append(Line("html", rest, bool(stack)))
         else:
-            paragraph = not (_HEADING.match(rest) or _RULE.match(rest))
-            out.append(Line("text", rest, bool(stack)))
+            alone = bool(_HEADING.match(rest) or _RULE.match(rest))
+            out.append(Line("text", rest, bool(stack), begins=alone or not paragraph))
+            paragraph = not alone
     return out, (("code block", fence[2]) if fence else ("HTML comment or raw block", raw[1]) if raw else None)
 
 
@@ -684,6 +685,14 @@ _CSS_PART = re.compile(r"""/\*.*?\*/|url\((?:[ \t\r\n\f]*(?:"[^"\\\r\n\f]*"|'[^'
 _CSS_LOADS = re.compile(r"@import|\b(?:image|image-set|src)\(|(url\([ \t\r\n\f]*['\"]?[ \t\r\n\f]*)", re.I)
 _CSS_INSIDE = re.compile(r"#|data:(?:image/(?!svg)|font/|application/(?:octet-stream|[\w.-]*font))", re.I)
 
+_ESCAPED = r"\\(?:(?:[0-9a-f]{6}|[0-9a-f]{1,5}(?![0-9a-f]))[ \t\r\n\f]?|[^0-9a-f\r\n\f])"
+_SPACE, _GAP = r"[ \t\r\n\f]", r"(?:[ \t\r\n\f]|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)"
+_QUOTED = "(?:" + "|".join(rf"{mark}(?:[^{mark}\\\r\n\f]|{_ESCAPED}|\\(?:\r\n|[\r\n\f]))*{mark}" for mark in "\"'") + ")"
+_ADDRESS = rf"""(?:{_QUOTED}|(?<=[ \t\r\n\f/])url\({_SPACE}*(?:(?:{_QUOTED}|(?:[^"'()\\\x00-\x20\x7f]|{_ESCAPED})+){_SPACE}*)?\))"""
+_PREFIX = rf"""(?:{_GAP}+(?:[a-z0-9_-]|[^\x00-\x7f]|{_ESCAPED})+(?={_GAP}|["']))?"""
+# The @namespace rules at the start of a style sheet, the only place where CSS allows them. Their address is a name that nobody loads.
+_CSS_NAMESPACES = re.compile(rf"""\A(?:@charset "[^"\\\r\n\f]*";)?(?:{_GAP}*@namespace{_PREFIX}{_GAP}*{_ADDRESS}{_GAP}*(?:;|\Z))+""", re.I | re.A)
+
 
 def style_text(elem):
     """The CSS of a <style> as a browser reads it: also what stands after an element inside it."""
@@ -756,7 +765,7 @@ def verify_github_safe_svg(svg_text):
             loaded = css_loads(val, name != "values") if name in _CSS_ATTRIBUTES else ""
             if loaded:
                 raise ValueError(f"The SVG loads something from outside: {loaded!r} in {attr}")
-        loaded = css_loads(style_text(elem)) if local == "style" else ""
+        loaded = css_loads(_CSS_NAMESPACES.sub("", style_text(elem))) if local == "style" else ""
         if loaded:
             raise ValueError(f"The SVG style loads something from outside: {loaded!r}")
     return True

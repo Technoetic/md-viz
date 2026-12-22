@@ -155,6 +155,19 @@ class Links(CheckCase):
     def test_line_after_a_comment_inside_a_paragraph(self):
         self.expect("a <!-- b\nc\nd --> e\n[x](no.md)\n", [(4, "The link 'no.md' does not exist")])
 
+    def test_comment_inside_a_paragraph_ends_with_it(self):
+        # GitHub shows <!-- and --> here, and all that stands between them.
+        for text, line in (("See it. <!-- a\n\n[x](no.md)\n\n-->\n", 3), ("- a <!-- b\n\n  [x](no.md) -->\n", 3), ("> a <!-- b\n>\n> [x](no.md) -->\n", 3),
+                           ("a <!-- b\n# T\n[x](no.md) -->\n", 3), ("a <!-- b\n# T [x](no.md) -->\n", 2), ("# T <!-- b\n[x](no.md) -->\n", 2), ("a <!-- b\n- c [x](no.md) -->\n", 2), ("a <!-- b\n> [x](no.md) -->\n", 2),
+                           ("a <!-- b --> c <!-- d\n\n[x](no.md) -->\n", 3), ("| a | b |\n|---|---|\n| c <!-- d | [x](no.md) --> |\n", 3),
+                           ("| a |\n|---|\n| c <!-- d |\n| [x](no.md) --> |\n", 4), ("a <!-- b\n```\nc\n```\n[x](no.md) -->\n", 5)):
+            with self.subTest(text):
+                self.expect(text, [(line, "The link 'no.md' does not exist")])
+        for text in ("<!-- a\n\n[x](no.md) -->\n", "   <!-- a\n\n[x](no.md) -->\n", "- <!-- a\n\n  [x](no.md) -->\n", "> <!-- a\n>\n> [x](no.md) -->\n", "text\n<!-- a\n\n[x](no.md) -->\n",
+                     "a <!-- b\n2. [x](no.md) -->\n", "> a <!-- b\n> [x](no.md) --> c\n", "| a |\n|---|\n| b <!-- [x](no.md) --> |\n", "a <!-- b -- [x](no.md) --> c\n"):
+            with self.subTest(text):
+                self.expect(text)
+
     def test_escaped_parentheses_in_an_address(self):
         self.expect("[x](docs/a\\(1\\).md)\n")
 
@@ -217,6 +230,23 @@ class Links(CheckCase):
         report = self.expect("[x](./docs/guide.md 'it's')\n", [(1, "")])
         self.assertEqual(report["errors"][0]["message"],
                          "GitHub shows [x](./docs/guide.md 'it's') as text, because the words after the address are not a title. Write ./docs/guide.md")
+
+    def test_link_with_a_wrong_title(self):
+        why = "as text, because the words after the address are not a title. Write"
+        text = ("[a](docs/guide.md 'Don't miss')\n\n[b](./docs/guide.md \"the \"big\" one\")\n\n[c](docs/guide.md \"t\" x)\n\n![d](p.png \"a \"b\" c\")\n\n"
+                "[e](https://example.com \"b \"c\" d\")\n\n[f](#t \"b \"c\" d\")\n")
+        self.assertEqual([(row["line"], row["message"]) for row in self.report(text)["errors"]], [
+            (1, f"GitHub shows [a](docs/guide.md 'Don't miss') {why} docs/guide.md"), (3, f"GitHub shows [b](./docs/guide.md \"the \"big\" one\") {why} ./docs/guide.md"),
+            (5, f"GitHub shows [c](docs/guide.md \"t\" x) {why} docs/guide.md"), (7, f"GitHub shows ![d](p.png \"a \"b\" c\") {why} p.png"),
+            (9, f"GitHub shows [e](https://example.com \"b \"c\" d\") {why} https://example.com"), (11, f"GitHub shows [f](#t \"b \"c\" d\") {why} #t")])
+        report = self.expect("[a](guide.md 'Don't miss')\n\n[b](LICENSE.md \"the \"big\" one\") [c](either/or \"a\" b)\n", warnings=[(1, ""), (3, ""), (3, "")])
+        self.assertEqual([row["message"] for row in report["warnings"]], [
+            f"GitHub shows [a](guide.md 'Don't miss') {why} guide.md if this is a link", f"GitHub shows [b](LICENSE.md \"the \"big\" one\") {why} LICENSE.md if this is a link",
+            f"GitHub shows [c](either/or \"a\" b) {why} either/or if this is a link"])
+
+    def test_words_with_quotation_marks_are_no_link(self):
+        self.expect("[1] (see \"a\" and \"b\") [1](see \"a\" and \"b\") f(x)[0](a \"b\" c) [2](say 'yes' or 'no') [3](run \"a b\" in ./docs/) [4](a, \"b\" c)\n\n"
+                    "[5](docs/guide.md \"a \\\"b\\\" c\") [6](docs/guide.md 'the \"big\" one') [7](docs/guide.md \"it's\")\n")
 
     def test_footnotes_with_several_paragraphs(self):
         self.expect("Text[^1]\n\n[^1]: A note about it.\n\n    See [more](missing.md).\n\n        [x](code.md)\n\n## T\n\n    [x](code.md)\n",
@@ -421,6 +451,18 @@ class Anchors(CheckCase):
         # Browsers go to the start of the page for #top, and many READMEs end with such a link.
         self.expect("# T\n\n<a href=\"#top\">Back to top</a>\n")
 
+    def test_link_to_the_readme_itself(self):
+        # GitHub puts <div id="readme"> around a README, and <div id="file"> around other files.
+        text = "# T\n\n<a href=\"#readme\">top</a> [x](#README) [x](?tab=MIT-1-ov-file#readme) [x](README.md#readme)\n"
+        self.expect(text)
+        self.expect(text.replace("README.md", ""), name="docs/ReadMe.markdown")
+        self.expect("[x](README.md#readme)\n[x](#readme)\n[x](docs/guide.md#readme)\n[x](README.md#readmes)\n",
+                    [(2, "No heading for '#readme'"), (3, "No heading for 'docs/guide.md#readme'"), (4, "No heading for 'README.md#readmes'")], name="other.md")
+
+    def test_address_of_number_signs_only(self):
+        self.expect("# T\n\n[320 kbps](## \"1000 bits/sec\") [x](# \"a\") [x](###)\n[x](##t)\n[x](docs/guide.md##)\n",
+                    [(4, "No heading for '##t'. Closest: #t"), (5, "No heading for 'docs/guide.md##'")])
+
 
 class Pictures(CheckCase):
     def test_alt_text(self):
@@ -535,6 +577,19 @@ class Shape(CheckCase):
                 self.assertEqual(self.run_main(page, "--strict"), (0, f"{end}{tail}\n", ""))
                 self.assertEqual(self.report(text)["not_checked"], counts)
 
+    def test_formulas_between_two_dollar_signs_are_counted(self):
+        for text, count in (
+            ("$$\nx\n$$\n", 1), ("$$x$$\n", 1), ("a $$x$$ b ($$y$$), $$z$$.\n", 3), ("$$ x $$\n", 1), ("$$a$$ and $$ b $$\n", 2), ("> $$\n> x\n> $$\n", 1), ("- $$x$$\n- a\n", 1),
+            ("| $$a$$ | b |\n|---|---|\n| $$x$$ | $$y$$ z |\n", 3), ("## A $$x$$ b\n", 1), ("**$$x$$** a\n", 1), ("<p align=\"center\">\n$$x$$\n</p>\n", 1), ("$$\na $b$ c\n$$\n", 1),
+            ("```math\nx\n```\n\n$$\ny\n$$\n\n$$z$$\n", 3), ("$$\nx\n\ny\n$$\n", 0), ("a $x$ b $5 and $6\n", 0), ("`$$x$$` and\n\n```\n$$x$$\n```\n", 0), ("<!-- $$x$$ -->\n", 0),
+            ("echo $$ and $$\n", 0), ("a$$x$$ $$y$$b 1$$z$$2\n", 0), ("$$x\n", 0), ("$$$$\n", 0), ("a [$$x$$](docs) b\n", 0), ("$$x `c` y$$\n", 0), ("# $$ x $$\n", 0), ("- $$ x $$\n", 0),
+        ):
+            with self.subTest(text):
+                self.assertEqual(self.report(text)["not_checked"], {"math": count} if count else {})
+        page = self.folder / "drawn.md"
+        page.write_bytes(b"# T\n\n```math\nx\n```\n\n$$\ny\n$$\n\n$$z$$\n")
+        self.assertTrue(self.run_main(page)[1].endswith("; 3 math blocks not checked (look at them on GitHub)\n"))
+
     def test_three_alerts(self):
         two = "> [!NOTE]\n> a\n\n> [!warning]\n> b\n\n"
         self.expect(two + "```\n> [!TIP]\n```\n\n[!TIP]\n")
@@ -560,6 +615,15 @@ class Shape(CheckCase):
 
 
 class Bold(CheckCase):
+    def test_tildes_beside_stars(self):
+        # GitHub looks at the sign or letter behind every ~.
+        for text in ("**~~9,900~~**은", "a**~b**c", "a**b~**c", "~~**a(b)**~~", "**~(b)~** c", "a ~**(b)**~ c"):
+            with self.subTest(text):
+                self.expect(text + "\n")
+        for text in ("~~**가(나)**~~다", "a~**(b)**~c", "**~(b)~**c", "**a)~**b", "a**~(b)** c"):
+            with self.subTest(text):
+                self.expect(text + "\n", warnings=[(1, "GitHub shows the stars")])
+
     def test_stars_that_github_shows(self):
         for text, line, part in (
             ("# T\n\n**설정(config)**은 여기\n", 3, "은"), ("a\nb **`x`**는 c\n", 2, "는"), ("| a |\n|---|\n| **값(1)**은 |\n", 3, "은"),
@@ -671,6 +735,33 @@ class Since(CheckCase):
 
     def test_address_in_the_text_of_a_link_is_no_link(self):
         self.assertEqual(self.gone("[https://example.com/a](https://example.com/b)\n", "[x](https://example.com/b)\n"), [])
+
+    def test_bare_address_with_brackets(self):
+        for shown, address in (("https://a.b/Set_(m)", "https://a.b/Set_(m)"), ("(https://a.b/(m))", "https://a.b/(m)"), ("https://a.b/(m).", "https://a.b/(m)"), ("https://a.b/m).", "https://a.b/m"),
+                               ("(https://a.b/m)", "https://a.b/m"), ("https://a.b/m(n", "https://a.b/m(n"), ("https://a.b/(m(n)),", "https://a.b/(m(n))"), ("https://a.b/(m)n!?", "https://a.b/(m)n")):
+            with self.subTest(shown):
+                self.assertEqual(self.gone(f"Read {shown} first.\n", "Text.\n"), [("link", 1, address)])
+                self.assertEqual(self.gone(f"Read {shown} first.\n", f"[x](<{address}>)\n"), [])
+        self.assertEqual(self.gone("It has 4096 files.\n", "|[x](https://a.b/c)|4096|\n"), [])
+
+    def test_pipe_in_a_table(self):
+        table = "| a | b |\n|---|---|\n| Sort | {} |\n"
+        self.assertEqual(self.gone("```sh\ncat a.txt | sort\n```\n", table.format("`cat a.txt \\| sort`")), [])
+        self.assertEqual(self.gone("```sh\ncat a.txt | sort\n```\n", "`cat a.txt \\| sort`\n"), [("code", 2, "cat a.txt | sort")])
+        self.assertEqual(self.gone(table.format("https://a.b/c\\|d"), "[x](https://a.b/c|d)\n"), [])
+        self.assertEqual(self.gone(table.format("https://a.b/c\\|d"), "Text.\n"), [("link", 3, "https://a.b/c|d")])
+        self.OLD = table.format("`cat notes.txt \\| sort by name`")
+        report, = json.loads(self.compare("Text.\n", "--json")[1])
+        self.assertEqual(report["reworded"], [{"section": "", "sentences": 1, "of": 1, "texts": ["cat notes.txt sort by name"]}])
+
+    def test_text_between_the_signs_of_a_visible_comment_is_not_lost(self):
+        old = "# T\n\nThe tool needs Python 3.12 and 4096 MB of memory.\n"
+        for new in ("# T\n\nSee it. <!-- a\n\nThe tool needs Python 3.12 and 4096 MB of memory.\n\n-->\n", "# T\n\n> See it. <!-- a\n>\n> The tool needs Python 3.12 and 4096 MB of memory. -->\n"):
+            with self.subTest(new):
+                self.OLD = old
+                report, = json.loads(self.compare(new, "--json")[1])
+                self.assertEqual((report["gone"], report["reworded"]), ([], []))
+        self.assertEqual(self.gone(old, "# T\n\n<!-- a\n\nThe tool needs Python 3.12 and 4096 MB of memory.\n\n-->\n"), [("number", 3, "3.12"), ("number", 3, "4096")])
 
     def test_heading_in_html(self):
         old = "# T\n\n<h2>Limits</h2>\n\n<h2 align=\"center\">\n  Known\n  <b>faults</b>\n</h2>\n\n<h3>Kept <i>one</i></h3>\n\n`<h2>code</h2>`\n\n## Usage\n\n## Other\n\n<h1><img src=\"p.png\" alt=\"\"></h1>\n"

@@ -72,6 +72,20 @@ CHART_TYPES = tuple(KEYS)
 MONTHS = "january february march april may june july august september october november december".split()
 DAYS = "monday tuesday wednesday thursday friday saturday sunday".split()
 SVG_NS = "{http://www.w3.org/2000/svg}"
+YEAR, MONTH, DAY = r"(?:19|20)\d\d", r"(?:1[0-2]|0?[1-9])", r"(?:3[01]|[12]\d|0?[1-9])"
+MM, DD, WEEK = r"(?:1[0-2]|0[1-9])", r"(?:3[01]|[12]\d|0[1-9])", r"(?:5[0-3]|[1-4]\d|0?[1-9])"
+WORDS = "|".join([*MONTHS, "sept", *DAYS, "tues", "thurs?", *(name[:3] for name in (*MONTHS, *DAYS))])
+# What only a date or a time has. Bare numbers, versions such as 1.10 and 2025.1, and names such as gpt-4 have nothing of it.
+CALENDAR = re.compile("|".join([
+    rf"(?<![\d./-])(?:{YEAR}(?:- ?{MONTH}- ?|/ ?{MONTH}/ ?|\. ?{MONTH}\. ?){DAY}|(?:{DAY}[-/.]{MONTH}|{MONTH}[-/.]{DAY})[-/.]{YEAR}|\d\d-{MM}-{DD}|{MM}-{DD}|"
+    rf"(?:{MONTH}/{DAY}|{DAY}/{MONTH})(?:/\d\d)?|{YEAR}[-/]{MONTH}|{MONTH}/{YEAR}|{YEAR}\.{MM})(?![\d/-]|\.\d)",
+    rf"(?<![\d.])(?:{DAY}\. ?{MONTH}|{YEAR}\. ?{MONTH})\.(?! ?\d)",
+    r"(?:(?<=\d)T|(?<![\d:.]))(?:2[0-4]|[01]?\d):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\b)?(?![\d:])",
+    r"(?<![^\W\d_])[ap](?:m(?![^\W\d_])|\.m\.)|오전|오후",
+    rf"(?<![^\W\d_])(?:{WORDS})(?![^\W\d_])", rf"(?<![^\W\d_])(?:q ?[1-4]|h ?[12]|w ?{WEEK})(?!\d)", r"(?<!\d)(?:[1-4]q|[12]h)(?=\W|\d\d|\Z)",
+    rf"(?<!\d)(?:{YEAR} ?년|\d\d ?년(?= ?(?:\d ?분기|\d\d? ?월|[상하]반기))|{MONTH} ?월|{DAY} ?일|(?:2[0-4]|1\d|0?\d) ?시(?: ?[0-5]?\d ?분)?|"
+    rf"[1-4] ?분기|{WEEK} ?주차?)(?![^\W\d_])", r"[상하]반기|\([월화수목금토일]\)|(?<=[\d일] )[월화수목금토일](?:요일)?(?!\w)"]), re.I)
+BESIDE = re.compile(rf"(?:(?:{YEAR}|\d\d?(?:st|nd|rd|th)?)(?!\w|\.\d)|[\s,./:()\[\]'’~–—-])*", re.I)  # Years, days and separators around it.
 
 
 # --- Checks of the input -----------------------------------------------------------------------------------------
@@ -187,6 +201,7 @@ class Canvas:
         self.shapes, self.boxes, self.warnings = [], [], []
         self.head, self.rows = [], []  # The numbers as text: for the alt text, <desc> and the table.
         self.short = ""  # A shorter text for alt, when the numbers do not read well in one line.
+        self.about = ""  # What the numbers belong to, when the picture has no room for it.
         self.accent = self.color("accent")
 
     def color(self, value, theme=None):
@@ -214,34 +229,30 @@ class Canvas:
         """One color for each row: its own, or the next one that looks different from accent and from the colors of the other rows.
 
         more holds pairs of a row number and a color that is used somewhere else for this row, or None and a color of no row.
+        The other rows avoid it as long as enough colors are left. When every color looks like a given one, the most different one is taken.
         """
         shown = {name: self.in_all(name) for name in (*COLOR_NAMES, "accent")}
         gaps = [closest(colors) for colors in zip(*(shown[name] for name in COLOR_NAMES))]  # The palette says how close is too close.
 
-        def alike(one, other):
-            return any(distance(a, b) < gap for a, b, gap in zip(one, other, gaps))
+        def unlike(one, others):
+            """How different a color looks from the closest other one: 1 is enough, 0 is the same color in one of the pictures."""
+            return min([1, *(distance(a, b) / gap for other in others for a, b, gap in zip(one, other, gaps))])
 
-        count, free = len(COLOR_NAMES), [name for name in COLOR_NAMES if not alike(shown[name], shown["accent"])]
-        given = [(i, color) for i, color in [*((i, row.get("color")) for i, row in enumerate(rows)), *more] if color is not None]
-        used = [(i, self.in_all(color)) for i, color in given]
-        different = {self.in_all(row["color"]) for row in rows if row.get("color") is not None}
-        out = []
+        count, out = len(COLOR_NAMES), []
+        used = [self.in_all(row["color"]) for row in rows if row.get("color") is not None]
+        more = [(k, self.in_all(color)) for k, color in more if color is not None]
         for i, row in enumerate(rows):
             if row.get("color") is not None:
                 out.append(self.color(row["color"]))
                 continue
-            order = sorted(free, key=lambda name: COLOR_NAMES.index(name) < i)  # From the place of the row on, then from the start.
+            order = [*COLOR_NAMES[i:], *COLOR_NAMES[:i]]  # From the place of the row on, then from the start.
             order = ["accent", *order] if i == 0 else [*order, "accent"]
-            name = next((name for name in order if not any(alike(shown[name], other) for k, other in used if k != i)), None)
-            if i >= count and len(different) >= count:
+            elsewhere = [color for k, color in more if k != i]
+            looks = {name: (unlike(shown[name], used if name == "accent" else [*used, shown["accent"]]), unlike(shown[name], elsewhere)) for name in order}
+            name = max(order, key=looks.get)
+            if not looks[name][0] or (i >= count and len(set(used)) >= count):
                 raise ValueError(f"More than {count} colors cannot be told apart. Combine the small ones in one 'Other' entry.")
-            if name is None:
-                names = list(dict.fromkeys(str(color) for color in (self.spec.get("accent"), *(color for _, color in given)) if color is not None))
-                lost = sum(any(alike(shown[name], self.in_all(other)) for other in names) for name in COLOR_NAMES)
-                raise ValueError(f"There are not enough colors that can be told apart: {lost} of the {count} colors of the palette look like the "
-                                 f"given {', '.join(map(repr, names))}. Leave out some of the given colors, or show fewer entries.")
-            used.append((i, shown[name]))
-            different.add(shown[name])
+            used.append(shown[name])
             out.append(self.color(name))
         return out
 
@@ -367,7 +378,7 @@ class Canvas:
 
     def describe(self, limit=None):
         """Title and numbers in one line. A limited text ends at a whole entry."""
-        head = " ".join(said(self.spec, "title").split())
+        head = ". ".join(filter(None, (" ".join(text.split()) for text in (said(self.spec, "title"), self.about))))
         if limit and self.short:
             return ". ".join(part for part in (head, self.short) if part)
         parts = []
@@ -443,11 +454,21 @@ def counts_evenly(labels):
     return False
 
 
+def dates_or_times(names):
+    """Whether all names are dates or times. A reader knows what is missing between Jan 31 and Mar 31, 11 AM and 1 PM or H2 2024 and H2 2025."""
+    pairs = [re.fullmatch(r"(\d\d?)/(\d\d?)", name) for name in names]
+    if all(pairs):  # 1/8, 1/4, 1/2 are no dates: days follow each other and start again only with a new year.
+        rows = [[int(n) for n in pair.groups()] for pair in pairs]
+        if not any(all(a < b or a[0] - b[0] > 6 for a, b in zip(way, way[1:])) for way in (rows, [row[::-1] for row in rows])):
+            return False
+    return all(found and BESIDE.fullmatch(rest) for rest, found in (CALENDAR.subn(" ", name) for name in names))
+
+
 def spread_labels(canvas, xs, labels, y, left, right, above=False):
     """Names along an axis, over two lines when one has no room for all. Returns the height of the second line.
 
     When two lines have no room either, some names are left out and a warning names them. A count such as 1, 2, 3 needs
-    no second line and no warning. The first and the last name always stay.
+    no second line and no warning, and dates and times need no warning. The first and the last name always stay.
     """
     named = [(x, " ".join(label.split())) for x, label in zip(xs, map(core.clean_text, labels)) if label.strip()]
     if not named:
@@ -513,7 +534,7 @@ def spread_labels(canvas, xs, labels, y, left, right, above=False):
             break
     for i in chosen:
         canvas.text(spots[i][0], y, canvas.fit(names[i], room, SMALL, lines=1)[0], SMALL, fill="muted")
-    if len(chosen) < count and not even:
+    if len(chosen) < count and not even and not dates_or_times(names):
         canvas.warn(f"The axis has no room for the names {', '.join(repr(name) for i, name in enumerate(names) if i not in chosen)}. "
                     "Use shorter or fewer names.")
     return 0
@@ -608,7 +629,7 @@ def draw_layers(c, spec):
             if key in names:
                 raise ValueError(f"Two boxes are called {key!r}. Give one of them an 'id'.")
             names[key] = n
-            row.append({"key": key, "x0": x, "x1": x + wide, "to": texts(box["to"]) if "to" in box else None, "box": box,
+            row.append({"key": key, "x0": x, "x1": x + wide, "to": None if box.get("to") is None else texts(box["to"]), "box": box,
                         "label": c.fit(box["label"], wide - 20, LABEL, True, bool(box.get("code")), lines=3),
                         "notes": [line for note in texts(box.get("note"), number_text) for line in c.fit(note, wide - 20, SMALL, lines=3)]})
             wanted += [(key, target, n + 1) for target in texts(box.get("to"))]
@@ -784,16 +805,16 @@ def read_bars(c, spec, given=()):
             raise ValueError(f"items[{i}].text needs one text for each value")
         row = []
         for k, value in enumerate(values):
-            own = None if shown[k] is None else number_text(shown[k])
+            own = "" if shown[k] is None or not str(shown[k]).strip() else number_text(shown[k])
             if value is None and several:
-                row.append((None, "–" if own is None else own, None))  # A missing value is not zero.
+                row.append((None, own or "–", None))  # A missing value is not zero.
                 continue
             number = finite(value, f"items[{i}].value")
             if several:
                 fill = fills.get(k, c.t["rest"])
             else:
                 fill = c.color(it.get("color")) or (c.accent if not marked or labels[i] in marked else c.t["rest"])
-            row.append((number, unit_text(value, unit) if own is None else own, fill))
+            row.append((number, own or unit_text(value, unit), fill))
         table.append(row)
     numbers = [n for row in table for n, _, _ in row if n is not None]
     if not numbers:
@@ -933,6 +954,8 @@ def draw_line(c, spec):
     y, colors = c.header(), c.palette([row for _, _, row in series])
     if len(series) > 1 or (series[0][2].get("name") is not None and not said(spec, "subtitle")):
         y = c.legend(y, list(zip(colors, (name for name, _, _ in series))))
+    else:
+        c.about = said(series[0][2], "name")
     whole_ticks = [number_text(int(t) if float(t).is_integer() else t) + (str(unit) if str(unit) in ("%", "°") else "") for t in ticks]
     last = [unit_text(row["values"][-1], unit) for _, _, row in series]
     left = PAD + max(text_width(t, SMALL) for t in whole_ticks) + 10
@@ -1127,13 +1150,14 @@ def draw_waterfall(c, spec):
     if any(len(n.as_tuple().digits) >= 15 and n.as_tuple().exponent for n in numbers):  # Nobody writes so many digits: they were calculated.
         slack = max(slack, max(map(abs, numbers)) * exact(1e-9))
     roles = (None, "accent", "rest", "good", "warn", "bad")  # A loss may look like a bad item, but not like one that is orange by chance.
-    running, bars, (gain, loss) = exact(0), [], c.palette([{}, {}], [(None, it["color"]) for it in items if it.get("color") not in roles])
+    running, bars = exact(0), []
     for i, (it, value) in enumerate(zip(items, numbers)):
         kind = it.get("type")
+        near = max(slack, exact(0.5) / 10 ** max(0, -value.normalize().as_tuple().exponent))  # A total may be rounded to the digits that it shows.
         if kind not in (None, "total", "change"):
             raise ValueError(f"items[{i}].type is {kind!r}. Use \"total\" for a sum and \"change\" (or nothing) for a step.")
         if kind is None and i == len(items) - 1:  # The last one may be a sum or one more step.
-            if abs(value - running) > slack:
+            if abs(value - running) > near:
                 before = f"changes add up to {number_text(running)}" if i > 1 else f"item before it is {number_text(running)}"
                 raise ValueError(f"The last item is {number_text(it['value'])}, but the {before}. Add \"type\": \"change\" if it is another step. "
                                  "If it is the total, correct a number and add \"type\": \"total\"."
@@ -1141,12 +1165,15 @@ def draw_waterfall(c, spec):
             kind = "total"
             c.warn(f"{it['label']!r} is drawn as the total, because it equals the sum. Add \"type\": \"total\" to say so, or \"change\" for a step.")
         kind = kind or ("change" if i else "total")
-        if kind == "total" and i and abs(value - running) > slack:
+        if kind == "total" and i and abs(value - running) > near:
             raise ValueError(f"The total {it['label']!r} is {number_text(it['value'])}, but the items before it add up to {number_text(running)}")
         start = 0.0 if kind == "total" else float(running)
         running = value if kind == "total" else running + value
-        color = c.color(it.get("color")) or (c.t["rest"] if kind == "total" else gain if value >= 0 else loss)
+        color = c.color(it.get("color")) or (c.t["rest"] if kind == "total" else None)
         bars.append((str(it["label"]), start, finite(running, "running total"), color, unit_text(it["value"], unit, kind == "change"), kind))
+    plain = {end >= start for _, start, end, color, *_ in bars if color is None}  # Only a bar without a color needs one.
+    gain, loss = c.palette([{} if True in plain else {"color": "accent"}, {}], [(None, it["color"]) for it in items if it.get("color") not in roles])
+    bars = [(label, start, end, color or (gain if end >= start else loss), *more) for label, start, end, color, *more in bars]
     y = c.header()
     low, high = min(0.0, *(min(a, b) for _, a, b, *_ in bars)), max(0.0, *(max(a, b) for _, a, b, *_ in bars))
     span = finite(high - low, "waterfall range") or 1.0

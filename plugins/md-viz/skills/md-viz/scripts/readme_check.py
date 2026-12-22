@@ -32,7 +32,8 @@ for _ in range(3):  # Pairs of brackets inside brackets.
 _TARGET = rf"\({_GAP}(?P<url><[^<>\n]*>|(?!<){_PATH}){_AFTER}{_GAP}\)"  # What follows the text of a link.
 _INLINE = re.compile(rf"(?<!\\)\]{_TARGET}")
 _WORD = r"(?:[^\s()<>\"]|\([^\s()]*\))+"
-_SPACED = re.compile(rf"(?<!\\)\]\([ \t]*({_WORD}(?:[ \t]+(?!{_TITLE}[ \t]*\)){_WORD})+){_AFTER}[ \t]*\)")
+_MORE = r"(?:[^\s()<>]|\([^\s()]*\))+"  # A later word may have quotation marks.
+_SPACED = re.compile(rf"(?<!\\)\]\([ \t]*({_WORD}(?:[ \t]+(?!{_TITLE}[ \t]*\)){_MORE})+){_AFTER}[ \t]*\)")
 _DEFINITION = re.compile(rf"^ {{0,3}}\[(?!\^)(?P<label>(?:[^\[\]\\\n]|\\.)+)\]:{_GAP}(?P<url><[^<>\n]*>|[^\s<]\S*){_AFTER}[ \t]*$", re.M)
 _REFERENCE = re.compile(r"(?<!\\)\]\[((?:[^\[\]\\\n]|\\.)*)\](?![\[(:\w])")
 _BY_NAME = re.compile(r"(?<!\\)\[((?:[^\[\]\\]|\\.)+)\](?:\[((?:[^\[\]\\]|\\.)*)\])?")
@@ -44,7 +45,7 @@ _HTML_HEADING = re.compile(r"<h([1-6])\b[^>]*>(.*?)</h\1\s*>", re.S | re.I)
 _ITEM = re.compile(r"[\s>]*(?:(?:[-+*]|\d{1,9}[.)])\s|\[\^[^\]\s]+\]:)")  # Of a list, or a footnote.
 _NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 _FIGURE = re.compile(r"\d+(?:[.,:]\d+)*")  # Also versions, addresses and times.
-_ADDRESS = re.compile(r"https?://[^\s<>\"')]+")
+_ADDRESS = re.compile(r"https?://(?:[^\s<>\"'()]|\((?:[^\s<>\"'()]|\([^\s<>\"'()]*\))*\)|\()+")  # A ) belongs to it only after its (.
 _ESCAPE = re.compile(r"\\([!-/:-@\[-`{-~])")
 _COMMENT = r"(?<!\\)<!--(?:-?>|.*?-->)"
 _HIDDEN = re.compile(rf"(?<![`\\])(`+)(?!`)(?:(?!\n[ \t]*\n).)+?(?<!`)\1(?!`)|{_COMMENT}", re.S)  # Code in a line, or a comment.
@@ -52,6 +53,9 @@ _UNREAD = {"mermaid": "Mermaid diagram", "stl": "STL model", "math": "math block
 _DRAWN = ("geojson", "topojson", *_UNREAD)  # GitHub draws these code blocks.
 _CODE = {ord(sign): 0xE000 + number for number, sign in enumerate("<>&*_[]()!~\\`")}  # Signs that mean nothing in code.
 _SIGNS = {code: sign for sign, code in _CODE.items()}
+_OPEN = "\ufdd0"  # No page may hold this character.
+_PIPE = re.compile(r"(?<!\\)\|")  # Ends a cell of a table. There \| is the sign |, also in code.
+_FORMULA = re.compile(r"(?<![^\s(\0\1])\$\$(?![\s$])[^$\0\1]+\$\$(?!\w)", re.A)
 
 
 class Report:
@@ -85,6 +89,36 @@ def read_page(path):
         raise ValueError(f"{path}: {exc}") from None
 
 
+def table_rows(scanned):
+    """The indexes of the lines that are rows of a table."""
+    found = set()
+    for number, line in enumerate(scanned[1:], 1):
+        if line.kind == "text" and not line.begins and scanned[number - 1].kind == "text" and "|" in scanned[number - 1].body \
+                and re.fullmatch(r"\s*\|?(?:\s*:?-+:?\s*\|)+(?:\s*:?-+:?\s*)?", line.body):
+            found.add(number - 1)
+            while number < len(scanned) and scanned[number].kind == "text" and not scanned[number].begins:
+                found.add(number)
+                number += 1
+    return found
+
+
+def mark_shown_comments(rows, scanned):
+    """The rows with _OPEN in place of the < of every <!-- that GitHub shows: one after other words, with no --> in the same paragraph or cell."""
+    rows, tables = list(rows), None
+    for number, (row, line) in enumerate(zip(rows, scanned)):
+        if line.kind != "text" or "<!--" not in row:
+            continue
+        tables = table_rows(scanned) if tables is None else tables
+        end = number + 1
+        while end < len(scanned) and scanned[end].kind == "text" and not scanned[end].begins and end not in tables:
+            end += 1
+        for found in re.finditer("<!--", row):
+            rest = _PIPE.split(row[found.start():])[0] if number in tables else "\n".join([row[found.start():], *rows[number + 1:end]])
+            if not re.match(_COMMENT, rest, re.S):
+                rows[number] = rows[number][:found.start()] + _OPEN + rows[number][found.start() + 1:]
+    return rows
+
+
 def visible_text(page, code_span=" ", tabs=False):
     """(text without code, comments and code spans but with the same line numbers, scanned lines, open block)"""
     source = core.markdown_lines(page)
@@ -92,8 +126,8 @@ def visible_text(page, code_span=" ", tabs=False):
     kept = [line.body if line.kind in ("text", "html", "blank") else "" for line in scanned]
     if tabs:
         kept = [raw.rstrip("\r\n") if line.kind == "html" else body.lstrip(" ") for line, raw, body in zip(scanned, source, kept)]
-    text = _HIDDEN.sub(lambda m: "\n" * m[0].count("\n") or ("" if m[0][0] == "<" else code_span), "\n".join(kept))
-    return text, scanned, still_open
+    text = _HIDDEN.sub(lambda m: "\n" * m[0].count("\n") or ("" if m[0][0] == "<" else code_span), "\n".join(mark_shown_comments(kept, scanned)))
+    return text.replace(_OPEN, "<"), scanned, still_open
 
 
 def without_comments(rows, scanned, still_open):
@@ -101,8 +135,8 @@ def without_comments(rows, scanned, still_open):
     if still_open and re.match(r" {0,3}<!--", scanned[still_open[1] - 1].body):  # It hides the rest of the page.
         rows = rows[:still_open[1] - 1] + [""] * (len(rows) - still_open[1] + 1)
     raw = re.sub(_COMMENT, lambda m: "\n" * m[0].count("\n"), "\n".join(row if line.kind == "raw" else "" for row, line in zip(rows, scanned)), flags=re.S)
-    text = "\n".join("" if line.kind == "raw" else row.translate(_CODE) if line.kind == "code" else row for row, line in zip(rows, scanned))
-    text = _HIDDEN.sub(lambda m: "\n" * m[0].count("\n") if m[0][0] == "<" else m[0], text).translate(_SIGNS)
+    text = "\n".join("" if line.kind == "raw" else row.translate(_CODE) if line.kind == "code" else row for row, line in zip(mark_shown_comments(rows, scanned), scanned))
+    text = _HIDDEN.sub(lambda m: "\n" * m[0].count("\n") if m[0][0] == "<" else m[0], text).translate(_SIGNS).replace(_OPEN, "<")
     return [one or other for one, other in zip(raw.split("\n"), text.split("\n"))]
 
 
@@ -363,7 +397,7 @@ def check(path):
             return None
         present.append((file, line_of(offset), f"The {what} {url!r} is ignored by git, so it is missing on GitHub"))
         source = "plain=1" in parts.query.split("&")  # Shows the lines of the file, not its headings.
-        if parts.fragment and file.is_file() and file.suffix.lower() in (".md", ".markdown") and not source:
+        if parts.fragment and url.strip("#") and file.is_file() and file.suffix.lower() in (".md", ".markdown") and not source:
             wanted = unquote(parts.fragment).lower()
             if file not in known:
                 try:
@@ -372,7 +406,8 @@ def check(path):
                     known[file] = f"The headings of {file.name} are not checked. {exc}"
             if isinstance(known[file], str):
                 report.warn(line_of(offset), f"The {what} {url!r}: {known[file]}")
-            elif wanted not in known[file] | {"top"} and wanted.removeprefix("user-content-") not in known[file]:
+            elif wanted not in known[file] | {"top"} and not (wanted == "readme" and file.name.lower().startswith("readme.")) \
+                    and wanted.removeprefix("user-content-") not in known[file]:
                 near = sorted(known[file], key=lambda name: (wanted not in name and name not in wanted, abs(len(name) - len(wanted)), name))[:1]
                 hint = f". Closest: #{near[0]}" if near else ""
                 if re.fullmatch(r"l\d+(c\d+)?(-l\d+(c\d+)?)?", wanted):
@@ -439,7 +474,7 @@ def check(path):
         report.warn(1, "Git gives no answer for this repository, so links to files that it ignores are not looked for. Run git status here to see why")
     check_pictures(report, text, pictures, sources)
     check_shape(report, scanned)
-    check_drawn(report, scanned)
+    check_drawn(report, page, scanned)
     check_bold(report, page)
     check_html_blocks(report, scanned, defined)
     for rows in (report.errors, report.warnings):
@@ -460,16 +495,16 @@ def check_unread_links(report, prose, defined):
         address = shown = found[1]
         if label_name(prose[spot + 1:found.start()]) in defined:
             continue  # A link by its name. The brackets after it are text.
-        is_path = re.search(r"\.[A-Za-z][A-Za-z0-9]{0,8}(?:[?#]\S*)?$|/$", address) and not re.search(r"[,;.:!?] ", address)
-        if not (is_path or not re.search(r"[,;.:!?] ", address) and re.match(r"https?://|\.{0,2}/\S|#[^\W\d]", address)):
+        reason, before = "the address has a space", re.split(r"[ \t]+['\"]", address)[0]
+        if before != address and ('"' in address or not re.search(r"\.\w+$|/$", address)):  # Such as (a.md 'it's')
+            address, reason = before, "the words after the address are not a title"
+        sure = re.search(r"^https?://|^\.{0,2}/\S|^#[^\W\d]|\.[A-Za-z][A-Za-z0-9]{0,8}(?:[?#]\S*)?$|/$", address)
+        if re.search(r"[,;.:!?] ", address) or not sure and not (address != shown and re.fullmatch(r"\S+(?:/|#\w)\S*", address)):
             continue
-        reason = "the address has a space"
-        if not re.search(r"\.\w+$|/$", address) and re.search(r"[ \t]'", address):  # Such as (./a.md 'it's')
-            address, reason = re.split(r"[ \t]+'", address)[0], "the words after the address are not a title"
         cure = f"#{slug(address[1:])}" if address[0] == "#" else re.sub(r"[ \t]", "%20", re.sub(r"\\(?=\w)", "/", address))
         text = " ".join(prose[spot:found.start() + 1].split())
         message = f"GitHub shows {'!' * is_picture}{text}({shown}) as text, because {reason}. Write {cure}"
-        if "/" in cure or cure[0] == "#" or is_picture:
+        if sure and ("/" in cure or cure[0] == "#") or is_picture:
             report.error(line_of(found.start()), message)
         else:
             report.warn(line_of(found.start()), message + " if this is a link")
@@ -591,7 +626,7 @@ def visible_stars(text):
     for found in re.finditer(r"\\.|(\*+|_+)", text, re.S):
         if not found[1]:
             continue
-        before, after = text[:found.start()][-1:], text[found.end():][:1]
+        before, after = text[:found.start()].rstrip("~")[-1:], text[found.end():].lstrip("~")[:1]  # GitHub looks past every ~.
         opens = bool(after.strip()) and (not is_sign(after) or not before.strip() or is_sign(before))
         closes = bool(before.strip()) and (not is_sign(before) or not after.strip() or is_sign(after))
         if found[1][0] == "_":
@@ -642,7 +677,7 @@ def check_bold(report, page):
         if block and (line.kind != "text" or starts):
             if any(re.fullmatch(r"\s*\|?(?:\s*:?-+:?\s*\|)+(?:\s*:?-+:?\s*)?", row) for row in block[1:2]):
                 for i, row in enumerate(block):
-                    for cell in re.split(r"(?<!\\)\|", row):
+                    for cell in _PIPE.split(row):
                         look(cell.strip(), first + i)
             else:
                 look("\n".join(row.strip() for row in block), first)
@@ -671,7 +706,33 @@ def code_blocks(scanned):
     return found
 
 
-def check_drawn(report, scanned):
+def formulas(page):
+    """How many formulas between $$ and $$ GitHub draws. A space after the first $$ is right only when the formulas stand alone in a paragraph."""
+    text, scanned, _ = visible_text(page, "\1")
+    prose, tables, blocks = list(text), table_rows(scanned), []  # blocks: [text, whether it is a paragraph outside of lists]
+    for found, spot, _ in bracketed(_INLINE, text):
+        prose[spot:found.end()] = re.sub(r"[^\n]", "\1", text[spot:found.end()])
+    source, after = core.markdown_lines(page), False
+    for number, (line, row) in enumerate(zip(scanned, "".join(prose).split("\n"))):
+        if number in tables:
+            blocks += [[cell, False] for cell in _PIPE.split(row)]
+        elif line.kind in ("text", "html"):
+            if after and not line.begins and line.kind == scanned[number - 1].kind:
+                blocks[-1][0] += "\n" + row
+            else:
+                blocks.append([row, not re.match(r" {0,3}#|.*<(?:t[dh]|li|h\d)\b", row, re.I) and (not line.nested or source[number].lstrip().startswith(">"))])
+        after = line.kind in ("text", "html") and number not in tables
+    count = 0
+    for block, paragraph in blocks:
+        block = re.sub(r"<(?:a|b|em|div)\b[^<>]*>[^<]*", "\0", re.sub(r"<br\s*/?>", " ", block), flags=re.I)  # GitHub draws nothing in these.
+        block = written(_CLOSING.sub("\0", _TAG.sub("\0", re.sub(r"(\*\*|__|~~)(\$\$[^$]+\$\$)\1", "\0\\2\0", block))))
+        whole = block.strip("\0 \n")
+        alone = paragraph and len(whole) > 4 and whole.startswith("$$") and whole.endswith("$$") and "\1" not in whole
+        count += len(re.findall(r"\$\$[^\0]+?\$\$", whole) if alone else _FORMULA.findall(block))
+    return count
+
+
+def check_drawn(report, page, scanned):
     """Maps have to be JSON. The other blocks that GitHub draws are only counted."""
     def constant(name):
         raise ValueError(f"{name} is not a value in JSON")
@@ -688,6 +749,9 @@ def check_drawn(report, scanned):
                 problem = f"it is not valid JSON. {exc}"
             if problem:
                 report.error(start, f"GitHub cannot draw this {language} block, because {problem}")
+    count = formulas(page) if "$$" in page else 0
+    if count:
+        report.unread["math"] = report.unread.get("math", 0) + count
 
 
 def check_shape(report, scanned):
@@ -728,8 +792,8 @@ def old_page(path, since):
 
 
 def plain(markdown):
-    """The words of a text: no markup, one space between them, small letters."""
-    text = re.sub(rf"{_COMMENT}|</?[A-Za-z][^<>]*>", " ", markdown, flags=re.S)
+    """The words of a text without comments: no markup, one space between them, small letters."""
+    text = re.sub(r"</?[A-Za-z][^<>]*>", " ", markdown)
     for _ in range(2):  # A link, and then a picture in its text.
         text = re.sub(rf"!?\[((?:[^\[\]]|\[[^\[\]]*\])*)\](?:{_TARGET}|\[[^\]]*\])", r"\1", text)
     return " ".join(re.sub(r"[`*_~#>|\\]+", " ", html.unescape(text)).split()).lower()
@@ -781,7 +845,7 @@ def contents(page):
         elif line.kind == "code" and not line.fence and len(body) > 2:
             out.append(("code", number, section, " ".join(body.split())))
         elif line.kind in ("text", "html"):
-            for cell in body.strip("|").split("|") if row else [body] if body else []:
+            for cell in _PIPE.split(body) if row else [body] if body else []:
                 first = number if not words else first
                 words.append(cell)
                 if row:
@@ -822,7 +886,7 @@ def linked(page):
             rows += [(tag.start(), url) for url in ([value] if name.lower() in ("href", "src") else srcset(value) if name.lower() == "srcset" else [])]
     out = []
     for offset, url in rows:
-        url = html.unescape(url.strip("<>").strip())
+        url = html.unescape(url.strip("<>").strip()).replace("\\|", "|")
         out.append((offset, url, re.sub(r"^(?:\./)+", "", unquote(url)).rstrip("/")))
     return out
 
@@ -862,7 +926,9 @@ def compare(report, since):
         except (OSError, ValueError):
             pass  # check_pictures() reports it.
     source = core.markdown_lines(now)
-    entries, now_shown = contents(now), "\n".join(without_comments([row.rstrip("\r\n") for row in source], *core.scan_markdown(source)))
+    scanned, still_open = core.scan_markdown(source)
+    shown, tables = without_comments([row.rstrip("\r\n") for row in source], scanned, still_open), table_rows(scanned)
+    entries, now_shown = contents(now), "\n".join(row.replace("\\|", "|") if number in tables else row for number, row in enumerate(shown))
     letters = " ".join(now_shown.split())
     words = " ".join([plain(now_shown)] + [value for kind, _, _, value in entries if kind == "sentence"])  # Code may hide parts from plain().
     figures = {f.replace(",", "") for f in _FIGURE.findall(f"{_ADDRESS.sub(' ', now_shown)} {drawn}")}
