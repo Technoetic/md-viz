@@ -242,13 +242,18 @@ class Disk(CheckCase):
 
     @contextlib.contextmanager
     def watched(self):
-        """Every path that is asked for outside of the folder. Such a call gets no answer."""
-        asked, home = [], os.path.normcase(str(self.folder))
+        """Every path that is asked for outside of the folder. Such a call gets no answer.
 
-        def watch(real):
+        Two kinds of calls have nothing to do with the page: on Linux and macOS realpath() asks whether a folder above is a link,
+        and argparse looks for its translations next to Python."""
+        asked, home = [], os.path.normcase(str(self.folder))
+        python = tuple(os.path.normcase(folder) + os.sep for folder in (sys.prefix, sys.base_prefix))
+
+        def watch(real, kind):
             def call(path, *args, **options):
                 name = os.path.normcase(os.path.normpath(os.path.join(str(self.folder), os.fsdecode(path)))) if not isinstance(path, int) else home
-                if name != home and not name.startswith(home + os.sep):
+                above = kind in ("lstat", "readlink", "islink") and home.startswith(name.rstrip(os.sep) + os.sep)
+                if name != home and not name.startswith((home + os.sep, *python)) and not above:
                     asked.append(name)
                     raise FileNotFoundError(name)
                 return real(path, *args, **options)
@@ -258,7 +263,7 @@ class Disk(CheckCase):
             for owner, names in ((os, "stat lstat listdir scandir readlink open"), (os.path, "exists isfile isdir islink realpath"), (builtins, "open"), (io, "open"),
                                  (Path, "stat lstat exists is_file is_dir is_symlink open read_bytes read_text iterdir resolve")):
                 for name in names.split():
-                    stack.enter_context(mock.patch.object(owner, name, watch(getattr(owner, name))))
+                    stack.enter_context(mock.patch.object(owner, name, watch(getattr(owner, name), name)))
             yield asked
 
     def test_addresses_outside_the_repository(self):
@@ -277,11 +282,17 @@ class Disk(CheckCase):
 
     def test_the_watch_sees_a_call(self):
         with self.watched() as asked:
-            for call in (os.stat, os.listdir, open, os.path.isfile, lambda name: Path(name).is_file(), lambda name: Path(name).read_bytes()):
+            for call in (os.stat, os.lstat, os.listdir, open, os.path.isfile, lambda name: Path(name).is_file(), lambda name: Path(name).read_bytes()):
                 for name in ("//host.example/share/x", str(self.folder.parent / "x")):
                     with contextlib.suppress(OSError):
                         call(name)
-        self.assertEqual(len(asked), 12)
+            self.assertEqual(len(asked), 14)
+            for call in (os.listdir, os.stat, lambda name: Path(name).exists()):  # Only the question whether it is a link is free.
+                with contextlib.suppress(OSError):
+                    call(self.folder.parent)
+            self.assertEqual(len(asked), 17)
+            os.path.islink(self.folder.parent)
+        self.assertEqual(len(asked), 17)
 
     def test_pictures_inside_an_svg(self):
         for address in self.FOREIGN:

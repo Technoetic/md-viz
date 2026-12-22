@@ -141,10 +141,10 @@ class ReadmeTests(unittest.TestCase):
             folder = Path(folder)
             (folder / "docs").mkdir()
             for name, text in (("README.md", old), ("docs/Setup.md", "# Setup\n"), ("speed.svg", picture)):
-                (folder / name).write_text(text, encoding="utf-8", newline="\n")
+                (folder / name).write_bytes(text.encode("utf-8"))
             for args in (["init", "-q"], ["add", "."], ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "x"]):
                 subprocess.run(["git", *args], cwd=folder, check=True, capture_output=True)
-            (folder / "README.md").write_text(new, encoding="utf-8", newline="\n")
+            (folder / "README.md").write_bytes(new.encode("utf-8"))
             command, = (line for block in blocks(read("README.md"), "sh") for line in block.splitlines() if "readme_check.py" in line)
             _, script, *args = shlex.split(command)
             result = run(ROOT / script, *args, cwd=folder)
