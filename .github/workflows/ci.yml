@@ -80,10 +80,10 @@ jobs:
       - name: Write a page with a broken link
         run: |
           mkdir "broken page"
-          printf '# Page\n\n[Guide](missing.md)\n' > "broken page/README.md"
+          printf '# Page\n\n[Guide](missing-on-purpose.md)\n' > "broken page/README.md"
         shell: bash
 
-      # This step shows an error on purpose.
+      # This step shows an error on purpose, and so the pull request gets a red note about missing-on-purpose.md.
       - name: Check the broken page
         id: broken
         uses: ./
@@ -113,31 +113,6 @@ jobs:
           - { os: ubuntu-latest, python: '3.14' }
           - { os: windows-latest, python: '3.9' }
           - { os: windows-latest, python: '3.14' }
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: ${{ matrix.python }}
-
-      - name: Run all tests
-        run: python -m unittest discover -s tests -v
-
-  # The job verify does not wait for this one, because a computer with macOS sometimes comes only after a quarter of an hour.
-  macos:
-    name: Tests on Python ${{ matrix.python }} (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: macos-latest, python: '3.9' }
-          - { os: macos-latest, python: '3.14' }
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -195,3 +170,34 @@ jobs:
 
       - name: Break the scripts on purpose and see whether the tests notice
         run: python tools/planted_faults.py
+
+  # Signs that this ZIP was built here from this commit. The file of a release is the same, byte for byte, so the signature also holds for it:
+  # gh attestation verify md-viz-plugin-X.Y.Z.zip --repo Technoetic/md-viz
+  provenance:
+    name: Provenance of the release ZIP
+    needs: [verify]
+    if: github.event_name == 'push' && github.repository == 'Technoetic/md-viz'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Build the plugin ZIP
+        run: python tools/build_release_zip.py --version auto --out dist
+
+      - name: Sign where the ZIP comes from
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/*.zip

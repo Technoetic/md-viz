@@ -10,7 +10,7 @@ python -m unittest tests.test_release_policy  # one file
 python tools/planted_faults.py                # breaks the scripts on purpose and lists the faults that no test notices
 ```
 
-CI runs them on Linux, Windows and macOS. A pull request can be merged when the two checks "Verify ..." pass, and they wait for all other jobs except macOS. One more job compares the Markdown rules of md-viz with the parser markdown-it-py. To run it yourself, install `tests/requirements-markdown.txt` into a virtual environment.
+CI runs them on Linux and Windows. A pull request can be merged when the two checks "Verify ..." pass, and they wait for the other jobs. The tests on macOS are a workflow of their own, because GitHub sometimes has no computer for them and cancels the job. Start it again with `gh run rerun RUN --failed`. One more job compares the Markdown rules of md-viz with the parser markdown-it-py. To run it yourself, install `tests/requirements-markdown.txt` into a virtual environment.
 
 ## How the parts fit together
 
@@ -87,7 +87,7 @@ First name the question of a reader that no present type answers. Then, in `scri
 
 ## A change of the skill text needs a comparison
 
-Whether a new `SKILL.md` leads to better pages cannot be seen in the text. So we compare README files that were made with the old and with the new text, and the judges do not know which is which. The method and the results are in [docs/evaluation.md](docs/evaluation.md). A pull request that changes what the skill tells the agent needs a new comparison there: its ratings in `docs/evaluation/ratings.json`, its name in `ROUNDS` in `examples/evaluation.py`, and there `MAIN` when its numbers replace those of the last one. Corrected spelling does not.
+Whether a new `SKILL.md` leads to better pages cannot be seen in the text. So we compare README files that were made with the old and with the new text, and the judges do not know which is which. The method and the results are in [docs/evaluation.md](docs/evaluation.md). A pull request that changes what the skill tells the agent needs a new comparison there: its ratings in `docs/evaluation/ratings.json`, its name in `ROUNDS` in `examples/evaluation.py`, and there `MAIN` when its numbers replace those of the last one. Corrected spelling does not. It only needs the new checksum at the end of `docs/evaluation.md`.
 
 ## Release
 
@@ -96,8 +96,8 @@ Releases are made by hand. Published releases and `v*` tags cannot be changed, s
 1. On a branch `release/vX.Y.Z`, set the version in the three `plugin.json` files and in `.claude-plugin/marketplace.json`. Then look at each line of `git grep -nF vOLD -- README.md README.ko.md plugins docs/*.md`, where OLD is the last version. Change every address and the name of its link, and the heading of `plugins/md-viz/README.md`. Sentences about the comparison keep the version that was compared.
 2. Add the version and its date at the top of `CHANGELOG.md` and its link at the end. The files in the ZIP get this date. Copy `docs/releases/vOLD.md` to `docs/releases/vX.Y.Z.md` and write the new text, with the new version and date also in the parts about the installation and the download. The first line is the title of the release, the rest is the text. For a new minor version, change the table in `SECURITY.md`.
 3. Run the tests and `python tools/verify_hosts.py`. It installs the plugin in temporary profiles of the agents on your computer.
-4. Open a pull request, wait for all checks, also those on macOS, and merge it. Wait for CI on `main`.
-5. Tag the merge commit and push the tag: `git tag -a vX.Y.Z -m "md-viz vX.Y.Z"`, then `git push origin vX.Y.Z`. Wait for CI on the tag.
+4. Open a pull request, wait for all checks, also those on macOS, and merge it. Wait for CI on `main`. When macOS gets no computer again and again, the text of the release has to say that it was not tested there.
+5. Tag the merge commit and push the tag: `git tag -a vX.Y.Z -m "md-viz vX.Y.Z"`, then `git push origin vX.Y.Z`. Wait for CI on the tag. Its last job signs the ZIP that it builds.
 6. In a clean checkout of the tag, run `python tools/build_release_zip.py --version vX.Y.Z --out dist` and compare the checksum with the one that CI prints for the tag.
 7. Publish: `tail -n +3 docs/releases/vX.Y.Z.md | gh release create vX.Y.Z --verify-tag --title "TITLE" --notes-file - dist/md-viz-plugin-X.Y.Z.zip dist/SHA256SUMS.txt`
-8. Download both files again and run `sha256sum --check SHA256SUMS.txt` and `gh release verify vX.Y.Z`.
+8. Download both files again and run `sha256sum --check SHA256SUMS.txt`, `gh release verify vX.Y.Z` and the two commands under [Check a release](SECURITY.md#check-a-release).

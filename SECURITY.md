@@ -15,6 +15,21 @@ There is no guaranteed time for an answer. When the problem is confirmed, the fi
 | 0.6.x | yes |
 | older | no, please update |
 
+## What you install
+
+- **Claude Code and Codex** install what is on the branch `main` of this repository. A commit gets there only after the tests have passed. With `Technoetic/md-viz@v0.6.0` in the first command they take this release and keep it.
+- **Antigravity** installs the version in the address.
+- The files and the tag of a published release cannot be changed. GitHub calls that an immutable release.
+
+### Check a release
+
+The ZIP of a release has two signatures. With the command line tool of GitHub:
+
+```sh
+gh release verify-asset v0.6.0 md-viz-plugin-0.6.0.zip --repo Technoetic/md-viz    # this is the published file
+gh attestation verify md-viz-plugin-0.6.0.zip --repo Technoetic/md-viz             # CI built it from this repository
+```
+
 ## What the scripts can do
 
 The plugin holds instructions for a coding agent and Python scripts in `plugins/md-viz/skills/md-viz/scripts/`. The scripts

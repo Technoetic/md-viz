@@ -258,9 +258,9 @@ def workflow(name="ci.yml"):
     return (ROOT / ".github/workflows" / name).read_text(encoding="utf-8")
 
 
-def workflow_jobs():
-    """{name: its lines} of ci.yml."""
-    parts = re.split(r"^  ([\w-]+):\n", workflow().partition("\njobs:\n")[2], flags=re.M)
+def workflow_jobs(name="ci.yml"):
+    """{name: its lines} of a workflow."""
+    parts = re.split(r"^  ([\w-]+):\n", workflow(name).partition("\njobs:\n")[2], flags=re.M)
     return dict(zip(parts[1::2], parts[2::2]))
 
 
@@ -297,17 +297,28 @@ class WorkflowTests(unittest.TestCase):
                     self.assertFalse(value and re.search(r":(?: |$)", value[1]), line)
 
     def test_ci_can_only_read_and_every_job_ends(self):
-        text = workflow()
-        self.assertEqual(re.findall(r"^( *)permissions:(.*)\n((?:\1 +.*\n)*)", text, re.M), [("", "", "  contents: read\n")])
-        self.assertNotIn("pull_request_target", text)
-        self.assertNotIn("secrets.", text)
-        jobs = workflow_jobs()
-        self.assertEqual(list(jobs), ["verify", "versions", "macos", "markdown", "faults"])
-        for name, job in jobs.items():
-            with self.subTest(job=name):
-                self.assertRegex(job, r"(?m)^    timeout-minutes: [1-9]\d?$")
-                self.assertEqual(job.count("actions/checkout@"), 1)
-                self.assertEqual(job.count("persist-credentials: false"), 1)
+        signing = ("    ", "", "      contents: read\n      id-token: write\n      attestations: write\n")
+        for file, names, more in (("ci.yml", ["verify", "versions", "markdown", "faults", "provenance"], [signing]), ("macos.yml", ["macos"], [])):
+            text = workflow(file)
+            self.assertEqual(re.findall(r"^( *)permissions:(.*)\n((?:\1 +.*\n)*)", text, re.M), [("", "", "  contents: read\n"), *more])
+            self.assertNotIn("pull_request_target", text)
+            self.assertNotIn("secrets.", text)
+            jobs = workflow_jobs(file)
+            self.assertEqual(list(jobs), names)
+            for name, job in jobs.items():
+                with self.subTest(job=name):
+                    self.assertRegex(job, r"(?m)^    timeout-minutes: [1-9]\d?$")
+                    self.assertEqual(job.count("actions/checkout@"), 1)
+                    self.assertEqual(job.count("persist-credentials: false"), 1)
+
+    def test_the_job_that_signs_runs_after_the_checks_and_never_for_a_pull_request(self):
+        job = workflow_jobs()["provenance"]
+        self.assertEqual([name for name, text in workflow_jobs().items() if "id-token" in text or "actions/attest" in text], ["provenance"])
+        self.assertIn("    needs: [verify]\n    if: github.event_name == 'push' && github.repository == 'Technoetic/md-viz'\n", job)
+        # It signs what this commit builds, and nothing else runs in this job.
+        self.assertEqual(re.findall(r"^        run: (.*)$", job, re.M), ["python tools/build_release_zip.py --version auto --out dist"])
+        self.assertEqual(re.findall(r"uses: ([\w-]+/[\w-]+)@", job), ["actions/checkout", "actions/setup-python", "actions/attest"])
+        self.assertTrue(job.endswith("          subject-path: dist/*.zip\n"))
 
     def test_the_names_that_branch_protection_requires_stay(self):
         job = workflow_jobs()["verify"]
@@ -317,7 +328,7 @@ class WorkflowTests(unittest.TestCase):
     def test_the_required_job_fails_with_every_job_that_it_waits_for(self):
         jobs = workflow_jobs()
         needs = re.search(r"^    needs: \[(.+)\]$", jobs["verify"], re.M)[1].split(", ")
-        self.assertEqual(needs, [name for name in jobs if name not in ("verify", "macos")])
+        self.assertEqual(needs, [name for name in jobs if name not in ("verify", "provenance")])
         # Without always() GitHub leaves the job out when another one fails, and that counts as passed.
         self.assertIn("\n    if: always()\n", jobs["verify"])
         first = jobs["verify"].partition("    steps:\n")[2].partition("\n\n")[0]
@@ -337,7 +348,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("          OUTCOME: ${{ steps.broken.outcome }}\n        run: test \"$OUTCOME\" = failure\n", job)
 
     def test_the_oldest_supported_python_is_tested_on_every_system(self):
-        rows = re.findall(r"- \{ os: (\w+)-[\w.]+, python: '([\d.]+)' \}", workflow())
+        rows = re.findall(r"- \{ os: (\w+)-[\w.]+, python: '([\d.]+)' \}", workflow() + workflow("macos.yml"))
         self.assertEqual({system for system, version in rows if version == "3.9"}, {"ubuntu", "macos", "windows"})
         for name in ("CONTRIBUTING.md", "plugins/md-viz/skills/md-viz/SKILL.md"):
             self.assertIn("Python 3.9 or later", (ROOT / name).read_text(encoding="utf-8"), name)

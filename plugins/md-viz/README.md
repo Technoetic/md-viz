@@ -14,7 +14,7 @@ To update, run `claude plugin marketplace update technoetic-md-viz` and `claude 
 
 ## The scripts without an agent
 
-They need Python 3.9 or later and nothing else. Run them from the repository of your README. `SCRIPTS` is the folder `skills/md-viz/scripts` of this plugin.
+They need Python 3.9 or later and nothing else. On macOS and Linux the command may be `python3`. Run them from the repository of your README. `SCRIPTS` is the folder `skills/md-viz/scripts` of this plugin.
 
 ```sh
 python SCRIPTS/svg_chart.py --type flow --spec docs/flow.json --out docs/flow.svg --readme README.md --slot flow

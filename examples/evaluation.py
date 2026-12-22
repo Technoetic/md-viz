@@ -70,6 +70,18 @@ def questions(rows):
     return "\n".join(out + [row(label, of=two_means(rows, question)) for question, label in QUESTIONS.items()])
 
 
+def by_repository(rows):
+    """What the mean of all repositories hides: both ratings and the working time for each one, with md-viz / without it."""
+    minutes = {report["page"]: report["minutes"] for report in json.loads((ROOT / "docs/evaluation/reports.json").read_text(encoding="utf-8"))}
+    out = ["| Repository | Overall | Facts kept and correct | Minutes of work |", "|:--|:--|:--|:--|"]
+    for name in REPOSITORIES:
+        chosen = [r for r in rows if r["repository"] == name]
+        worked = [mean(minutes[page] for page in {r["page"] for r in chosen if r["md_viz"] is used}) for used in (True, False)]
+        ratings_ = (" / ".join(f"{value:.2f}" for value in two_means(chosen, question)) for question in ("overall", "facts"))
+        out.append(" | ".join([f"| {name.split('/')[1]}", *ratings_, " / ".join(f"{value + 1e-9:.1f}" for value in worked) + " |"]))
+    return "\n".join(out)
+
+
 def page_means(rows):
     """{page: its mean overall rating}"""
     return {page: mean(r["overall"] for r in rows if r["page"] == page) + 1e-9 for page in sorted({r["page"] for r in rows})}
@@ -129,7 +141,7 @@ def build():
         for page in readers:
             light, dark = (core.relative_url(path, (ROOT / page).parent) for path in made)
             sections[page, "trial"] = core.picture_html(light, canvas.describe(320), canvas.width, dark=dark)
-    for name, text in (("summary", summary(rows)), ("questions", questions(last)), ("pages", pages(last)),
+    for name, text in (("summary", summary(rows)), ("questions", questions(last)), ("repositories", by_repository(last)), ("pages", pages(last)),
                        ("repeat", repeat_pages([r for r in rows if r["trial"] == REPEAT])), ("earlier", earlier_pages(rows))):
         sections["docs/evaluation.md", name] = text
     return files, sections

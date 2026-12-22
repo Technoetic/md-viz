@@ -48,7 +48,9 @@ Make this README easier to take in at a glance on GitHub: visualize it.
 To name the skill yourself, type <kbd>/md-viz:md-viz</kbd> in Claude Code, <kbd>$md-viz:md-viz</kbd> in Codex or <kbd>/md-viz</kbd> in Antigravity. The agent changes files in your working copy and does not commit. Look at the diff before you do.
 
 <details>
-<summary>Update or remove md-viz</summary>
+<summary>See the version, update, stay on one version or remove md-viz</summary>
+
+See whether it is installed, and which version: `claude plugin list`, `codex plugin list` or `agy plugin list`.
 
 Update in **Claude Code**, then start it again:
 
@@ -65,6 +67,8 @@ codex plugin marketplace upgrade technoetic-md-viz
 
 Update in **Antigravity**: run the install command again with the new version in the address.
 
+**Stay on one version:** Claude Code and Codex install what is on the branch `main`. With `Technoetic/md-viz@v0.6.0` in the first command they take this release and keep it. To change the version later, run `claude plugin marketplace remove technoetic-md-viz` or `codex plugin marketplace remove technoetic-md-viz` and install again.
+
 Remove: `claude plugin uninstall md-viz@technoetic-md-viz`, `codex plugin remove md-viz@technoetic-md-viz` or `agy plugin uninstall md-viz`.
 
 </details>
@@ -75,7 +79,7 @@ Remove: `claude plugin uninstall md-viz@technoetic-md-viz`, `codex plugin remove
 - **Charts and diagrams where they help.** There are [12 types](docs/gallery.md) for comparisons, trends, steps and parts. For sequences, states and maps the agent uses the diagrams that GitHub already has.
 - **Light, dark and phone.** Every picture is a pair of SVG files in GitHub's own colors. The text of the charts is still 10 px high on a phone. For a drawing, a warning names every text that gets smaller than 9 px.
 - **A page in the right order.** What the project is, its main idea, the first command, then the details. Long output is folded.
-- **No silent losses.** The agent compares the new page with the last commit and gets a list of every heading, link, number and line of code that is gone.
+- **A list of what is gone.** A script compares the new page with the last commit and names every heading, link, number and line of code that is no longer there. The agent puts back what a reader needs.
 - **Pictures that you can change.** A chart comes from a small JSON file in your repository, a drawing is a plain SVG. Change a number and run one command: the light and the dark picture and the text for screen readers are up to date again.
 
 An agent drew this one for [webhook](https://github.com/adnanh/webhook), a server that runs commands ([the whole page](docs/evaluation/pages/webhook-2/README.md)):
@@ -116,15 +120,18 @@ Agents reworked the README files of six repositories after the same request: 12 
 </picture>
 <!-- md-viz:end:trial -->
 
-In 90 of 96 direct comparisons the page made with version 0.6.0 stood above the one made without it, and in all 24 of a small repeat with the corrected scripts. The judges' main criticism there: it rewrites and shortens more of the author's text than it was asked to. Version 0.5.0 had lost its own test on two of these repositories, and a draft of 0.6.0 had lost too. The agents and the judges were Claude models, not people, so read this as a hint and not as proof. [All 52 pages, all ratings and what the judges criticized](docs/evaluation.md)
+In 90 of 96 direct comparisons the page made with version 0.6.0 stood above the one made without it, and in all 24 of a small repeat with the corrected scripts. The judges' main criticism there: it rewrites and shortens more of the author's text than it was asked to. For "facts kept and correct" its pages were behind, with 4.35 against 4.58. Version 0.5.0 had lost its own test on two of these repositories, and a draft of 0.6.0 had lost too. The agents and the judges were Claude models, not people, so read this as a hint and not as proof. [All 52 pages, all ratings and what the judges criticized](docs/evaluation.md)
 
 ## Check any README
 
-The check works without an agent, also on pages that md-viz never touched. From a copy of this repository:
+The check works without an agent, also on pages that md-viz never touched. In the folder of your project:
 
 ```sh
-python plugins/md-viz/skills/md-viz/scripts/readme_check.py README.md --since HEAD
+git clone --depth 1 --branch v0.6.0 https://github.com/Technoetic/md-viz ../md-viz
+python ../md-viz/plugins/md-viz/skills/md-viz/scripts/readme_check.py README.md --since HEAD
 ```
+
+On macOS and Linux the command may be `python3`.
 
 This is what it says about a page that was rewritten too quickly:
 
@@ -151,11 +158,11 @@ It ends with 1 when it finds an error. In GitHub Actions these lines run it, and
       docs/*.md
 ```
 
-`strict: true` also fails on warnings. The check does not open web addresses. We compared its rule for links to headings with GitHub's own pages: [3,328 headings in 70 README files, no difference](docs/evaluation.md#headings-and-links-compared-with-github).
+`strict: true` also fails on warnings. The check does not open web addresses, [lychee](https://github.com/lycheeverse/lychee) does. We compared its rule for links to headings with GitHub's own pages: [3,328 headings in 70 README files, no difference](docs/evaluation.md#headings-and-links-compared-with-github).
 
 ## Draw without an agent
 
-This draws the chart above again, as `preview/trial.svg` and `preview/trial-dark.svg`, and prints the Markdown for the page:
+In the folder `../md-viz`, this draws the chart above again, as `preview/trial.svg` and `preview/trial-dark.svg`, and prints the Markdown for the page:
 
 ```sh
 python plugins/md-viz/skills/md-viz/scripts/svg_chart.py --type bar --spec docs/art/readme/trial.json --out preview/trial.svg
@@ -178,12 +185,13 @@ python plugins/md-viz/skills/md-viz/scripts/svg_chart.py --type bar --spec docs/
 
 - The pictures are fixed files: no zoom, no tooltips, no live data.
 - Text widths are calculated for the usual system fonts. The page itself appears only on GitHub, so look at it after the push.
+- The pages are made for GitHub. PyPI [does not load pictures with a relative address](https://packaging.python.org/en/latest/guides/making-a-pypi-friendly-readme/).
 - An agent can still misread a repository. Its report names the source of the numbers. Check them.
 - The tests run on Ubuntu with Python 3.9 to 3.14, on Windows and macOS with the oldest and the newest of them.
 
 ## Versions, safety and help
 
-- [Version 0.6.0](https://github.com/Technoetic/md-viz/releases/tag/v0.6.0) with its checksum, and [what changed](CHANGELOG.md). You can [build the same file yourself](CONTRIBUTING.md#release).
+- [Version 0.6.0](https://github.com/Technoetic/md-viz/releases/tag/v0.6.0) and [what changed](CHANGELOG.md). You can [check where the file comes from](SECURITY.md#check-a-release) or [build the same one yourself](CONTRIBUTING.md#release).
 - The scripts write only the files you name, open no network connection and start no program except `git`. [Report a security problem](SECURITY.md)
 - [Ask a question or report a mistake](https://github.com/Technoetic/md-viz/issues/new/choose). A picture that came out wrong is the most useful report. [Help with the code](CONTRIBUTING.md)
 

@@ -47,7 +47,20 @@ The questions were the same in all rounds. Each number is the mean of 48 ratings
 | **Overall** | 4.42 | 3.90 | +0.52 |
 <!-- md-viz:end:questions -->
 
-md-viz helped most where it should: the pictures say something, and a visitor understands the page sooner. It did not make the pages more correct.
+md-viz helped most where it should: the pictures say something, and a visitor understands the page sooner. It did not make the pages more correct. The small lead for the facts comes from minbpe alone:
+
+<!-- md-viz:start:repositories -->
+| Repository | Overall | Facts kept and correct | Minutes of work |
+|:--|:--|:--|:--|
+| xsv | 4.29 / 3.91 | 4.45 / 4.56 | 10.0 / 6.5 |
+| zbook-llm-plugin | 4.38 / 3.94 | 4.44 / 4.59 | 8.0 / 6.5 |
+| diskv | 4.45 / 3.96 | 4.53 / 4.54 | 7.5 / 6.3 |
+| files-to-prompt | 4.45 / 4.01 | 4.56 / 4.54 | 9.0 / 7.0 |
+| minbpe | 4.49 / 3.81 | 4.65 / 3.90 | 8.8 / 4.5 |
+| webhook | 4.48 / 3.78 | 4.50 / 4.64 | 8.8 / 3.0 |
+<!-- md-viz:end:repositories -->
+
+Each cell holds the number with md-viz and the number without it. For the facts the pages with md-viz are behind in four of the six repositories. Without minbpe the means are 4.50 and 4.57. The minutes are the agents' own count.
 
 ## What the judges criticized
 
@@ -192,7 +205,8 @@ The numbers are the mean overall ratings of that round.
 - The same family of models made and judged the pages. Models can like what models make. We have no ratings from people.
 - There are 12 pages with md-viz and 12 without in the main round, and six more with it in the repeat. That shows a clear difference for these six repositories, not an exact number for yours.
 - Four of the six repositories were also used while the text was being written.
-- The agents with md-viz worked about three minutes longer. A part of the difference may come from that.
+- The agents with md-viz worked about three minutes longer. On minbpe and webhook, the two repositories that were new in the main round, it was five minutes, and there the lead was also larger: +0.69 against +0.43 on the other four. A part of the difference may come from the time.
+- The 96 comparisons are four pairs on each of 24 lists, so they are not independent of each other.
 - The picture files kept their names in the README text that the judges got, for example `idea-dark.svg`. Somebody who knows md-viz could have recognized its pages. No judge mentions md-viz.
 - In the first two rounds of 0.6.0 one page without md-viz (zbook-1) was shown to the judges with the wrong pictures for a phone.
 - `SKILL.md` is exactly the text that was tested in the main round and in the repeat. The scripts changed between the two: two reviews made them refuse more wrong input and name more problems. After the repeat a last check led to smaller corrections of the same kind. No page was made again after them. In the two references for the agent a few sentences were corrected: the paths of the commands, what some keys do, and two rules that contradicted `SKILL.md`.
@@ -211,5 +225,7 @@ From a copy of this repository:
 python examples/evaluation.py            # the tables and charts from docs/evaluation/ratings.json
 python tools/compare_with_github.py      # the comparison of the headings, needs the GitHub command line tool gh
 ```
+
+The SHA-256 of the tested `SKILL.md` is `eaeeaf0defaba22924cd969b47e50f4f250e9f643ca24d27ac1e91f30eb0eef8`. A test compares it with the file in this repository.
 
 [ratings.json](evaluation/ratings.json) holds all 276 ratings with the praise, the criticism and the errors that each judge wrote down.

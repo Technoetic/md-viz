@@ -1,5 +1,6 @@
 """The documents say what is true: links, commands, sample output, numbers, versions and pictures."""
 import contextlib
+import hashlib
 import importlib.util
 import json
 import os
@@ -126,6 +127,8 @@ class ReadmeTests(unittest.TestCase):
             labels = re.findall(rf"\[([^\]]*)\]\(https://github\.com/Technoetic/md-viz/releases/tag/v{re.escape(VERSION)}\)", read(name))
             self.assertTrue(labels)
             self.assertLessEqual(set(re.findall(r"\d+(?:\.\d+)+", " ".join(labels))), {VERSION})
+            self.assertIn(f"git clone --depth 1 --branch v{VERSION} https://github.com/Technoetic/md-viz ../md-viz\n", read(name))
+        self.assertEqual(set(re.findall(r"\d+\.\d+\.\d+", read("SECURITY.md"))), {VERSION})
 
     def test_the_lines_for_github_actions_name_inputs_and_files_that_exist(self):
         action = read("action.yml")
@@ -168,7 +171,8 @@ class ReadmeTests(unittest.TestCase):
             (folder / "README.md").write_bytes(new.encode("utf-8"))
             command, = (line for block in blocks(read("README.md"), "sh") for line in block.splitlines() if "readme_check.py" in line)
             _, script, *args = shlex.split(command)
-            result = run(ROOT / script, *args, cwd=folder)
+            self.assertTrue(script.startswith("../md-viz/"))  # The copy of this repository that the line above makes.
+            result = run(ROOT / script[len("../md-viz/"):], *args, cwd=folder)
         self.assertEqual((result.returncode, result.stderr), (1, ""))
         for name in READMES:
             with self.subTest(page=name):
@@ -324,6 +328,33 @@ class NumbersInTheText(unittest.TestCase):
         self.assertIn(f"in all {compared} of a small repeat", read("README.md"))
         self.assertIn(f"{compared}번 모두 위였습니다", read("README.ko.md"))
         self.assertIn(f"in all {compared} of a small repeat", read(f"docs/releases/v{LAST_ROUND}.md"))
+        used, plain = behind["Facts kept and correct"]
+        self.assertIn(f"its pages were behind, with {used:.2f} against {plain:.2f}", read("README.md"))
+        self.assertIn(f"{used:.2f} 대 {plain:.2f}로 뒤졌습니다", read("README.ko.md"))
+
+    def test_facts_and_time_by_repository(self):
+        def means(rows, question="overall"):
+            return self.data.two_means(rows, question)
+        behind = [name for name in self.data.REPOSITORIES if (lambda m: m[0] < m[1])(means([r for r in self.last if r["repository"] == name], "facts"))]
+        words = ("no", "one", "two", "three", "four", "five", "six")
+        self.assertIn(f"behind in {words[len(behind)]} of the {words[len(self.data.REPOSITORIES)]} repositories", self.report)
+        self.assertGreater(*means(self.last, "facts"))
+        used, plain = means([r for r in self.last if r["repository"] != "karpathy/minbpe"], "facts")
+        self.assertLess(used, plain)
+        self.assertIn(f"Without minbpe the means are {used:.2f} and {plain:.2f}.", self.report)
+        minutes = {r["page"]: r["minutes"] for r in json.loads(read("docs/evaluation/reports.json"))}
+        new = [r for r in self.last if r["repository"] in ("karpathy/minbpe", "adnanh/webhook")]
+        self.assertFalse({r["repository"] for r in new} & {r["repository"] for r in self.rows if r["trial"] in ("0.5.0", "first draft", "second draft")})
+        times = [[minutes[page] for page in {r["page"] for r in new if r["md_viz"] is used}] for used in (True, False)]
+        self.assertIn(f"it was {words[round(sum(times[0]) / len(times[0]) - sum(times[1]) / len(times[1]))]} minutes", self.report)
+        leads = [sum(r["overall"] * (1 if r["md_viz"] else -1) for r in rows) * 2 / len(rows) for rows in (new, [r for r in self.last if r not in new])]
+        self.assertIn(f"the lead was also larger: {leads[0]:+.2f} against {leads[1]:+.2f} on the other four", self.report)
+        self.assertIn(f"The {self.data.pairs(self.last)[1]} comparisons are four pairs on each of {self.data.pairs(self.last)[1] // 4} lists", self.report)
+
+    def test_the_skill_text_is_the_one_that_was_tested(self):
+        digest = hashlib.sha256((PLUGIN / "skills/md-viz/SKILL.md").read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+        self.assertIn(f"The SHA-256 of the tested `SKILL.md` is `{digest}`", self.report,
+                      "SKILL.md has changed. A new text needs a new comparison, see CONTRIBUTING.md. For corrected spelling write the new checksum")
 
     def test_size_of_the_main_round(self):
         used, plain = (len({r["page"] for r in self.last if r["md_viz"] is with_it}) for with_it in (True, False))

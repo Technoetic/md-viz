@@ -48,7 +48,9 @@ agy plugin install https://github.com/Technoetic/md-viz/tree/v0.6.0/plugins/md-v
 스킬 이름을 직접 부르려면 Claude Code에서는 <kbd>/md-viz:md-viz</kbd>, Codex에서는 <kbd>$md-viz:md-viz</kbd>, Antigravity에서는 <kbd>/md-viz</kbd>를 입력합니다. 에이전트는 작업 폴더의 파일만 고치고 커밋하지 않습니다. 커밋하기 전에 바뀐 내용을 확인하세요.
 
 <details>
-<summary>업데이트하거나 지우기</summary>
+<summary>설치된 버전 보기, 업데이트, 한 버전에 머물기, 지우기</summary>
+
+설치됐는지, 어느 버전인지 볼 때: `claude plugin list`, `codex plugin list`, `agy plugin list`
 
 **Claude Code**에서 업데이트하고 다시 시작합니다.
 
@@ -65,6 +67,8 @@ codex plugin marketplace upgrade technoetic-md-viz
 
 **Antigravity**에서는 주소의 버전을 새 버전으로 바꿔 설치 명령을 다시 실행합니다.
 
+**한 버전에 머물기:** Claude Code와 Codex는 `main` 브랜치에 있는 것을 설치합니다. 첫 명령에 `Technoetic/md-viz@v0.6.0`이라고 쓰면 이 버전을 받아 계속 씁니다. 나중에 다른 버전으로 바꾸려면 `claude plugin marketplace remove technoetic-md-viz`나 `codex plugin marketplace remove technoetic-md-viz`를 실행하고 다시 설치합니다.
+
 지울 때: `claude plugin uninstall md-viz@technoetic-md-viz`, `codex plugin remove md-viz@technoetic-md-viz`, `agy plugin uninstall md-viz`
 
 </details>
@@ -75,7 +79,7 @@ codex plugin marketplace upgrade technoetic-md-viz
 - **필요한 곳에만 넣는 차트와 도식.** 비교, 추세, 단계, 구성을 위한 [12가지 유형](docs/gallery.md)이 있습니다. 시퀀스 다이어그램, 상태도, 지도는 GitHub에 이미 있는 기능을 씁니다.
 - **밝은 화면, 어두운 화면, 휴대폰.** 그림마다 GitHub 색에 맞춘 SVG가 두 장씩 나옵니다. 차트의 글자는 휴대폰에서도 10px 이상이고, 직접 그린 그림에서 9px보다 작아지는 글자는 경고로 알려 줍니다.
 - **읽는 순서대로 놓인 페이지.** 무엇을 하는 프로젝트인지, 핵심이 무엇인지, 처음에 무엇을 입력하는지가 먼저 나오고 자세한 내용이 뒤따릅니다. 긴 출력은 접어 둡니다.
-- **말없이 사라지는 내용이 없습니다.** 에이전트는 새 페이지를 마지막 커밋과 비교해 없어진 제목, 링크, 숫자, 코드를 목록으로 받습니다.
+- **사라진 내용의 목록.** 스크립트가 새 페이지를 마지막 커밋과 비교해 없어진 제목, 링크, 숫자, 코드를 모두 알려 줍니다. 에이전트는 그 가운데 독자에게 필요한 것을 되살립니다.
 - **고칠 수 있는 그림.** 차트는 저장소 안의 작은 JSON 파일로, 직접 그린 그림은 평범한 SVG로 남습니다. 숫자를 고치고 명령을 한 번 실행하면 밝은 그림, 어두운 그림, 화면 낭독기용 설명이 함께 바뀝니다.
 
 아래는 노트북에서 로컬 AI 서버를 켜고 점검하는 [zbook-llm](https://github.com/Technoetic/zbook-llm-plugin)을 위해 에이전트가 그린 그림입니다([페이지 전체](docs/evaluation/pages/zbook-7/README.md)).
@@ -113,15 +117,18 @@ codex plugin marketplace upgrade technoetic-md-viz
 </picture>
 <!-- md-viz:end:trial -->
 
-둘씩 견준 96번 가운데 90번은 0.6.0으로 만든 페이지가 쓰지 않은 페이지보다 위였습니다. 스크립트를 고친 뒤 작게 다시 한 시험에서는 24번 모두 위였습니다. 이때 심사자가 가장 많이 꼽은 약점은 원저자의 글을 부탁받은 것보다 많이 고치고 줄인다는 점입니다. 0.5.0은 그 가운데 저장소 두 곳에서 따로 한 시험에서 졌고, 0.6.0의 초안 하나도 졌습니다. 작업한 쪽도 심사한 쪽도 사람이 아니라 Claude 모델이었으므로, 증명이 아니라 참고 자료로 읽어 주세요. [페이지 52개, 전체 점수, 심사자가 지적한 점](docs/evaluation.md) (영어)
+둘씩 견준 96번 가운데 90번은 0.6.0으로 만든 페이지가 쓰지 않은 페이지보다 위였습니다. 스크립트를 고친 뒤 작게 다시 한 시험에서는 24번 모두 위였습니다. 이때 심사자가 가장 많이 꼽은 약점은 원저자의 글을 부탁받은 것보다 많이 고치고 줄인다는 점입니다. "사실을 지켰고 정확한가"라는 물음에서는 4.35 대 4.58로 뒤졌습니다. 0.5.0은 그 가운데 저장소 두 곳에서 따로 한 시험에서 졌고, 0.6.0의 초안 하나도 졌습니다. 작업한 쪽도 심사한 쪽도 사람이 아니라 Claude 모델이었으므로, 증명이 아니라 참고 자료로 읽어 주세요. [페이지 52개, 전체 점수, 심사자가 지적한 점](docs/evaluation.md) (영어)
 
 ## 아무 README나 검사하기
 
-검사는 에이전트 없이도, md-viz로 만들지 않은 페이지에도 쓸 수 있습니다. 이 저장소를 내려받은 폴더에서 실행합니다.
+검사는 에이전트 없이도, md-viz로 만들지 않은 페이지에도 쓸 수 있습니다. 검사할 프로젝트의 폴더에서 실행합니다.
 
 ```sh
-python plugins/md-viz/skills/md-viz/scripts/readme_check.py README.md --since HEAD
+git clone --depth 1 --branch v0.6.0 https://github.com/Technoetic/md-viz ../md-viz
+python ../md-viz/plugins/md-viz/skills/md-viz/scripts/readme_check.py README.md --since HEAD
 ```
+
+macOS와 Linux에서는 명령 이름이 `python3`일 수 있습니다.
 
 급하게 고친 페이지에는 이렇게 알려 줍니다.
 
@@ -148,11 +155,11 @@ README.md: 1 errors, 2 warnings; checked 1 links, 1 pictures, 0 web addresses (n
       docs/*.md
 ```
 
-`strict: true`를 넣으면 경고에도 실패로 끝납니다. 웹 주소는 열어 보지 않습니다. 제목으로 가는 링크를 판정하는 규칙은 GitHub의 실제 페이지와 견줘 보았습니다. [README 70개의 제목 3,328개에서 차이가 없었습니다](docs/evaluation.md#headings-and-links-compared-with-github) (영어).
+`strict: true`를 넣으면 경고에도 실패로 끝납니다. 웹 주소는 열어 보지 않습니다. 그 일은 [lychee](https://github.com/lycheeverse/lychee)가 합니다. 제목으로 가는 링크를 판정하는 규칙은 GitHub의 실제 페이지와 견줘 보았습니다. [README 70개의 제목 3,328개에서 차이가 없었습니다](docs/evaluation.md#headings-and-links-compared-with-github) (영어).
 
 ## 에이전트 없이 그리기
 
-아래 명령은 위의 차트를 다시 그려 `preview/trial.svg`와 `preview/trial-dark.svg`에 저장하고, 페이지에 넣을 Markdown을 출력합니다.
+`../md-viz` 폴더에서 아래 명령을 실행하면 위의 차트를 다시 그려 `preview/trial.svg`와 `preview/trial-dark.svg`에 저장하고, 페이지에 넣을 Markdown을 출력합니다.
 
 ```sh
 python plugins/md-viz/skills/md-viz/scripts/svg_chart.py --type bar --spec docs/art/readme/trial.json --out preview/trial.svg
@@ -175,12 +182,13 @@ python plugins/md-viz/skills/md-viz/scripts/svg_chart.py --type bar --spec docs/
 
 - 그림은 고정된 파일입니다. 확대, 말풍선, 실시간 값은 없습니다.
 - 글자 폭은 흔한 시스템 글꼴을 기준으로 계산합니다. 실제 모습은 GitHub에서만 볼 수 있으니 올린 뒤 확인하세요.
+- 페이지는 GitHub에 맞춰 만듭니다. PyPI는 [상대 주소로 넣은 그림을 불러오지 않습니다](https://packaging.python.org/en/latest/guides/making-a-pypi-friendly-readme/).
 - 에이전트는 저장소를 잘못 읽을 수 있습니다. 보고에 숫자의 출처가 나오니 확인하세요.
 - 시험은 Ubuntu에서는 Python 3.9~3.14로, Windows와 macOS에서는 그중 가장 옛 판과 새 판으로 돌립니다.
 
 ## 버전, 안전, 도움말
 
-- [0.6.0 받기](https://github.com/Technoetic/md-viz/releases/tag/v0.6.0)에 체크섬이 있고, [바뀐 점](CHANGELOG.md)이 따로 있습니다. [같은 파일을 직접 만들어 볼 수도](CONTRIBUTING.md#release) 있습니다.
+- [0.6.0 받기](https://github.com/Technoetic/md-viz/releases/tag/v0.6.0)와 [바뀐 점](CHANGELOG.md)이 있습니다. [파일의 출처를 확인](SECURITY.md#check-a-release)하거나 [같은 파일을 직접 만들어](CONTRIBUTING.md#release) 볼 수 있습니다.
 - 스크립트는 지정한 파일에만 쓰고, 네트워크에 연결하지 않으며, `git` 말고는 다른 프로그램을 실행하지 않습니다. [보안 문제 알리기](SECURITY.md)
 - [질문하거나 오류 알리기](https://github.com/Technoetic/md-viz/issues/new/choose). 잘못 나온 그림을 보내 주시면 가장 큰 도움이 됩니다. [코드에 기여하기](CONTRIBUTING.md)
 
