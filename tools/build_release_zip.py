@@ -16,7 +16,6 @@ import zipfile
 
 ROOT = Path(__file__).absolute().parents[1]
 PLUGIN_DIR = ROOT / "plugins" / "md-viz"
-DEFAULT_EPOCH = 1795305600  # 2026-11-22T00:00:00Z
 
 PLUGIN_FILES = frozenset({
     ".claude-plugin/icon.png",
@@ -28,10 +27,14 @@ PLUGIN_FILES = frozenset({
     "skills/md-viz/SKILL.md",
     "skills/md-viz/agents/openai.yaml",
     "skills/md-viz/references/markdown-patterns.md",
+    "skills/md-viz/references/pictures.md",
     "skills/md-viz/scripts/badge.py",
     "skills/md-viz/scripts/check_env.py",
     "skills/md-viz/scripts/gif_anim.py",
+    "skills/md-viz/scripts/mdviz_core.py",
+    "skills/md-viz/scripts/readme_check.py",
     "skills/md-viz/scripts/svg_chart.py",
+    "skills/md-viz/scripts/svg_drawing.py",
     "skills/md-viz/scripts/tree_gen.py",
 })
 PLUGIN_DIRS = {
@@ -47,6 +50,15 @@ def fixed_zip_time(epoch):
     if not 1980 <= dt.year <= 2107:
         raise ValueError("ZIP timestamps must be in 1980-2107")
     return (dt.year, dt.month, dt.day, dt.hour, dt.minute, dt.second)
+
+
+def release_epoch(version):
+    """The start of the day (UTC) that CHANGELOG.md gives for this version, in seconds since 1970."""
+    log = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    found = re.search(rf"^## \[{re.escape(version)}\] - ([0-9-]+)$", log, re.M)
+    if not found:
+        raise ValueError(f"CHANGELOG.md has no heading '## [{version}] - YEAR-MONTH-DAY'")
+    return int(datetime.strptime(found[1], "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp())
 
 
 def _check_path(path: Path, *, directory: bool) -> os.stat_result:
@@ -155,7 +167,9 @@ def _publish(archive, checksum, zip_path, sums_path):
 def build_zip(version, out_dir, epoch=None):
     files = read_payload()
     clean_ver = _release_version(files, version)
-    ts = fixed_zip_time(int(os.environ.get("SOURCE_DATE_EPOCH", DEFAULT_EPOCH)) if epoch is None else epoch)
+    if epoch is None:
+        epoch = int(os.environ["SOURCE_DATE_EPOCH"]) if "SOURCE_DATE_EPOCH" in os.environ else release_epoch(clean_ver)
+    ts = fixed_zip_time(epoch)
     out_dir = Path(out_dir)
     zip_name = f"md-viz-plugin-{clean_ver}.zip"
     zip_path = out_dir / zip_name
@@ -193,7 +207,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", required=True, help="auto, a release version, or a v-prefixed tag")
     parser.add_argument("--out", type=Path, default=ROOT / "dist", help="Output directory")
-    parser.add_argument("--epoch", type=int, default=None, help="Optional UTC Unix timestamp override")
+    parser.add_argument("--epoch", type=int, default=None, help="UTC Unix timestamp for the files (default: SOURCE_DATE_EPOCH, or the date in CHANGELOG.md)")
     args = parser.parse_args()
     result = build_zip(args.version, args.out, epoch=args.epoch)
     print(json.dumps(result, ensure_ascii=False, indent=2))

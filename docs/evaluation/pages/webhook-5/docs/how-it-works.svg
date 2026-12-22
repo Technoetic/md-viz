@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 436" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg light -->
+  <title>webhook runs the script for the request with the right secret and refuses the other one</title>
+  <desc>Two requests reach /hooks/redeploy-webhook with branch=main. The one with the header X-Token: mysecret makes webhook run redeploy.sh main on the server. The one without the header runs nothing and gets the answer "Hook rules were not satisfied."</desc>
+  <rect width="640" height="436" rx="12" fill="#ffffff"/>
+
+  <g fill="#59636e"><text x="16" y="28">Request with the secret</text><text x="336" y="28">Request without it</text></g>
+  <g fill="#f6f8fa" stroke="#d1d9e0"><rect x="16" y="40" width="288" height="100" rx="8"/><rect x="336" y="40" width="288" height="100" rx="8"/></g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <text x="30" y="68" fill="#1f2328">/hooks/redeploy-webhook</text>
+    <text x="30" y="96" fill="#1f2328">?branch=</text>
+    <rect x="120" y="78" width="60" height="25" rx="5" fill="#fff1e5" stroke="#f47230"/><text x="128" y="96" fill="#1f2328">main</text>
+    <text x="30" y="126" fill="#1f2328">X-Token:</text>
+    <rect x="120" y="108" width="104" height="25" rx="5" fill="#f1ebff" stroke="#6a4ce2"/><text x="128" y="126" fill="#1f2328">mysecret</text>
+    <g fill="#59636e"><text x="350" y="68">/hooks/redeploy-webhook</text><text x="350" y="96">?branch=main</text><text x="350" y="126">no X-Token</text></g>
+  </g>
+
+  <path d="M160 140V166" stroke="#59636e" stroke-width="2.5" fill="none"/><path d="M153 164h14l-7 11z" fill="#59636e"/>
+  <path d="M480 140V166" stroke="#8c959f" stroke-width="2.5" fill="none"/><path d="M473 164h14l-7 11z" fill="#8c959f"/>
+
+  <rect x="16" y="178" width="608" height="112" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+  <text x="30" y="206" fill="#1f2328" font-size="20" font-weight="600">webhook</text>
+  <text x="610" y="206" text-anchor="end" fill="#59636e">reads your hooks.json</text>
+  <text x="30" y="238" fill="#1f2328">Rule:</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"><text x="84" y="238" fill="#1f2328">X-Token</text>
+    <rect x="198" y="220" width="104" height="25" rx="5" fill="#f1ebff" stroke="#6a4ce2"/><text x="206" y="238" fill="#1f2328">mysecret</text></g>
+  <text x="174" y="238" fill="#1f2328">is</text>
+  <path d="M150 268l8 8 15-17" fill="none" stroke="#1a7f37" stroke-width="4"/>
+  <path d="M472 260l16 16M488 260l-16 16" fill="none" stroke="#cf222e" stroke-width="4"/>
+
+  <path d="M160 290V316" stroke="#59636e" stroke-width="2.5" fill="none"/><path d="M153 314h14l-7 11z" fill="#59636e"/>
+  <path d="M480 290V316" stroke="#8c959f" stroke-width="2.5" stroke-dasharray="5 4" fill="none"/><path d="M473 314h14l-7 11z" fill="#8c959f"/>
+
+  <rect x="16" y="328" width="288" height="92" rx="8" fill="#f6f8fa" stroke="#1a7f37" stroke-width="2"/>
+  <text x="30" y="357" fill="#59636e">Your server runs</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"><text x="30" y="396" fill="#1f2328" font-weight="600">redeploy.sh</text>
+    <rect x="162" y="378" width="60" height="25" rx="5" fill="#fff1e5" stroke="#f47230"/><text x="170" y="396" fill="#1f2328">main</text></g>
+  <rect x="336" y="328" width="288" height="92" rx="8" fill="#f6f8fa" stroke="#d1d9e0" stroke-dasharray="5 4"/>
+  <text x="350" y="357" fill="#59636e">Nothing runs. The answer:</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328"><text x="350" y="383">Hook rules were</text><text x="350" y="407">not satisfied.</text></g>
+</svg>

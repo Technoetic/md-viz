@@ -1,0 +1,58 @@
+name: Something is wrong
+description: A wrong picture, a wrong warning, a damaged README or an error
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version of md-viz
+      description: It stands in plugin.json and in the plugin list of your tool.
+      placeholder: 0.6.0
+    validations:
+      required: true
+  - type: dropdown
+    id: host
+    attributes:
+      label: Where do you use it?
+      options:
+        - Claude Code
+        - Codex
+        - Antigravity
+        - Only the scripts, without an agent
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: What went wrong?
+      options:
+        - A script (svg_chart.py, tree_gen.py, gif_anim.py, badge.py, readme_check.py, check_env.py)
+        - The skill (what the agent did or wrote)
+        - The installation
+        - I am not sure
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: The JSON or the part of the README
+      description: The smallest input that shows the problem, and the command if you ran a script. Leave out anything private.
+      render: text
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: The message, or the picture. You can drop an image or an SVG file here.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Operating system and Python version
+      placeholder: Windows 11, Python 3.12

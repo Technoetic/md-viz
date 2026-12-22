@@ -1,7 +1,9 @@
-"""Read-only preflight for the zero-install GitHub README.md visual stack plus optional external renderers."""
+"""Check that the md-viz scripts are complete, and list optional external renderers. Reads only, installs nothing."""
 import argparse
+import ast
 import importlib.util
 import json
+import os
 from pathlib import Path
 import shutil
 import sys
@@ -9,19 +11,22 @@ import sys
 SCRIPT_DIR = Path(__file__).resolve().parent
 
 GITHUB_NATIVE_CAPABILITIES = (
-    ("Mermaid", "native-fence", "Live styled flowcharts, sequence, state, Gantt, mindmap, quadrant & XY diagrams"),
-    ("MathJax", "native-math", "Live inline $...$, display $$...$$, and ```math``` LaTeX equations"),
-    ("GeoJSON / TopoJSON", "native-map", "Live zoomable, clickable geographic vector maps (```geojson``` / ```topojson```)"),
-    ("GitHub Alerts 5/5", "native-callout", "NOTE, TIP, IMPORTANT, WARNING, and CAUTION callout blocks"),
-    ("Syntax Highlighting", "native-code", "GitHub Linguist fenced code blocks with language identifiers"),
-    ("Layout & UX Primitives", "native-layout", "<picture> reduced-motion/theme switching, <details>, <kbd>, tables & semantic emoji"),
+    ("Mermaid", "native-fence", "Flowcharts, sequence, state, class, entity, Gantt, timeline, pie, XY and Sankey diagrams from text"),
+    ("MathJax", "native-math", "Formulas: inline $...$, display $$...$$ and ```math blocks"),
+    ("GeoJSON / TopoJSON", "native-map", "Maps that readers can move and zoom (```geojson and ```topojson)"),
+    ("Alerts", "native-callout", "NOTE, TIP, IMPORTANT, WARNING and CAUTION boxes"),
+    ("Syntax highlighting", "native-code", "Colored code blocks with a language name"),
+    ("HTML elements", "native-layout", "<picture> for dark theme and reduced motion, <details>, <kbd> and tables"),
 )
 
 ZERO_INSTALL_GENERATORS = (
-    ("badge.py", "svg-badge", "28px two-tone neon SVG badges (WCAG ink contrast, East-Asian width, strict hex)"),
-    ("svg_chart.py", "svg-suite-10", "10 GitHub <img>-safe pure-SVG visuals (hero, kpi, bar, line, donut, heatmap, waterfall, radar, sankey, timeline)"),
-    ("gif_anim.py", "gif-png-pair", "Pure-stdlib animated GIF89a + identical-dimension reduced-motion PNG (<picture>)"),
-    ("tree_gen.py", "aligned-tree", "Real-repo column-aligned annotated directory tree (East-Asian width exact)"),
+    ("svg_chart.py", "svg-picture", "12 picture types from JSON, or your own drawing, each for the light and the dark theme"),
+    ("tree_gen.py", "file-tree", "Folders and files from git, as a tree with descriptions or as links"),
+    ("gif_anim.py", "gif-png-pair", "Animated step sequence with a still picture for readers who turned motion off"),
+    ("badge.py", "svg-badge", "Badge with a label and a value"),
+    ("readme_check.py", "check", "Links, headings, alt text, dark versions and text size on a phone"),
+    ("svg_drawing.py", "shared", "Reads SVG drawings: text size, places and colors"),
+    ("mdviz_core.py", "shared", "Shared parts of the scripts above"),
 )
 
 ENGINES = [
@@ -33,19 +38,19 @@ ENGINES = [
     ("Structurizr", "structure", "cli", ("structurizr-cli", "structurizr"), (), (), False, "Optional external pre-render: Structurizr CLI"),
     ("markmap", "structure", "node", ("markmap", "node"), (), ("markmap-lib", "markmap-cli"), False, "Optional external pre-render (or native Mermaid mindmap)"),
     ("Excalidraw", "structure", "node", ("node",), (), ("@excalidraw/excalidraw",), False, "Optional external pre-render: Excalidraw"),
-    ("WaveDrom", "structure", "node", ("wavedrom-cli", "node"), (), ("wavedrom",), False, "Optional external pre-render (or zero-install svg_chart.py timeline)"),
+    ("WaveDrom", "structure", "node", ("wavedrom-cli", "node"), (), ("wavedrom",), False, "Optional external pre-render (or svg_chart.py timeline)"),
     ("abcjs", "structure", "node", ("node",), (), ("abcjs",), False, "Optional external pre-render: abcjs sheet music"),
     # Data, Charts, Networks & Maps (12)
-    ("Vega-Lite", "data", "py_or_node", ("vl2svg", "vl2png", "node"), ("vl_convert", "altair"), ("vega-lite",), False, "Optional external pre-render (or zero-install svg_chart.py line/bar)"),
-    ("Matplotlib", "data", "python", (), ("matplotlib",), (), False, "Optional external pre-render (or zero-install svg_chart.py radar/bar)"),
-    ("seaborn", "data", "python", (), ("seaborn", "matplotlib"), (), False, "Optional external pre-render (or zero-install svg_chart.py heatmap)"),
-    ("Altair", "data", "python", (), ("altair", "vl_convert"), (), False, "Optional external pre-render (or zero-install svg_chart.py bar/line)"),
+    ("Vega-Lite", "data", "py_or_node", ("vl2svg", "vl2png", "node"), ("vl_convert", "altair"), ("vega-lite",), False, "Optional external pre-render (or svg_chart.py line/bar)"),
+    ("Matplotlib", "data", "python", (), ("matplotlib",), (), False, "Optional external pre-render (or svg_chart.py radar/bar)"),
+    ("seaborn", "data", "python", (), ("seaborn", "matplotlib"), (), False, "Optional external pre-render (or svg_chart.py heatmap)"),
+    ("Altair", "data", "python", (), ("altair", "vl_convert"), (), False, "Optional external pre-render (or svg_chart.py bar/line)"),
     ("ggplot2", "data", "r", ("Rscript",), (), (), False, "Optional external pre-render: Rscript ggplot2"),
-    ("Chart.js", "data", "node", ("node",), (), ("chart.js",), False, "Optional external pre-render (or zero-install svg_chart.py donut/bar)"),
-    ("Observable Plot", "data", "node", ("node",), (), ("@observablehq/plot",), False, "Optional external pre-render (or zero-install svg_chart.py bar)"),
-    ("Plotly", "data", "py_or_node", ("node",), ("plotly",), ("plotly.js-dist-min", "plotly.js"), False, "Optional external pre-render (or zero-install svg_chart.py waterfall)"),
-    ("Apache ECharts", "data", "node", ("node",), (), ("echarts",), False, "Optional external pre-render (or zero-install svg_chart.py sankey)"),
-    ("D3", "data", "node", ("node",), (), ("d3",), False, "Optional external pre-render (or zero-install svg_chart.py donut/timeline)"),
+    ("Chart.js", "data", "node", ("node",), (), ("chart.js",), False, "Optional external pre-render (or svg_chart.py donut/bar)"),
+    ("Observable Plot", "data", "node", ("node",), (), ("@observablehq/plot",), False, "Optional external pre-render (or svg_chart.py bar)"),
+    ("Plotly", "data", "py_or_node", ("node",), ("plotly",), ("plotly.js-dist-min", "plotly.js"), False, "Optional external pre-render (or svg_chart.py waterfall)"),
+    ("Apache ECharts", "data", "node", ("node",), (), ("echarts",), False, "Optional external pre-render (or svg_chart.py sankey)"),
+    ("D3", "data", "node", ("node",), (), ("d3",), False, "Optional external pre-render (or svg_chart.py donut/timeline)"),
     ("Cytoscape.js", "data", "node", ("node",), (), ("cytoscape",), False, "Optional external pre-render (or native Mermaid flowchart)"),
     ("Leaflet", "data", "node", ("node",), (), ("leaflet",), False, "Optional external pre-render (or GitHub native GeoJSON map)"),
     # Code Highlighting & Math (4)
@@ -84,14 +89,15 @@ def generator_status(path):
     if not path.is_file() or path.is_symlink():
         return "missing"
     try:
-        compile(path.read_bytes(), path.name, "exec")
+        tree = ast.parse(path.read_bytes(), path.name)
+        compile(tree, path.name, "exec")
     except (SyntaxError, ValueError, OSError):
         return "invalid"
-    return "ready"
+    return "ready" if any(isinstance(node, ast.FunctionDef) for node in tree.body) else "invalid"  # Not an empty file.
 
 
 def inspect_environment(cwd=None):
-    base = Path(cwd).resolve() if cwd else Path.cwd().resolve()
+    base = Path(os.path.abspath(cwd or "."))
     node_roots = discover_node_roots(base)
     runtimes = {cmd: shutil.which(cmd) is not None for cmd in RUNTIMES}
     runtimes["python_active"] = True
@@ -102,7 +108,7 @@ def inspect_environment(cwd=None):
             "script": name,
             "kind": kind,
             "status": generator_status(SCRIPT_DIR / name),
-            "dependencies": "Python 3 stdlib only (zero install)",
+            "dependencies": "Python standard library",
             "description": desc,
         }
         for name, kind, desc in ZERO_INSTALL_GENERATORS
@@ -193,34 +199,32 @@ def inspect_environment(cwd=None):
     }
 
 
-def render_markdown(report):
+def render_markdown(report, engines=False):
     s = report["summary"]
     lines = [
-        f"## md-viz Zero-Install GitHub README Preflight (`{s['zero_install_generators_ready']}/{s['zero_install_generators_total']}` stdlib generators ready · `{s['github_native_capabilities']}` GitHub-native layers)",
-        "",
-        f"- **Zero-Install Mode:** `{'✅ READY (0 external installs needed)' if report['zero_install_ready'] else '⚠️ incomplete'}`",
-        f"- **Python:** `{report['python_version']}` (stdlib only)",
-        f"- **GitHub README Native Libraries:** `{s['github_native_libraries']}/25` (`Mermaid`, `MathJax`) + `GeoJSON` maps + Alerts 5/5 + Syntax Highlighting",
+        f"## md-viz: {s['zero_install_generators_ready']} of {s['zero_install_generators_total']} scripts ready, Python {report['python_version']}",
         "",
         report["check_scope"],
         "",
-        "### Bundled Zero-Install Generators (Python Stdlib)",
-        "",
-        "| Status | Script | Output | Description |",
-        "|---|---|---|---|",
+        "| Status | Script | What it does |",
+        "|---|---|---|",
     ]
     for gen in report["bundled_generators"]:
-        st = "✅ ready" if gen["status"] == "ready" else "❌ " + gen["status"]
-        lines.append(f"| {st} | `{gen['script']}` | `{gen['kind']}` | {gen['description']} |")
+        st = "ready" if gen["status"] == "ready" else f"**{gen['status']}**"
+        lines.append(f"| {st} | `{gen['script']}` | {gen['description']} |")
+    if not engines:
+        return "\n".join(lines) + "\n"
 
     lines.extend([
         "",
-        f"### Optional External 25-Engine Reference Catalog (`{s['ready']}` ready / `{s['partial']}` runtime-only / `{s['missing']}` missing of `{s['total']}`)",
+        f"### Optional external renderers: {s['ready']} ready, {s['partial']} with a runtime only, {s['missing']} missing",
+        "",
+        "md-viz does not need them.",
         "",
         "| Status | Engine | Category | Detected | Notes |",
         "|---|---|---|---|---|",
     ])
-    badge = {"ready": "✅ ready", "partial": "⚠️ runtime-only", "missing": "❌ missing"}
+    badge = {"ready": "ready", "partial": "runtime only", "missing": "missing"}
     for eng in report["engines"]:
         items = list(eng["found_clis"]) + list(eng["found_python"]) + list(eng["found_npm"])
         if eng["github_native"] and not any(x != "node" for x in items):
@@ -235,13 +239,14 @@ def main():
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cwd", type=Path, default=None, help="Directory to inspect for optional local node_modules")
-    parser.add_argument("--json", action="store_true", help="Emit structured JSON output")
+    parser.add_argument("--engines", action="store_true", help="Also list the optional external renderers")
+    parser.add_argument("--json", action="store_true", help="Print everything as JSON")
     args = parser.parse_args()
     report = inspect_environment(args.cwd)
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:
-        print(render_markdown(report), end="")
+        print(render_markdown(report, args.engines), end="")
     return 0 if report["zero_install_ready"] else 1
 
 

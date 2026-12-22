@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="494" viewBox="0 0 360 494" role="img">
+<title>Claude Code와 Codex가 같은 스킬 세 개로 로컬 서버를 켜고 검증하고 GPU 메모리를 확인한다</title>
+<rect x="0.5" y="0.5" width="359" height="493" rx="12" fill="#161b22" stroke="#3d444d" stroke-width="1"/>
+<rect x="16" y="16" width="158" height="64" rx="8" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
+<text x="30" y="43" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="17" font-weight="700" fill="#f0f6fc" text-anchor="start">Claude Code</text>
+<text x="30" y="66" font-family="Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="14" fill="#a5adb7" text-anchor="start">/zbook-llm:</text>
+<path d="M95 80 L95 104 M90 97 L95 104 L100 97" fill="none" stroke="#a5adb7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="186" y="16" width="158" height="64" rx="8" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
+<text x="200" y="43" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="17" font-weight="700" fill="#f0f6fc" text-anchor="start">Codex</text>
+<text x="200" y="66" font-family="Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="14" fill="#a5adb7" text-anchor="start">$zbook-llm:</text>
+<path d="M265 80 L265 104 M260 97 L265 104 L270 97" fill="none" stroke="#a5adb7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="16" y="108" width="328" height="370" rx="8" fill="#161b22" stroke="#a5adb7" stroke-width="1"/>
+<text x="30" y="133" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="14" font-weight="700" fill="#a5adb7" text-anchor="start">zbook-llm 플러그인</text>
+<rect x="28" y="146" width="304" height="196" rx="8" fill="#0d1117" stroke="#4493f8" stroke-width="1.5"/>
+<text x="42" y="174" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="17" font-weight="700" fill="#4493f8" text-anchor="start">llama-server</text>
+<text x="318" y="174" font-family="Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="14" fill="#a5adb7" text-anchor="end">127.0.0.1:8080</text>
+<text x="42" y="196" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="14" fill="#a5adb7" text-anchor="start">외부에 열지 않음</text>
+<rect x="42" y="208" width="276" height="1" rx="0" fill="#3d444d"/>
+<text x="42" y="235" font-family="Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="18" font-weight="700" fill="#f0f6fc" text-anchor="start">llm-up</text>
+<text x="42" y="258" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="15" fill="#a5adb7" text-anchor="start">꺼져 있을 때 서버 켜기</text>
+<text x="42" y="297" font-family="Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="18" font-weight="700" fill="#f0f6fc" text-anchor="start">llm-check</text>
+<text x="42" y="320" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="15" fill="#a5adb7" text-anchor="start">API·인증·실제 답 검증</text>
+<rect x="28" y="354" width="304" height="112" rx="8" fill="#0d1117" stroke="#f0883e" stroke-width="1.5"/>
+<text x="42" y="382" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="17" font-weight="700" fill="#f0883e" text-anchor="start">HP BIOS 설정</text>
+<text x="318" y="382" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="14" fill="#a5adb7" text-anchor="end">읽기만</text>
+<rect x="42" y="394" width="276" height="1" rx="0" fill="#3d444d"/>
+<text x="42" y="422" font-family="Consolas,Menlo,'DejaVu Sans Mono',monospace" font-size="18" font-weight="700" fill="#f0f6fc" text-anchor="start">vgm-check</text>
+<text x="42" y="446" font-family="'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif" font-size="15" fill="#a5adb7" text-anchor="start">GPU 메모리 16GB인지 조회</text>
+</svg>

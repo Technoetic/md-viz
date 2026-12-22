@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="150" viewBox="0 0 640 150" role="img" aria-labelledby="t d">
+  <title id="t">Where each part of the hook URL comes from</title>
+  <desc id="d">http://yourserver:9000/hooks/redeploy-webhook. 9000 is set by the -port flag, hooks by the -urlprefix flag, redeploy-webhook is the id in hooks.json.</desc>
+  <text x="16" y="36" fill="#9da7b3" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="22" font-weight="400" text-anchor="start" textLength="243" lengthAdjust="spacingAndGlyphs">http://yourserver:</text>
+  <text x="259" y="36" fill="#f0f6fc" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="22" font-weight="700" text-anchor="start" textLength="54" lengthAdjust="spacingAndGlyphs">9000</text>
+  <path d="M261 49H311M286 49V112" fill="none" stroke="#8bc34a" stroke-width="3"/>
+  <text x="286" y="134" fill="#8bc34a" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="21" font-weight="600" text-anchor="middle">-port</text>
+  <text x="313" y="36" fill="#9da7b3" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="22" font-weight="400" text-anchor="start" textLength="13.5" lengthAdjust="spacingAndGlyphs">/</text>
+  <text x="326.5" y="36" fill="#f0f6fc" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="22" font-weight="700" text-anchor="start" textLength="67.5" lengthAdjust="spacingAndGlyphs">hooks</text>
+  <path d="M328.5 49H392M360.25 49V76" fill="none" stroke="#8bc34a" stroke-width="3"/>
+  <text x="360.25" y="98" fill="#8bc34a" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="21" font-weight="600" text-anchor="middle">-urlprefix</text>
+  <text x="394" y="36" fill="#9da7b3" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="22" font-weight="400" text-anchor="start" textLength="13.5" lengthAdjust="spacingAndGlyphs">/</text>
+  <text x="407.5" y="36" fill="#f0f6fc" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="22" font-weight="700" text-anchor="start" textLength="216" lengthAdjust="spacingAndGlyphs">redeploy-webhook</text>
+  <path d="M409.5 49H621.5M515.5 49V76" fill="none" stroke="#8bc34a" stroke-width="3"/>
+  <text x="515.5" y="98" fill="#8bc34a" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="21" font-weight="600" text-anchor="middle">id in hooks.json</text>
+</svg>

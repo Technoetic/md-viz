@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 502" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Malgun Gothic', sans-serif">
+<!-- md-viz svg dark -->
+  <title>One command turns a folder into one text</title>
+  <desc>files-to-prompt app prints README.md, main.py and src/util.py one after the other, each below its path and closed by three dashes. It skips the hidden file .gitignore and debug.log, which .gitignore lists.</desc>
+  <rect width="640" height="502" rx="12" fill="#0d1117"/>
+  <text x="20" y="38" font-size="24" fill="#f0f6fc" font-weight="600">One command turns a folder into one text</text>
+  <rect x="20" y="56" width="600" height="38" rx="8" fill="#151b23" stroke="#3d444d"/>
+  <text x="36" y="81" font-size="18" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">files-to-prompt app</text>
+  <text x="20" y="122" font-size="18" fill="#9198a1">Folder app/</text>
+  <text x="330" y="122" font-size="18" fill="#9198a1">Output</text>
+  <rect x="20" y="134" width="250" height="60" rx="8" fill="#0d1117" stroke="#767e89" stroke-dasharray="5 4"/>
+  <text x="36" y="159" font-size="18" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">.gitignore</text>
+  <text x="36" y="183" font-size="18" fill="#9198a1">skipped: hidden</text>
+  <rect x="20" y="206" width="250" height="60" rx="8" fill="#121d2f" stroke="#4493f8"/>
+  <text x="36" y="242" font-size="18" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">README.md</text>
+  <path d="M274 236C300 236 292 190 316 190" fill="none" stroke="#9198a1" stroke-width="2"/>
+  <path d="M315 184L325 190L315 196Z" fill="#9198a1"/>
+  <rect x="20" y="278" width="250" height="60" rx="8" fill="#0d1117" stroke="#767e89" stroke-dasharray="5 4"/>
+  <text x="36" y="303" font-size="18" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">debug.log</text>
+  <text x="36" y="327" font-size="18" fill="#9198a1">skipped: in .gitignore</text>
+  <rect x="20" y="350" width="250" height="60" rx="8" fill="#121d2f" stroke="#4493f8"/>
+  <text x="36" y="386" font-size="18" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">main.py</text>
+  <path d="M274 380C300 380 292 308 316 308" fill="none" stroke="#9198a1" stroke-width="2"/>
+  <path d="M315 302L325 308L315 314Z" fill="#9198a1"/>
+  <rect x="20" y="422" width="250" height="60" rx="8" fill="#121d2f" stroke="#4493f8"/>
+  <text x="36" y="458" font-size="18" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">src/util.py</text>
+  <path d="M274 452C300 452 292 426 316 426" fill="none" stroke="#9198a1" stroke-width="2"/>
+  <path d="M315 420L325 426L315 432Z" fill="#9198a1"/>
+  <rect x="330" y="134" width="290" height="112" rx="8" fill="#151b23" stroke="#3d444d"/>
+  <text x="346" y="157" font-size="18" fill="#4493f8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">app/README.md</text>
+  <text x="346" y="177" font-size="18" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">---</text>
+  <text x="346" y="197" font-size="18" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"># Stopwatch</text>
+  <text x="346" y="235" font-size="18" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">---</text>
+  <rect x="330" y="252" width="290" height="112" rx="8" fill="#151b23" stroke="#3d444d"/>
+  <text x="346" y="275" font-size="18" fill="#4493f8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">app/main.py</text>
+  <text x="346" y="295" font-size="18" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">---</text>
+  <text x="346" y="315" font-size="18" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">print("Ready")</text>
+  <text x="346" y="353" font-size="18" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">---</text>
+  <rect x="330" y="370" width="290" height="112" rx="8" fill="#151b23" stroke="#3d444d"/>
+  <text x="346" y="393" font-size="18" fill="#4493f8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">app/src/util.py</text>
+  <text x="346" y="413" font-size="18" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">---</text>
+  <text x="346" y="433" font-size="18" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">LIMIT = 60</text>
+  <text x="346" y="471" font-size="18" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">---</text>
+</svg>

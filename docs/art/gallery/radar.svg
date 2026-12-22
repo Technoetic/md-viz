@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="465" viewBox="0 0 640 465" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz radar light -->
+<title>Version 2 is stronger in tests, weaker in docs</title>
+<desc>Version 2 is stronger in tests, weaker in docs. Tests: Version 1 2, Version 2 5; Docs: Version 1 4, Version 2 3; Speed: Version 1 3, Version 2 4; Security: Version 1 3, Version 2 4; Setup: Version 1 4, Version 2 4</desc>
+<rect x="0.75" y="0.75" width="638.5" height="463.5" rx="12" fill="#ffffff"/>
+<text x="20" y="39.52" font-size="24" fill="#1f2328" font-weight="600">Version 2 is stronger in tests, weaker in docs</text>
+<rect x="20" y="63" width="14" height="14" fill="#0969da" rx="3"/>
+<text x="41" y="77" font-size="18" fill="#59636e">Version 1</text>
+<rect x="144.87" y="63" width="14" height="14" fill="#f47230" rx="3"/>
+<text x="165.87" y="77" font-size="18" fill="#59636e">Version 2</text>
+<polygon points="320,240 353.29,264.18 340.57,303.32 299.43,303.32 286.71,264.18" fill="none" stroke="#d1d9e0" stroke-width="1"/>
+<polygon points="320,205 386.57,253.37 361.14,331.63 278.86,331.63 253.43,253.37" fill="none" stroke="#d1d9e0" stroke-width="1"/>
+<polygon points="320,170 419.86,242.55 381.72,359.95 258.28,359.95 220.14,242.55" fill="none" stroke="#d1d9e0" stroke-width="1"/>
+<polygon points="320,135 453.15,231.74 402.29,388.26 237.71,388.26 186.85,231.74" fill="none" stroke="#d1d9e0" stroke-width="1"/>
+<line x1="320" y1="275" x2="320" y2="135" stroke="#d1d9e0" stroke-width="1"/>
+<text x="320" y="115.64" font-size="18" fill="#1f2328" text-anchor="middle">Tests</text>
+<line x1="320" y1="275" x2="453.15" y2="231.74" stroke="#d1d9e0" stroke-width="1"/>
+<text x="466.46" y="233.55" font-size="18" fill="#1f2328">Docs</text>
+<line x1="320" y1="275" x2="402.29" y2="388.26" stroke="#d1d9e0" stroke-width="1"/>
+<text x="410.52" y="405.73" font-size="18" fill="#1f2328">Speed</text>
+<line x1="320" y1="275" x2="237.71" y2="388.26" stroke="#d1d9e0" stroke-width="1"/>
+<text x="229.48" y="405.73" font-size="18" fill="#1f2328" text-anchor="end">Security</text>
+<line x1="320" y1="275" x2="186.85" y2="231.74" stroke="#d1d9e0" stroke-width="1"/>
+<text x="173.54" y="233.55" font-size="18" fill="#1f2328" text-anchor="end">Setup</text>
+<polygon points="320,219 426.52,240.39 369.37,342.96 270.63,342.96 213.48,240.39" fill="#0969da" fill-opacity="0.14" stroke="#0969da" stroke-width="2.5"/>
+<circle cx="320" cy="219" r="4.5" fill="#0969da" stroke="#ffffff" stroke-width="2"/>
+<circle cx="426.52" cy="240.39" r="4.5" fill="#0969da" stroke="#ffffff" stroke-width="2"/>
+<circle cx="369.37" cy="342.96" r="4.5" fill="#0969da" stroke="#ffffff" stroke-width="2"/>
+<circle cx="270.63" cy="342.96" r="4.5" fill="#0969da" stroke="#ffffff" stroke-width="2"/>
+<circle cx="213.48" cy="240.39" r="4.5" fill="#0969da" stroke="#ffffff" stroke-width="2"/>
+<polygon points="320,135 399.89,249.04 385.83,365.61 254.17,365.61 213.48,240.39" fill="#f47230" fill-opacity="0.14" stroke="#f47230" stroke-width="2.5"/>
+<circle cx="320" cy="135" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="399.89" cy="249.04" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="385.83" cy="365.61" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="254.17" cy="365.61" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="213.48" cy="240.39" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="20" y="442.64" font-size="18" fill="#59636e">0 – 5</text>
+</svg>

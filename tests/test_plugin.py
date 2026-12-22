@@ -1,4 +1,4 @@
-"""Check that all native plugin catalogs, licenses, icons, hygiene, and links stay valid."""
+"""Check the plugin catalogs, descriptions, license, icon, links and text files."""
 import json
 from pathlib import Path
 import re
@@ -13,7 +13,8 @@ INVISIBLE_CHARS = {
     "\u061c", "\u202a", "\u202b", "\u202c", "\u202d", "\u202e", "\u2066",
     "\u2067", "\u2068", "\u2069", "\u3164", "\uffa0",
 }
-TEXT_EXTS = {".md", ".py", ".json", ".geojson", ".svg", ".yml", ".yaml", ".js", ".mjs", ".R", ".txt", ".html"}
+TEXT_EXTS = {".md", ".py", ".json", ".geojson", ".svg", ".yml", ".yaml", ".js", ".mjs", ".cjs", ".R", ".txt", ".html"}
+FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,}).*?^ {0,3}\1[ \t]*$", re.MULTILINE | re.DOTALL)
 
 
 def manifest(path):
@@ -72,24 +73,50 @@ class PluginPackagingTests(unittest.TestCase):
         self.assertEqual(skill.parent.name, "md-viz")
         self.assertIn("name: md-viz", header_lines)
 
+    def test_every_host_gets_the_same_description_and_prompt(self):
+        package = ROOT / "plugins/md-viz"
+        agy, claude, codex = (manifest(package / name) for name in
+                              ("plugin.json", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json"))
+        entry, = manifest(ROOT / ".claude-plugin/marketplace.json")["plugins"]
+        self.assertTrue(agy["description"].startswith("Make a GitHub README easier to understand."))
+        self.assertEqual({agy["description"], claude["description"], codex["description"], entry["description"]},
+                         {agy["description"]})
+        prompt, = codex["interface"]["defaultPrompt"]
+        self.assertEqual(agy["suggestedPrompts"], [prompt])
+        openai = (package / "skills/md-viz/agents/openai.yaml").read_text(encoding="utf-8")
+        self.assertEqual(dict(re.findall(r'^  (\w+): "([^"]*)"$', openai, re.M)), {
+            "display_name": codex["interface"]["displayName"],
+            "short_description": codex["interface"]["shortDescription"],
+            "default_prompt": f"$md-viz:md-viz {prompt}",
+        })
+
+    def test_install_commands_name_the_current_version(self):
+        version = manifest(ROOT / "plugins/md-viz/plugin.json")["version"]
+        for name in ("README.md", "README.ko.md", "plugins/md-viz/README.md"):
+            with self.subTest(doc=name):
+                text = (ROOT / name).read_text(encoding="utf-8")
+                self.assertEqual(set(re.findall(r"md-viz/tree/v([^/\s]+)/plugins", text)), {version})
+
     def test_skill_references_are_available_after_plugin_installation(self):
         package = ROOT / "plugins/md-viz"
-        skill = package / "skills/md-viz/SKILL.md"
-        links = re.findall(r"\]\(([^)\s]+)\)", skill.read_text(encoding="utf-8"))
-        for link in links:
-            url = urlsplit(link)
-            if url.scheme or url.netloc or not url.path:
-                continue
-            with self.subTest(link=link):
-                reference = (skill.parent / unquote(url.path)).resolve()
-                self.assertIn(package, reference.parents)
-                self.assertTrue(reference.is_file(), reference)
+        checked = 0
+        for page in sorted((package / "skills").rglob("*.md")):
+            visible = FENCE_RE.sub("", page.read_text(encoding="utf-8"))
+            for link in re.findall(r"\]\(([^)\s]+)\)", visible):
+                url = urlsplit(link)
+                if url.scheme or url.netloc or not url.path:
+                    continue
+                checked += 1
+                with self.subTest(page=page.name, link=link):
+                    reference = (page.parent / unquote(url.path)).resolve()
+                    self.assertIn(package, reference.parents)
+                    self.assertTrue(reference.is_file(), reference)
+        self.assertGreaterEqual(checked, 2)
 
-    def test_readmes_local_links_exist(self):
-        fence_re = re.compile(r"^ {0,3}(`{3,}|~{3,}).*?^ {0,3}\1[ \t]*$", re.MULTILINE | re.DOTALL)
-        for doc_name in ("README.md", "README.ko.md"):
+    def test_local_links_of_the_project_pages_exist(self):
+        for doc_name in ("README.md", "README.ko.md", "CONTRIBUTING.md", "SECURITY.md", "CHANGELOG.md"):
             doc = ROOT / doc_name
-            visible = fence_re.sub("", doc.read_text(encoding="utf-8"))
+            visible = FENCE_RE.sub("", doc.read_text(encoding="utf-8"))
             refs = re.findall(r"\]\(([^)\s]+)\)", visible)
             refs.extend(re.findall(r'''\b(?:src|srcset|href)=["']([^"']+)["']''', visible))
             for ref in refs:

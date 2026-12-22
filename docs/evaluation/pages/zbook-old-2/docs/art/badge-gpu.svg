@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="183" height="28" viewBox="0 0 183 28" role="img" aria-labelledby="title">
+  <title id="title">GPU 메모리 · 16GB 유지</title>
+  <rect width="95" height="28" fill="#23273a"/>
+  <rect x="95" width="88" height="28" fill="#FFBB54"/>
+  <g font-family="Verdana, DejaVu Sans, Malgun Gothic, sans-serif" font-size="11" font-weight="700" text-anchor="middle" letter-spacing=".7">
+    <text x="47.5" y="18" fill="#ffffff" textLength="75" lengthAdjust="spacingAndGlyphs">GPU 메모리</text>
+    <text x="139" y="18" fill="#000000" textLength="68" lengthAdjust="spacingAndGlyphs">16GB 유지</text>
+  </g>
+</svg>

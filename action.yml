@@ -1,0 +1,57 @@
+name: md-viz README check
+description: Finds broken links, pictures without alt text or too small for a phone, and Markdown that GitHub shows as plain text
+branding:
+  icon: check-circle
+  color: blue
+inputs:
+  files:
+    description: Markdown files to check, one name or pattern such as docs/*.md per line. They start at the top folder of your repository
+    default: README.md
+  strict:
+    description: Set to true to fail on warnings too
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - name: Check the README files
+      shell: bash
+      env:
+        MD_VIZ_FILES: ${{ inputs.files }}
+        MD_VIZ_STRICT: ${{ inputs.strict }}
+      run: |
+        fail() { printf '::error::md-viz: %s\n' "$1"; exit 1; }
+        python=
+        for name in python3 python; do
+          if "$name" -c 'import sys; sys.exit(sys.version_info < (3, 9))' 2> /dev/null; then python=$name; break; fi
+        done
+        [[ -n "$python" ]] || fail "Python 3.9 or later is missing. Put actions/setup-python before this step."
+        case "$MD_VIZ_STRICT" in
+          true|True|TRUE) options=(--strict --) ;;
+          false|False|FALSE) options=(--) ;;
+          *) fail "The input strict must be true or false." ;;
+        esac
+        shopt -s nullglob
+        shopt -s globstar 2> /dev/null || [[ "$MD_VIZ_FILES" != *'**'* ]] || fail "The bash of this computer is too old for ** in files. Write one pattern for each folder."
+        files=() return=$'\r'
+        IFS=  # A name with spaces stays one name.
+        while IFS=$' \t' read -r line; do
+          [[ -n "$line" ]] || continue
+          count=${#files[@]}
+          if [[ -f "$line" ]]; then
+            files+=("$line")
+          else
+            for file in $line; do
+              if [[ -f "$file" ]]; then files+=("$file"); fi
+            done
+          fi
+          (( ${#files[@]} > count )) || fail "No file is called '$line' or fits this pattern. Names start at the top folder of the repository, and actions/checkout must run first."
+        done <<< "${MD_VIZ_FILES//$return/}"
+        (( ${#files[@]} )) || fail "The input files is empty."
+        printf '::add-matcher::%s\n' "$GITHUB_ACTION_PATH/.github/readme-check-matcher.json"
+        token="md-viz-$RANDOM$RANDOM$RANDOM"  # Until this word comes again, no text of a page can be a command for GitHub.
+        printf '::stop-commands::%s\n' "$token"
+        status=0
+        "$python" -B "$GITHUB_ACTION_PATH/plugins/md-viz/skills/md-viz/scripts/readme_check.py" "${options[@]}" "${files[@]}" || status=$?
+        printf '::%s::\n' "$token"
+        echo '::remove-matcher owner=md-viz-readme-check::'
+        exit "$status"

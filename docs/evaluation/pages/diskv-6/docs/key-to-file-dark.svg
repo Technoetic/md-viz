@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 496" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+  <title>Each key becomes one plain file, and your function picks the path</title>
+  <desc>Without folders, the key alpha is stored in the file my-data-dir/alpha. A function that splits every 3 characters stores abcabc in abc/abc/abcabc. A function that splits at slashes and adds .txt stores alpha/beta/gamma in alpha/beta/gamma.txt. Without compression, cat my-data-dir/alpha prints the stored value 123.</desc>
+  <rect width="640" height="496" rx="12" fill="#0d1117"/>
+  <text x="20" y="38" font-size="24" font-weight="600" fill="#f0f6fc">Each key becomes one plain file,</text>
+  <text x="20" y="68" font-size="24" font-weight="600" fill="#f0f6fc">and your function picks the path</text>
+  <text x="20" y="106" font-size="18" fill="#9198a1">Key</text>
+  <text x="290" y="106" font-size="18" fill="#9198a1">File on disk</text>
+
+  <text x="20" y="140" font-size="18" fill="#f0f6fc">Your function returns no folders</text>
+  <rect x="20" y="150" width="210" height="46" rx="8" fill="#151b23" stroke="#3d444d"/>
+  <text x="34" y="179" font-size="18" font-family="ui-monospace, Consolas, Menlo, monospace" fill="#f0f6fc">alpha</text>
+  <path d="M236 173H272" stroke="#9198a1" stroke-width="2"/>
+  <path d="M272 167L282 173L272 179Z" fill="#9198a1"/>
+  <rect x="290" y="150" width="330" height="46" rx="8" fill="#121d2f" stroke="#4493f8"/>
+  <text x="304" y="179" font-size="18" font-family="ui-monospace, Consolas, Menlo, monospace" fill="#f0f6fc">my-data-dir/alpha</text>
+
+  <text x="20" y="232" font-size="18" fill="#f0f6fc">Your function splits every 3 characters</text>
+  <rect x="20" y="242" width="210" height="46" rx="8" fill="#151b23" stroke="#3d444d"/>
+  <text x="34" y="271" font-size="18" font-family="ui-monospace, Consolas, Menlo, monospace" fill="#f0f6fc">abcabc</text>
+  <path d="M236 265H272" stroke="#9198a1" stroke-width="2"/>
+  <path d="M272 259L282 265L272 271Z" fill="#9198a1"/>
+  <rect x="290" y="242" width="330" height="46" rx="8" fill="#121d2f" stroke="#4493f8"/>
+  <text x="304" y="271" font-size="18" font-family="ui-monospace, Consolas, Menlo, monospace" fill="#f0f6fc">my-data-dir/abc/abc/abcabc</text>
+
+  <text x="20" y="324" font-size="18" fill="#f0f6fc">Your function splits at each slash and adds .txt</text>
+  <rect x="20" y="334" width="210" height="46" rx="8" fill="#151b23" stroke="#3d444d"/>
+  <text x="34" y="363" font-size="18" font-family="ui-monospace, Consolas, Menlo, monospace" fill="#f0f6fc">alpha/beta/gamma</text>
+  <path d="M236 357H272" stroke="#9198a1" stroke-width="2"/>
+  <path d="M272 351L282 357L272 363Z" fill="#9198a1"/>
+  <rect x="290" y="334" width="330" height="46" rx="8" fill="#121d2f" stroke="#4493f8"/>
+  <text x="304" y="363" font-size="18" font-family="ui-monospace, Consolas, Menlo, monospace" fill="#f0f6fc">…/alpha/beta/gamma.txt</text>
+
+  <path d="M20 404H620" stroke="#3d444d"/>
+  <text x="20" y="438" font-size="18" fill="#f0f6fc">Without compression, any tool can read the value:</text>
+  <text x="20" y="472" font-size="18" font-family="ui-monospace, Consolas, Menlo, monospace" fill="#f0f6fc">cat my-data-dir/alpha</text>
+  <path d="M262 466H298" stroke="#9198a1" stroke-width="2"/>
+  <path d="M298 460L308 466L298 472Z" fill="#9198a1"/>
+  <text x="322" y="472" font-size="18" font-family="ui-monospace, Consolas, Menlo, monospace" fill="#f0f6fc">123</text>
+</svg>

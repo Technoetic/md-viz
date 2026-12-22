@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="440" viewBox="0 0 640 440" role="img" aria-labelledby="title desc">
+  <title id="title">Qwen3.5 4B와 9B 비교: 9B는 더 정확하고 4B는 더 빠르다</title>
+  <desc id="desc">문서 전체 정답은 4B 27/36 (75.0%), 9B 32/36 (88.9%). 요청 지연 중앙값은 4B 1.5767초, 9B 2.8379초. 합성 한국어 추출 36건을 모델별 2회, 1슬롯에서 측정.</desc>
+  <rect x="1" y="1" width="638" height="438" rx="12" fill="#0B0F1A" stroke="#334155" stroke-width="1.5"/>
+  <g font-family="Segoe UI, Malgun Gothic, Apple SD Gothic Neo, Noto Sans KR, Arial, sans-serif">
+    <text x="28" y="46" fill="#F8FAFC" font-size="26" font-weight="700">9B는 더 정확하고, 4B는 더 빠르다</text>
+
+    <text x="28" y="94" fill="#F8FAFC" font-size="21" font-weight="600">문서 전체 정답</text>
+    <text x="612" y="94" fill="#CBD5E1" font-size="19" text-anchor="end">높을수록 좋음</text>
+    <text x="28" y="133" fill="#FFBB54" font-size="22" font-weight="700">4B</text>
+    <rect x="76" y="112" width="360" height="28" rx="4" fill="#1E293B"/>
+    <rect x="76" y="112" width="270" height="28" rx="4" fill="#FFBB54"/>
+    <text x="612" y="133" fill="#FFBB54" font-size="21" font-weight="700" text-anchor="end">27/36 · 75.0%</text>
+    <text x="28" y="175" fill="#00F5D4" font-size="22" font-weight="700">9B</text>
+    <rect x="76" y="154" width="360" height="28" rx="4" fill="#1E293B"/>
+    <rect x="76" y="154" width="320" height="28" rx="4" fill="#00F5D4"/>
+    <text x="612" y="175" fill="#00F5D4" font-size="21" font-weight="700" text-anchor="end">32/36 · 88.9%</text>
+
+    <line x1="28" y1="210" x2="612" y2="210" stroke="#334155"/>
+
+    <text x="28" y="250" fill="#F8FAFC" font-size="21" font-weight="600">요청 지연 중앙값</text>
+    <text x="612" y="250" fill="#CBD5E1" font-size="19" text-anchor="end">낮을수록 좋음</text>
+    <text x="28" y="289" fill="#FFBB54" font-size="22" font-weight="700">4B</text>
+    <rect x="76" y="268" width="200" height="28" rx="4" fill="#FFBB54"/>
+    <text x="612" y="289" fill="#FFBB54" font-size="21" font-weight="700" text-anchor="end">1.5767초</text>
+    <text x="28" y="331" fill="#00F5D4" font-size="22" font-weight="700">9B</text>
+    <rect x="76" y="310" width="360" height="28" rx="4" fill="#00F5D4"/>
+    <text x="612" y="331" fill="#00F5D4" font-size="21" font-weight="700" text-anchor="end">2.8379초</text>
+
+    <text x="28" y="384" fill="#CBD5E1" font-size="19">합성 한국어 추출 36건 × 모델별 2회 · 1슬롯 측정</text>
+    <text x="28" y="412" fill="#CBD5E1" font-size="19">실제 업무 자료의 결과가 아님</text>
+  </g>
+</svg>

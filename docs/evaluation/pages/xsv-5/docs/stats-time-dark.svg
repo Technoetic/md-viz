@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="268" viewBox="0 0 640 268" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz bar dark -->
+<title>Statistics for 3 million rows: seconds instead of 2 minutes</title>
+<desc>Statistics for 3 million rows: seconds instead of 2 minutes. csvkit: about 2 min; xsv: about 12 s; xsv with an index: about 8 s</desc>
+<rect x="0.75" y="0.75" width="638.5" height="266.5" rx="12" fill="#0d1117"/>
+<text x="20" y="39.52" font-size="24" fill="#f0f6fc" font-weight="600">Statistics for 3 million rows: seconds instead of</text>
+<text x="20" y="69.52" font-size="24" fill="#f0f6fc" font-weight="600">2 minutes</text>
+<text x="20" y="94.64" font-size="18" fill="#9198a1">Time on the author&#x27;s machine, shorter is better</text>
+<text x="182.24" y="134" font-size="20" fill="#f0f6fc" text-anchor="end">csvkit</text>
+<path data-from="196.24" data-to="490.61" d="M196.24 117H486.61Q490.61 117 490.61 121V133Q490.61 137 486.61 137H196.24Z" fill="#767e89"/>
+<text x="498.61" y="134" font-size="20" fill="#f0f6fc" font-weight="600">about 2 min</text>
+<text x="182.24" y="171" font-size="20" fill="#f0f6fc" text-anchor="end">xsv</text>
+<path data-from="196.24" data-to="225.68" d="M196.24 154H221.68Q225.68 154 225.68 158V170Q225.68 174 221.68 174H196.24Z" fill="#4493f8"/>
+<text x="233.68" y="171" font-size="20" fill="#f0f6fc" font-weight="600">about 12 s</text>
+<text x="182.24" y="208" font-size="20" fill="#f0f6fc" text-anchor="end">xsv with an index</text>
+<path data-from="196.24" data-to="215.86" d="M196.24 191H211.86Q215.86 191 215.86 195V207Q215.86 211 211.86 211H196.24Z" fill="#4493f8"/>
+<text x="223.86" y="208" font-size="20" fill="#f0f6fc" font-weight="600">about 8 s</text>
+<line x1="196.24" y1="113" x2="196.24" y2="219" stroke="#767e89" stroke-width="1.5"/>
+<text x="20" y="247.64" font-size="18" fill="#9198a1">worldcitiespop.csv, 3,173,958 rows. csvkit produces similar statistics.</text>
+</svg>

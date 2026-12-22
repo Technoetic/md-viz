@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="190" viewBox="0 0 640 190" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz kpi light -->
+<title>What one check costs</title>
+<desc>What one check costs. Time: 0.4 s, for 1,200 files; Memory: 31 MB; Findings: 12, 3 fewer, than version 2.1</desc>
+<rect x="0.75" y="0.75" width="638.5" height="188.5" rx="12" fill="#ffffff"/>
+<text x="20" y="39.52" font-size="24" fill="#1f2328" font-weight="600">What one check costs</text>
+<rect x="20" y="60" width="192" height="108" fill="#f6f8fa" rx="10" stroke="#d1d9e0" stroke-width="1"/>
+<text x="34" y="89.64" font-size="18" fill="#59636e">Time</text>
+<text x="34" y="127.36" font-size="32" fill="#1f2328" font-weight="600">0.4 s</text>
+<text x="34" y="151.64" font-size="18" fill="#59636e">for 1,200 files</text>
+<rect x="224" y="60" width="192" height="108" fill="#f6f8fa" rx="10" stroke="#d1d9e0" stroke-width="1"/>
+<text x="238" y="89.64" font-size="18" fill="#59636e">Memory</text>
+<text x="238" y="127.36" font-size="32" fill="#1f2328" font-weight="600">31 MB</text>
+<rect x="428" y="60" width="192" height="108" fill="#f6f8fa" rx="10" stroke="#d1d9e0" stroke-width="1"/>
+<text x="442" y="89.64" font-size="18" fill="#59636e">Findings</text>
+<text x="442" y="127.36" font-size="32" fill="#1f2328" font-weight="600">12</text>
+<rect x="492.6" y="105" width="78.52" height="26" fill="#ffffff" rx="13" stroke="#d1d9e0" stroke-width="1"/>
+<text x="531.87" y="124" font-size="18" fill="#1f2328" text-anchor="middle">3 fewer</text>
+<text x="442" y="151.64" font-size="18" fill="#59636e">than version 2.1</text>
+</svg>

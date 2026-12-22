@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="404" viewBox="0 0 640 404" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz bar dark -->
+<title>An index cuts the time of slice and stats by more than half</title>
+<desc>An index cuts the time of slice and stats by more than half. slice, 1 row: without an index 0.08 s, with an index 0.01 s; stats: without an index 1.09 s, with an index 0.15 s; stats --everything: without an index 1.94 s, with an index 0.93 s</desc>
+<rect x="0.75" y="0.75" width="638.5" height="402.5" rx="12" fill="#0d1117"/>
+<text x="20" y="39.52" font-size="24" fill="#f0f6fc" font-weight="600">An index cuts the time of slice and stats by more</text>
+<text x="20" y="69.52" font-size="24" fill="#f0f6fc" font-weight="600">than half</text>
+<text x="20" y="94.64" font-size="18" fill="#9198a1">Seconds for 1,000,000 rows, shorter is better</text>
+<rect x="20" y="118" width="14" height="14" fill="#4493f8" rx="3"/>
+<text x="41" y="132" font-size="18" fill="#9198a1">without an index</text>
+<rect x="204.77" y="118" width="14" height="14" fill="#e76624" rx="3"/>
+<text x="225.77" y="132" font-size="18" fill="#9198a1">with an index</text>
+<text x="188.48" y="181" font-size="20" fill="#f0f6fc" text-anchor="end">slice, 1 row</text>
+<path data-from="202.48" data-to="216.83" d="M202.48 151H212.83Q216.83 151 216.83 155V167Q216.83 171 212.83 171H202.48Z" fill="#4493f8"/>
+<text x="224.83" y="168" font-size="20" fill="#f0f6fc" font-weight="600">0.08 s</text>
+<path data-from="202.48" data-to="204.27" d="M202.48 177H203.38Q204.27 177 204.27 177.9V196.1Q204.27 197 203.38 197H202.48Z" fill="#e76624"/>
+<text x="212.27" y="194" font-size="20" fill="#f0f6fc" font-weight="600">0.01 s</text>
+<text x="188.48" y="244" font-size="20" fill="#f0f6fc" text-anchor="end">stats</text>
+<path data-from="202.48" data-to="398.02" d="M202.48 214H394.02Q398.02 214 398.02 218V230Q398.02 234 394.02 234H202.48Z" fill="#4493f8"/>
+<text x="406.02" y="231" font-size="20" fill="#f0f6fc" font-weight="600">1.09 s</text>
+<path data-from="202.48" data-to="229.39" d="M202.48 240H225.39Q229.39 240 229.39 244V256Q229.39 260 225.39 260H202.48Z" fill="#e76624"/>
+<text x="237.39" y="257" font-size="20" fill="#f0f6fc" font-weight="600">0.15 s</text>
+<text x="188.48" y="307" font-size="20" fill="#f0f6fc" text-anchor="end">stats --everything</text>
+<path data-from="202.48" data-to="550.51" d="M202.48 277H546.51Q550.51 277 550.51 281V293Q550.51 297 546.51 297H202.48Z" fill="#4493f8"/>
+<text x="558.51" y="294" font-size="20" fill="#f0f6fc" font-weight="600">1.94 s</text>
+<path data-from="202.48" data-to="369.32" d="M202.48 303H365.32Q369.32 303 369.32 307V319Q369.32 323 365.32 323H202.48Z" fill="#e76624"/>
+<text x="377.32" y="320" font-size="20" fill="#f0f6fc" font-weight="600">0.93 s</text>
+<line x1="202.48" y1="147" x2="202.48" y2="331" stroke="#767e89" stroke-width="1.5"/>
+<text x="20" y="359.64" font-size="18" fill="#9198a1">From BENCHMARKS.md. Creating the index took 0.12 s. The script</text>
+<text x="20" y="383.64" font-size="18" fill="#9198a1">never reports less than 0.01 s.</text>
+</svg>

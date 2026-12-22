@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="304" viewBox="0 0 440 304" role="img" aria-labelledby="t d">
+<title id="t">What an index saves</title>
+<desc id="d">stats --everything 1.94 s, with index 0.93 s. stats 1.09 s, with index 0.15 s. slice of one row 0.08 s, with index 0.01 s or less.</desc>
+<text x="0" y="20" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#1f2328">What an index saves</text>
+<text x="0" y="42" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#59636e">Seconds on 1,000,000 rows, shorter is better</text>
+<text x="0" y="74" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="15" font-weight="600" fill="#1f2328">stats --everything</text>
+<rect x="0" y="82" width="300.0" height="16" rx="3" fill="#818b98"/>
+<text x="308.0" y="95" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" fill="#1f2328">1.94 s without</text>
+<rect x="0" y="102" width="143.8" height="16" rx="3" fill="#0969da"/>
+<text x="151.8" y="115" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328">0.93 s with index</text>
+<text x="0" y="148" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="15" font-weight="600" fill="#1f2328">stats</text>
+<rect x="0" y="156" width="168.6" height="16" rx="3" fill="#818b98"/>
+<text x="176.6" y="169" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" fill="#1f2328">1.09 s without</text>
+<rect x="0" y="176" width="23.2" height="16" rx="3" fill="#0969da"/>
+<text x="31.2" y="189" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328">0.15 s with index</text>
+<text x="0" y="222" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="15" font-weight="600" fill="#1f2328">slice -i 500000</text>
+<rect x="0" y="230" width="12.4" height="16" rx="3" fill="#818b98"/>
+<text x="20.4" y="243" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" fill="#1f2328">0.08 s without</text>
+<rect x="0" y="250" width="3" height="16" rx="3" fill="#0969da"/>
+<text x="11" y="263" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1f2328">0.01 s or less with index</text>
+<text x="0" y="296" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#59636e">Creating the index: 0.12 s, once.</text>
+</svg>

@@ -1,13 +1,21 @@
-"""Draw a two-tone, 28-pixel README badge using only the Python standard library."""
+"""Draw a README badge as SVG and print its Markdown. Python 3.9 or later, standard library only."""
 import argparse
 import math
 from pathlib import Path
 import re
+import sys
 import unicodedata
+from urllib.parse import quote
 from xml.sax.saxutils import escape
 
+sys.dont_write_bytecode = True  # Leave no cache files in the installed plugin.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import mdviz_core as core  # noqa: E402
+
 HEX_COLOR_RE = re.compile(r"#[0-9a-fA-F]{6}")
-DEFAULT_LABEL_BG = "#23273a"
+# Both halves stand out on the light and on the dark page of GitHub, so one file is enough.
+DEFAULT_COLOR = "#0969da"
+DEFAULT_LABEL_BG = "#59636e"
 
 
 def validate_text(value):
@@ -78,18 +86,31 @@ def badge_svg(label, value, color, label_bg=DEFAULT_LABEL_BG):
 '''
 
 
+def output_argument(value):
+    path = Path(value)
+    if path.suffix.lower() != ".svg" or path.is_dir():
+        raise argparse.ArgumentTypeError(f"The output must be an .svg file, not {value!r}")
+    return path
+
+
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("label", type=text_argument)
     parser.add_argument("value", type=text_argument)
-    parser.add_argument("output", type=Path)
-    parser.add_argument("--color", type=color_argument, default="#32c7a2")
-    parser.add_argument("--label-bg", type=color_argument, default=DEFAULT_LABEL_BG)
+    parser.add_argument("output", type=output_argument, help="Output .svg file")
+    parser.add_argument("--color", type=color_argument, default=DEFAULT_COLOR, help="Color behind the value (default: %(default)s)")
+    parser.add_argument("--label-bg", type=color_argument, default=DEFAULT_LABEL_BG, help="Color behind the label (default: %(default)s)")
     args = parser.parse_args()
     svg = badge_svg(args.label, args.value, args.color, label_bg=args.label_bg)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_bytes(svg.encode("utf-8"))
+    core.publish({args.output: svg.encode("utf-8")})
+    alt = f"{args.label}: {args.value}".replace("\\", "\\\\").replace("[", "\\[").replace("]", "\\]")
+    print(f"![{alt}]({quote(core.disk_path(args.output).as_posix(), safe='/:')})")
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (OSError, ValueError) as exc:
+        raise SystemExit(f"Error: {exc}")

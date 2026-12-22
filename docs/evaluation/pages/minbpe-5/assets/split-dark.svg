@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 232" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+  <title>BasicTokenizer glues punctuation to a number, RegexTokenizer keeps them apart</title>
+  <desc>The text in May, 2023 becomes 4 tokens with BasicTokenizer, one of them is comma, space and 2023 together. RegexTokenizer makes 6 tokens: the comma, the space and the digits are separate.</desc>
+  <rect width="640" height="232" rx="12" fill="#0d1117"/>
+  <text x="20" y="32" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#f0f6fc">BasicTokenizer</text>
+  <text x="190" y="32" fill="#9198a1">merges across the comma</text>
+  <rect x="20" y="44" width="146" height="54" rx="6" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+  <text x="93" y="67" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#f0f6fc">in·</text>
+  <text x="93" y="90" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#9198a1">356</text>
+  <rect x="170" y="44" width="46" height="54" rx="6" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+  <text x="193" y="67" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#f0f6fc">M</text>
+  <text x="193" y="90" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#9198a1">77</text>
+  <rect x="220" y="44" width="96" height="54" rx="6" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+  <text x="268" y="67" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#f0f6fc">ay</text>
+  <text x="268" y="90" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#9198a1">289</text>
+  <rect x="320" y="44" width="296" height="54" rx="6" fill="#39221a" stroke="#e76624" stroke-width="1.5"/>
+  <text x="468" y="67" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#f0f6fc">,·2023</text>
+  <text x="468" y="90" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#9198a1">359</text>
+  <text x="20" y="140" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="600" fill="#f0f6fc">RegexTokenizer</text>
+  <text x="190" y="140" fill="#9198a1">keeps comma and digits apart</text>
+  <rect x="20" y="152" width="96" height="54" rx="6" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+  <text x="68" y="175" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#f0f6fc">in</text>
+  <text x="68" y="198" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#9198a1">259</text>
+  <rect x="120" y="152" width="196" height="54" rx="6" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+  <text x="218" y="175" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#f0f6fc">·May</text>
+  <text x="218" y="198" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#9198a1">482</text>
+  <rect x="320" y="152" width="46" height="54" rx="6" fill="#39221a" stroke="#e76624" stroke-width="1.5"/>
+  <text x="343" y="175" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#f0f6fc">,</text>
+  <text x="343" y="198" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#9198a1">44</text>
+  <rect x="370" y="152" width="46" height="54" rx="6" fill="#39221a" stroke="#e76624" stroke-width="1.5"/>
+  <text x="393" y="175" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#f0f6fc">·</text>
+  <text x="393" y="198" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#9198a1">32</text>
+  <rect x="420" y="152" width="146" height="54" rx="6" fill="#39221a" stroke="#e76624" stroke-width="1.5"/>
+  <text x="493" y="175" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#f0f6fc">202</text>
+  <text x="493" y="198" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#9198a1">277</text>
+  <rect x="570" y="152" width="46" height="54" rx="6" fill="#39221a" stroke="#e76624" stroke-width="1.5"/>
+  <text x="593" y="175" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#f0f6fc">3</text>
+  <text x="593" y="198" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#9198a1">51</text>
+</svg>

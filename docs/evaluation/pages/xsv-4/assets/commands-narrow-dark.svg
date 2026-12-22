@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="870" viewBox="0 0 360 870" role="img" aria-labelledby="t d">
+<title id="t">The 20 xsv commands by task</title>
+<desc id="d">Look: headers, count, stats, frequency, flatten, table. Pick: select, search, slice, sample. Join and split: join, cat, split, partition. Reorder and repair: sort, reverse, fmt, fixlengths, input. Faster: index, which count, stats, frequency, slice, sample and split can use.</desc>
+<rect x="1" y="1" width="358" height="206" rx="8" fill="#151b23" stroke="#3d444d"/>
+<text x="17" y="30" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#f0f6fc">Look at the data</text>
+<text x="31" y="59" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" font-weight="600" fill="#f0f6fc">headers</text>
+<text x="123" y="59" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#9198a1">column names</text>
+<circle cx="19" cy="80" r="4" fill="#4493f8"/>
+<text x="31" y="85" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" font-weight="600" fill="#f0f6fc">count</text>
+<text x="123" y="85" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#9198a1">number of rows</text>
+<circle cx="19" cy="106" r="4" fill="#4493f8"/>
+<text x="31" y="111" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" font-weight="600" fill="#f0f6fc">stats</text>
+<text x="123" y="111" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#9198a1">type, range, mean</text>
+<circle cx="19" cy="132" r="4" fill="#4493f8"/>
+<text x="31" y="137" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" font-weight="600" fill="#f0f6fc">frequency</text>
+<text x="123" y="137" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#9198a1">most common values</text>
+<text x="31" y="163" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" font-weight="600" fill="#f0f6fc">flatten</text>
+<text x="123" y="163" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#9198a1">one record at a time</text>
+<text x="31" y="189" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" font-weight="600" fill="#f0f6fc">table</text>
+<text x="123" y="189" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#9198a1">aligned columns</text>
+<rect x="1" y="217" width="358" height="154" rx="8" fill="#151b23" stroke="#3d444d"/>
+<text x="17" y="246" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#f0f6fc">Pick a part of it</text>
+<text x="31" y="275" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" font-weight="600" fill="#f0f6fc">select</text>
+<text x="123" y="275" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#9198a1">columns</text>
+<text x="31" y="301" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" font-weight="600" fill="#f0f6fc">search</text>
+<text x="123" y="301" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#9198a1">rows matching a regex</text>
+<circle cx="19" cy="322" r="4" fill="#4493f8"/>
+<text x="31" y="327" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" font-weight="600" fill="#f0f6fc">slice</text>
+<text x="123" y="327" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#9198a1">a range of rows</text>
+<circle cx="19" cy="348" r="4" fill="#4493f8"/>
+<text x="31" y="353" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" font-weight="600" fill="#f0f6fc">sample</text>
+<text x="123" y="353" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#9198a1">random rows</text>
+<rect x="1" y="381" width="358" height="154" rx="8" fill="#151b23" stroke="#3d444d"/>
+<text x="17" y="410" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#f0f6fc">Join and split files</text>
+<text x="31" y="439" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" font-weight="600" fill="#f0f6fc">join</text>
+<text x="123" y="439" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#9198a1">match on a column</text>
+<text x="31" y="465" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" font-weight="600" fill="#f0f6fc">cat</text>
+<text x="123" y="465" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#9198a1">by row or by column</text>
+<circle cx="19" cy="486" r="4" fill="#4493f8"/>
+<text x="31" y="491" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" font-weight="600" fill="#f0f6fc">split</text>
+<text x="123" y="491" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#9198a1">chunks of N rows</text>
+<text x="31" y="517" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" font-weight="600" fill="#f0f6fc">partition</text>
+<text x="123" y="517" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#9198a1">a file per value</text>
+<rect x="1" y="545" width="358" height="180" rx="8" fill="#151b23" stroke="#3d444d"/>
+<text x="17" y="574" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#f0f6fc">Reorder and repair</text>
+<text x="31" y="603" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" font-weight="600" fill="#f0f6fc">sort</text>
+<text x="123" y="603" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#9198a1">sort rows</text>
+<text x="31" y="629" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" font-weight="600" fill="#f0f6fc">reverse</text>
+<text x="123" y="629" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#9198a1">last row first</text>
+<text x="31" y="655" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" font-weight="600" fill="#f0f6fc">fmt</text>
+<text x="123" y="655" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#9198a1">change the delimiter</text>
+<text x="31" y="681" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" font-weight="600" fill="#f0f6fc">fixlengths</text>
+<text x="123" y="681" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#9198a1">pad or cut rows</text>
+<text x="31" y="707" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" font-weight="600" fill="#f0f6fc">input</text>
+<text x="123" y="707" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#9198a1">read odd quoting</text>
+<rect x="1" y="735" width="358" height="134" rx="8" fill="#151b23" stroke="#4493f8"/>
+<text x="17" y="764" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#f0f6fc">Make it faster</text>
+<text x="31" y="793" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" font-weight="600" fill="#f0f6fc">index</text>
+<text x="123" y="793" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#9198a1">run once per file</text>
+<circle cx="19" cy="820" r="4" fill="#4493f8"/>
+<text x="31" y="825" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#f0f6fc">The blue dot marks the commands</text>
+<text x="31" y="847" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#f0f6fc">that use an index when there is one.</text>
+</svg>

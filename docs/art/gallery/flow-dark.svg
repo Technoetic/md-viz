@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="456" viewBox="0 0 640 456" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz flow dark -->
+<title>40,212 log lines in, 3 slow addresses out</title>
+<desc>40,212 log lines in, 3 slow addresses out. access.log: one day of requests, 40,212 lines, 38 MB; slowlog filter: keeps requests over one second, 618 lines, 0.6 MB; slowlog group: counts them for each address, 27 addresses; slowlog top 3: prints the worst ones</desc>
+<rect x="0.75" y="0.75" width="638.5" height="454.5" rx="12" fill="#0d1117"/>
+<text x="20" y="39.52" font-size="24" fill="#f0f6fc" font-weight="600">40,212 log lines in, 3 slow addresses out</text>
+<text x="50" y="79.6" font-size="20" fill="#f0f6fc" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">access.log</text>
+<text x="50" y="103.64" font-size="18" fill="#9198a1">one day of requests</text>
+<text x="620" y="81.52" font-size="24" fill="#f0f6fc" text-anchor="end" font-weight="600">40,212 lines</text>
+<text x="620" y="103.64" font-size="18" fill="#9198a1" text-anchor="end">38 MB</text>
+<text x="50" y="145.6" font-size="20" fill="#f0f6fc" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">slowlog filter</text>
+<text x="50" y="169.64" font-size="18" fill="#9198a1">keeps requests over one second</text>
+<text x="620" y="147.52" font-size="24" fill="#f0f6fc" text-anchor="end" font-weight="600">618 lines</text>
+<text x="620" y="169.64" font-size="18" fill="#9198a1" text-anchor="end">0.6 MB</text>
+<text x="50" y="211.6" font-size="20" fill="#f0f6fc" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">slowlog group</text>
+<text x="50" y="235.64" font-size="18" fill="#9198a1">counts them for each address</text>
+<text x="620" y="213.52" font-size="24" fill="#f0f6fc" text-anchor="end" font-weight="600">27 addresses</text>
+<text x="50" y="277.6" font-size="20" fill="#f0f6fc" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">slowlog top 3</text>
+<text x="50" y="301.64" font-size="18" fill="#9198a1">prints the worst ones</text>
+<rect x="50" y="314" width="570" height="114" fill="#151b23" rx="6" stroke="#3d444d" stroke-width="1"/>
+<text x="64" y="339" font-size="18" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">Address</text>
+<text x="64" y="364" font-size="18" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">/search</text>
+<text x="64" y="389" font-size="18" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">/export</text>
+<text x="64" y="414" font-size="18" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">/login</text>
+<text x="158.86" y="339" font-size="18" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">Requests</text>
+<text x="158.86" y="364" font-size="18" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">402</text>
+<text x="158.86" y="389" font-size="18" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">131</text>
+<text x="158.86" y="414" font-size="18" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">22</text>
+<text x="264.7" y="339" font-size="18" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">Median</text>
+<text x="264.7" y="364" font-size="18" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">1.8 s</text>
+<text x="264.7" y="389" font-size="18" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">4.2 s</text>
+<text x="264.7" y="414" font-size="18" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">1.1 s</text>
+<path d="M28 81L28 127" fill="none" stroke="#9198a1" stroke-width="2" stroke-linejoin="round"/><path d="M22 121H34L28 129Z" fill="#9198a1"/>
+<path d="M28 147L28 193" fill="none" stroke="#9198a1" stroke-width="2" stroke-linejoin="round"/><path d="M22 187H34L28 195Z" fill="#9198a1"/>
+<path d="M28 213L28 259" fill="none" stroke="#9198a1" stroke-width="2" stroke-linejoin="round"/><path d="M22 253H34L28 261Z" fill="#9198a1"/>
+<circle cx="28" cy="72" r="6" fill="#767e89"/>
+<circle cx="28" cy="138" r="6" fill="#4493f8"/>
+<circle cx="28" cy="204" r="6" fill="#4493f8"/>
+<circle cx="28" cy="270" r="6" fill="#4493f8"/>
+</svg>

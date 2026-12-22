@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 432" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Malgun Gothic', sans-serif">
+<!-- md-viz svg dark -->
+  <title>The transform function decides in which folder the file of a key is stored</title>
+  <desc>With an empty path list the key abcabc becomes my-data-dir/abcabc. With the path list abc, abc it becomes my-data-dir/abc/abc/abcabc. With AdvancedTransform the key alpha/beta/gamma becomes my-data-dir/alpha/beta/gamma.txt.</desc>
+  <rect width="640" height="432" rx="12" fill="#0d1117"/>
+  <g fill="#9198a1"><text x="20" y="30">Key, and what your function returns</text><text x="392" y="30">On disk</text></g>
+  <g fill="none" stroke="#3d444d" stroke-width="1.5"><path d="M20 46H620M20 136H620M20 284H620"/></g>
+
+  <g fill="#f0f6fc" font-weight="600"><text x="20" y="116">Transform</text><text x="20" y="207">Transform</text><text x="20" y="352">AdvancedTransform</text></g>
+  <g fill="#172840" stroke="#4493f8" stroke-width="1.5"><rect x="20" y="60" width="82" height="30" rx="6"/><rect x="20" y="150" width="82" height="30" rx="6"/></g>
+  <rect x="20" y="298" width="186" height="30" rx="6" fill="#39221a" stroke="#e76624" stroke-width="1.5"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">
+    <text x="28" y="81">abcabc</text><text x="28" y="171">abcabc</text><text x="26" y="319">alpha/beta/gamma</text>
+    <text x="120" y="116">[]</text>
+    <text x="120" y="207">["abc", "abc"]</text>
+    <text x="20" y="380">Path ["alpha", "beta"]</text>
+    <text x="20" y="408">FileName "gamma.txt"</text>
+  </g>
+
+  <g fill="none" stroke="#767e89" stroke-width="1.5">
+    <path d="M400 88V112H414"/>
+    <path d="M400 178V194H414M424 204V220H438M448 230V246H460"/>
+    <path d="M400 326V342H414M424 352V368H438M448 378V394H460"/>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#9198a1">
+    <text x="392" y="81">my-data-dir/</text>
+    <text x="392" y="171">my-data-dir/</text><text x="418" y="199">abc/</text><text x="442" y="225">abc/</text>
+    <text x="392" y="319">my-data-dir/</text><text x="418" y="347">alpha/</text><text x="442" y="373">beta/</text>
+  </g>
+  <g fill="#172840" stroke="#4493f8" stroke-width="1.5"><rect x="416" y="97" width="82" height="30" rx="6"/><rect x="464" y="235" width="82" height="30" rx="6"/></g>
+  <rect x="464" y="383" width="118" height="30" rx="6" fill="#39221a" stroke="#e76624" stroke-width="1.5"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">
+    <text x="424" y="118">abcabc</text><text x="472" y="256">abcabc</text><text x="473" y="404">gamma.txt</text>
+  </g>
+</svg>

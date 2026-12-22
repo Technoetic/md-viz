@@ -1,292 +1,196 @@
-<div align="center">
-  <a href="README.md"><strong>🌐 English</strong></a> · <strong>🇰🇷 한국어 (Korean)</strong> · <a href="docs/github-elements.md"><strong>✨ GitHub 안내서</strong></a> · <a href="plugins/md-viz/skills/md-viz/SKILL.md"><strong>📖 스킬 원문</strong></a>
-</div>
+# md-viz
 
-<br>
+[English](README.md) · **한국어**
 
-<p align="center">
-  <img src="docs/art/zero-install/hero.svg" width="1040" alt="Python 표준 라이브러리만으로 생성한 MD-VIZ v0.5.0 무설치 GitHub README.md 시각화 엔진 히어로 배너.">
-</p>
+md-viz는 GitHub README를 이해하기 쉽게 고치는 스킬입니다. Claude Code, Codex, Antigravity에서 씁니다. 에이전트가 저장소를 읽고, 실제 내용과 숫자로 그림을 한 장에서 세 장 그리고, 그림에 맞춰 글을 정리한 뒤 결과를 검사합니다.
 
-<h1 align="center">⚡ md-viz · 무설치 GitHub README.md 전용 시각화 엔진</h1>
-
-<div align="center">
-  <a href="plugins/md-viz/plugin.json"><img src="docs/art/elements/release.svg" alt="플러그인 버전 v0.5.0 · 배포 명세 열기"></a>
-  <a href="LICENSE"><img src="docs/art/elements/license.svg" alt="MIT 라이선스 · 전문 보기"></a>
-  <a href=".github/workflows/ci.yml"><img src="docs/art/elements/ci.svg" alt="Ubuntu + Windows CI 워크플로"></a>
-  <a href="#-무설치-순수-svg--gif-시각-갤러리-월"><img src="docs/art/elements/renderers.svg" alt="외부 설치 0개 · 순수 SVG 10종 + stdlib GIF"></a>
-  <a href="docs/github-elements.md"><img src="docs/art/elements/markdown.svg" alt="GitHub 네이티브 표현 6+4종 라이브"></a>
-  <a href="#-한-줄로-설치하기"><img src="docs/art/elements/hosts.svg" alt="설치 환경 3종 · 설치 방법 보기"></a>
-</div>
-<div align="center">
-  <a href="#antigravity-cli-agy"><img src="docs/art/elements/antigravity.svg" alt="Antigravity CLI 설치 명령"></a>
-  <a href="#claude-code"><img src="docs/art/elements/claude-code.svg" alt="Claude Code 설치 명령"></a>
-  <a href="#codex"><img src="docs/art/elements/codex.svg" alt="Codex 설치 명령"></a>
-  <a href="plugins/md-viz/skills/md-viz/scripts/check_env.py"><img src="docs/art/elements/check-env.svg" alt="읽기 전용 사전 점검 check_env.py"></a>
-</div>
-<div align="center">
-  <a href="#-라이브-무설치-아키텍처"><img src="docs/art/elements/mermaid.svg" alt="라이브 네온 Mermaid 흐름도"></a>
-  <a href="plugins/md-viz/skills/md-viz/scripts/svg_chart.py"><img src="docs/art/elements/abcjs.svg" alt="Python stdlib svg_chart.py"></a>
-  <a href="plugins/md-viz/skills/md-viz/scripts/gif_anim.py"><img src="docs/art/elements/d3.svg" alt="Python stdlib gif_anim.py"></a>
-  <a href="#-라이브-인터랙티브-geojson-지도--github-네이티브-레이어"><img src="docs/art/elements/geojson.svg" alt="라이브 인터랙티브 GeoJSON 지도"></a>
-  <a href="#-라이브-mathjax-수식--무설치-루프-애니메이션"><img src="docs/art/elements/katex.svg" alt="라이브 GitHub MathJax 수식"></a>
-  <a href="docs/github-elements.md#알림-블록--공연-노트에서-무엇을-강조할까"><img src="docs/art/elements/alerts.svg" alt="GitHub 알림 5종 전체 적용"></a>
-</div>
-
-<p align="center">
-  <kbd>/md-viz</kbd> + <kbd>외부 설치 0개</kbd> + <kbd>GitHub 네이티브 (Mermaid · MathJax · GeoJSON · 알림 5종)</kbd> + <kbd>Python stdlib (SVG 10종 · 배지 · GIF89a · 트리)</kbd>
-</p>
-
-**GitHub README의 핵심을 그림과 수치로 보여 줍니다.** Mermaid·MathJax·GeoJSON은 문서에 직접 쓰고, 차트·배지·애니메이션·폴더 트리는 `md-viz v0.5.0`에 포함된 생성기 네 개로 만듭니다. 외부 Python 패키지가 필요 없습니다. Ubuntu와 Windows에서 Python 3.12로 검사합니다.
-
----
-
-## ⚡ 라이브 무설치 아키텍처
-
-GitHub 내장 Mermaid 엔진으로 실시간 렌더링되는 전체 구조입니다(다크-네온 `classDef` 적용):
-
-```mermaid
-flowchart TB
-    DOC["📄 대상 README.md"]:::src --> CHK["🔍 check_env.py · 무설치 스택 점검"]:::env
-    CHK --> NAT["🌊 GitHub 네이티브 라이브 레이어\nMermaid · MathJax · GeoJSON · 알림 5종 · 구문강조 · 레이아웃"]:::cyan
-    CHK --> SVG["📊 svg_chart.py · 순수 SVG 10종\nhero · kpi · bar · line · donut · heatmap · waterfall · radar · sankey · timeline"]:::magenta
-    CHK --> BDG["🏷️ badge.py · 28px 네온 SVG 배지\nWCAG 자동대비 · 전각폭 · 6자리 hex 검증"]:::amber
-    CHK --> GIF["🎬 gif_anim.py · 순수 stdlib GIF89a + PNG\nLZW GIF + zlib PNG · 동작줄이기 Picture"]:::violet
-    CHK --> TREE["🗂️ tree_gen.py · 실제 저장소 정렬 트리\n전각폭 단일 열 화살표 정렬"]:::sky
-    NAT & SVG & BDG & GIF & TREE --> OUT["🚀 완성된 GitHub README.md · 외부 의존성 0 · 안전성 자동 검증"]:::lime
-
-    classDef src fill:#131621,stroke:#94a3b8,color:#f8fafc,stroke-width:2px
-    classDef env fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:2px
-    classDef cyan fill:#083344,stroke:#00f5d4,color:#ccfbf1,stroke-width:2px
-    classDef magenta fill:#500724,stroke:#ff2e93,color:#fce7f3,stroke-width:2px
-    classDef amber fill:#451a03,stroke:#ffbb54,color:#fef3c7,stroke-width:2px
-    classDef violet fill:#2e1065,stroke:#c084fc,color:#f3e8ff,stroke-width:2px
-    classDef sky fill:#0c4a6e,stroke:#38bdf8,color:#e0f2fe,stroke-width:2px
-    classDef lime fill:#1a2e05,stroke:#c8ff00,color:#ecfccb,stroke-width:3px
-```
-
-| 구성 요소 | 동작 방식 | 외부 설치 | GitHub `README.md` 렌더링 |
-|---|---|:---:|---|
-| **Mermaid** | ` ```mermaid ` 블록 | **0** | ✅ GitHub 네이티브 라이브 SVG |
-| **MathJax** | `$...$` / `$$...$$` / ` ```math ` | **0** | ✅ GitHub 네이티브 라이브 수식 |
-| **GeoJSON / TopoJSON** | ` ```geojson ` / ` ```topojson ` | **0** | ✅ GitHub 네이티브 인터랙티브 지도 |
-| **알림 · 구문강조 · 레이아웃** | `[!NOTE]`..`[!CAUTION]` · `<details>` · `<kbd>` | **0** | ✅ GitHub 네이티브 마크다운 |
-| **`svg_chart.py` (10종)** | Python 3 stdlib → 순수 `<svg>` | **0** | ✅ GitHub `<img>` 안전 벡터(`<script>`·`<foreignObject>` 0) |
-| **`badge.py`** | Python 3 stdlib → 28 px `<svg>` | **0** | ✅ GitHub `<img>` 안전 네온 배지 |
-| **`gif_anim.py`** | Python 3 stdlib → LZW `.gif` + zlib `.png` | **0** | ✅ `<picture>` 루프 + `prefers-reduced-motion` 정지화 |
-| **`tree_gen.py`** | Python 3 stdlib → ` ```text ` 트리 | **0** | ✅ 실제 디스크 경로 + 단일 열 `←` 정렬 |
-
----
-
-## 🔥 무설치 순수 SVG & GIF 시각 갤러리 월
-
-> [!NOTE]
-> 아래 10종 순수 SVG 차트와 애니메이션 GIF/PNG는 모두 **Python 3 표준 라이브러리만** 사용해 [`examples/data/show.json`](examples/data/show.json)(가상 공연 **NEON ENCORE** 시연용 예시)에서 [`examples/zero_install_showcase.py`](examples/zero_install_showcase.py)로 직접 생성했습니다 — `matplotlib`·`Node.js`·`Pillow`가 전혀 필요 없습니다.
-
-[![공연 템포 120 BPM · 예제 데이터 열기](docs/art/elements/tempo.svg)](examples/data/show.json)
-
-<details open>
-<summary><strong>📊 순수 SVG 시각화 10/10종 전체 (<code>scripts/svg_chart.py</code> · 외부 설치 0개)</strong></summary>
-
-| 🧭 `kpi` · 핵심 지표 스트립 | 📊 `bar` · 순위 비교 막대 | 📈 `line` · 다중 시계열 영역 |
-|:---:|:---:|:---:|
-| ![svg_chart.py로 생성한 KPI 지표 스트립](docs/art/zero-install/kpi.svg) | ![svg_chart.py로 생성한 기념품 순위 막대 차트](docs/art/zero-install/bar.svg) | ![svg_chart.py로 생성한 시간대별 입장객 영역 차트](docs/art/zero-install/line.svg) |
-| 🍩 **`donut` · 구성비 도넛 링** | 🔥 **`heatmap` · 반응 강도 매트릭스** | 💧 **`waterfall` · 좌석 증감 폭포** |
-| ![svg_chart.py로 생성한 전력 사용 도넛 차트](docs/art/zero-install/donut.svg) | ![svg_chart.py로 생성한 객석 반응 히트맵](docs/art/zero-install/heatmap.svg) | ![svg_chart.py로 생성한 좌석 증감 폭포 차트](docs/art/zero-install/waterfall.svg) |
-| 🎯 **`radar` · 조명 각도 레이더** | 🌊 **`sankey` · 관객 동선 생키** | 🎛️ **`timeline` · 32박 큐 매트릭스** |
-| ![svg_chart.py로 생성한 조명 각도 레이더 차트](docs/art/zero-install/radar.svg) | ![svg_chart.py로 생성한 입구별 객석 이동 생키](docs/art/zero-install/sankey.svg) | ![svg_chart.py로 생성한 32박 조명 큐 타임라인](docs/art/zero-install/timeline.svg) |
-
-*(10번째 유형 `hero`는 이 문서 최상단의 히어로 배너입니다.)*
-
-</details>
-
-> [!CAUTION]
-> 예시 전체를 다시 생성하면 저장소에 포함된 그림이 바뀝니다. [좌석 수 증감 예시](examples/data/seat-change.json)만 별도 폴더에 그리려면 저장소 루트에서 다음을 실행하세요.
-
-```sh
-python plugins/md-viz/skills/md-viz/scripts/svg_chart.py --type bar --spec examples/data/seat-change.json --out preview/chart.svg
-```
-
-음수 막대는 영점 왼쪽으로 뻗고, 0은 길이가 없습니다. 도넛은 음수가 없고 합이 양수인 데이터만 받습니다. 히트맵은 행마다 열 개수와 같은 수의 값이 있어야 합니다. 이 조건을 어기면 기존 SVG를 교체하기 전에 중단합니다.
-
----
-
-## 🎬 라이브 MathJax 수식 & 무설치 루프 애니메이션
-
-GitHub `README.md`는 공식 **MathJax** 엔진으로 LaTeX 수식을 즉시 렌더링합니다:
-
-$$\Delta t_{\text{beat}} = \frac{60}{120\text{ BPM}} = 0.5\text{ s}, \qquad T_{8\text{ bars}} = 8 \times 4 \times 0.5\text{ s} = 16\text{ s}$$
-
-그리고 [`scripts/gif_anim.py`](plugins/md-viz/skills/md-viz/scripts/gif_anim.py)는 Pillow 없이 Python 표준 라이브러리(`struct`·`zlib`·LZW)만으로 **루프 GIF89a + 동일 해상도 정지 PNG**를 생성합니다:
-
+<!-- md-viz:start:idea -->
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/art/zero-install/cue-loop.png">
-  <img src="docs/art/zero-install/cue-loop.gif" width="760" alt="Python 표준 라이브러리만으로 생성한 Wash·Beam·Flash 16박 루프 GIF89a 애니메이션과 동작 줄이기 정지 PNG.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/art/readme/before-after-ko-dark.svg">
+  <img src="docs/art/readme/before-after-ko.svg" width="640" alt="요청 한 문장으로, 글뿐이던 페이지가 핵심부터 보여 주는 페이지가 된다. 바꾸기 전: files-to-prompt의 README는 글과 명령뿐이다. 요청 한 문장 뒤에는 명령과 그림이 먼저 나온다. main.py, todo.md, util.py가 프롬프트 하나로 합쳐지고, 그 아래에 옵션 표가 이어진다">
 </picture>
+<!-- md-viz:end:idea -->
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/art/cue-player.png">
-  <img src="docs/art/cue-player.gif" width="1080" alt="Wash, Beam, Flash 조명의 32박 전체 루프 애니메이션. 재생 위치가 0.5초마다 이동한다.">
-</picture>
+실제로 나온 결과이고, 12개 페이지 가운데 점수가 가장 높았던 것입니다. 요청은 같은 뜻의 영어 문장으로 했습니다. [files-to-prompt](https://github.com/simonw/files-to-prompt) 페이지의 [바꾸기 전](https://github.com/simonw/files-to-prompt/blob/1b234ff6dccb2ca3e56b5c256696558fb85306dc/README.md)과 [바꾼 뒤](docs/evaluation/pages/files-5/README.md)를 열어 비교해 보세요. [점수가 가장 낮았던 페이지](docs/evaluation/pages/xsv-7/README.md)도 볼 수 있습니다. [시험에 쓴 페이지 전부](docs/evaluation.md#open-the-pages-and-judge) · [그림 유형 전부](docs/gallery.md) (영어)
 
----
+[시작하기](#시작하기) · [무엇이 달라지나](#무엇이-달라지나) · [효과가 있나](#효과가-있나) · [아무 README나 검사하기](#아무-readme나-검사하기) · [다른 도구](#다른-도구가-나은-경우) · [한계](#한계)
 
-## 🌍 라이브 인터랙티브 GeoJSON 지도 & GitHub 네이티브 레이어
+## 시작하기
 
-아래 `geojson` 블록은 GitHub에서 확대·클릭 가능한 **실시간 벡터 지도**로 바로 렌더링됩니다([`docs/art/elements/shuttle.geojson`](docs/art/elements/shuttle.geojson)과 100% 일치):
+세 에이전트 중 하나와 Python 3.9 이상이 있으면 됩니다. 그 밖에 설치되는 것은 없습니다.
 
-```geojson
-{
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "properties": {"title": "A · 집결", "marker-color": "#27aaa6"},
-      "geometry": {"type": "Point", "coordinates": [126.9754, 37.5741]}
-    },
-    {
-      "type": "Feature",
-      "properties": {"title": "B · 환승", "marker-color": "#d33b90"},
-      "geometry": {"type": "Point", "coordinates": [126.9836, 37.5708]}
-    },
-    {
-      "type": "Feature",
-      "properties": {"title": "C · 무대", "marker-color": "#799326"},
-      "geometry": {"type": "Point", "coordinates": [126.9774, 37.5662]}
-    },
-    {
-      "type": "Feature",
-      "properties": {"title": "방문 순서 A → B → C", "stroke": "#228582"},
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [[126.9754, 37.5741], [126.9836, 37.5708], [126.9774, 37.5662]]
-      }
-    }
-  ]
-}
-```
-
-> [!WARNING]
-> GeoJSON 좌표는 반드시 **`[경도, 위도]`** 순서로 입력하세요. 서울 경도 `126.9754`를 위도 자리에 넣으면 유효 범위(`±90`)를 벗어납니다. 검증된 좌표 원본은 [`docs/art/elements/shuttle.geojson`](docs/art/elements/shuttle.geojson)에 있습니다.
-
-복사 가능한 전체 문법은 [**✨ GitHub 문서 표현 안내서**](docs/github-elements.md)와 [**📐 무설치 표현 패턴집**](plugins/md-viz/skills/md-viz/references/markdown-patterns.md)에서 확인할 수 있습니다.
-
----
-
-## 🔌 한 줄로 설치하기
-
-세 환경 모두 **동일한 단일 소스 플러그인**(`plugins/md-viz/`, MIT)을 설치하며, **Python 3 표준 라이브러리 전용 스크립트 5종**(`badge.py` · `svg_chart.py` · `gif_anim.py` · `tree_gen.py` · `check_env.py`)이 함께 포함됩니다.
-
-[v0.5.0 ZIP과 SHA-256 체크섬 받기](https://github.com/Technoetic/md-viz/releases/tag/v0.5.0). ZIP에는 플러그인만 들어 있습니다. Claude Code와 Codex 설치에는 이 저장소의 마켓플레이스를 사용합니다.
-
-### Antigravity CLI (`agy`)
-
-```sh
-agy plugin install https://github.com/Technoetic/md-viz/tree/v0.5.0/plugins/md-viz
-```
-
-> <kbd>/md-viz</kbd> `외부 설치 없이 README.md를 GitHub 네이티브(Mermaid·MathJax·GeoJSON·알림 5종)와 번들 SVG/GIF/트리 생성기로 고자극 시각화해 줘.`
-
-### Claude Code
+**Claude Code**
 
 ```sh
 claude plugin marketplace add Technoetic/md-viz
 claude plugin install md-viz@technoetic-md-viz
 ```
 
-> <kbd>/md-viz:md-viz</kbd> `이 저장소의 README.md를 무설치 GitHub 전용 모드로 시각화하고 모든 SVG/GIF 안전성을 검증해 줘.`
-
-### Codex
+**Codex**
 
 ```sh
 codex plugin marketplace add Technoetic/md-viz
 codex plugin add md-viz@technoetic-md-viz
 ```
 
-> <kbd>$md-viz:md-viz</kbd> `README.md를 외부 패키지 설치 없이 네온 배지·순수 SVG 차트·루프 GIF·정렬 트리로 업그레이드해 줘.`
-
-### 🔍 즉시 점검 (외부 의존성 0개)
+**Antigravity**
 
 ```sh
-python plugins/md-viz/skills/md-viz/scripts/check_env.py
+agy plugin install https://github.com/Technoetic/md-viz/tree/v0.6.0/plugins/md-viz
 ```
 
-> [!IMPORTANT]
-> **Python 3.12로 테스트했습니다.** 사전 검사는 생성기 파일과 Python 구문을 점검합니다. 위 예제 명령으로 차트를 생성한 뒤 GitHub에서 실제 문서가 의도대로 보이는지 확인하세요.
+설치한 뒤 저장소에서 새 세션을 열고 이렇게 요청하세요.
 
-> [!TIP]
-> `--readme README.md --slot sales`는 `sales` 영역을 추가하거나 갱신합니다. 기존 영역만 바꾸려면 `--no-append`를 추가하세요. 각 마커는 한 줄을 따로 씁니다. 마커가 중복되거나 겹치거나 짝이 없으면 갱신을 중단합니다. 코드 블록 속 예시는 유지합니다. 커밋 전에 변경 범위를 확인하세요.
+```text
+이 README를 GitHub에서 한눈에 들어오게 시각화해 줘.
+```
 
----
-
-## 📚 선택적 외부 렌더러 25종 참고 아카이브
+스킬 이름을 직접 부르려면 Claude Code에서는 <kbd>/md-viz:md-viz</kbd>, Codex에서는 <kbd>$md-viz:md-viz</kbd>, Antigravity에서는 <kbd>/md-viz</kbd>를 입력합니다. 에이전트는 작업 폴더의 파일만 고치고 커밋하지 않습니다. 커밋하기 전에 바뀐 내용을 확인하세요. 글을 그대로 두고 싶으면 요청에 "본문은 그대로 둬"를 덧붙이세요.
 
 <details>
-<summary><strong>외부 도구 사전 렌더링 25종 NEON ENCORE 참고 도감 펼치기 (선택)</strong></summary>
+<summary>설치된 버전 보기, 업데이트, 한 버전에 머물기, 지우기</summary>
 
-<br>
+설치됐는지, 어느 버전인지 볼 때: `claude plugin list`, `codex plugin list`, `agy plugin list`
 
-<div align="center">
-  <a href="docs/structure.md"><img src="docs/art/elements/structure.svg" alt="구조·신호·악보 아카이브 9종"></a>
-  <a href="docs/data.md"><img src="docs/art/elements/data.svg" alt="데이터·지도 아카이브 12종"></a>
-  <a href="docs/notation.md"><img src="docs/art/elements/notation.svg" alt="코드·수식 아카이브 4종"></a>
-</div>
+**Claude Code**에서 업데이트하고 다시 시작합니다.
 
-<br>
+```sh
+claude plugin marketplace update technoetic-md-viz
+claude plugin update md-viz@technoetic-md-viz
+```
 
-![외부 25종 렌더러 참고 아카이브 전체 색인](docs/art/contact-sheet.png)
+**Codex**에서 업데이트합니다.
 
-PlantUML·D2·Graphviz·Matplotlib·ECharts·abcjs 등 외부 도구를 직접 설치해 쓰고 싶을 때는 보존된 참고 도감을 확인하세요: [**구조·신호(9종)**](docs/structure.md) · [**데이터(12종)**](docs/data.md) · [**코드·수식(4종)**](docs/notation.md).
+```sh
+codex plugin marketplace upgrade technoetic-md-viz
+```
+
+**Antigravity**에서는 주소의 버전을 새 버전으로 바꿔 설치 명령을 다시 실행합니다.
+
+**한 버전에 머물기:** Claude Code와 Codex는 `main` 브랜치에 있는 것을 설치합니다. 첫 명령에 `Technoetic/md-viz@v0.6.0`이라고 쓰면 이 버전을 받아 계속 씁니다. 나중에 다른 버전으로 바꾸려면 `claude plugin marketplace remove technoetic-md-viz`나 `codex plugin marketplace remove technoetic-md-viz`를 실행하고 다시 설치합니다.
+
+지울 때: `claude plugin uninstall md-viz@technoetic-md-viz`, `codex plugin remove md-viz@technoetic-md-viz`, `agy plugin uninstall md-viz`
 
 </details>
 
----
+## 무엇이 달라지나
 
-## 📁 저장소 구조
+- **핵심을 보여 주는 그림 한 장.** 작은 실제 예 하나로 프로젝트가 하는 일을 보여 줍니다. 아래 그림처럼 에이전트가 그 프로젝트에 맞춰 직접 그립니다.
+- **필요한 곳에만 넣는 차트와 도식.** 비교, 추세, 단계, 구성을 위한 [12가지 유형](docs/gallery.md)이 있습니다. 시퀀스 다이어그램, 상태도, 지도는 GitHub에 이미 있는 기능을 씁니다.
+- **밝은 화면, 어두운 화면, 휴대폰.** 그림마다 GitHub 색에 맞춘 SVG가 두 장씩 나옵니다. 차트의 글자는 휴대폰에서도 10px 이상이고, 직접 그린 그림에서 9px보다 작아지는 글자는 경고로 알려 줍니다.
+- **읽는 순서대로 놓인 페이지.** 무엇을 하는 프로젝트인지, 핵심이 무엇인지, 처음에 무엇을 입력하는지가 먼저 나오고 자세한 내용이 뒤따릅니다. 긴 출력은 접어 둡니다.
+- **사라진 내용의 목록.** 스크립트가 새 페이지를 마지막 커밋과 비교해 없어진 제목, 링크, 숫자, 명령, 옵션을 알려 주고, 바뀐 문장이 몇 개인지도 셉니다. 에이전트는 그 가운데 독자에게 필요한 것을 되살립니다.
+- **고칠 수 있는 그림.** 차트는 저장소 안의 작은 JSON 파일로, 직접 그린 그림은 평범한 SVG로 남습니다. 숫자를 고치고 명령을 한 번 실행하면 밝은 그림, 어두운 그림, 화면 낭독기용 설명이 함께 바뀝니다.
 
-```text
-md-viz/                              ← 저장소 루트 (MIT)
-├── LICENSE                          ← MIT 오픈소스 라이선스
-├── SECURITY.md                      ← 보안 정책과 책임 경계
-├── README.md                        ← 영문 무설치 쇼케이스
-├── .github/                         ← 자동화 워크플로
-│   └── workflows/                   ← GitHub Actions 정의
-│       └── ci.yml                   ← Ubuntu + Windows CI 검증
-├── plugins/md-viz/                  ← 설치되는 3호스트 슬림 플러그인
-│   ├── plugin.json                  ← Antigravity 설치 명세 (v0.5.0)
-│   ├── LICENSE                      ← 동봉된 MIT 라이선스
-│   ├── README.md                    ← 플러그인 자체 빠른 안내
-│   └── skills/md-viz/               ← 공용 스킬·패턴·도구
-│       ├── SKILL.md                 ← 무설치 GitHub README 전용 지침
-│       └── scripts/                 ← 외부 의존성 0개 stdlib 도구
-│           ├── badge.py             ← 28px 2톤 네온 SVG 배지 생성
-│           ├── svg_chart.py         ← GitHub 안전 순수 SVG 10종
-│           ├── gif_anim.py          ← 순수 stdlib 루프 GIF89a + PNG
-│           ├── tree_gen.py          ← 실제 저장소 열 정렬 트리
-│           └── check_env.py         ← 무설치 및 선택 엔진 사전 점검
-├── docs/                            ← 도감과 생성된 시각 자산
-│   ├── github-elements.md           ← GitHub 표현 실전 안내서
-│   └── art/                         ← 무설치 SVG·GIF 및 아카이브
-│       └── zero-install/            ← 순수 SVG 10종 + stdlib GIF/PNG
-├── examples/                        ← 재현 가능한 쇼케이스 생성기
-│   ├── badges.py                    ← 전체 20종 SVG 배지 재생성
-│   ├── zero_install_showcase.py     ← 순수 SVG 10종 + GIF89a 재생성
-│   └── data/                        ← 공연 JSON과 참고 예제
-├── tools/                           ← 릴리스 패키징 도구
-│   ├── build_release_zip.py         ← 결정적 UTC 슬림 ZIP 빌더
-│   └── verify_hosts.py              ← 임시 프로필 설치 검사
-└── tests/                           ← 자동 검증 및 릴리스 시험
-```
+아래는 노트북에서 로컬 AI 서버를 켜고 점검하는 [zbook-llm](https://github.com/Technoetic/zbook-llm-plugin)을 위해 에이전트가 그린 그림입니다([페이지 전체](docs/evaluation/pages/zbook-7/README.md)).
 
-## 🧪 배포판 검증
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/evaluation/pages/zbook-7/docs/skills-dark.svg">
+  <img src="docs/evaluation/pages/zbook-7/docs/skills.svg" width="640" alt="세 명령이 ZBook에서 하는 일. llm-up은 설치된 모델 중 Qwen3.5-9B를 먼저 골라 127.0.0.1:8080에 서버를 켠다. llm-check는 서버 준비, 틀린 키 거부, 1+1의 답 2를 확인하면 PASS를 낸다. vgm-check는 BIOS의 GPU 메모리 16GB, 설치 RAM 64GiB, Windows에서 보이는 RAM 47.78GiB를 읽는다">
+</picture>
 
-태그를 새로 체크아웃한 저장소에서 실행하세요. ZIP은 경로순 정렬, 무압축 저장, 고정 UTC 시각을 사용합니다. 공개 체크섬을 재현하려면 `SOURCE_DATE_EPOCH`와 `--epoch`를 지정하지 마세요. 빌더는 추가·누락 파일과 링크를 거부합니다. `__pycache__` 안의 일반 Python 바이트코드 파일은 제외합니다.
+<details>
+<summary>에이전트가 일을 마치고 남기는 보고 (이 페이지를 고친 뒤의 원문)</summary>
+
+> README 첫 화면을 두 문장 소개, 설치 패키지가 먼저 필요하다는 알림, 세 명령이 하는 일을 그린 그림, 4단계 시작하기 순으로 바꿨습니다.
+>
+> - 그림은 2개이고 밝은·어두운 테마용이 따로 있습니다. `docs/skills.svg`는 세 명령의 동작, `docs/models.svg`는 4B·9B의 정답 수와 지연입니다. 수치는 저장소의 정책 문서와 기존 README에서 가져왔습니다.
+> - 종료코드는 할 일을 붙인 표로 바꾸고, 측정 조건·저장소 구조·테스트 설명은 접었습니다.
+> - `llm-up` 중단 메시지를 스크립트의 실제 문구로 고쳤습니다. 제목 `zbook-llm`은 없앴습니다.
+>
+> 확인할 것: `docs/vgm-32gb.md`는 `/vgm-32gb`가 아직 별칭이라고 적지만 0.5.0에서 제거된 명령입니다. 이 파일은 고치지 않았습니다.
+>
+> 링크 검사는 오류 0건입니다. 실제 서버 기동, 설치 명령, 외부 링크 2개, GitHub 화면은 확인하지 못했습니다. 커밋하지 않았습니다.
+
+에이전트가 적은 작업 시간은 7분입니다. [모든 페이지의 보고](docs/evaluation/reports.json) (대부분 영어)
+
+</details>
+
+## 효과가 있나
+
+여러 에이전트가 같은 요청을 받고 저장소 여섯 곳의 README를 고쳤습니다. md-viz를 쓴 페이지가 12개, 쓰지 않은 페이지가 12개입니다. 어느 쪽인지 모르는 심사자 24명이 데스크톱, 휴대폰, 어두운 화면에서 GitHub에 보이는 모습 그대로 점수를 매겼습니다.
+
+<!-- md-viz:start:trial -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/art/readme/trial-ko-dark.svg">
+  <img src="docs/art/readme/trial-ko.svg" width="640" alt="0.5 판은 md-viz 없이 만든 페이지에 뒤졌고, 0.6 판은 앞섭니다. 어느 쪽인지 모르고 매긴 AI 심사 점수(1~5). 길수록 좋습니다. 0.5.0 판: md-viz 사용 3.56, 사용 안 함 4.43; 0.6.0 판: md-viz 사용 4.42, 사용 안 함 3.90">
+</picture>
+<!-- md-viz:end:trial -->
+
+둘씩 견준 96번 가운데 90번은 0.6.0으로 만든 페이지가 쓰지 않은 페이지보다 위였습니다. 스크립트를 고친 뒤 작게 다시 한 시험에서는 24번 모두 위였습니다. 이때 심사자가 가장 많이 꼽은 약점은 원저자의 글을 부탁받은 것보다 많이 고치고 줄인다는 점입니다. "사실을 지켰고 정확한가"라는 물음에서는 4.35 대 4.58로 뒤졌습니다. 0.5.0은 그 가운데 저장소 두 곳에서 따로 한 시험에서 졌고, 0.6.0의 초안 하나도 졌습니다. 작업한 쪽도 심사한 쪽도 사람이 아니라 Claude 모델이었으므로, 증명이 아니라 참고 자료로 읽어 주세요. [페이지 52개, 전체 점수, 심사자가 지적한 점](docs/evaluation.md) (영어)
+
+## 아무 README나 검사하기
+
+검사는 에이전트 없이도, md-viz로 만들지 않은 페이지에도 쓸 수 있습니다. 검사할 프로젝트의 폴더에서 실행합니다(macOS와 Linux에서는 명령 이름이 `python3`일 수 있습니다).
 
 ```sh
-python -m unittest discover -s tests -v
-python tools/build_release_zip.py --version auto --out dist
+git clone --depth 1 --branch v0.6.0 https://github.com/Technoetic/md-viz ../md-viz
+python ../md-viz/plugins/md-viz/skills/md-viz/scripts/readme_check.py README.md --since HEAD
 ```
 
-신뢰할 수 있는 CLI가 설치된 환경에서 `python tools/verify_hosts.py`를 실행하면 임시 프로필로 세 호스트를 검사합니다. 원하는 호스트만 검사하려면 `--claude`, `--codex`, `--agy`를 선택하고 필요하면 각 옵션 뒤에 실행 파일 경로를 지정하세요. 선택한 CLI가 없으면 검사가 실패합니다. 등록 버전·활성화 상태·설치 파일 일치 여부를 보고하며 모델 대화는 실행하지 않습니다.
+급하게 고친 페이지에는 이렇게 알려 줍니다.
 
-저장소의 갤러리를 갱신하려면 `python examples/badges.py`와 `python examples/zero_install_showcase.py`를 실행하고 `docs/art/` 변경 사항을 검토하세요.
+```text
+README.md:9: error: The link 'docs/setup.md' does not exist. There is 'Setup.md', and GitHub treats these as different names
+README.md:5: warning: On a phone the smallest text of speed.svg is 5.6 px high. Use larger text
+README.md:5: warning: speed.svg has no version for the dark theme. Use <picture> with a (prefers-color-scheme: dark) source
+README.md: in the version HEAD, but not in this one (line numbers of the old page, --json also names the sentences):
+  line 5: heading: Speed
+  line 7: number: 1.5767
+  line 12: code: brew install slowlog
+  reworded or gone: 1 of 1 sentences in 'Speed'
+README.md: 1 errors, 2 warnings; checked 1 links, 1 pictures, 0 web addresses (not opened)
+```
+
+위에서부터 대소문자가 다른 링크, 휴대폰에서 글자가 너무 작은 그림, 어두운 화면용이 없는 그림, 옛 판에는 있었는데 사라진 제목·숫자·명령입니다. 오류가 있으면 종료 코드가 1입니다. GitHub Actions에서는 아래처럼 쓰고, 결과는 풀 리퀘스트의 해당 줄에 표시됩니다.
+
+```yaml
+- uses: actions/checkout@v7
+- uses: Technoetic/md-viz@v0.6.0
+  with:
+    files: |
+      README.md
+      docs/*.md
+```
+
+`strict: true`를 넣으면 경고에도 실패로 끝납니다. 웹 주소는 열어 보지 않습니다. 그 일은 [lychee](https://github.com/lycheeverse/lychee)가 합니다. 제목으로 가는 링크를 판정하는 규칙은 GitHub의 실제 페이지와 견줘 보았습니다. [README 70개의 제목 3,328개에서 차이가 없었습니다](docs/evaluation.md#headings-and-links-compared-with-github) (영어).
+
+<details>
+<summary>에이전트 없이 그리기</summary>
+
+`../md-viz` 폴더에서 아래 명령을 실행하면 위의 차트를 다시 그려 `preview/trial.svg`와 `preview/trial-dark.svg`에 저장하고, 페이지에 넣을 Markdown을 출력합니다.
+
+```sh
+python plugins/md-viz/skills/md-viz/scripts/svg_chart.py --type bar --spec docs/art/readme/trial.json --out preview/trial.svg
+```
+
+[모든 유형의 항목과 예제](plugins/md-viz/skills/md-viz/references/pictures.md) · [GitHub의 Mermaid, 수식, 지도, 접는 글](plugins/md-viz/skills/md-viz/references/markdown-patterns.md) (영어)
+
+</details>
+
+## 다른 도구가 나은 경우
+
+| 필요한 것 | 알맞은 도구 |
+|---|---|
+| 시퀀스 다이어그램, 상태도, 서로 엇갈리는 화살표 | README 안의 [Mermaid](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams). md-viz도 이럴 때는 Mermaid를 씁니다 |
+| 지금의 빌드 상태나 버전 | [shields.io](https://shields.io)나 CI가 주는 배지. md-viz의 배지는 바뀌지 않는 파일입니다 |
+| 점이 수천 개인 통계 그림 | Matplotlib, ggplot2, Vega-Lite |
+| 실행 중인 프로그램의 모습 | 화면 캡처나 터미널 녹화 |
+| README가 아직 없는 프로젝트의 첫 README | [readme-ai](https://github.com/eli64s/readme-ai) 같은 생성기나 [readme.so](https://readme.so) 같은 편집기. md-viz는 이미 있는 페이지를 고칩니다 |
+| 프로젝트만의 분위기로 꾸민 대표 그림과 절 제목 그림 | 다른 에이전트 스킬인 [beautify-github-readme](https://github.com/oil-oil/beautify-github-readme). md-viz는 사실을 그림으로 보여 주고 GitHub의 색을 씁니다 |
+
+## 한계
+
+- 그림은 고정된 파일입니다. 확대, 말풍선, 실시간 값은 없습니다.
+- 글자 폭은 흔한 시스템 글꼴을 기준으로 계산합니다. 실제 모습은 GitHub에서만 볼 수 있으니 올린 뒤 확인하세요.
+- 페이지는 GitHub에 맞춰 만듭니다. PyPI는 [상대 주소로 넣은 그림을 불러오지 않습니다](https://packaging.python.org/en/latest/guides/making-a-pypi-friendly-readme/).
+- 에이전트는 저장소를 잘못 읽을 수 있습니다. 보고에 숫자의 출처가 나오니 확인하세요.
+- 시험은 Ubuntu에서는 Python 3.9~3.14로, Windows와 macOS에서는 그중 가장 옛 판과 새 판으로 돌립니다.
+
+## 버전, 안전, 도움말
+
+- [0.6.0 받기](https://github.com/Technoetic/md-viz/releases/tag/v0.6.0)와 [바뀐 점](CHANGELOG.md)이 있습니다. [파일의 출처를 확인](SECURITY.md#check-a-release)하거나 [같은 파일을 직접 만들어](CONTRIBUTING.md#release) 볼 수 있습니다.
+- 스크립트는 지정한 파일에만 쓰고, 네트워크에 연결하지 않으며, `git` 말고는 다른 프로그램을 실행하지 않습니다. [보안 문제 알리기](SECURITY.md)
+- [질문하거나 오류 알리기](https://github.com/Technoetic/md-viz/issues/new/choose). 잘못 나온 그림을 보내 주시면 가장 큰 도움이 됩니다. [코드에 기여하기](CONTRIBUTING.md)
+
+[MIT 라이선스](LICENSE)

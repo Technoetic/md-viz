@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="336" viewBox="0 0 640 336" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz bar light -->
+<title>9B는 36건 중 5건을 더 맞히고, 4B는 1.8배 빨리 답한다</title>
+<desc>9B는 36건 중 5건을 더 맞히고, 4B는 1.8배 빨리 답한다. 문서 전체를 맞힌 비율, 4B Q8_0: 27/36 (75.0%); 문서 전체를 맞힌 비율, 9B Q8_0: 32/36 (88.9%); 요청 지연 중앙값, 4B Q8_0: 1.5767초; 요청 지연 중앙값, 9B Q8_0: 2.8379초</desc>
+<rect x="0.75" y="0.75" width="638.5" height="334.5" rx="12" fill="#ffffff"/>
+<text x="20" y="35.6" font-size="20" fill="#1f2328" font-weight="600">문서 전체를 맞힌 비율</text>
+<text x="20" y="59.64" font-size="18" fill="#59636e">36건 기준, 길수록 좋음</text>
+<text x="102.58" y="91" font-size="20" fill="#1f2328" text-anchor="end">4B Q8_0</text>
+<rect x="116.58" y="74" width="354.27" height="20" fill="#e6eaef" rx="4"/>
+<path data-from="116.58" data-to="382.28" d="M116.58 74H378.28Q382.28 74 382.28 78V90Q382.28 94 378.28 94H116.58Z" fill="#8c959f"/>
+<text x="478.85" y="91" font-size="20" fill="#1f2328" font-weight="600">27/36 (75.0%)</text>
+<text x="102.58" y="128" font-size="20" fill="#1f2328" text-anchor="end">9B Q8_0</text>
+<rect x="116.58" y="111" width="354.27" height="20" fill="#e6eaef" rx="4"/>
+<path data-from="116.58" data-to="431.52" d="M116.58 111H427.52Q431.52 111 431.52 115V127Q431.52 131 427.52 131H116.58Z" fill="#0969da"/>
+<text x="478.85" y="128" font-size="20" fill="#1f2328" font-weight="600">32/36 (88.9%)</text>
+<line x1="116.58" y1="70" x2="116.58" y2="139" stroke="#8c959f" stroke-width="1.5"/>
+<line x1="20" y1="150" x2="620" y2="150" stroke="#d1d9e0" stroke-width="1"/>
+<text x="20" y="183.6" font-size="20" fill="#1f2328" font-weight="600">요청 지연 중앙값</text>
+<text x="20" y="207.64" font-size="18" fill="#59636e">짧을수록 좋음</text>
+<text x="102.58" y="239" font-size="20" fill="#1f2328" text-anchor="end">4B Q8_0</text>
+<path data-from="116.58" data-to="313.4" d="M116.58 222H309.4Q313.4 222 313.4 226V238Q313.4 242 309.4 242H116.58Z" fill="#0969da"/>
+<text x="321.4" y="239" font-size="20" fill="#1f2328" font-weight="600">1.5767초</text>
+<text x="102.58" y="276" font-size="20" fill="#1f2328" text-anchor="end">9B Q8_0</text>
+<path data-from="116.58" data-to="470.85" d="M116.58 259H466.85Q470.85 259 470.85 263V275Q470.85 279 466.85 279H116.58Z" fill="#8c959f"/>
+<text x="478.85" y="276" font-size="20" fill="#1f2328" font-weight="600">2.8379초</text>
+<line x1="116.58" y1="218" x2="116.58" y2="287" stroke="#8c959f" stroke-width="1.5"/>
+<text x="20" y="315.64" font-size="18" fill="#59636e">합성 한국어 주문 추출 36건, 모델별 2회, 1슬롯 (2026-09-05)</text>
+</svg>

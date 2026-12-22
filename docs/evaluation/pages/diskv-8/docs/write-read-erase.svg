@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 412" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Malgun Gothic', sans-serif">
+<!-- md-viz svg light -->
+  <title>One key in diskv: Write creates a file, Read returns it and fills the cache, Erase removes both</title>
+  <desc>After Write, the folder my-data-dir holds a file named alpha with the content 123 and the cache is empty. After Read, the value is also in the cache in memory. After Erase, the file and the cached copy are gone.</desc>
+  <rect width="640" height="412" rx="12" fill="#ffffff"/>
+  <g fill="#59636e"><text x="20" y="30">Your Go code</text><text x="442" y="54" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">my-data-dir/</text><text x="442" y="30">On disk</text><text x="274" y="30">In memory</text><text x="274" y="54">cache</text></g>
+  <g fill="none" stroke="#d1d9e0" stroke-width="1.5"><path d="M20 70H620M20 182H620M20 294H620"/></g>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" font-weight="600">
+    <text x="20" y="118">d.Write("alpha",…)</text>
+    <text x="20" y="230">d.Read("alpha")</text>
+    <text x="20" y="342">d.Erase("alpha")</text>
+  </g>
+  <g fill="#59636e">
+    <text x="20" y="148">stores 123</text>
+    <text x="20" y="260">returns 123</text>
+    <text x="20" y="372">removes both copies</text>
+  </g>
+
+  <g fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="5 4">
+    <rect x="274" y="100" width="116" height="52" rx="8"/>
+    <rect x="274" y="324" width="116" height="52" rx="8"/>
+    <path d="M442 306H500L518 324V394H442Z"/>
+  </g>
+  <g fill="#59636e" text-anchor="middle"><text x="332" y="132">empty</text><text x="332" y="356">empty</text><text x="480" y="357">gone</text></g>
+
+  <rect x="274" y="212" width="116" height="52" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+  <g fill="#ddf4ff" stroke="#0969da" stroke-width="2" stroke-linejoin="round">
+    <path d="M442 82H500L518 100V170H442Z"/><path d="M500 82V100H518Z"/>
+    <path d="M442 194H500L518 212V282H442Z"/><path d="M500 194V212H518Z"/>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328" text-anchor="middle">
+    <text x="332" y="244">123</text><text x="480" y="138">123</text><text x="480" y="250">123</text>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#0969da" font-weight="600">
+    <text x="532" y="132">alpha</text><text x="532" y="244">alpha</text>
+  </g>
+  <g fill="none" stroke="#0969da" stroke-width="2.5"><path d="M434 238H404"/></g>
+  <path d="M396 238L406 232V244Z" fill="#0969da"/>
+</svg>

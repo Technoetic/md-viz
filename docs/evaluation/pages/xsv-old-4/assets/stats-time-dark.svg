@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 186" width="480" height="186" role="img">
+<title>Time for column statistics on the same file</title>
+<desc>Another CSV toolkit about 2 minutes, xsv about 12 seconds, xsv with an index about 8 seconds.</desc>
+<text x="4" y="22" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#f0f6fc" text-anchor="start">Another CSV toolkit</text>
+<rect x="4" y="31" width="392.0" height="22" rx="3" fill="#59636e"/>
+<text x="405.0" y="48" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#f0f6fc" text-anchor="start">2 min</text>
+<text x="4" y="84" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#f0f6fc" text-anchor="start">xsv</text>
+<rect x="4" y="93" width="39.2" height="22" rx="3" fill="#4493f8"/>
+<text x="52.2" y="110" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#f0f6fc" text-anchor="start">12 s</text>
+<text x="4" y="146" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#f0f6fc" text-anchor="start">xsv, file indexed first</text>
+<rect x="4" y="155" width="26.1" height="22" rx="3" fill="#4493f8"/>
+<text x="39.1" y="172" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#f0f6fc" text-anchor="start">8 s</text>
+</svg>

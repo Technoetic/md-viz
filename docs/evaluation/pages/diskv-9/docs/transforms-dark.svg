@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 414" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+  <title>Three transforms and the files they lead to</title>
+  <desc>A Transform that returns no folders puts the key abcdef directly into the base directory. A Transform that returns ab, cd and ef puts it into ab/cd/ef/abcdef. An AdvancedTransform turns the key alpha/beta/gamma into alpha/beta/gamma.txt.</desc>
+  <rect width="640" height="414" rx="12" fill="#0d1117"/>
+  <g font-weight="600" fill="#f0f6fc"><text x="20" y="30">Key and what the function returns</text><text x="400" y="30">File on disk</text></g>
+  <g fill="#262c36"><rect x="20" y="44" width="600" height="1.5"/><rect x="20" y="134" width="600" height="1.5"/><rect x="20" y="268" width="600" height="1.5"/></g>
+  <g fill="#9198a1"><text x="20" y="72">Transform</text><text x="20" y="162">Transform</text><text x="20" y="296">AdvancedTransform</text></g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <g fill="#4493f8" font-weight="600"><text x="20" y="98">"abcdef"</text><text x="20" y="188">"abcdef"</text><text x="20" y="322">"alpha/beta/gamma"</text></g>
+    <g fill="#f0f6fc"><text x="20" y="122">[]string{}</text><text x="20" y="214">[]string{"ab", "cd", "ef"}</text><text x="20" y="350">Path: "alpha", "beta"</text><text x="20" y="376">FileName: "gamma.txt"</text></g>
+    <g fill="#9198a1"><text x="400" y="78">my-data-dir/</text><text x="400" y="162">my-data-dir/</text><text x="422" y="186">ab/</text><text x="444" y="210">cd/</text><text x="466" y="234">ef/</text><text x="400" y="300">my-data-dir/</text><text x="422" y="326">alpha/</text><text x="444" y="352">beta/</text></g>
+    <g fill="#4493f8" font-weight="600"><text x="422" y="108">abcdef</text><text x="488" y="258">abcdef</text><text x="466" y="378">gamma.txt</text></g>
+  </g>
+  <g fill="none" stroke="#767e89" stroke-width="1.5"><path d="M406 84V102H418"/><path d="M406 168V180H418"/><path d="M428 192V204H440"/><path d="M450 216V228H462"/><path d="M472 240V252H484"/><path d="M406 306V320H418"/><path d="M428 332V346H440"/><path d="M450 358V372H462"/></g>
+  <g fill="none" stroke="#9198a1" stroke-width="2.5"><path d="M344 92H374"/><path d="M344 208H374"/><path d="M344 342H374"/></g>
+  <g fill="#9198a1"><path d="M384 92L372 85V99Z"/><path d="M384 208L372 201V215Z"/><path d="M384 342L372 335V349Z"/></g>
+</svg>
