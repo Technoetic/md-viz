@@ -1,804 +1,1716 @@
-"""Zero-install GitHub README.md pure-SVG visual generator (Python 3 stdlib only, 10 dark-neon visual types)."""
+"""Draw README pictures as plain SVG from a JSON file, for the light and the dark theme of GitHub and readable on a phone.
+
+Python 3.9 or later, standard library only. The JSON keys of every type: references/pictures.md.
+"""
 import argparse
-import html
+import difflib
 import json
 import math
-import os
 from pathlib import Path
 import re
 import sys
-from urllib.parse import quote
-import unicodedata
-import xml.etree.ElementTree as ET
 
-BG = "#0B0F1A"
-PANEL = "#131621"
-BORDER = "#27304A"
-GRID = "#1E293B"
-TEXT = "#F8FAFC"
-MUTED = "#94A3B8"
-NEON = ("#00F5D4", "#FF2E93", "#C8FF00", "#FFBB54", "#C084FC", "#38BDF8")
+sys.dont_write_bytecode = True  # Leave no cache files in the installed plugin.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import mdviz_core as core  # noqa: E402
+from mdviz_core import esc, exact, finite, number_text, prepare_readme_slot, text_width, update_readme_slot, verify_github_safe_svg  # noqa: E402,F401
 
-HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
-SLOT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
-FORBIDDEN_SVG_TAGS = {"script", "foreignobject", "iframe", "embed", "object"}
-CHART_TYPES = ("hero", "kpi", "bar", "line", "donut", "heatmap", "waterfall", "radar", "sankey", "timeline")
+WIDTH, PAD = 640, 20
+TITLE, LABEL, SMALL = 24, 20, 18  # 18 px on a 640 px picture is 10 px on a phone.
+ARROW_GAP = 8  # Between the vertical pieces of two arrows that do not belong together.
+SANS = ("-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', "
+        "'Malgun Gothic', 'Noto Sans KR', sans-serif")
+MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace"
 
+# Eight colors that stay apart for color-blind readers when they are used in this order.
+COLOR_NAMES = ("blue", "orange", "teal", "yellow", "pink", "green", "purple", "red")
+NEON = ("#00F5D4", "#FF2E93", "#C8FF00", "#FFBB54", "#C084FC", "#38BDF8", "#FF6B6B", "#A3E635")
+THEMES = {
+    "light": {"bg": "#ffffff", "panel": "#f6f8fa", "border": "#d1d9e0", "grid": "#e6eaef", "text": "#1f2328",
+              "muted": "#59636e", "rest": "#8c959f", "accent": "#0969da", "tint": "#ddf4ff", "good": "#1a7f37",
+              "warn": "#9a6700", "bad": "#cf222e", "low": "#cce3fd", "high": "#0e3d7e", "zero": "#efefef",
+              "series": ("#0969da", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"),
+              "tints": ("#fff1e5", "#d6f6ee", "#fff8c5", "#ffeff7", "#dafbe1", "#f1ebff", "#ffebe9")},
+    "dark": {"bg": "#0d1117", "panel": "#151b23", "border": "#3d444d", "grid": "#262c36", "text": "#f0f6fc",
+             "muted": "#9198a1", "rest": "#767e89", "accent": "#4493f8", "tint": "#172840", "good": "#3fb950",
+             "warn": "#d29922", "bad": "#f85149", "low": "#0e3d7e", "high": "#cce3fd", "zero": "#383838",
+             "series": ("#4493f8", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"),
+             "tints": ("#39221a", "#0a2f2e", "#342a13", "#381d2e", "#0c3019", "#292942", "#392126")},
+    "neon": {"bg": "#0B0F1A", "panel": "#131621", "border": "#27304A", "grid": "#1E293B", "text": "#F8FAFC",
+             "muted": "#94A3B8", "rest": "#64748B", "accent": "#00F5D4", "tint": "#0E2A33", "good": "#C8FF00",
+             "warn": "#FFBB54", "bad": "#FF2E93", "low": "#141D38", "high": "#FF2E93", "zero": "#1E293B", "series": NEON,
+             "tints": ("#39221a", "#0a2f2e", "#342a13", "#381d2e", "#0c3019", "#292942", "#392126")},
+}
 
-def validate_hex(color, default="#00F5D4"):
-    val = default if color is None else str(color)
-    if not HEX_RE.fullmatch(val):
-        raise ValueError(f"Expected 6-digit hex color like #00F5D4, got {val!r}")
-    return val
-
-
-def esc(value):
-    return html.escape(str(value), quote=True)
-
-
-def display_width(text):
-    return sum(2 if unicodedata.east_asian_width(ch) in ("F", "W") else 1 for ch in str(text))
-
-
-def _luminance(color):
-    """sRGB relative luminance for WCAG text contrast."""
-    channels = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
-    r, g, b = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in channels]
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b
-
-
-def pick_ink(background, preferred=None):
-    """Keep the requested text color when legible, otherwise choose a 4.5:1 alternative."""
-    bg = _luminance(background)
-    for color in (preferred, TEXT, BG, "#FFFFFF", "#000000"):
-        if color:
-            fg = _luminance(color)
-            if (max(fg, bg) + 0.05) / (min(fg, bg) + 0.05) >= 4.5:
-                return color
-
-
-def _number(value, field="value"):
-    try:
-        number = float(value)
-    except (ValueError, TypeError, OverflowError):
-        raise ValueError(f"{field} must be a finite number") from None
-    if isinstance(value, bool) or not math.isfinite(number):
-        raise ValueError(f"{field} must be a finite number")
-    return number
-
-
-def _positive_int(value, field):
-    number = _number(value, field)
-    if number < 1 or not number.is_integer():
-        raise ValueError(f"{field} must be a positive integer")
-    return int(number)
+COMMON_KEYS = "title show_title subtitle note accent width height"
+KEYS = {
+    "flow": ("steps", {"steps": "label note value detail code highlight table"}),
+    "layers": ("layers arrows", {"layers": "title boxes highlight outside"}),
+    "bar": ("items unit orientation max highlight series panels", {"items": "label value values text color"}),
+    "line": ("x series unit area min max", {"series": "name values color"}),
+    "kpi": ("items columns card_width", {"items": "label value delta note color"}),
+    "timeline": ("tracks steps labels", {"tracks": "label active color"}),
+    "heatmap": ("rows columns matrix vmin vmax unit cell_width", {}),
+    "waterfall": ("items unit", {"items": "label value type color"}),
+    "sankey": ("links unit", {"links": "source target value color"}),
+    "donut": ("items unit center_label", {"items": "label value color"}),
+    "radar": ("axes series max unit", {"series": "name values color"}),
+    "hero": ("kicker tagline pills accent2 accent3", {}),
+}
+BOX_KEYS = "label note id to span highlight outside code"
+PANEL_KEYS = "title subtitle items unit max highlight series"
+ONE_TEXT = ("title subtitle note accent accent2 accent3 color label detail delta name unit kicker tagline center_label source target text "
+            "orientation type").split()
+TEXT_LISTS = "labels rows columns axes x pills text".split()
+ACCENT_HINTS = {"kpi": "cards have no main color. Give the items a 'color'.",
+                "layers": "only a highlighted box or layer has the main color. Give one of them \"highlight\": true.",
+                "waterfall": "only an increase has the main color. Give the items a 'color'."}
+CHART_TYPES = tuple(KEYS)
+SVG_NS = "{http://www.w3.org/2000/svg}"
 
 
-def _array(spec, key, *fields):
-    values = spec.get(key) if isinstance(spec, dict) else None
+# --- Checks of the input -----------------------------------------------------------------------------------------
+def check_keys(row, allowed, where, lists=""):
+    """A key that is spelled wrong must not be ignored in silence, and a list must not be drawn with its brackets."""
+    if not isinstance(row, dict):
+        raise ValueError(f"{where} must be a JSON object")
+    allowed = allowed.split()
+    for key in row:
+        if key not in allowed:
+            close = difflib.get_close_matches(str(key).lower(), allowed, 1, 0.5)
+            hint = f" Did you mean {close[0]!r}?" if close else ""
+            raise ValueError(f"Unknown key {key!r} in {where}.{hint} Known keys: {', '.join(allowed)}")
+    for key, value in row.items():
+        many = isinstance(value, list) and (key in TEXT_LISTS or key in lists.split())
+        if many or key in ONE_TEXT:
+            for i, entry in enumerate(value if many else [value]):
+                if isinstance(entry, (bool, list, dict)) or (many and entry is None and key != "text"):
+                    raise ValueError(f"{key}{f'[{i}]' if many else ''} in {where} must be a text, not {json.dumps(entry, ensure_ascii=False)[:60]}")
+
+
+def rows_of(spec, key, where, *required):
+    values = spec.get(key)
     if not isinstance(values, list) or not values:
-        raise ValueError(f"{key} must be a non-empty list")
-    if fields:
-        for i, row in enumerate(values):
-            if not isinstance(row, dict) or not all(k in row for k in fields):
-                raise ValueError(f"{key}[{i}] requires {', '.join(fields)}")
+        raise ValueError(f"{where} needs a non-empty list {key!r}")
+    for i, row in enumerate(values):
+        missing = [name for name in required if not isinstance(row, dict) or row.get(name) is None]
+        if missing:
+            raise ValueError(f"{key}[{i}] in {where} needs {', '.join(repr(m) for m in missing)}")
     return values
 
 
-def _series(spec, labels):
-    series = []
-    for i, row in enumerate(_array(spec, "series", "values")):
-        values = _array(row, "values")
-        if len(values) != len(labels):
-            raise ValueError(f"series[{i}].values must match the number of labels")
-        series.append(dict(row, values=[_number(v, f"series[{i}].values") for v in values]))
-    return series
+def whole(value, field, low, high):
+    number = finite(value, field)
+    if not number.is_integer() or not low <= number <= high:
+        raise ValueError(f"{field} must be a whole number from {low} to {high}")
+    return int(number)
 
 
-def _zero_range(values):
-    low, high = min(0.0, min(values)), max(0.0, max(values))
-    return low, _number(high - low, "axis range") or 1.0
+def texts(value):
+    """One text or a list of texts."""
+    return [str(v) for v in value] if isinstance(value, list) else [] if value is None else [str(value)]
 
 
-def lerp_hex(c1, c2, t):
-    t = max(0.0, min(1.0, float(t)))
-    r1, g1, b1 = int(c1[1:3], 16), int(c1[3:5], 16), int(c1[5:7], 16)
-    r2, g2, b2 = int(c2[1:3], 16), int(c2[3:5], 16), int(c2[5:7], 16)
-    r = round(r1 + (r2 - r1) * t)
-    g = round(g1 + (g2 - g1) * t)
-    b = round(b1 + (b2 - b1) * t)
-    return f"#{r:02x}{g:02x}{b:02x}"
+def check_spec(kind, spec):
+    if kind not in KEYS:
+        raise ValueError(f"Unsupported picture type {kind!r}. Choose from {', '.join(CHART_TYPES)}")
+    keys, inner = KEYS[kind]
+    check_keys(spec, f"{keys} {COMMON_KEYS}", kind, "series" if kind == "bar" else "")
+    for key, allowed in inner.items():
+        for i, row in enumerate(spec.get(key) if isinstance(spec.get(key), list) else []):
+            check_keys(row, allowed, f"{key}[{i}]")
 
 
-def heat_color(t):
-    stops = ("#141D38", "#1E4B6E", "#8A3AB9", "#FF2E93", "#FFBB54")
-    t = max(0.0, min(1.0, float(t)))
-    scaled = t * (len(stops) - 1)
-    idx = min(len(stops) - 2, int(scaled))
-    return lerp_hex(stops[idx], stops[idx + 1], scaled - idx)
+# --- Colors ------------------------------------------------------------------------------------------------------
+def luminance(color):
+    linear = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+              for v in (int(color[i:i + 2], 16) / 255 for i in (1, 3, 5))]
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
 
 
-def card_shell(width, height, title, subtitle, accent, body_parts, defs=""):
-    accent = validate_hex(accent)
-    parts = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img">',
-        f'  <title>{esc(title)}</title>',
-    ]
-    if defs:
-        parts.append(f"  <defs>{defs}</defs>")
-    parts.extend([
-        f'  <rect width="{width}" height="{height}" rx="12" fill="{BG}" stroke="{BORDER}" stroke-width="1.5"/>',
-        f'  <rect x="0" y="0" width="{width}" height="5" rx="2" fill="{accent}"/>',
-        f'  <text x="26" y="38" fill="{TEXT}" font-family="ui-sans-serif, system-ui, Segoe UI, Arial, sans-serif" font-size="19" font-weight="700">{esc(title)}</text>',
-        f'  <text x="{width - 26}" y="38" text-anchor="end" fill="{pick_ink(BG, accent)}" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" font-weight="700">{esc(subtitle)}</text>',
-    ])
-    parts.extend("  " + p for p in body_parts)
-    parts.append("</svg>\n")
-    return "\n".join(parts), width, height
+def contrast(a, b):
+    high, low = sorted((luminance(a), luminance(b)), reverse=True)
+    return (high + 0.05) / (low + 0.05)
 
 
-def render_hero(spec):
-    width = _positive_int(spec.get("width", 1040), "width")
-    height = _positive_int(spec.get("height", 260), "height")
-    title = str(spec.get("title", "PROJECT SHOWCASE"))
-    tagline = str(spec.get("tagline", "Zero-install GitHub README visual banner"))
-    kicker = str(spec.get("kicker", "ZERO-INSTALL GITHUB README"))
-    accent = validate_hex(spec.get("accent", "#00F5D4"))
-    accent2 = validate_hex(spec.get("accent2", "#FF2E93"))
-    accent3 = validate_hex(spec.get("accent3", "#C8FF00"))
-    pills = spec.get("pills") or ["ZERO DEPS", "PURE SVG", "GITHUB NATIVE"]
-
-    defs = (
-        f'<linearGradient id="heroBar" x1="0%" y1="0%" x2="100%" y2="0%">'
-        f'<stop offset="0%" stop-color="{accent}"/>'
-        f'<stop offset="50%" stop-color="{accent2}"/>'
-        f'<stop offset="100%" stop-color="{accent3}"/>'
-        f"</linearGradient>"
-        f'<linearGradient id="heroGlow" x1="0%" y1="0%" x2="100%" y2="100%">'
-        f'<stop offset="0%" stop-color="{accent}" stop-opacity="0.14"/>'
-        f'<stop offset="55%" stop-color="{accent2}" stop-opacity="0.10"/>'
-        f'<stop offset="100%" stop-color="{BG}" stop-opacity="0"/>'
-        f"</linearGradient>"
-    )
-    grid = []
-    for gx in range(40, width, 48):
-        grid.append(f'<line x1="{gx}" y1="6" x2="{gx}" y2="{height - 6}" stroke="#172038" stroke-width="1"/>')
-    for gy in range(40, height, 48):
-        grid.append(f'<line x1="6" y1="{gy}" x2="{width - 6}" y2="{gy}" stroke="#172038" stroke-width="1"/>')
-
-    # Decorative neon arcs on the right side
-    cx, cy = width - 106, height // 2 + 4
-    rings = [
-        f'<circle cx="{cx}" cy="{cy}" r="76" fill="none" stroke="{accent}" stroke-width="2" stroke-opacity="0.35" stroke-dasharray="16 8"/>',
-        f'<circle cx="{cx}" cy="{cy}" r="52" fill="none" stroke="{accent2}" stroke-width="3" stroke-opacity="0.6" stroke-dasharray="24 8"/>',
-        f'<circle cx="{cx}" cy="{cy}" r="28" fill="none" stroke="{accent3}" stroke-width="3" stroke-opacity="0.85"/>',
-        f'<circle cx="{cx}" cy="{cy}" r="8" fill="{accent}"/>',
-    ]
-
-    pill_svg = []
-    px = 42
-    py = height - 62
-    for i, pill in enumerate(pills[:6]):
-        pcol = NEON[i % len(NEON)]
-        pw = max(84, display_width(pill) * 9 + 26)
-        ink = pick_ink(pcol)
-        pill_svg.append(
-            f'<rect x="{px}" y="{py}" width="{pw}" height="30" rx="6" fill="{pcol}"/>'
-            f'<text x="{px + pw / 2:.1f}" y="{py + 20}" text-anchor="middle" fill="{ink}" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700">{esc(pill)}</text>'
-        )
-        px += pw + 12
-
-    svg = "\n".join([
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img">',
-        f'  <title>{esc(title)} — {esc(tagline)}</title>',
-        f'  <defs>{defs}</defs>',
-        f'  <rect width="{width}" height="{height}" rx="14" fill="{BG}" stroke="{BORDER}" stroke-width="1.5"/>',
-        f'  <rect width="{width}" height="{height}" rx="14" fill="url(#heroGlow)"/>',
-        *("  " + g for g in grid),
-        f'  <rect x="0" y="0" width="{width}" height="6" rx="3" fill="url(#heroBar)"/>',
-        *("  " + r for r in rings),
-        f'  <text x="42" y="54" fill="{pick_ink("#303440", accent)}" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700" letter-spacing="1.5">{esc(kicker)}</text>',
-        f'  <text x="42" y="114" fill="{TEXT}" font-family="ui-sans-serif, system-ui, Segoe UI, Arial, sans-serif" font-size="40" font-weight="800">{esc(title)}</text>',
-        f'  <text x="42" y="154" fill="#CBD5E1" font-family="ui-sans-serif, system-ui, Segoe UI, Arial, sans-serif" font-size="17">{esc(tagline)}</text>',
-        *("  " + p for p in pill_svg),
-        "</svg>\n",
-    ])
-    return svg, width, height
+def mix(a, b, share):
+    share = max(0.0, min(1.0, share))
+    return "#" + "".join(f"{round(int(a[i:i + 2], 16) * (1 - share) + int(b[i:i + 2], 16) * share):02x}" for i in (1, 3, 5))
 
 
-def render_kpi(spec):
-    items = _array(spec, "items", "label", "value")
-    for item in items:
-        if isinstance(item["value"], (int, float)):
-            _number(item["value"])
-    title = spec.get("title", "Key Metrics")
-    subtitle = spec.get("subtitle", "KPI STRIP")
-    accent = validate_hex(spec.get("accent", "#00F5D4"))
-    cols = min(len(items), _positive_int(spec.get("columns", 4), "columns"))
-    rows = math.ceil(len(items) / cols)
-    card_w = _positive_int(spec.get("card_width", 228), "card_width")
-    card_h = 104
-    gap = 16
-    pad = 26
-    width = max(560, pad * 2 + cols * card_w + (cols - 1) * gap)
-    height = 70 + rows * card_h + (rows - 1) * gap + 24
-
-    parts = []
-    for i, item in enumerate(items):
-        r, c = divmod(i, cols)
-        x = pad + c * (card_w + gap)
-        y = 62 + r * (card_h + gap)
-        col = validate_hex(item.get("color"), NEON[i % len(NEON)])
-        delta = item.get("delta")
-        parts.append(
-            f'<rect x="{x}" y="{y}" width="{card_w}" height="{card_h}" rx="9" fill="{PANEL}" stroke="{BORDER}" stroke-width="1.2"/>'
-            f'<rect x="{x}" y="{y}" width="{card_w}" height="4" rx="2" fill="{col}"/>'
-            f'<text x="{x + 14}" y="{y + 28}" fill="{MUTED}" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">{esc(item.get("label", ""))}</text>'
-            f'<text x="{x + 14}" y="{y + 68}" fill="{pick_ink(PANEL, col)}" font-family="ui-monospace, Consolas, monospace" font-size="28" font-weight="800">{esc(item.get("value", ""))}</text>'
-            f'<text x="{x + 14}" y="{y + 90}" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11">{esc(item.get("note", ""))}</text>'
-        )
-        if delta:
-            dw = max(46, display_width(delta) * 8 + 14)
-            dx = x + card_w - dw - 10
-            parts.append(
-                f'<rect x="{dx}" y="{y + 14}" width="{dw}" height="20" rx="4" fill="#1E293B" stroke="{col}" stroke-width="1"/>'
-                f'<text x="{dx + dw / 2:.1f}" y="{y + 28}" text-anchor="middle" fill="{pick_ink(GRID, col)}" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700">{esc(delta)}</text>'
-            )
-    return card_shell(width, height, title, subtitle, accent, parts)
+def visible(color, background):
+    """Move a color toward black or white until it has the 3:1 contrast that marks need."""
+    end = "#ffffff" if luminance(background) < 0.18 else "#000000"
+    return next(c for c in (mix(color, end, step / 20) for step in range(21)) if contrast(c, background) >= 3)
 
 
-def render_bar(spec):
-    items = _array(spec, "items", "label", "value")
-    values = [_number(it["value"]) for it in items]
-    low, span = _zero_range(values)
-    title = spec.get("title", "Comparison")
-    subtitle = spec.get("subtitle", "BAR CHART")
-    accent = validate_hex(spec.get("accent", "#00F5D4"))
-    unit = str(spec.get("unit", ""))
-    orientation = spec.get("orientation", "horizontal")
-    if orientation not in ("vertical", "horizontal"):
-        raise ValueError("orientation must be vertical or horizontal")
+def distance(a, b):
+    """How far two colors are apart: 0 for the same one, 441 for black and white."""
+    return math.dist(*([int(color[i:i + 2], 16) for i in (1, 3, 5)] for color in (a, b)))
 
-    if orientation == "vertical":
-        width = _positive_int(spec.get("width", max(640, 120 + len(items) * 96)), "width")
-        height = _positive_int(spec.get("height", 360), "height")
-        left, right, top, bottom = 68, 32, 74, 58
-        plot_w = width - left - right
-        plot_h = height - top - bottom
-        if plot_h <= 0 or plot_w <= 0:
-            raise ValueError("bar chart requires a positive plot area")
-        zero = top + plot_h + low / span * plot_h
+
+def ink_on(fill):
+    return "#ffffff" if contrast("#ffffff", fill) >= contrast("#000000", fill) else "#000000"
+
+
+# --- Drawing -----------------------------------------------------------------------------------------------------
+def px(value):
+    text = f"{value:.2f}".rstrip("0").rstrip(".")
+    return "0" if text == "-0" else text
+
+
+class Canvas:
+    """Shapes of one picture. It remembers where every text is and reports texts that leave the picture or collide."""
+
+    def __init__(self, kind, spec, theme):
+        self.kind, self.spec, self.theme, self.t = kind, spec, theme, THEMES[theme]
+        self.width = whole(spec.get("width", WIDTH), "width", 320, 2000)
+        self.inner = self.width - 2 * PAD
+        self.shapes, self.boxes, self.warnings = [], [], []
+        self.head, self.rows = [], []  # The numbers as text: for the alt text, <desc> and the table.
+        self.short = ""  # A shorter text for alt, when the numbers do not read well in one line.
+        self.accent = self.t["accent"]
+        self.accent = self.color(spec.get("accent")) or self.accent
+
+    def color(self, value):
+        if value is None:
+            return None
+        name = str(value)
+        if name in COLOR_NAMES:
+            return self.t["series"][COLOR_NAMES.index(name)]
+        if name in ("accent", "rest", "good", "warn", "bad"):
+            return self.accent if name == "accent" else self.t[name]
+        if not core.HEX_RE.fullmatch(name):
+            raise ValueError(f"Unknown color {name!r}. Use a name ({', '.join(COLOR_NAMES)}, accent, rest, good, warn, bad), "
+                             "which fits both themes, or a 6-digit hex color such as #0969da")
+        return visible(name, self.t["bg"])
+
+    def slot(self, value):
+        """The place of a color in the palette, also for the hex colors of the palette, or the color itself."""
+        value = (self.spec.get("accent") or "accent") if value == "accent" else value
+        shown = self.accent if value == "accent" else self.color(value)
+        for theme in (self.theme,) if self.theme == "neon" else ("light", "dark"):  # A hex color is the same entry in both pictures.
+            palette = [color.lower() for color in THEMES[theme]["series"]]
+            if str(value).lower() in palette:
+                return palette.index(str(value).lower())
+        return self.t["series"].index(shown) if shown in self.t["series"] else shown.lower()
+
+    def palette(self, rows, more=()):
+        """One color for each row: its own, or the next one that neither accent nor another row has.
+
+        more holds pairs of a row number and a color that is used somewhere else for this row.
+        """
+        count, main = len(COLOR_NAMES), self.slot("accent")
+        used = [(i, self.slot(color)) for i, color in [*((i, row.get("color")) for i, row in enumerate(rows)), *more] if color is not None]
+        out = []
+        for i, row in enumerate(rows):
+            if row.get("color") is not None:
+                out.append(self.color(row["color"]))
+                continue
+            order = [slot for slot in (*range(i, count), *range(min(i, count))) if slot != main]
+            order = [main, *order] if i == 0 else [*order, main]
+            slot = next((slot for slot in order if all(slot != other for k, other in used if k != i)), None)
+            if i >= count or slot is None:
+                raise ValueError(f"More than {count} colors cannot be told apart. Combine the small ones in one 'Other' entry.")
+            used.append((i, slot))
+            out.append(self.accent if slot == main else self.t["series"][slot])
+        return out
+
+    def add(self, shape):
+        self.shapes.append(shape)
+
+    def text(self, x, y, value, size=LABEL, bold=False, fill="text", anchor="start", mono=False):
+        value = core.clean_text(value)
+        if not value.strip():
+            return
+        wide = text_width(value, size, bold, mono)
+        left = x - (wide if anchor == "end" else wide / 2 if anchor == "middle" else 0)
+        self.boxes.append((left, y - size * 0.76, left + wide, y + size * 0.2, value))
+        extra = f' text-anchor="{anchor}"' if anchor != "start" else ""
+        extra += ' font-weight="600"' if bold else ""
+        extra += f' font-family="{MONO}" xml:space="preserve"' if mono else ""
+        self.add(f'<text x="{px(x)}" y="{px(y)}" font-size="{px(size)}" fill="{self.t.get(fill, fill)}"{extra}>{esc(value)}</text>')
+
+    def fit(self, value, width, size=LABEL, bold=False, mono=False, lines=2):
+        """Lines that fit into the width. Text that is cut is reported."""
+        out, complete = core.wrap(core.clean_text(value), max(width, size), size, bold, mono, lines)
+        if not complete:
+            self.warn(f"{value!r} is cut to {' '.join(out)!r}. Use a shorter text.")
+        return out
+
+    def warn(self, message):
+        if message not in self.warnings:
+            self.warnings.append(message)
+
+    def block(self, x, y, lines, size=LABEL, step=None, **style):
+        """Lines of text below each other. y is the top. Returns the new y."""
+        step = step or size * 1.32
+        for line in lines:
+            self.text(x, y + size * 0.98, line, size, **style)
+            y += step
+        return y
+
+    def rect(self, x, y, width, height, fill, stroke=None, radius=0, dash=False, line=1.5):
+        extra = f' rx="{px(radius)}"' if radius else ""
+        extra += f' stroke="{self.t.get(stroke, stroke)}" stroke-width="{px(line)}"' if stroke else ""
+        extra += ' stroke-dasharray="7 5"' if dash else ""
+        self.add(f'<rect x="{px(x)}" y="{px(y)}" width="{px(width)}" height="{px(height)}" fill="{self.t.get(fill, fill)}"{extra}/>')
+
+    def line(self, x1, y1, x2, y2, stroke="border", width=1, dash=""):
+        extra = f' stroke-dasharray="{dash}"' if dash else ""
+        self.add(f'<line x1="{px(x1)}" y1="{px(y1)}" x2="{px(x2)}" y2="{px(y2)}" stroke="{self.t.get(stroke, stroke)}" '
+                 f'stroke-width="{px(width)}"{extra}/>')
+
+    def bar(self, x0, x1, y, thick, fill):
+        """A horizontal bar from the baseline x0 to the value x1, rounded only at the value."""
+        if x0 == x1:
+            return
+        if abs(x1 - x0) < 1:
+            x1 = x0 + (1 if x1 > x0 else -1)
+        r = min(4, abs(x1 - x0) / 2)
+        s = 1 if x1 > x0 else -1
+        self.add(f'<path data-from="{px(x0)}" data-to="{px(x1)}" d="M{px(x0)} {px(y)}H{px(x1 - s * r)}Q{px(x1)} {px(y)} {px(x1)} {px(y + r)}'
+                 f'V{px(y + thick - r)}Q{px(x1)} {px(y + thick)} {px(x1 - s * r)} {px(y + thick)}H{px(x0)}Z" fill="{fill}"/>')
+
+    def arrow(self, points, stroke="muted"):
+        """A line through the points with a head at the last one."""
+        (px0, py0), (x, y) = points[-2], points[-1]
+        d = "M" + "L".join(f"{px(a)} {px(b)}" for a, b in points[:-1]) + f"L{px(x)} {px(y - 2)}"
+        color = self.t.get(stroke, stroke)
+        self.add(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="2" stroke-linejoin="round"/>'
+                 f'<path d="M{px(x - 6)} {px(y - 8)}H{px(x + 6)}L{px(x)} {px(y)}Z" fill="{color}"/>')
+
+    def header(self):
+        y, shown = PAD - 4, self.spec.get("show_title", True)
+        if not isinstance(shown, bool):
+            raise ValueError("show_title must be true or false")
+        if self.spec.get("title") and shown:
+            y = self.block(PAD, y, self.fit(self.spec["title"], self.inner, TITLE, True, lines=3), TITLE, 30, bold=True)
+        if self.spec.get("subtitle"):
+            y = self.block(PAD, y + 1, self.fit(self.spec["subtitle"], self.inner, SMALL, lines=2), SMALL, 24, fill="muted")
+        return y + (14 if y > PAD else 0)
+
+    def legend(self, y, entries):
+        """Color and name of each series, over as many lines as needed."""
+        x = PAD
+        for color, name in entries:
+            name = self.fit(name, self.inner - 24, SMALL, lines=1)[0]
+            wide = text_width(name, SMALL)
+            if x > PAD and x + 24 + wide > self.width - PAD:
+                x, y = PAD, y + 26
+            self.rect(x, y + 3, 14, 14, color, radius=3)
+            self.text(x + 21, y + 17, name, SMALL, fill="muted")
+            x += 24 + wide + 20
+        return y + 34
+
+    def finish(self, y):
+        if self.spec.get("note"):
+            y = self.block(PAD, y + 4, self.fit(self.spec["note"], self.inner, SMALL, lines=3), SMALL, 24, fill="muted")
+        if (self.kind in ACCENT_HINTS and self.theme != "neon" and self.spec.get("accent") is not None
+                and not any(f'"{self.accent}"' in shape for shape in self.shapes)):  # The frame of neon has the main color.
+            self.warn(f"'accent' changes nothing in this picture: {ACCENT_HINTS[self.kind]}")
+        height = math.ceil(y + PAD - 6)
+        for x0, y0, x1, y1, value in self.boxes:
+            if x0 < -0.5 or y0 < -0.5 or x1 > self.width + 0.5 or y1 > height + 0.5:
+                raise ValueError(f"{value!r} does not fit into the picture. Use a shorter text or fewer entries.")
+        boxes = sorted(self.boxes, key=lambda box: box[1])
+        for i, a in enumerate(boxes):
+            for b in boxes[i + 1:]:
+                if b[1] >= a[3] - 1:
+                    break
+                if min(a[2], b[2]) - max(a[0], b[0]) > 1:
+                    self.warn(f"{a[4]!r} and {b[4]!r} overlap. Use shorter texts or fewer entries.")
+        small = min((float(s.split('font-size="')[1].split('"')[0]) for s in self.shapes if s.startswith("<text")), default=SMALL)
+        if small * core.PHONE_WIDTH / self.width < core.MIN_PHONE_TEXT:
+            self.warn(f"At width {self.width} the smallest text is {small * core.PHONE_WIDTH / self.width:.1f} px high on a phone. "
+                      f"Leave out 'width' ({WIDTH} is the default).")
+        title = str(self.spec.get("title") or self.kind)
+        frame = f'<rect x="0.75" y="0.75" width="{px(self.width - 1.5)}" height="{px(height - 1.5)}" rx="12" fill="{self.t["bg"]}"'
+        frame += f' stroke="{self.t["border"]}" stroke-width="1.5"/>' if self.theme == "neon" else "/>"
+        if self.theme == "neon":
+            frame += f'<rect x="12" y="0" width="{px(self.width - 24)}" height="4" rx="2" fill="{self.accent}"/>'
+        return "\n".join([
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.width}" height="{height}" viewBox="0 0 {self.width} {height}" '
+            f'role="img" font-family="{SANS}">',
+            f"<!-- md-viz {self.kind} {self.theme} -->",
+            f"<title>{esc(title)}</title>",
+            f"<desc>{esc(self.describe())}</desc>",
+            frame, *self.shapes, "</svg>\n"]), self.width, height
+
+    def describe(self, limit=None):
+        """Title and numbers in one line. A limited text ends at a whole entry."""
+        head = " ".join(str(self.spec.get("title") or "").split())
+        if limit and self.short:
+            return ". ".join(part for part in (head, self.short) if part)
         parts = []
-        for g in range(5):
-            gy = top + plot_h - (plot_h * g / 4)
-            gv = low + span * (g / 4)
-            parts.append(f'<line x1="{left}" y1="{gy:.1f}" x2="{width - right}" y2="{gy:.1f}" stroke="{GRID}" stroke-width="1"/>')
-            parts.append(f'<text x="{left - 10}" y="{gy + 4:.1f}" text-anchor="end" fill="{MUTED}" font-family="ui-monospace, Consolas, monospace" font-size="11">{gv:g}</text>')
-        parts.append(f'<line x1="{left}" x2="{width - right}" y1="{zero:.1f}" y2="{zero:.1f}" stroke="{MUTED}"/>')
-        step = plot_w / len(items)
-        bar_w = min(62, step * 0.58)
-        for i, it in enumerate(items):
-            val = values[i]
-            col = validate_hex(it.get("color"), NEON[i % len(NEON)])
-            bh = abs(val) / span * plot_h
-            bx = left + i * step + (step - bar_w) / 2
-            by = zero - bh if val >= 0 else zero
-            label_y = by - 8 if val >= 0 else zero + bh + 18
-            parts.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bar_w:.1f}" height="{bh:.1f}" rx="5" fill="{col}"/>')
-            parts.append(f'<text x="{bx + bar_w / 2:.1f}" y="{label_y:.1f}" text-anchor="middle" fill="{pick_ink(BG, col)}" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700">{esc(it["value"])}{esc(unit)}</text>')
-            parts.append(f'<text x="{bx + bar_w / 2:.1f}" y="{height - 24}" text-anchor="middle" fill="{TEXT}" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">{esc(it["label"])}</text>')
-        return card_shell(width, height, title, subtitle, accent, parts)
+        for row in self.rows:
+            cells = [" ".join(str(c).split()) for c in row]
+            named = [f"{name} {cell}" if name and len(self.head) > 2 else cell for name, cell in zip(self.head[1:], cells[1:]) if cell]
+            parts.append(f"{cells[0]}: {', '.join(named)}" if cells[0] and named else cells[0] or ", ".join(named))
+        out = head
+        for i, part in enumerate(parts):
+            joined = f"{out}. {part}" if out == head and head else f"{out}; {part}" if out else part
+            if limit and len(joined) > limit and i:
+                return out + "; …"
+            out = joined
+        return out
 
-    width = _positive_int(spec.get("width", 800), "width")
-    row_h = 42
-    pad = 26
-    label_w = max(130, min(250, max(display_width(it["label"]) for it in items) * 9 + 20))
-    val_w = 104
-    bar_max = width - pad * 2 - label_w - val_w
-    if bar_max <= 0:
-        raise ValueError("bar chart requires a positive plot area")
-    height = max(180, 84 + len(items) * row_h)
-    zero = pad + label_w - low / span * bar_max
-    parts = []
+
+def unit_text(value, unit, sign=False):
+    text = number_text(value, sign)
+    unit = str(unit or "")
+    return f"{text} {unit}" if unit[:1].isascii() and unit[:1].isalpha() else text + unit
+
+
+def nice_step(span, count):
+    rough = span / count
+    power = 10.0 ** math.floor(math.log10(rough))
+    return next(m * power for m in (1, 2, 2.5, 5, 10) if m * power >= rough * 0.999)
+
+
+def ticks_for(low, high, count=4):
+    step = nice_step(high - low, count)
+    first, last = math.floor(low / step + 1e-9), math.ceil(high / step - 1e-9)
+    return [round(i * step, 12) for i in range(first, last + 1)]
+
+
+def spread_labels(canvas, xs, labels, y, left, right):
+    """As many labels under an axis as fit without touching. The first and the last one always stay."""
+    labels = [canvas.fit(v, (right - left) * 0.45, SMALL, lines=1)[0] for v in labels]
+    spots = []
+    for x, label in zip(xs, labels):
+        wide = text_width(label, SMALL)
+        start = max(left, min(x - wide / 2, right - wide))
+        spots.append((start, start + wide, label))
+    count = len(spots)
+    for step in range(1, count + 1):
+        chosen = list(range(0, count, step))
+        if chosen[-1] != count - 1:
+            if len(chosen) > 1 and spots[chosen[-1]][1] + 12 > spots[-1][0]:
+                chosen.pop()
+            chosen.append(count - 1)
+        if all(spots[a][1] + 12 <= spots[b][0] for a, b in zip(chosen, chosen[1:])):
+            break
+    for i in chosen:
+        canvas.text(spots[i][0], y, spots[i][2], SMALL, fill="muted")
+
+
+# --- Pictures ----------------------------------------------------------------------------------------------------
+def draw_flow(c, spec):
+    """What goes in, what happens to it and what comes out."""
+    steps = rows_of(spec, "steps", "flow", "label")
+    if not 2 <= len(steps) <= 9:
+        raise ValueError("flow needs 2 to 9 steps. Show a longer process as two pictures or a list.")
+    c.head = ["Step", "", "", ""]
+    y = c.header()
+    x = PAD + 30
+    values = [number_text(s["value"]) if s.get("value") is not None else "" for s in steps]
+    # An amount is the message. A word must not be louder than the name of the step.
+    looks = [(TITLE, True) if re.search(r"\d", value) else (LABEL, False) for value in values]
+    wide = max([text_width(value, *look) for value, look in zip(values, looks)]
+               + [text_width(v, SMALL) for s in steps for v in texts(s.get("detail"))])
+    right = min(wide, c.inner * 0.46)
+    left = c.inner - 30 - (right + 16 if right else 0)
+    any_highlight = any(s.get("highlight") for s in steps)
+    dots = []
+    for i, step in enumerate(steps):
+        mono = bool(step.get("code"))
+        active = step.get("highlight") if any_highlight else i > 0
+        dots.append((y + 12, c.accent if active else c.t["rest"]))
+        ya = c.block(x, y, c.fit(step["label"], left, LABEL, True, mono, lines=3), LABEL, 26, bold=True, mono=mono)
+        if step.get("note"):
+            ya = c.block(x, ya, c.fit(step["note"], left, SMALL, lines=3), SMALL, 24, fill="muted")
+        yb = y
+        if values[i]:
+            size, bold = looks[i]
+            yb = c.block(c.width - PAD, yb - (2 if bold else 0), c.fit(values[i], right, size, bold), size, 28 if bold else 26, bold=bold, anchor="end")
+        if step.get("detail"):
+            yb = c.block(c.width - PAD, yb, c.fit(step["detail"], right, SMALL), SMALL, 24, fill="muted", anchor="end")
+        y = max(ya, yb)
+        if step.get("table"):
+            y = draw_cells(c, step["table"], x, y + 6, c.width - PAD - x) + 4
+        c.rows.append([step["label"], step.get("note") or "", values[i], step.get("detail") or ""])
+        y += 16
+    for (y0, _), (y1, _) in zip(dots, dots[1:]):
+        c.arrow([(PAD + 8, y0 + 9), (PAD + 8, y1 - 9)])
+    for yd, color in dots:
+        c.add(f'<circle cx="{PAD + 8}" cy="{px(yd)}" r="6" fill="{color}"/>')
+    return y - 6
+
+
+def draw_cells(c, table, x, y, width):
+    """A few rows of real output. The first row holds the column names."""
+    if not isinstance(table, list) or not all(isinstance(r, list) and r and len(r) == len(table[0]) for r in table):
+        raise ValueError("table must be a list of rows of the same length. The first row holds the column names.")
+    for i, row in enumerate(table):
+        for k, cell in enumerate(row):
+            if isinstance(cell, (bool, list, dict)):
+                raise ValueError(f"table[{i}][{k}] must be a text, a number or null, not {json.dumps(cell, ensure_ascii=False)[:60]}")
+    table = [["" if cell is None else number_text(cell) for cell in row] for row in table]
+    columns = [max(text_width(cell, SMALL, mono=True) for cell in col) for col in zip(*table)]
+    space = width - 28 - 18 * (len(columns) - 1)
+    if sum(columns) > space:
+        columns = [w * space / sum(columns) for w in columns]
+    c.rect(x, y, width, 25 * len(table) + 14, "panel", "border", 6, line=1)
+    at = x + 14
+    for col, wide in zip(zip(*table), columns):
+        for i, cell in enumerate(col):
+            shown = c.fit(cell, wide + 0.5, SMALL, mono=True, lines=1)[0]
+            c.text(at, y + 25 * i + 25, shown, SMALL, fill="muted" if i == 0 else "text", mono=True)
+        at += wide + 18
+    return y + 25 * len(table) + 14
+
+
+def draw_layers(c, spec):
+    """Which parts there are and what they use: boxes in rows, arrows to the row below."""
+    layers = rows_of(spec, "layers", "layers", "boxes")
+    y = c.header()
+    gap, above, names, wanted = 14, [], {}, []
+    c.head = ["Part", "", ""]
+    for n, layer in enumerate(layers):
+        boxes = rows_of(layer, "boxes", f"layers[{n}]", "label")
+        for i, box in enumerate(boxes):
+            check_keys(box, BOX_KEYS, f"layers[{n}].boxes[{i}]", "note to")
+        spans = [whole(b.get("span", 1), "span", 1, 6) for b in boxes]
+        framed = any(layer.get(key) for key in ("title", "highlight", "outside"))
+        x = PAD + (14 if framed else 0)
+        unit = (c.width - 2 * x - gap * (sum(spans) - 1)) / sum(spans)
+        if unit < 96:
+            raise ValueError(f"layers[{n}] has too many boxes next to each other. Use at most 5, or two layers.")
+        row = []
+        for box, span in zip(boxes, spans):
+            key, wide = str(box["label"] if box.get("id") is None else box["id"]), unit * span + gap * (span - 1)
+            if key in names:
+                raise ValueError(f"Two boxes are called {key!r}. Give one of them an 'id'.")
+            names[key] = n
+            row.append({"key": key, "x0": x, "x1": x + wide, "to": texts(box["to"]) if "to" in box else None, "box": box,
+                        "label": c.fit(box["label"], wide - 20, LABEL, True, bool(box.get("code")), lines=3),
+                        "notes": [line for note in texts(box.get("note")) for line in c.fit(note, wide - 20, SMALL, lines=3)]})
+            wanted += [(key, target, n + 1) for target in texts(box.get("to"))]
+            c.rows.append([str(box["label"]), " ".join(texts(box.get("note"))), ", ".join(f"\u2192 {t}" for t in texts(box.get("to")))])
+            x += wide + gap
+        if above:
+            routes = arrow_routes(c, above, row, framed) if spec.get("arrows", True) else []
+            start, y = y + 3, y + 34 + 14 * max([level for _, level, _ in routes if level] or [0])
+            for x0, level, x1 in routes:
+                turn = start + 9 + 14 * (level or 0)
+                c.arrow([(x0, start), (x1, y - 4)] if level is None else [(x0, start), (x0, turn), (x1, turn), (x1, y - 4)])
+        tall = max(22 + 26 * len(b["label"]) + 24 * len(b["notes"]) for b in row)
+        if framed:
+            head = c.fit(layer["title"], c.inner - 28, LABEL, True) if layer.get("title") else []
+            top, y = y, y + 14 + 27 * len(head)
+            marked = bool(layer.get("highlight"))
+            c.rect(PAD, top, c.inner, y - top + tall + 14, "tint" if marked else "bg", c.accent if marked else "border", 12,
+                   bool(layer.get("outside")))
+            c.block(c.width / 2, top + 10, head, LABEL, 27, bold=True, anchor="middle")
+        for b in row:
+            box, marked = b["box"], bool(b["box"].get("highlight"))
+            c.rect(b["x0"], y, b["x1"] - b["x0"], tall, "tint" if marked else "bg" if framed else "panel",
+                   c.accent if marked else "border", 10, bool(box.get("outside")))
+            at = y + (tall - 26 * len(b["label"]) - 24 * len(b["notes"])) / 2 - 1
+            at = c.block(middle(b), at, b["label"], LABEL, 26, bold=True, anchor="middle", mono=bool(box.get("code")))
+            c.block(middle(b), at, b["notes"], SMALL, 24, fill="muted", anchor="middle")
+        y += tall + (14 if framed else 0)
+        above = row
+    for key, target, n in wanted:
+        if names.get(target) != n:
+            where = "is not in the next layer" if target in names else "is not a box"
+            raise ValueError(f"{key!r} points to {target!r}, which {where}. Arrows go to the layer below.")
+    c.short = " \u2192 ".join((f"{layer['title']}: " if layer.get("title") else "") + ", ".join(str(b["label"]) for b in layer["boxes"])
+                             for layer in layers)
+    return y + 8
+
+
+def middle(box):
+    return (box["x0"] + box["x1"]) / 2
+
+
+def over(x, boxes, edge=8):
+    return any(b["x0"] + edge <= x <= b["x1"] - edge for b in boxes)
+
+
+def arrow_routes(c, above, below, framed):
+    """Arrows between two layers as (x at the start, level of the turn, x at the end). A straight arrow has no level."""
+    if all(a["to"] is None for a in above):
+        spots = [middle(a) for a in above]
+        if not framed and (len(below) > len(above) or not all(over(x, below) for x in spots)):
+            spots = [middle(b) for b in below]
+            if not all(over(x, above) for x in spots):
+                raise ValueError("Say where the arrows go: add \"to\": [\"name of a box in the next layer\"] to the boxes, "
+                                 "or \"arrows\": false")
+        return [(x, None, x) for x in spots]
+    direct, turning = [], []
+    for a in above:
+        targets = sorted((b for b in below if b["key"] in (a["to"] or [])), key=middle)
+        straight = [middle(b) for b in targets if over(middle(b), [a], 16)]
+        direct += [(x, None, x) for x in straight]
+        bent = [b for b in targets if not over(middle(b), [a], 16)]
+        step = min(24, (a["x1"] - a["x0"] - 24) / max(1, len(bent)))
+        for i, b in enumerate(bent):
+            x = middle(a) + (i - (len(bent) - 1) / 2) * step
+            if straight:  # Leave beside the straight arrows, on the side of the target.
+                x = min(straight) - step * (i + 1) if middle(b) < middle(a) else max(straight) + step * (len(bent) - i)
+                x = max(a["x0"] + 12, min(x, a["x1"] - 12))
+            end = max(b["x0"] + 16, min(x, b["x1"] - 16))
+            if abs(end - x) < 0.5:
+                direct.append((x, None, end))
+            else:
+                turning.append({"from": a["key"], "to": b["key"], "start": x, "end": end, "room": (b["x0"] + 16, b["x1"] - 16)})
+    levels = turn_levels(turning)
+    for one, other in on_top(turning, levels):
+        starts = [r["start"] for r in turning if r["from"] != other["from"] and r["to"] != other["to"]]
+        low, high = other["room"]
+        free = [x for x in (low, high, *(s + d for s in starts for d in (-ARROW_GAP, ARROW_GAP)))
+                if low <= x <= high and all(abs(x - s) >= ARROW_GAP - 1e-9 for s in starts)]
+        other["end"] = min(free, key=lambda x: abs(x - other["end"]), default=other["end"])
+    for one, other in on_top(turning, levels):
+        c.warn(f"The arrows from {one['from']!r} to {one['to']!r} and from {other['from']!r} to {other['to']!r} run on top of each other. "
+               "Change the order of the boxes.")
+    return direct + [(r["start"], levels[r["to"]], r["end"]) for r in turning]
+
+
+def beside(one, other):
+    """The first arrow leaves its box where the second one, which shares neither start nor target, comes down."""
+    return one["from"] != other["from"] and one["to"] != other["to"] and abs(one["start"] - other["end"]) < ARROW_GAP - 1e-9
+
+
+def on_top(turning, levels):
+    """Pairs of arrows that run on top of each other: the first one turns below the turn of the second one."""
+    return [(one, other) for one in turning for other in turning if levels[one["to"]] > levels[other["to"]] and beside(one, other)]
+
+
+def turn_levels(turning):
+    """A height for the turn of each target. An arrow turns away before another one comes down at its place."""
+    levels, waiting = {}, list(dict.fromkeys(r["to"] for r in turning))
+    while waiting:
+        late = {other["to"] for one in turning for other in turning if one["to"] in waiting and beside(one, other)}
+        target = next((t for t in waiting if t not in late), waiting[0])
+        waiting.remove(target)
+        levels[target] = len(levels)
+    return levels
+
+
+def draw_bar(c, spec):
+    if "panels" not in spec:
+        vertical = spec.get("orientation", "horizontal")
+        if vertical not in ("vertical", "horizontal"):
+            raise ValueError("orientation must be 'vertical' or 'horizontal'")
+        panels = [read_bars(c, spec)]
+        y = draw_legend(c, panels[0], c.header())
+        if vertical == "vertical":
+            single = len(panels[0]["names"]) == 1
+            bottom = vertical_bars(c, panels[0], y) if single else None
+            if bottom:
+                return bottom
+            c.warn("The vertical bars have no room for all labels, so the bars are horizontal." if single else
+                   "Vertical bars show one value for each label, so the bars of several series are horizontal. Leave 'orientation' out.")
+        return horizontal_bars(c, panels[0], y, bar_rooms(c, panels))
+    if "items" in spec:
+        raise ValueError("Give a bar chart either 'items' or 'panels', not both")
+    lost = [key for key in ("unit", "max", "highlight", "series") if key in spec]
+    if lost or spec.get("orientation", "horizontal") != "horizontal":
+        raise ValueError(f"With 'panels', put {lost[0]!r} into each panel" if lost else "The bars of 'panels' are always horizontal")
+    y, panels = c.header(), []
+    for i, panel in enumerate(rows_of(spec, "panels", "bar", "items")):
+        check_keys(panel, PANEL_KEYS, f"panels[{i}]", "series")
+        for j, item in enumerate(panel["items"] if isinstance(panel["items"], list) else []):
+            check_keys(item, KEYS["bar"][1]["items"], f"panels[{i}].items[{j}]")
+        panels.append(read_bars(c, panel))
+    rooms = bar_rooms(c, panels)
+    for i, (panel, bars) in enumerate(zip(spec["panels"], panels)):
+        if i:
+            c.line(PAD, y + 4, c.width - PAD, y + 4)
+            y += 18
+        if panel.get("title"):
+            y = c.block(PAD, y, c.fit(panel["title"], c.inner, LABEL, True), LABEL, 26, bold=True)
+        if panel.get("subtitle"):
+            y = c.block(PAD, y, c.fit(panel["subtitle"], c.inner, SMALL), SMALL, 24, fill="muted")
+        y = horizontal_bars(c, bars, draw_legend(c, bars, y + 6), rooms)
+    return y
+
+
+def read_bars(c, spec):
+    """Check one panel. Returns its labels, series names, rows of (number, text, color) and scale."""
+    items = rows_of(spec, "items", "bar", "label")
+    names = [str(n) for n in rows_of(spec, "series", "bar")] if "series" in spec else [""]
+    unit = spec.get("unit", "")
+    marked = texts(spec.get("highlight"))
+    labels = [str(it["label"]) for it in items]
+    several = "series" in spec
+    unknown = [m for m in marked if m not in (names if several else labels)]
+    if unknown:
+        raise ValueError(f"highlight names {unknown[0]!r}, which is not a " + (
+            f"series. With 'series' it takes their names: {', '.join(names)}" if several else "label"))
+    if several:  # A marked series keeps a color of its own, the others are gray.
+        colorful = [k for k, name in enumerate(names) if name in marked or not marked]
+        fills = dict(zip(colorful, c.palette([{} for _ in colorful])))
+    table = []
     for i, it in enumerate(items):
-        y = 70 + i * row_h
-        val = values[i]
-        col = validate_hex(it.get("color"), NEON[i % len(NEON)])
-        bw = abs(val) / span * bar_max
-        bx = zero - bw if val < 0 else zero
-        parts.append(f'<text x="{pad + label_w - 12}" y="{y + 18}" text-anchor="end" fill="{TEXT}" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600">{esc(it["label"])}</text>')
-        parts.append(f'<rect x="{pad + label_w}" y="{y}" width="{bar_max}" height="26" rx="6" fill="{PANEL}"/>')
-        parts.append(f'<rect x="{bx:.1f}" y="{y}" width="{bw:.1f}" height="26" rx="6" fill="{col}"/>')
-        parts.append(f'<text x="{pad + label_w + bar_max + 12}" y="{y + 18}" fill="{pick_ink(BG, col)}" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">{esc(it["value"])}{esc(unit)}</text>')
-    parts.append(f'<line x1="{zero:.1f}" x2="{zero:.1f}" y1="64" y2="{height - 22}" stroke="{MUTED}"/>')
-    return card_shell(width, height, title, subtitle, accent, parts)
+        for key, hint in (("color", "Mark a whole series with 'highlight'"), ("value", "Use 'values'")) if several else (("values", "Use 'value'"),):
+            if it.get(key) is not None:
+                raise ValueError(f"items[{i}].{key} works only {'without' if several else 'with'} 'series'. {hint}")
+        values = it.get("values") if several else [it.get("value")]
+        if not isinstance(values, list) or len(values) != len(names):
+            raise ValueError(f"items[{i}] needs 'values' with {len(names)} numbers, one for each series")
+        shown = it.get("text")
+        shown = [None] * len(values) if shown is None else shown if isinstance(shown, list) else [shown]
+        if len(shown) != len(values):
+            raise ValueError(f"items[{i}].text needs one text for each value")
+        row = []
+        for k, value in enumerate(values):
+            if value is None and several:
+                row.append((None, "–", None))  # A missing value is not zero.
+                continue
+            number = finite(value, f"items[{i}].value")
+            if several:
+                fill = fills.get(k, c.t["rest"])
+            else:
+                fill = c.color(it.get("color")) or (c.accent if not marked or labels[i] in marked else c.t["rest"])
+            row.append((number, unit_text(value, unit) if shown[k] is None else str(shown[k]), fill))
+        table.append(row)
+    numbers = [n for row in table for n, _, _ in row if n is not None]
+    if not numbers:
+        raise ValueError("bar needs at least one number")
+    low, high = min(0.0, min(numbers)), max(0.0, max(numbers))
+    if spec.get("max") is not None:
+        limit = finite(spec["max"], "max")
+        if limit <= 0 or limit < high:
+            raise ValueError(f"max {number_text(spec['max'])} is smaller than the value {number_text(high)}")
+        high = limit
+    c.head = ["", *names] if several else ["", ""]
+    before = f"{spec['title']}, " if spec.get("title") and spec is not c.spec else ""
+    c.rows += [[before + label, *(shown for _, shown, _ in row)] for label, row in zip(labels, table)]
+    return {"labels": labels, "names": names, "table": table, "low": low, "span": finite(high - low, "axis range") or 1.0,
+            "limited": spec.get("max") is not None}
 
 
-def render_line(spec):
-    x_labels = _array(spec, "x")
-    if len(x_labels) < 2:
-        raise ValueError("line spec requires at least two x labels")
-    series_list = _series(spec, x_labels)
-    title = spec.get("title", "Trend")
-    subtitle = spec.get("subtitle", "LINE / AREA")
-    accent = validate_hex(spec.get("accent", "#00F5D4"))
-    fill_area = bool(spec.get("area", True))
-    width = _positive_int(spec.get("width", 840), "width")
-    height = _positive_int(spec.get("height", 370), "height")
-    left, right, top, bottom = 68, 34, 88, 54
-    plot_w = width - left - right
-    plot_h = height - top - bottom
-
-    if plot_w <= 0 or plot_h <= 0:
-        raise ValueError("line chart requires a positive plot area")
-    min_v, span = _zero_range([v for s in series_list for v in s["values"]])
-    zero = top + plot_h + min_v / span * plot_h
-
-    parts = []
-    defs = []
-    for g in range(5):
-        gy = top + plot_h - (plot_h * g / 4)
-        gv = min_v + span * (g / 4)
-        parts.append(f'<line x1="{left}" y1="{gy:.1f}" x2="{width - right}" y2="{gy:.1f}" stroke="{GRID}" stroke-width="1"/>')
-        parts.append(f'<text x="{left - 10}" y="{gy + 4:.1f}" text-anchor="end" fill="{MUTED}" font-family="ui-monospace, Consolas, monospace" font-size="11">{gv:g}</text>')
-
-    for idx, label in enumerate(x_labels):
-        px = left + (plot_w * idx / (len(x_labels) - 1))
-        parts.append(f'<text x="{px:.1f}" y="{height - 20}" text-anchor="middle" fill="{MUTED}" font-family="ui-monospace, Consolas, monospace" font-size="12">{esc(label)}</text>')
-
-    lx = left
-    for s_idx, s in enumerate(series_list):
-        col = validate_hex(s.get("color"), NEON[s_idx % len(NEON)])
-        vals = s["values"]
-        pts = [
-            (left + (plot_w * i / (len(x_labels) - 1)), top + plot_h - ((v - min_v) / span) * plot_h)
-            for i, v in enumerate(vals)
-        ]
-        if fill_area:
-            gid = f"areaGrad{s_idx}"
-            defs.append(
-                f'<linearGradient id="{gid}" x1="0" y1="0" x2="0" y2="1">'
-                f'<stop offset="0%" stop-color="{col}" stop-opacity="0.28"/>'
-                f'<stop offset="100%" stop-color="{col}" stop-opacity="0.02"/>'
-                f"</linearGradient>"
-            )
-            poly_pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts) + f" {pts[-1][0]:.1f},{zero:.1f} {pts[0][0]:.1f},{zero:.1f}"
-            parts.append(f'<polygon points="{poly_pts}" fill="url(#{gid})"/>')
-        line_pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
-        parts.append(f'<polyline fill="none" stroke="{col}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="{line_pts}"/>')
-        for x, y in pts:
-            parts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4.5" fill="{col}" stroke="{BG}" stroke-width="1.8"/>')
-        name = str(s.get("name", f"Series {s_idx + 1}"))
-        parts.append(f'<rect x="{lx}" y="58" width="12" height="12" rx="3" fill="{col}"/>')
-        parts.append(f'<text x="{lx + 18}" y="69" fill="{TEXT}" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">{esc(name)}</text>')
-        lx += display_width(name) * 9 + 40
-
-    return card_shell(width, height, title, subtitle, accent, parts, defs="".join(defs))
+def draw_legend(c, bars, y):
+    if bars["names"] == [""]:
+        return y
+    colors = [next((row[k][2] for row in bars["table"] if row[k][2]), c.t["rest"]) for k in range(len(bars["names"]))]
+    return c.legend(y, list(zip(colors, bars["names"])))
 
 
-def render_donut(spec):
-    items = _array(spec, "items", "label", "value")
-    title = spec.get("title", "Distribution")
-    subtitle = spec.get("subtitle", "DONUT RING")
-    accent = validate_hex(spec.get("accent", "#00F5D4"))
-    unit = str(spec.get("unit", ""))
-    center_label = str(spec.get("center_label", "TOTAL"))
-    width = _positive_int(spec.get("width", 760), "width")
-    height = _positive_int(spec.get("height", max(320, 120 + len(items) * 38)), "height")
-    cx, cy = 195, height // 2 + 16
-    r_out = min(122, height // 2 - 48)
-    r_in = r_out * 0.58
-    values = [_number(it["value"]) for it in items]
-    total = _number(sum(values), "donut total")
-    if total <= 0 or min(values) < 0 or r_out <= 0:
-        raise ValueError("donut requires nonnegative values, a positive total and sufficient height")
-
-    parts = []
-    angle = -math.pi / 2
-    for i, it in enumerate(items):
-        val = values[i]
-        frac = val / total
-        sweep = frac * 2 * math.pi
-        a0 = angle
-        a1 = angle + sweep - min(0.025, sweep * 0.05)
-        angle += frac * 2 * math.pi
-        col = validate_hex(it.get("color"), NEON[i % len(NEON)])
-        if frac == 1:
-            parts.append(f'<circle cx="{cx}" cy="{cy}" r="{(r_out + r_in) / 2:.2f}" '
-                         f'fill="none" stroke="{col}" stroke-width="{r_out - r_in:.2f}"/>')
-        elif frac > 0:
-            large = 1 if a1 - a0 > math.pi else 0
-            x0_o, y0_o = cx + r_out * math.cos(a0), cy + r_out * math.sin(a0)
-            x1_o, y1_o = cx + r_out * math.cos(a1), cy + r_out * math.sin(a1)
-            x1_i, y1_i = cx + r_in * math.cos(a1), cy + r_in * math.sin(a1)
-            x0_i, y0_i = cx + r_in * math.cos(a0), cy + r_in * math.sin(a0)
-            d = (
-                f"M {x0_o:.2f} {y0_o:.2f} A {r_out:.2f} {r_out:.2f} 0 {large} 1 {x1_o:.2f} {y1_o:.2f} "
-                f"L {x1_i:.2f} {y1_i:.2f} A {r_in:.2f} {r_in:.2f} 0 {large} 0 {x0_i:.2f} {y0_i:.2f} Z"
-            )
-            parts.append(f'<path d="{d}" fill="{col}"/>')
-
-        ly = 94 + i * 38
-        pct = frac * 100
-        parts.append(f'<rect x="380" y="{ly - 12}" width="14" height="14" rx="3" fill="{col}"/>')
-        parts.append(f'<text x="404" y="{ly}" fill="{TEXT}" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600">{esc(it["label"])}</text>')
-        parts.append(f'<text x="{width - 28}" y="{ly}" text-anchor="end" fill="{pick_ink(BG, col)}" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">{esc(it["value"])}{esc(unit)} ({pct:.1f}%)</text>')
-
-    total_str = f"{total:g}{unit}"
-    parts.append(f'<text x="{cx}" y="{cy - 2}" text-anchor="middle" fill="{TEXT}" font-family="ui-monospace, Consolas, monospace" font-size="25" font-weight="800">{esc(total_str)}</text>')
-    parts.append(f'<text x="{cx}" y="{cy + 20}" text-anchor="middle" fill="{MUTED}" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">{esc(center_label)}</text>')
-    return card_shell(width, height, title, subtitle, accent, parts)
+def bar_rooms(c, panels):
+    """(room for the names or 0 when they stand above the bars, start of the bars, their length)"""
+    values = max(text_width(shown, LABEL, True) for bars in panels for row in bars["table"] for _, shown, _ in row) + 10
+    before = values if any(bars["low"] < 0 for bars in panels) else 0
+    names = max(text_width(label, LABEL) for bars in panels for label in bars["labels"]) + 14
+    names = names if names <= c.inner * 0.45 and c.inner - names - before - values >= 150 else 0
+    left = PAD + names + before
+    if c.width - PAD - values - left < 60:
+        raise ValueError("The value texts are too long for a bar chart")
+    return names, left, c.width - PAD - values - left
 
 
-def render_heatmap(spec):
-    rows = _array(spec, "rows")
-    cols = _array(spec, "columns")
-    matrix = _array(spec, "matrix")
-    if len(matrix) != len(rows) or any(not isinstance(row, list) or len(row) != len(cols) for row in matrix):
-        raise ValueError("heatmap matrix must match the rows and columns")
-    title = spec.get("title", "Matrix Heatmap")
-    subtitle = spec.get("subtitle", "HEATMAP")
-    accent = validate_hex(spec.get("accent", "#FF2E93"))
-
-    flat = [_number(v, "matrix cell") for row in matrix for v in row]
-    lo = _number(spec.get("vmin", min(flat)), "vmin")
-    hi = _number(spec.get("vmax", max(flat)), "vmax")
-    if hi < lo:
-        raise ValueError("vmax must not be less than vmin")
-    span = _number(hi - lo, "heatmap range") or 1.0
-
-    label_w = max(100, max(display_width(r) for r in rows) * 9 + 24)
-    cell_w = max(72, min(116, _positive_int(spec.get("cell_width", 96), "cell_width")))
-    cell_h = 44
-    gap = 6
-    pad = 26
-    width = pad * 2 + label_w + len(cols) * cell_w + (len(cols) - 1) * gap
-    height = 96 + len(rows) * cell_h + (len(rows) - 1) * gap + 24
-
-    parts = []
-    for c_idx, cname in enumerate(cols):
-        cx = pad + label_w + c_idx * (cell_w + gap) + cell_w / 2
-        parts.append(f'<text x="{cx:.1f}" y="76" text-anchor="middle" fill="{MUTED}" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">{esc(cname)}</text>')
-
-    for r_idx, rname in enumerate(rows):
-        y = 88 + r_idx * (cell_h + gap)
-        parts.append(f'<text x="{pad + label_w - 12}" y="{y + 27}" text-anchor="end" fill="{TEXT}" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600">{esc(rname)}</text>')
-        for c_idx, val in enumerate(matrix[r_idx]):
-            x = pad + label_w + c_idx * (cell_w + gap)
-            t = (float(val) - lo) / span
-            fill = heat_color(t)
-            ink = pick_ink(fill)
-            parts.append(f'<rect x="{x}" y="{y}" width="{cell_w}" height="{cell_h}" rx="6" fill="{fill}"/>')
-            parts.append(f'<text x="{x + cell_w / 2:.1f}" y="{y + 27}" text-anchor="middle" fill="{ink}" font-family="ui-monospace, Consolas, monospace" font-size="14" font-weight="700">{esc(val)}</text>')
-    return card_shell(width, height, title, subtitle, accent, parts)
-
-
-def render_waterfall(spec):
-    items = _array(spec, "items", "label", "value")
-    if len(items) < 2:
-        raise ValueError("waterfall spec requires at least 2 items")
-    title = spec.get("title", "Delta Breakdown")
-    subtitle = spec.get("subtitle", "WATERFALL")
-    accent = validate_hex(spec.get("accent", "#38BDF8"))
-    unit = str(spec.get("unit", ""))
-
-    bars = []
-    running = 0.0
-    for idx, it in enumerate(items):
-        kind = it.get("type")
-        val = _number(it["value"])
-        if kind == "total" or (kind is None and (idx == 0 or idx == len(items) - 1)):
-            low, high = min(0.0, val), max(0.0, val)
-            running = val
-            col = validate_hex(it.get("color"), "#38BDF8")
-            label_val = f"{val:g}{unit}"
+def horizontal_bars(c, bars, y, rooms):
+    names_wide, left, length = rooms
+    low, span, limited = bars["low"], bars["span"], bars["limited"]
+    zero, top = left - low / span * length, y
+    for label, row in zip(bars["labels"], bars["table"]):
+        if names_wide:
+            c.text(PAD + names_wide - 14, y + len(row) * 13 + 6, label, LABEL, anchor="end")
         else:
-            start = running
-            end = _number(running + val, "waterfall total")
-            low, high = min(start, end), max(start, end)
-            running = end
-            col = validate_hex(it.get("color"), "#C8FF00" if val >= 0 else "#FF2E93")
-            label_val = f"{val:+g}{unit}"
-        bars.append({"label": it["label"], "low": low, "high": high, "end": running, "color": col, "text": label_val})
-
-    width = _positive_int(spec.get("width", max(700, 120 + len(bars) * 118)), "width")
-    height = _positive_int(spec.get("height", 360), "height")
-    left, right, top, bottom = 68, 32, 74, 58
-    plot_w, plot_h = width - left - right, height - top - bottom
-    min_y = min(0.0, *(b["low"] for b in bars))
-    max_y = max(1e-9, *(b["high"] for b in bars)) * 1.12
-    span = _number(max_y - min_y, "waterfall range") or 1.0
-
-    def y_pos(v):
-        return top + plot_h - ((v - min_y) / span) * plot_h
-
-    parts = []
-    for g in range(5):
-        gv = min_y + span * g / 4
-        gy = y_pos(gv)
-        parts.append(f'<line x1="{left}" y1="{gy:.1f}" x2="{width - right}" y2="{gy:.1f}" stroke="{GRID}" stroke-width="1"/>')
-        parts.append(f'<text x="{left - 10}" y="{gy + 4:.1f}" text-anchor="end" fill="{MUTED}" font-family="ui-monospace, Consolas, monospace" font-size="11">{gv:g}</text>')
-
-    step = plot_w / len(bars)
-    bw = min(68, step * 0.56)
-    prev_end_x = None
-    prev_end_y = None
-    for i, b in enumerate(bars):
-        bx = left + i * step + (step - bw) / 2
-        y_top = y_pos(b["high"])
-        y_bot = y_pos(b["low"])
-        bh = y_bot - y_top
-        if prev_end_x is not None:
-            parts.append(f'<line x1="{prev_end_x:.1f}" y1="{prev_end_y:.1f}" x2="{bx:.1f}" y2="{prev_end_y:.1f}" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 4"/>')
-        parts.append(f'<rect x="{bx:.1f}" y="{y_top:.1f}" width="{bw:.1f}" height="{bh:.1f}" rx="5" fill="{b["color"]}"/>')
-        parts.append(f'<text x="{bx + bw / 2:.1f}" y="{y_top - 8:.1f}" text-anchor="middle" fill="{pick_ink(BG, b["color"])}" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700">{esc(b["text"])}</text>')
-        parts.append(f'<text x="{bx + bw / 2:.1f}" y="{height - 24}" text-anchor="middle" fill="{TEXT}" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">{esc(b["label"])}</text>')
-        prev_end_x = bx + bw
-        prev_end_y = y_pos(b["end"])
-    return card_shell(width, height, title, subtitle, accent, parts)
+            y = c.block(PAD, y, c.fit(label, c.inner, LABEL), LABEL, 26) + 1
+            c.line(zero, y, zero, y + 26 * len(row) - 2, "rest", 1.5)
+        for number, shown, fill in row:
+            if limited:
+                c.rect(zero, y + 2, length + left - zero, 20, "grid", radius=4)
+            if number is not None:
+                end = zero + number / span * length
+                c.bar(zero, end, y + 2, 20, fill)
+                at = left + length if limited and number >= 0 else end
+                c.text(at - 8 if number < 0 else at + 8, y + 19, shown, LABEL, True, anchor="end" if number < 0 else "start")
+            else:
+                c.text(zero + 8, y + 19, shown, LABEL, fill="muted")
+            y += 26
+        y += 11
+    if names_wide:
+        c.line(zero, top - 2, zero, y - 7, "rest", 1.5)
+    return y
 
 
-def render_radar(spec):
-    axes = _array(spec, "axes")
-    if len(axes) < 3:
-        raise ValueError("radar spec requires at least three axes")
-    series_list = _series(spec, axes)
-    title = spec.get("title", "Capability Radar")
-    subtitle = spec.get("subtitle", "RADAR PROFILE")
-    accent = validate_hex(spec.get("accent", "#C084FC"))
-    values = [v for s in series_list for v in s["values"]]
-    max_v = _number(spec.get("max", max(values) or 100), "radar max")
-    if max_v <= 0 or min(values) < 0 or max(values) > max_v:
+def vertical_bars(c, bars, y):
+    labels, table, low, span = bars["labels"], bars["table"], bars["low"], bars["span"]
+    step = c.inner / len(labels)
+    wrapped = [core.wrap(label, step - 10, SMALL, lines=3) for label in labels]
+    if not all(complete for _, complete in wrapped) or any(text_width(row[0][1], LABEL, True) > step - 6 for row in table):
+        return None
+    if any(text_width(word, SMALL) > step - 10 for label in labels for word in label.split()):
+        return None
+    height = whole(c.spec.get("height", 360), "height", 200, 1200) - 140
+    top = y + 26
+    zero = top + height * (1 + low / span)
+    for i, (label, _) in enumerate(wrapped):
+        number, shown, fill = table[i][0]
+        x, wide = PAD + step * (i + 0.5), min(56, step * 0.6)
+        end = zero - (number or 0) / span * height
+        if bars["limited"]:
+            c.rect(x - wide / 2, top, wide, zero - top, "grid", radius=3)
+        if number:
+            c.add(f'<rect data-from="{px(zero)}" data-to="{px(end)}" x="{px(x - wide / 2)}" y="{px(min(zero, end))}" '
+                  f'width="{px(wide)}" height="{px(max(1, abs(end - zero)))}" rx="3" fill="{fill}"/>')
+        if number is None:
+            c.text(x, zero - 8, shown, LABEL, fill="muted", anchor="middle")
+        else:
+            c.text(x, end + 20 if number < 0 else (top if bars["limited"] else end) - 8, shown, LABEL, True, anchor="middle")
+        c.block(x, top + height + (28 if low < 0 else 8), label, SMALL, 22, fill="muted", anchor="middle")
+    c.line(PAD, zero, c.width - PAD, zero, "rest", 1.5)
+    return top + height + (28 if low < 0 else 8) + 22 * max(len(lines) for lines, _ in wrapped) + 6
+
+
+def read_series(spec, count, kind):
+    out = []
+    for i, row in enumerate(rows_of(spec, "series", kind, "values")):
+        if not isinstance(row["values"], list) or len(row["values"]) != count:
+            raise ValueError(f"series[{i}].values needs {count} numbers, one for each label")
+        out.append((f"Series {i + 1}" if row.get("name") is None else str(row["name"]), [finite(v, f"series[{i}].values") for v in row["values"]], row))
+    return out
+
+
+def move_apart(places, gap, low, high):
+    """The sorted places, at least a gap apart, each group as near to its places as possible."""
+    groups = []  # (first place, count)
+    for start in places:
+        count = 1
+        while True:
+            start = max(low, min(start, high - gap * (count - 1)))
+            if not groups or groups[-1][0] + gap * groups[-1][1] <= start + 1e-9:
+                break
+            first, more = groups.pop()
+            start, count = (first * more + (start - gap * more) * count) / (more + count), more + count
+        groups.append((start, count))
+    return [start + gap * i for start, count in groups for i in range(count)]
+
+
+def draw_line(c, spec):
+    labels = [str(v) for v in rows_of(spec, "x", "line")]
+    if len(labels) < 2:
+        raise ValueError("line needs at least two x labels")
+    series = read_series(spec, len(labels), "line")
+    unit = spec.get("unit", "")
+    values = [v for _, row, _ in series for v in row]
+    low = finite(spec["min"], "min") if spec.get("min") is not None else min(0.0, min(values))
+    high = finite(spec["max"], "max") if spec.get("max") is not None else max(max(values), 0.0 if low < 0 else low)
+    if low > min(values) or high < max(values):
+        raise ValueError("min and max must include all values")
+    if high == low:
+        high = low + (abs(low) or 1.0)
+    change = finite(max(values) - min(values), "range") / finite(high - low, "axis range")
+    if spec.get("min") is None and 0 < change < 0.15:
+        c.warn(f"The line uses only {change:.0%} of the height. Set 'min' near {number_text(min(values))} to show the change, "
+               "and say in the subtitle that the axis does not start at zero.")
+    ticks = ticks_for(low, high)
+    low, high = min(low, ticks[0]) if spec.get("min") is None else low, max(high, ticks[-1]) if spec.get("max") is None else high
+    ticks = [t for t in ticks if low <= t <= high]
+    y, colors = c.header(), c.palette([row for _, _, row in series])
+    if len(series) > 1 or (series[0][2].get("name") is not None and not spec.get("subtitle")):
+        y = c.legend(y, list(zip(colors, (name for name, _, _ in series))))
+    whole_ticks = [number_text(int(t) if float(t).is_integer() else t) + (str(unit) if str(unit) in ("%", "°") else "") for t in ticks]
+    last = [unit_text(row["values"][-1], unit) for _, _, row in series]
+    left = PAD + max(text_width(t, SMALL) for t in whole_ticks) + 10
+    right = c.width - PAD - max(text_width(t, LABEL, True) for t in last) - 12
+    if right - left < 200:
+        raise ValueError("The numbers take too much room. Use a larger unit, for example millions.")
+    top = y + 12
+    height = whole(spec.get("height", 330), "height", 200, 1200) - 110
+    def at(value):
+        return top + height * (1 - (value - low) / (high - low))
+    for tick, shown in zip(ticks, whole_ticks):
+        c.line(left, at(tick), right, at(tick), "rest" if tick == 0 else "grid")
+        c.text(left - 10, at(tick) + 6, shown, SMALL, fill="muted", anchor="end")
+    xs = [left + (right - left) * i / (len(labels) - 1) for i in range(len(labels))]
+    room = int((height - 4) / 21) + 1
+    if len(series) > room:
+        c.warn(f"The right edge has no room for the last value of {', '.join(repr(name) for name, _, _ in series[room:])}. "
+               "Show fewer series, or add --table to give the values as text.")
+    order = sorted(range(min(room, len(series))), key=lambda i: at(series[i][1][-1]))
+    spots = dict(zip(order, move_apart([at(series[i][1][-1]) + 7 for i in order], 21, top + 11, top + height + 7)))
+    for i, (color, (_, row, _)) in enumerate(zip(colors, series)):
+        points = " ".join(f"{px(x)},{px(at(v))}" for x, v in zip(xs, row))
+        if len(series) == 1 and spec.get("area", True):
+            base = px(at(max(low, min(high, 0.0))))
+            c.add(f'<polygon points="{points} {px(xs[-1])},{base} {px(xs[0])},{base}" fill="{color}" fill-opacity="0.1"/>')
+        c.add(f'<polyline points="{points}" fill="none" stroke="{color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>')
+        for k, (x, v) in enumerate(zip(xs, row)):
+            if len(row) <= 20 or k == len(row) - 1:
+                c.add(f'<circle cx="{px(x)}" cy="{px(at(v))}" r="4.5" fill="{color}" stroke="{c.t["bg"]}" stroke-width="2"/>')
+        if i in spots:
+            c.text(right + 11, spots[i], last[i], LABEL, True)
+    spread_labels(c, xs, labels, top + height + 28, 4, c.width - 4)
+    c.head = ["", *(name for name, _, _ in series)]
+    c.rows = [[label, *(unit_text(row["values"][k], unit) for _, _, row in series)] for k, label in enumerate(labels)]
+    return top + height + 38
+
+
+def draw_kpi(c, spec):
+    items = rows_of(spec, "items", "kpi", "label", "value")
+    for it in items:
+        if isinstance(it["value"], (int, float)):
+            finite(it["value"])
+    y = c.header()
+    wanted = whole(spec.get("columns", 4 if len(items) in (4, 8) else 3), "columns", 1, 12)
+    value_size = 32
+    for columns in range(min(len(items), wanted, 4), 0, -1):
+        wide = (c.inner - 12 * (columns - 1)) / columns
+        room = wide - 28
+        good = all(text_width(number_text(it["value"]), value_size, True) <= room
+                   and core.wrap(it["label"], room, SMALL)[1] and core.wrap(it.get("note", ""), room, SMALL, lines=3)[1]
+                   and core.wrap(it.get("delta", ""), room - 16, SMALL, lines=1)[1]
+                   and all(text_width(w, SMALL) <= room for w in f"{it['label']} {it.get('note', '')}".split()) for it in items)
+        if good and (columns <= 3 or c.width > WIDTH):
+            break
+    c.head = ["", "", "", ""]
+    for start in range(0, len(items), columns):
+        cards = []
+        for it in items[start:start + columns]:
+            value = c.fit(number_text(it["value"]), room, value_size, True)
+            label = c.fit(it["label"], room, SMALL)
+            note = c.fit(it["note"], room, SMALL, lines=3) if it.get("note") else []
+            delta = c.fit(it["delta"], room - 16, SMALL, lines=1) if it.get("delta") else []
+            beside = delta and text_width(value[0], value_size, True) + text_width(delta[0], SMALL) + 28 <= room and len(value) == 1
+            tall = 12 + 24 * len(label) + 38 * len(value) + (0 if beside or not delta else 32) + 24 * len(note) + 10
+            cards.append((it, label, value, delta, note, beside, tall))
+            c.rows.append([it["label"], number_text(it["value"]), it.get("delta") or "", it.get("note") or ""])
+        tall = max(card[-1] for card in cards)
+        for i, (it, label, value, delta, note, beside, _) in enumerate(cards):
+            x = PAD + i * (wide + 12)
+            c.rect(x, y, wide, tall, "panel", "border", 10, line=1)
+            if it.get("color"):
+                c.rect(x, y + 14, 4, tall - 28, c.color(it["color"]), radius=2)
+            at = c.block(x + 14, y + 12, label, SMALL, 24, fill="muted")
+            chip = at + 9
+            at = c.block(x + 14, at, value, value_size, 38, bold=True)
+            if delta:
+                cx = x + 14 + text_width(value[0], value_size, True) + 12 if beside else x + 14
+                chip, at = (chip, at) if beside else (at + 2, at + 32)
+                c.rect(cx, chip, text_width(delta[0], SMALL) + 16, 26, "bg", "border", 13, line=1)
+                c.text(cx + text_width(delta[0], SMALL) / 2 + 8, chip + 19, delta[0], SMALL, anchor="middle")
+            c.block(x + 14, at, note, SMALL, 24, fill="muted")
+        y += tall + 12
+    return y - 4
+
+
+def draw_timeline(c, spec):
+    tracks = rows_of(spec, "tracks", "timeline", "label", "active")
+    steps = whole(spec.get("steps", len(spec["labels"]) if isinstance(spec.get("labels"), list) else 16), "steps", 2, 60)
+    names = [str(v) for v in rows_of(spec, "labels", "timeline")] if spec.get("labels") is not None else [str(i + 1) for i in range(steps)]
+    if len(names) != steps:
+        raise ValueError(f"labels needs {steps} names, one for each step")
+    for i, track in enumerate(tracks):
+        if not isinstance(track["active"], list) or any(type(s) is not int or not 0 <= s < steps for s in track["active"]):
+            raise ValueError(f"tracks[{i}].active must list step numbers from 0 to {steps - 1}")
+    y = c.header()
+    side = min(max(text_width(t["label"], LABEL) for t in tracks), c.inner * (0.36 if steps <= 30 else 0.28)) + 14
+    gap = 4 if steps <= 20 else 2 if steps <= 40 else 1.5
+    cell = (c.inner - side - gap * (steps - 1)) / steps
+    if cell < 5:
+        raise ValueError(f"{steps} steps are too narrow. Combine steps.")
+    xs = [PAD + side + i * (cell + gap) for i in range(steps)]
+    spread_labels(c, [x + cell / 2 for x in xs], names, y + 16, PAD + side, c.width - PAD)
+    y += 28
+    c.head = ["", ""]
+    for i, track in enumerate(tracks):
+        lines = c.fit(track["label"], side - 14, LABEL)
+        tall = max(28, 24 * len(lines))
+        c.block(PAD, y + (tall - 24 * len(lines)) / 2 + 1, lines, LABEL, 24)
+        color = c.color(track.get("color")) or c.accent
+        for s, x in enumerate(xs):
+            c.rect(x, y + (tall - 28) / 2, cell, 28, color if s in track["active"] else "grid", radius=min(5, cell / 3))
+        c.rows.append([track["label"], ", ".join(names[s] for s in sorted(set(track["active"]))) or "–"])
+        y += tall + 10
+    return y
+
+
+def draw_heatmap(c, spec):
+    rows = [str(v) for v in rows_of(spec, "rows", "heatmap")]
+    cols = [str(v) for v in rows_of(spec, "columns", "heatmap")]
+    matrix = rows_of(spec, "matrix", "heatmap")
+    if len(matrix) != len(rows) or any(not isinstance(r, list) or len(r) != len(cols) for r in matrix):
+        raise ValueError(f"matrix needs {len(rows)} rows with {len(cols)} numbers each")
+    numbers = [[finite(v, "matrix cell") for v in r] for r in matrix]
+    given = sorted((v for r in matrix for v in r), key=float)
+    ends = [spec[key] if spec.get(key) is not None else value for key, value in (("vmin", given[0]), ("vmax", given[-1]))]
+    low, high = (finite(value, key) for key, value in zip(("vmin", "vmax"), ends))
+    if high < low:
+        raise ValueError("vmax must not be smaller than vmin")
+    span = finite(high - low, "heatmap range") or 1.0
+    reach = max(abs(low), abs(high))
+    least, most = c.t["low"], c.t["high"]
+    if spec.get("accent") is not None:
+        pale, deep = mix(c.accent, "#ffffff", 0.8), mix(c.accent, "#000000", 0.4)
+        least, most = (pale, deep) if luminance(c.t["bg"]) > 0.18 else (deep, pale)
+    below = max((c.t["series"][7], c.t["series"][0]), key=lambda color: distance(color, c.accent))
+
+    def fill(value):
+        if low < 0 < high:  # Two directions: gray at zero.
+            return mix(c.t["zero"], c.accent if value > 0 else below, abs(value) / reach)
+        return mix(least, most, (value - low) / span)
+
+    y = c.header()
+    unit = spec.get("unit", "")
+    side = min(max(text_width(r, SMALL) for r in rows), c.inner * 0.32) + 12
+    cell = (c.inner - side - 3 * (len(cols) - 1)) / len(cols)
+    if cell < 6:
+        raise ValueError(f"{len(cols)} columns are too narrow. Swap rows and columns or combine columns.")
+    shown = [[unit_text(v, unit) for v in r] for r in matrix]
+    readable = max(text_width(v, SMALL) for r in shown for v in r) <= cell - 4
+    xs = [PAD + side + i * (cell + 3) for i in range(len(cols))]
+    heads = [core.wrap(name, cell, SMALL, lines=2) for name in cols]
+    if all(done for _, done in heads) and all(text_width(w, SMALL) <= cell for name in cols for w in name.split()):
+        count = max(len(lines) for lines, _ in heads)
+        for x, (lines, _) in zip(xs, heads):
+            c.block(x + cell / 2, y + 22 * (count - len(lines)), lines, SMALL, 22, fill="muted", anchor="middle")
+        y += 22 * count + 6
+    else:
+        spread_labels(c, [x + cell / 2 for x in xs], cols, y + 18, PAD + side - 12, c.width - 4)
+        y += 28
+    for name, row, words in zip(rows, numbers, shown):
+        lines = c.fit(name, side - 12, SMALL)
+        tall = max(36, 22 * len(lines) + 4)
+        c.block(PAD, y + (tall - 22 * len(lines)) / 2 + 1, lines, SMALL, 22)
+        for x, value, word in zip(xs, row, words):
+            color = fill(value)
+            c.rect(x, y, cell, tall, color, radius=4)
+            if readable:
+                c.text(x + cell / 2, y + tall / 2 + 6, word, SMALL, fill=ink_on(color), anchor="middle")
+        y += tall + 3
+    if not readable:
+        c.warn("The cells are too narrow for the numbers. Add --table to give the values as text.")
+        y += 8
+        ends = [unit_text(v, unit) for v in ends]
+        x = min(PAD + side, c.width - PAD - sum(text_width(t, SMALL) for t in ends) - 188)
+        c.text(x, y + 17, ends[0], SMALL, fill="muted")
+        x += text_width(ends[0], SMALL) + 10
+        for i in range(24):
+            c.rect(x + i * 7, y + 4, 7.5, 14, fill(low + span * i / 23))
+        c.text(x + 178, y + 17, ends[1], SMALL, fill="muted")
+        y += 26
+    c.head, c.rows = ["", *cols], [[name, *words] for name, words in zip(rows, shown)]
+    return y + 4
+
+
+def draw_waterfall(c, spec):
+    items = rows_of(spec, "items", "waterfall", "label", "value")
+    if len(items) < 2:
+        raise ValueError("waterfall needs at least two items")
+    unit = spec.get("unit", "")
+    numbers = [exact(it["value"]) for i, it in enumerate(items) if finite(it["value"], f"items[{i}].value") is not None]
+    decimals = max(0, *(-n.normalize().as_tuple().exponent for n in numbers))
+    slack = exact(0.5) * len(items) / 10 ** decimals if decimals else 0  # Rounded parts may miss their sum a little.
+    running, bars, (gain, loss) = exact(0), [], c.palette([{}, {}])
+    for i, (it, value) in enumerate(zip(items, numbers)):
+        kind = it.get("type")
+        if kind not in (None, "total", "change"):
+            raise ValueError(f"items[{i}].type is {kind!r}. Use \"total\" for a sum and \"change\" (or nothing) for a step.")
+        if kind is None and i == len(items) - 1 and value * running >= 0:  # The last one may be a sum or one more step.
+            if abs(value - running) > slack:
+                before = f"changes add up to {number_text(running)}" if i > 1 else f"item before it is {number_text(running)}"
+                raise ValueError(f"The last item is {number_text(it['value'])}, but the {before}. "
+                                 "Correct a number, or add \"type\": \"change\" if it is another step."
+                                 + ("" if i > 1 else " To compare two values, use the type bar."))
+            kind = "total"
+            c.warn(f"{it['label']!r} is drawn as the total, because it equals the sum. Add \"type\": \"total\" to say so, or \"change\" for a step.")
+        kind = kind or ("change" if i else "total")
+        if kind == "total" and i and abs(value - running) > slack:
+            raise ValueError(f"The total {it['label']!r} is {number_text(it['value'])}, but the items before it add up to {number_text(running)}")
+        start = 0.0 if kind == "total" else float(running)
+        running = value if kind == "total" else running + value
+        color = c.color(it.get("color")) or (c.t["rest"] if kind == "total" else gain if value >= 0 else loss)
+        bars.append((str(it["label"]), start, finite(running, "running total"), color, unit_text(it["value"], unit, kind == "change"), kind))
+    y = c.header()
+    low, high = min(0.0, *(min(a, b) for _, a, b, *_ in bars)), max(0.0, *(max(a, b) for _, a, b, *_ in bars))
+    span = finite(high - low, "waterfall range") or 1.0
+    values_wide = max(text_width(b[4], LABEL, True) for b in bars)
+    names_wide = min(max(text_width(b[0], LABEL) for b in bars), c.inner * 0.4)
+    left = PAD + names_wide + 14
+    length = c.width - PAD - values_wide - 14 - left
+    if length < 120:
+        raise ValueError("The numbers take too much room. Use a larger unit, for example millions.")
+    zero = left - low / span * length
+    c.head = ["", ""]
+    previous = None
+    for label, start, end, color, shown, kind in bars:
+        lines = c.fit(label, names_wide + 1, LABEL)
+        tall = max(24, 24 * len(lines))
+        middle = y + tall / 2
+        c.block(PAD, y + (tall - 24 * len(lines)) / 2 + 1, lines, LABEL, 24, bold=kind == "total")
+        x0, x1 = zero + start / span * length, zero + end / span * length
+        if previous is not None:
+            c.line(previous[0], previous[1], previous[0], middle - 11, "muted", 1)
+        c.bar(x0, x1, middle - 11, 22, color)
+        c.text(c.width - PAD, middle + 7, shown, LABEL, True, anchor="end")
+        previous = (x1, middle + 11)
+        c.rows.append([label, shown])
+        y += tall + 12
+    return y
+
+
+def draw_sankey(c, spec):
+    links = rows_of(spec, "links", "sankey", "source", "target", "value")
+    unit = spec.get("unit", "")
+    sources, targets = {}, {}
+    for i, link in enumerate(links):
+        value = finite(link["value"], f"links[{i}].value")
+        if value <= 0:
+            raise ValueError("sankey values must be larger than zero")
+        for side, key in ((sources, "source"), (targets, "target")):
+            if not str(link[key]).strip():
+                raise ValueError(f"links[{i}].{key} is empty")
+            side[str(link[key])] = side.get(str(link[key]), 0) + exact(link["value"])
+    both = [name for name in sources if name in targets]
+    if both:
+        raise ValueError(f"{both[0]!r} is a source and a target. This picture has two columns. "
+                         "Use a Mermaid sankey-beta block for flows with more stages.")
+    y = c.header() + 4
+    total = finite(sum(sources.values()), "sankey total")
+    scale = 230 / total
+    values = [float(link["value"]) for link in links]
+    rooms = [min(c.inner * 0.34, 14 + max(text_width(v, LABEL) for name, value in side.items() for v in (name, unit_text(value, unit))))
+             for side in (sources, targets)]
+    x0, x1 = PAD + rooms[0], c.width - PAD - rooms[1] - 14
+    columns = []
+    for side, room in zip((sources, targets), rooms):
+        at, boxes = y, {}
+        for name, value in side.items():
+            lines = c.fit(name, room - 10, LABEL)
+            tall = float(value) * scale
+            need = 25 * len(lines) + 24
+            boxes[name] = {"y": at + max(0, need - tall) / 2, "h": tall, "next": at + max(0, need - tall) / 2,
+                           "lines": lines, "value": value, "middle": at + max(need, tall) / 2}
+            at += max(need, tall) + 14
+        columns.append((boxes, at))
+    bottom = max(at for _, at in columns)
+    for boxes, at in columns:  # Center the shorter column.
+        for box in boxes.values():
+            for key in ("y", "next", "middle"):
+                box[key] += (bottom - at) / 2
+    order = list(sources)
+    if len(order) > len(COLOR_NAMES):
+        raise ValueError(f"sankey shows at most {len(COLOR_NAMES)} sources. Combine the small ones in one 'Other' entry.")
+    colors = dict(zip(order, c.palette([{} for _ in order], [(order.index(str(link["source"])), link.get("color")) for link in links])))
+    for link, value in zip(links, values):
+        a, b = columns[0][0][str(link["source"])], columns[1][0][str(link["target"])]
+        tall = value * scale
+        ya, yb, middle = a["next"], b["next"], (x0 + 14 + x1) / 2
+        a["next"] += tall
+        b["next"] += tall
+        color = c.color(link.get("color")) or colors[str(link["source"])]
+        c.add(f'<path data-value="{px(tall)}" d="M{px(x0 + 14)} {px(ya)}C{px(middle)} {px(ya)} {px(middle)} {px(yb)} {px(x1)} {px(yb)}V{px(yb + tall)}'
+              f'C{px(middle)} {px(yb + tall)} {px(middle)} {px(ya + tall)} {px(x0 + 14)} {px(ya + tall)}Z" fill="{color}" fill-opacity="0.35"/>')
+    for (boxes, _), x, anchor in ((columns[0], x0, "end"), (columns[1], x1, "start")):
+        for name, box in boxes.items():
+            color = colors[name] if anchor == "end" else c.t["rest"]
+            c.add(f'<rect data-value="{px(box["h"])}" x="{px(x)}" y="{px(box["y"])}" width="14" height="{px(box["h"])}" fill="{color}"/>')
+            at = x - 10 if anchor == "end" else x + 24
+            top = box["middle"] - (25 * len(box["lines"]) + 24) / 2
+            top = c.block(at, top, box["lines"], LABEL, 25, anchor=anchor)
+            c.block(at, top, [unit_text(box["value"], unit)], SMALL, 24, fill="muted", anchor=anchor)
+    c.head = ["", "", ""]
+    c.rows = [[str(link["source"]), f"→ {link['target']}", unit_text(link["value"], unit)] for link in links]
+    return bottom - 8
+
+
+def draw_donut(c, spec):
+    items = rows_of(spec, "items", "donut", "label", "value")
+    unit = spec.get("unit", "")
+    values = [finite(it["value"], f"items[{i}].value") for i, it in enumerate(items)]
+    total = finite(sum(values), "donut total")
+    if total <= 0 or min(values) < 0:
+        raise ValueError("donut needs values of zero or more with a positive sum. Show signed changes as bars.")
+    y = c.header()
+    x = PAD + 230
+    rows, tall = [], 0
+    for it, value, color in zip(items, values, c.palette(items)):
+        shown = unit_text(it["value"], unit) + ("" if unit == "%" and abs(total - 100) < 0.05 else f" · {value / total:.1%}")
+        beside = text_width(it["label"], LABEL) + text_width(shown, SMALL) + 24 + 14 <= c.width - PAD - x
+        lines = c.fit(it["label"], c.width - PAD - x - 24, LABEL, lines=1 if beside else 2)
+        rows.append((color, lines, shown, beside, value / total))
+        tall += 25 * len(lines) + (0 if beside else 24) + 9
+        c.rows.append([it["label"], shown])
+    c.head = ["", ""]
+    height = max(tall, 214)
+    cx, cy, outer, inner = PAD + 100, y + height / 2, 100, 62
+    angle = -math.pi / 2
+    for color, _, _, _, share in rows:
+        if share == 1:
+            c.add(f'<circle cx="{px(cx)}" cy="{px(cy)}" r="{(outer + inner) / 2}" fill="none" stroke="{color}" stroke-width="{outer - inner}"/>')
+        elif share > 0:
+            end = angle + share * 2 * math.pi
+            a, b = angle, end - min(0.02, (end - angle) * 0.2)
+            points = [(cx + r * math.cos(t), cy + r * math.sin(t)) for r, t in ((outer, a), (outer, b), (inner, b), (inner, a))]
+            large = 1 if b - a > math.pi else 0
+            c.add(f'<path data-share="{share:.6f}" d="M{px(points[0][0])} {px(points[0][1])}A{outer} {outer} 0 {large} 1 {px(points[1][0])} {px(points[1][1])}'
+                  f'L{px(points[2][0])} {px(points[2][1])}A{inner} {inner} 0 {large} 0 {px(points[3][0])} {px(points[3][1])}Z" fill="{color}"/>')
+            angle = end
+    number = sum(exact(it["value"]) for it in items)
+    label = c.fit(spec["center_label"], 2 * inner - 14, SMALL, lines=1) if spec.get("center_label") else []
+    whole_text, size = next(((t, s) for t in (unit_text(number, unit), number_text(number)) for s in (28, 24, 20, 18)
+                             if text_width(t, s, True) <= 2 * inner - 8), ("", 18))
+    if not whole_text:
+        c.warn("The total is too long for the ring and is left out. Use a larger unit, for example millions.")
+    c.text(cx, cy + (size * 0.36 if not label else 0), whole_text, size, True, anchor="middle")
+    if label:
+        c.text(cx, cy + 23, label[0], SMALL, fill="muted", anchor="middle")
+    at = y + (height - tall) / 2
+    for color, lines, shown, beside, _ in rows:
+        c.rect(x, at + 5, 14, 14, color, radius=3)
+        after = c.block(x + 24, at, lines, LABEL, 25)
+        if beside:
+            c.text(c.width - PAD, at + 19, shown, SMALL, fill="muted", anchor="end")
+        else:
+            after = c.block(x + 24, after, [shown], SMALL, 24, fill="muted")
+        at = after + 9
+    return y + height + 4
+
+
+def draw_radar(c, spec):
+    axes = [str(v) for v in rows_of(spec, "axes", "radar")]
+    if not 3 <= len(axes) <= 12:
+        raise ValueError("radar needs 3 to 12 axes")
+    series = read_series(spec, len(axes), "radar")
+    values = [v for _, row, _ in series for v in row]
+    top = spec["max"] if spec.get("max") is not None else max((v for _, _, row in series for v in row["values"]), key=float)
+    limit = finite(top, "max")
+    if limit <= 0 or min(values) < 0 or max(values) > limit:
         raise ValueError("radar values must lie between zero and a positive max")
-    width = _positive_int(spec.get("width", 760), "width")
-    height = _positive_int(spec.get("height", 420), "height")
-    cx, cy = 248, height // 2 + 18
-    radius = min(138, height // 2 - 64)
-    n = len(axes)
-
-    parts = []
+    unit = spec.get("unit", "")
+    y, colors = c.header(), c.palette([row for _, _, row in series])
+    if len(series) > 1 or series[0][2].get("name") is not None:
+        y = c.legend(y, list(zip(colors, (name for name, _, _ in series))))
+    radius, spots = 140, []
+    cx = c.width / 2
+    for i, axis in enumerate(axes):
+        angle = -math.pi / 2 + 2 * math.pi * i / len(axes)
+        cos, sin = math.cos(angle), math.sin(angle)
+        anchor = "middle" if abs(cos) < 0.3 else "start" if cos > 0 else "end"
+        x = cx + (radius + 14) * cos
+        room = c.inner * 0.8 if anchor == "middle" else (c.width - 6 - x if anchor == "start" else x - 6)
+        lines = c.fit(axis, room, SMALL, lines=2 if anchor == "middle" else 3)
+        spots.append((cos, sin, x, anchor, lines))
+    above = max(23 * len(lines) + (radius + 14) * -sin for _, sin, _, _, lines in spots if sin < 0.3)
+    cy = y + max(above, radius) + 4
+    bottom = cy + radius
     for ring in (0.25, 0.5, 0.75, 1.0):
-        pts = []
-        for i in range(n):
-            ang = -math.pi / 2 + (2 * math.pi * i / n)
-            pts.append(f"{cx + radius * ring * math.cos(ang):.1f},{cy + radius * ring * math.sin(ang):.1f}")
-        parts.append(f'<polygon points="{" ".join(pts)}" fill="none" stroke="{GRID}" stroke-width="1.2"/>')
-
-    for i, axis_name in enumerate(axes):
-        ang = -math.pi / 2 + (2 * math.pi * i / n)
-        x2, y2 = cx + radius * math.cos(ang), cy + radius * math.sin(ang)
-        lx, ly = cx + (radius + 24) * math.cos(ang), cy + (radius + 24) * math.sin(ang)
-        anchor = "middle" if abs(math.cos(ang)) < 0.25 else ("start" if math.cos(ang) > 0 else "end")
-        parts.append(f'<line x1="{cx}" y1="{cy}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{GRID}" stroke-width="1"/>')
-        parts.append(f'<text x="{lx:.1f}" y="{ly + 4:.1f}" text-anchor="{anchor}" fill="{TEXT}" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">{esc(axis_name)}</text>')
-
-    for s_idx, s in enumerate(series_list):
-        col = validate_hex(s.get("color"), NEON[s_idx % len(NEON)])
-        vals = s["values"]
-        pts = []
-        for i, v in enumerate(vals):
-            ang = -math.pi / 2 + (2 * math.pi * i / n)
-            r = radius * max(0.0, min(1.0, v / max_v))
-            pts.append((cx + r * math.cos(ang), cy + r * math.sin(ang)))
-        poly = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
-        parts.append(f'<polygon points="{poly}" fill="{col}" fill-opacity="0.22" stroke="{col}" stroke-width="2.6"/>')
-        for x, y in pts:
-            parts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4" fill="{col}" stroke="{BG}" stroke-width="1.5"/>')
-        ly = 110 + s_idx * 34
-        parts.append(f'<rect x="490" y="{ly - 11}" width="14" height="14" rx="3" fill="{col}"/>')
-        parts.append(f'<text x="514" y="{ly}" fill="{TEXT}" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600">{esc(s.get("name", f"Series {s_idx + 1}"))}</text>')
-    return card_shell(width, height, title, subtitle, accent, parts)
+        points = " ".join(f"{px(cx + radius * ring * cos)},{px(cy + radius * ring * sin)}" for cos, sin, *_ in spots)
+        c.add(f'<polygon points="{points}" fill="none" stroke="{c.t["border"]}" stroke-width="1"/>')
+    for cos, sin, x, anchor, lines in spots:
+        c.line(cx, cy, cx + radius * cos, cy + radius * sin)
+        yy = cy + (radius + 14) * sin
+        yy -= 23 * len(lines) * (1 if sin < -0.9 else 0 if sin > 0.9 else 0.5)
+        c.block(x, yy, lines, SMALL, 23, anchor=anchor)
+        bottom = max(bottom, yy + 23 * len(lines))
+    for color, (_, row, _) in zip(colors, series):
+        points = [(cx + radius * v / limit * cos, cy + radius * v / limit * sin) for v, (cos, sin, *_) in zip(row, spots)]
+        c.add(f'<polygon points="{" ".join(f"{px(a)},{px(b)}" for a, b in points)}" fill="{color}" fill-opacity="0.14" stroke="{color}" stroke-width="2.5"/>')
+        for a, b in points:
+            c.add(f'<circle cx="{px(a)}" cy="{px(b)}" r="4.5" fill="{color}" stroke="{c.t["bg"]}" stroke-width="2"/>')
+    c.head = ["", *(name for name, _, _ in series)]
+    c.rows = [[axis, *(unit_text(row["values"][k], unit) for _, _, row in series)] for k, axis in enumerate(axes)]
+    c.block(PAD, bottom + 10, [f"0 – {unit_text(top, unit)}"], SMALL, 24, fill="muted")
+    return bottom + 36
 
 
-def render_sankey(spec):
-    links = _array(spec, "links", "source", "target", "value")
-    title = spec.get("title", "Flow Breakdown")
-    subtitle = spec.get("subtitle", "SANKEY FLOW")
-    accent = validate_hex(spec.get("accent", "#FFBB54"))
-    unit = str(spec.get("unit", ""))
-
-    sources = {}
-    targets = {}
-    for lk in links:
-        v = _number(lk["value"], "link value")
-        if v <= 0:
-            raise ValueError("sankey links must be positive")
-        if not all(isinstance(lk[k], str) and lk[k].strip() for k in ("source", "target")):
-            raise ValueError("sankey requires non-empty source and target labels")
-        sources[lk["source"]] = sources.get(lk["source"], 0.0) + v
-        targets[lk["target"]] = targets.get(lk["target"], 0.0) + v
-
-    width = _positive_int(spec.get("width", 820), "width")
-    height = _positive_int(spec.get("height", 360), "height")
-    top, bottom = 78, 30
-    avail_h = height - top - bottom
-    gap = 18
-
-    def layout_column(totals):
-        keys = list(totals.keys())
-        total_v = _number(sum(totals.values()), "sankey total")
-        if total_v <= 0:
-            raise ValueError("sankey link values must sum to > 0")
-        usable = avail_h - gap * max(0, len(keys) - 1)
-        y = float(top)
-        boxes = {}
-        for i, k in enumerate(keys):
-            h = max(14.0, (totals[k] / total_v) * usable)
-            boxes[k] = {"y": y, "h": h, "val": totals[k], "cursor": y, "color": NEON[i % len(NEON)]}
-            y += h + gap
-        return boxes
-
-    src_boxes = layout_column(sources)
-    tgt_boxes = layout_column(targets)
-    x_left, x_right = 178, width - 196
-    node_w = 18
-
-    parts = []
-    for lk in links:
-        sb = src_boxes[lk["source"]]
-        tb = tgt_boxes[lk["target"]]
-        v = float(lk["value"])
-        sh = sb["h"] * (v / sb["val"])
-        th = tb["h"] * (v / tb["val"])
-        y0_top, y0_bot = sb["cursor"], sb["cursor"] + sh
-        y1_top, y1_bot = tb["cursor"], tb["cursor"] + th
-        sb["cursor"] += sh
-        tb["cursor"] += th
-        mx = (x_left + node_w + x_right) / 2
-        d = (
-            f"M {x_left + node_w} {y0_top:.1f} C {mx:.1f} {y0_top:.1f}, {mx:.1f} {y1_top:.1f}, {x_right} {y1_top:.1f} "
-            f"L {x_right} {y1_bot:.1f} C {mx:.1f} {y1_bot:.1f}, {mx:.1f} {y0_bot:.1f}, {x_left + node_w} {y0_bot:.1f} Z"
-        )
-        col = validate_hex(lk.get("color"), sb["color"])
-        parts.append(f'<path d="{d}" fill="{col}" fill-opacity="0.38"/>')
-
-    for name, b in src_boxes.items():
-        parts.append(f'<rect x="{x_left}" y="{b["y"]:.1f}" width="{node_w}" height="{b["h"]:.1f}" rx="4" fill="{b["color"]}"/>')
-        parts.append(f'<text x="{x_left - 10}" y="{b["y"] + b["h"] / 2 + 5:.1f}" text-anchor="end" fill="{TEXT}" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600">{esc(name)} ({b["val"]:g}{esc(unit)})</text>')
-    for i, (name, b) in enumerate(tgt_boxes.items()):
-        tcol = NEON[(i + 3) % len(NEON)]
-        parts.append(f'<rect x="{x_right}" y="{b["y"]:.1f}" width="{node_w}" height="{b["h"]:.1f}" rx="4" fill="{tcol}"/>')
-        parts.append(f'<text x="{x_right + node_w + 10}" y="{b["y"] + b["h"] / 2 + 5:.1f}" fill="{TEXT}" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600">{esc(name)} ({b["val"]:g}{esc(unit)})</text>')
-    return card_shell(width, height, title, subtitle, accent, parts)
+def draw_hero(c, spec):
+    if not spec.get("title") or spec.get("show_title", True) is not True:
+        raise ValueError("hero needs a 'title' and always shows it")
+    y = PAD + 8
+    c.rect(PAD, y + 2, 6, 10, c.accent, radius=3)
+    mark = len(c.shapes) - 1
+    x = PAD + 24
+    room = c.width - PAD - x
+    if spec.get("kicker"):
+        y = c.block(x, y, c.fit(spec["kicker"], room, SMALL, lines=2), SMALL, 25, fill="muted") + 2
+    y = c.block(x, y, c.fit(spec["title"], room, 38, True, lines=3), 38, 46, bold=True) + 2
+    lines = [str(spec[key]) for key in ("subtitle", "tagline") if spec.get(key)]
+    for line in lines:
+        y = c.block(x, y, c.fit(line, room, LABEL, lines=4), LABEL, 28, fill="muted")
+    c.shapes[mark] = f'<rect x="{PAD}" y="{PAD + 10}" width="6" height="{px(y - PAD - 12)}" rx="3" fill="{c.accent}"/>'
+    at = x
+    pills = texts(spec.get("pills"))
+    y += 10 if pills else 0
+    for i, pill in enumerate(pills):
+        pill = c.fit(pill, room - 24, SMALL, lines=1)[0]
+        wide = text_width(pill, SMALL) + 24
+        if at > x and at + wide > c.width - PAD:
+            at, y = x, y + 40
+        c.rect(at, y, wide, 32, "panel", c.color(spec.get(f"accent{i + 1}")) if i in (1, 2) and spec.get(f"accent{i + 1}") else "border", 16, line=1)
+        c.text(at + wide / 2, y + 22, pill, SMALL, anchor="middle")
+        at += wide + 10
+    c.head, c.rows = ["", ""], [[line, ""] for line in lines + pills if line]
+    return y + (40 if pills else 6)
 
 
-def render_timeline(spec):
-    tracks = _array(spec, "tracks", "label")
-    steps = _positive_int(spec.get("steps", 16), "steps")
-    if not 4 <= steps <= 32:
-        raise ValueError("timeline steps must be between 4 and 32")
-    title = spec.get("title", "Execution Timeline")
-    subtitle = spec.get("subtitle", f"{steps}-STEP MATRIX")
-    accent = validate_hex(spec.get("accent", "#C8FF00"))
-    width = _positive_int(spec.get("width", 840), "width")
-    row_h = 46
-    pad = 26
-    label_w = max(110, max(display_width(t["label"]) for t in tracks) * 9 + 18)
-    gap = 5
-    cell_w = max(14.0, (width - pad * 2 - label_w - gap * (steps - 1)) / steps)
-    height = 90 + len(tracks) * row_h + 18
-
-    parts = []
-    for s in range(steps):
-        if s % 4 == 0 or s == steps - 1:
-            sx = pad + label_w + s * (cell_w + gap) + cell_w / 2
-            parts.append(f'<text x="{sx:.1f}" y="70" text-anchor="middle" fill="{MUTED}" font-family="ui-monospace, Consolas, monospace" font-size="11">{s + 1}</text>')
-    for r, track in enumerate(tracks):
-        y = 82 + r * row_h
-        col = validate_hex(track.get("color"), NEON[r % len(NEON)])
-        active = track.get("active", [])
-        if not isinstance(active, list) or any(type(i) is not int or not 0 <= i < steps for i in active):
-            raise ValueError("timeline active entries must be zero-based step indices")
-        parts.append(f'<text x="{pad + label_w - 12}" y="{y + 21}" text-anchor="end" fill="{pick_ink(BG, col)}" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700">{esc(track["label"])}</text>')
-        for s in range(steps):
-            x = pad + label_w + s * (cell_w + gap)
-            on = s in active
-            parts.append(f'<rect x="{x:.1f}" y="{y}" width="{cell_w:.1f}" height="30" rx="5" fill="{col if on else PANEL}" stroke="{col if on else BORDER}" stroke-width="1"/>')
-    return card_shell(width, height, title, subtitle, accent, parts)
+DRAWERS = {"flow": draw_flow, "layers": draw_layers, "bar": draw_bar, "line": draw_line, "kpi": draw_kpi, "timeline": draw_timeline,
+           "heatmap": draw_heatmap, "waterfall": draw_waterfall, "sankey": draw_sankey, "donut": draw_donut, "radar": draw_radar, "hero": draw_hero}
 
 
-RENDERERS = {
-    "hero": render_hero,
-    "kpi": render_kpi,
-    "bar": render_bar,
-    "line": render_line,
-    "donut": render_donut,
-    "heatmap": render_heatmap,
-    "waterfall": render_waterfall,
-    "radar": render_radar,
-    "sankey": render_sankey,
-    "timeline": render_timeline,
-}
+# --- Output ------------------------------------------------------------------------------------------------------
+def render(kind, spec, theme="light"):
+    """Returns (svg text, width, height, canvas)."""
+    check_spec(kind, spec)
+    canvas = Canvas(kind, spec, theme)
+    svg, width, height = canvas.finish(DRAWERS[kind](canvas, spec))
+    verify_github_safe_svg(svg)
+    return svg, width, height, canvas
 
 
-def verify_github_safe_svg(svg_text):
-    root = ET.fromstring(svg_text)
-    if not root.tag.endswith("svg"):
-        raise ValueError(f"Expected <svg> root, got {root.tag}")
-    for elem in root.iter():
-        local = elem.tag.rsplit("}", 1)[-1].lower()
-        if local in FORBIDDEN_SVG_TAGS:
-            raise ValueError(f"Forbidden GitHub SVG element: <{local}>")
-        for attr, val in elem.attrib.items():
-            alow = attr.rsplit("}", 1)[-1].lower()
-            if alow.startswith("on") or "javascript:" in val.lower():
-                raise ValueError(f"Forbidden SVG attribute: {attr}")
-    return True
+# --- Your own drawing --------------------------------------------------------------------------------------------
+COLOR_KEYS = ("fill", "stroke", "color", "stop-color", "flood-color", "lighting-color")
+_NUMBER = r"[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?"
+UNITS = {"": 1, "px": 1, "pt": 96 / 72, "pc": 16, "in": 96, "cm": 96 / 2.54, "mm": 96 / 25.4}
+_TAG = r"""<(?![!?])(?:[^<>"']|"[^"]*"|'[^']*')*>"""
+_ROOT = re.compile(rf"""(?:\s|<\?.*?\?>|<!--.*?-->|<!DOCTYPE(?:[^<>"']|"[^"]*"|'[^']*')*>)*{_TAG}""", re.S)
+_MARKUP = re.compile(rf"<!--.*?-->|<\?.*?\?>|<!\[CDATA\[.*?\]\]>|{_TAG}|[^<]+", re.S)
+# Comments, texts, addresses and selectors are passed over. What is left of a declaration can be a color.
+_COLOR = re.compile(r"""/\*.*?\*/|"[^"]*"|'[^']*'|url\([^)]*\)|(?:&\w+;|[^{};"'])*\{|((?<![&\w])#[0-9a-f]{3,8}\b|\b(?:rgb|hsl)a?\([^)]*\))""", re.I | re.S)
 
 
-def _prepare_slot(*args):
-    # Also works when a host loads this script by filename outside sys.path.
-    from runpy import run_path
+def recolor(svg, change):
+    """The text of an SVG with change(color) for each color in a color attribute, in style="..." and in <style>."""
+    def colors(text):
+        return _COLOR.sub(lambda found: change(found[1]) if found[1] else found[0], text)
 
-    shared = run_path(str(Path(__file__).with_name("tree_gen.py")))
-    return shared["prepare_readme_slot"](*args)
+    def attribute(found):
+        held = found[1] in COLOR_KEYS or found[1] in ("style", "from", "to", "by", "values")
+        return f"{found[1]}{found[2]}{found[3]}{colors(found[4]) if held else found[4]}{found[3]}"
+
+    def part(found):
+        nonlocal in_style
+        text = found[0]
+        if text.startswith(("<!--", "<?")):
+            return text
+        if text[0] != "<" or text.startswith("<![CDATA["):
+            return colors(text) if in_style else text
+        if re.match(r"</?(?:[\w.-]+:)?style[\s/>]", text):
+            in_style = text[1] != "/" and text[-2] != "/"
+        return re.sub(r"""([^\s=]+)(\s*=\s*)(["'])(.*?)\3""", attribute, text, flags=re.S)
+    in_style = False
+    return _MARKUP.sub(part, svg)
 
 
-def update_readme_slot(readme_path, slot, snippet, append_if_missing=True):
-    return _prepare_slot(readme_path, slot, append_if_missing)(snippet)
+def declarations(css):
+    """The parts of a CSS text that decide how large a text is and where it starts."""
+    found = {}
+    for part in re.sub(r"/\*.*?\*/", " ", css, flags=re.S).split(";"):
+        key, _, value = part.partition(":")
+        key, value = key.strip().lower(), value.strip()
+        if key == "font":  # For example "600 18px/1.4 ui-monospace, monospace"
+            value, mark, _ = value.partition("!")
+            size = re.search(r"((?:\d+\.?\d*|\.\d+)(?:[a-z]+|%)?)(?:\s*/\s*\S+)?\s+(?=\D)(.+)$", value, re.I)
+            if size:
+                found.update({"font-size": size[1] + mark, "font-family": size[2] + mark})
+            found["font-weight"] = ("bold" if re.match(r".*?\b(?:bold|[6-9]00)\b", value) else "normal") + mark
+        elif key:
+            found[key] = value
+    return found
 
 
-def generate_chart(chart_type, spec, out_path):
-    if chart_type not in RENDERERS:
-        raise ValueError(f"Unsupported chart type {chart_type!r}; choose from {CHART_TYPES}")
-    svg_text, width, height = RENDERERS[chart_type](spec)
-    verify_github_safe_svg(svg_text)
+def style_css(root):
+    return re.sub(r"/\*.*?\*/", " ", " ".join(core.style_text(node) for node in root.iter(f"{SVG_NS}style")), flags=re.S)
+
+
+def css_rules(root):
+    """(rules of <style> as (steps of the selector, declarations), the weakest first; selectors and at-rules that are not read)."""
+    rules, unread = [], []
+    for names, block in re.findall(r"([^{};]+)(?:;|\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\})", style_css(root)):
+        names = names.strip()
+        if names.startswith("@"):
+            name = names.split()[0].partition("(")[0]
+            if name.lower() not in ("@font-face", "@charset", "@namespace"):  # These do not choose a text.
+                unread.append(name)
+            continue
+        for name in map(str.strip, names.split(",")):
+            steps = read_selector(name)
+            if steps is None or "{" in block:
+                unread.append(name)
+            else:
+                marks = "".join(mark for _, _, marks in steps for mark in marks)
+                rules.append(((marks.count("#"), marks.count("."), sum(tag != "*" for _, tag, _ in steps)), steps, declarations(block)))
+    return [rule[1:] for rule in sorted(rules, key=lambda rule: rule[0])], unread
+
+
+def read_selector(selector):
+    """The steps of a selector such as "g.legend > text": (whether it must be a child, tag, [".class", "#id"]). None for other selectors."""
+    steps = [re.fullmatch(r"(>?)(\*|[^\W\d][\w-]*)?((?:[.#][\w-]+)*)", part) for part in re.sub(r"\s*>\s*", " >", selector).split()]
+    if not steps or steps[0] is None or steps[0][1] or not all(step and (step[2] or step[3]) for step in steps):
+        return None
+    return [(bool(step[1]), step[2] or "*", re.findall(r"[.#][\w-]+", step[3])) for step in steps]
+
+
+def fits(steps, node, parents):
+    """Whether a selector chooses an element."""
+    *outer, (child, tag, marks) = steps
+    own = {f"#{node.get('id')}", *(f".{name}" for name in node.get("class", "").split())}
+    if tag not in ("*", node.tag.rpartition("}")[2]) or not own.issuperset(marks):
+        return False
+    above = parents.get(node)
+    while outer and above is not None:
+        if fits(outer, above, parents):
+            return True
+        above = None if child else parents.get(above)
+    return not outer
+
+
+def length(value, size=16.0, rem=16.0, whole=0.0):
+    """A length in px, or None when it cannot be read. size is 1em, whole is 100 %."""
+    found = re.fullmatch(rf"\s*({_NUMBER})([a-z]*|%)\s*", value, re.I)
+    factor = {"em": size, "rem": rem, "%": whole / 100, **UNITS}.get(found[2].lower()) if found else None
+    return None if factor is None else float(found[1]) * factor
+
+
+def view_box(node):
+    box = [float(v) for v in re.findall(_NUMBER, node.get("viewBox", ""))]
+    return box if len(box) == 4 and min(box[2:]) > 0 else None
+
+
+def read_drawing(root):
+    """What an SVG shows: lines (left, top, right, bottom, text, size), boxes (left, top, right, bottom), sizes (size, text), plain (no fill),
+    unread (what the check does not understand).
+
+    Places are left out in turned or skewed parts, where only the size of the text is known.
+    """
+    rules, unread = css_rules(root)
+    lines, boxes, sizes, plain, rem = [], [], [], {}, 16.0
+    parents, ids, uses = {part: node for node in root.iter() for part in node}, {}, iter(range(10000))
+    for node in root.iter():
+        ids.setdefault(node.get("id"), node)
+    used = set(re.findall(r"url\(\s*['\"]?#([^)'\"\s]+)", " ".join([style_css(root), *(v for node in root.iter() for v in node.attrib.values())])))
+
+    def number(node, key, whole, style, default=0.0):
+        """The (first) length of an attribute. What cannot be read has no place."""
+        first = re.split(r"[\s,]+", node.get(key, "").strip())[0]
+        value = length(first, style[":size"], rem, whole) if first else default
+        if value is None:
+            unread.append(f"{key}={first}")
+        return math.nan if value is None else value
+
+    def style_of(node, before):
+        style = {":size": 16.0, **before}  # No CSS property begins with a colon.
+        pairs = [(key, node.get(key)) for key in ("font-size", "font-weight", "font-family", "text-anchor", "fill") if node.get(key)]
+        for steps, found in rules:
+            if fits(steps, node, parents):
+                pairs += found.items()
+        pairs += declarations(node.get("style", "")).items()
+        new = {key: value.partition("!")[0].strip() for key, value in sorted(pairs, key=lambda pair: "!" in pair[1])}  # !important wins.
+        new = {key: value for key, value in new.items() if value != "inherit"}
+        style.update(new)
+        if "font-size" in new:
+            size = length(new["font-size"], style[":size"], 16.0 if node is root else rem, style[":size"])
+            if size is None:
+                unread.append(f"font-size:{new['font-size']}")
+            else:
+                style[":size"] = size
+        style[":space"] = node.get(f"{core.XML_NS}space", style.get(":space"))
+        return style
+
+    def add_text(node, style, dx, dy, scale, level, view):
+        """The lines of a <text>. A part without x goes on after the previous letters, and dx and dy move it."""
+        chunks = []  # [x, y, [text, style, dx, dy]...]
+
+        def read(part, look):
+            x, y = (number(part, key, whole, look) if part is node or part.get(key) else None for key, whole in zip("xy", view))
+            if x is not None or y is not None:
+                chunks.append([x, y])
+            chunks[-1].append([part.text or "", look, number(part, "dx", view[0], look), number(part, "dy", view[1], look)])
+            for inner in part:
+                if inner.tag in (f"{SVG_NS}tspan", f"{SVG_NS}a", f"{SVG_NS}textPath"):
+                    read(inner, style_of(inner, look))
+                chunks[-1].append([inner.tail or "", look, 0.0, 0.0])
+
+        read(node, style)
+        runs = [run for chunk in chunks for run in chunk[2:]]
+        if any(text.strip() and not look.get("fill") for text, look, _, _ in runs):
+            plain[node] = repr(" ".join("".join(run[0] for run in runs).split()))
+        if level < 1:
+            return
+        x = y = 0.0
+        for new_x, new_y, *runs in chunks:
+            x, y, last = x if new_x is None else new_x, y if new_y is None else new_y, None
+            for run in runs:
+                if "pre" not in run[1].get("white-space", "") and run[1][":space"] != "preserve":
+                    run[0] = re.sub(r"\s+", " ", run[0])
+                    run[0] = run[0].lstrip() if last is None or last[0].endswith(" ") else run[0]
+                    last = run if run[0] else last
+            if last:
+                last[0] = last[0].rstrip()
+            wide = [text_width(text, look[":size"], bool(re.match(r"bold|[6-9]00", look.get("font-weight", ""))),
+                               "mono" in look.get("font-family", "").lower()) for text, look, _, _ in runs]
+            anchor = next((look.get("text-anchor") for text, look, _, _ in runs if text.strip()), None)
+            x -= (sum(wide) + sum(run[2] for run in runs)) * {"middle": 0.5, "end": 1}.get(anchor, 0)
+            rows = []  # Letters at one height: [left, right, y, [text, size]...]
+            for (text, look, move, step), width in zip(runs, wide):
+                x, y = x + move, y + step
+                if not rows or step:
+                    rows.append([x, x, y])
+                x += width
+                rows[-1][1] = x
+                rows[-1].append((text, look[":size"]))
+            for left, right, base, *parts in rows:
+                shown = " ".join("".join(text for text, _ in parts).split())
+                if not shown:
+                    continue
+                used_sizes = [size for text, size in parts if text.strip()]
+                high = max(used_sizes)
+                sizes.append((min(used_sizes) * scale, shown))
+                if level > 1 and math.isfinite(left + right + base):
+                    lines.append((dx + scale * left, dy + scale * (base - high * 0.76), dx + scale * right, dy + scale * (base + high * 0.2),
+                                  shown, high * scale))
+
+    def enter(node, shown, style, dx, dy, scale, level, view):
+        """The place inside a nested <svg> or a <symbol>. shown: the <use> that shows it."""
+        wide, high = (number(shown if shown is not None and shown.get(key) else node, key, whole, style, whole)
+                      for key, whole in zip(("width", "height"), view))
+        box, how = view_box(node), node.get("preserveAspectRatio", "")
+        if wide <= 0 or high <= 0:  # This shows nothing.
+            return dx, dy, scale, -1, view
+        if not box or not math.isfinite(wide + high):
+            return dx, dy, scale, level if box is None else min(level, 1), (wide, high)
+        across, down = wide / box[2], high / box[3]
+        if "none" in how and across != down:  # The letters are stretched.
+            zoom, level = min(across, down), min(level, 1)
+        else:
+            zoom = max(across, down) if "slice" in how else min(across, down)
+        side = [{"Min": 0, "Max": 1}.get(found, 0.5) for found in (re.findall("M(?:in|id|ax)", how) + ["Mid", "Mid"])[:2]]
+        return (dx + scale * ((wide - zoom * box[2]) * side[0] - zoom * box[0]), dy + scale * ((high - zoom * box[3]) * side[1] - zoom * box[1]),
+                scale * zoom, level, box[2:])
+
+    def walk(node, before, dx, dy, scale, level, view, shown=None, chain=(root,)):
+        """level: 2 shows texts and boxes, 1 has no known places, 0 only paints shapes (arrowheads, patterns), -1 is not shown."""
+        tag = node.tag[len(SVG_NS):] if node.tag.startswith(SVG_NS) else ""
+        if tag in ("", "title", "desc", "style", "metadata"):
+            return
+        if tag in ("marker", "pattern"):
+            level = 0 if node.get("id") in used else -1
+        elif tag in ("defs", "clipPath", "mask") or (tag == "symbol" and shown is None):
+            level = -1
+        for kind, values in re.findall(r"(\w+)\s*\(([^)]*)\)", node.get("transform", "")):
+            v = [float(n) for n in re.findall(_NUMBER, values)]
+            if kind == "translate" and v:
+                dx, dy = dx + scale * v[0], dy + scale * (v[1] if len(v) > 1 else 0)
+            elif kind == "scale" and v and v[0] > 0 and (len(v) == 1 or v[0] == v[1]):
+                scale *= v[0]
+            else:
+                level = min(level, 1)
+                scale *= math.hypot(*v[2:4]) if kind == "matrix" and len(v) == 6 else abs(v[-1]) if kind == "scale" and v else 1
+        style = style_of(node, before)
+        if tag == "use" or (tag == "svg" and node is not root):
+            dx, dy = dx + scale * number(node, "x", view[0], style), dy + scale * number(node, "y", view[1], style)
+        if tag == "use":
+            target = ids.get((node.get("href") or node.get("{http://www.w3.org/1999/xlink}href") or "")[1:])
+            if target is not None and target not in chain and level >= 0:
+                if next(uses, None) is None:
+                    unread.append("more than 10000 <use>")
+                else:
+                    walk(target, style, dx, dy, scale, level, view, node, (*chain, target))
+            return
+        if tag == "symbol" and shown is not None or tag == "svg" and node is not root:
+            dx, dy, scale, level, view = enter(node, shown, style, dx, dy, scale, level, view)
+        if tag == "text":
+            if level >= 0:
+                add_text(node, style, dx, dy, scale, min(level, 1) if node.find(f".//{SVG_NS}textPath") is not None else level, view)
+            return
+        area = tag in ("rect", "circle", "ellipse", "polygon") or len(re.findall(_NUMBER, node.get("d", node.get("points", "")))) > 4
+        if area and tag != "line" and level >= 0 and not style.get("fill"):
+            plain[node] = f"<{tag}>"
+        if tag == "rect" and level > 1:
+            x, y, wide, high = (number(node, key, whole, style) for key, whole in zip(("x", "y", "width", "height"), (*view, *view)))
+            if math.isfinite(x + y + wide + high):
+                boxes.append((dx + scale * x, dy + scale * y, dx + scale * (x + wide), dy + scale * (y + high)))
+        for part in node:
+            walk(part, style, dx, dy, scale, level, view, chain=chain)
+
+    rem = style_of(root, {})[":size"]
+    view = (view_box(root) or [0, 0, *(length(root.get(key, "")) or 0.0 for key in ("width", "height"))])[2:]
+    walk(root, {}, 0.0, 0.0, 1.0, 2, view)
+    return {"lines": lines, "boxes": boxes, "sizes": sizes, "plain": list(plain.values()), "unread": list(dict.fromkeys(unread))}
+
+
+def named_colors(root):
+    """Colors such as black or white that a drawing uses in attributes, styles and CSS."""
+    used = [pair for block in re.findall(r"\{([^{}]*)\}", style_css(root)) for pair in declarations(block).items()]
+    for node in root.iter():
+        used += [*node.attrib.items(), *declarations(node.get("style", "")).items()]
+    names = {value.partition("!")[0].strip().lower() for key, value in used if key in COLOR_KEYS}
+    return {name for name in names if re.fullmatch("[a-z]+", name)} - {"none", "transparent", "inherit", "initial", "unset"}
+
+
+class Drawing:
+    """Your own SVG in the colors of the light theme. The other themes get the same shapes in their colors."""
+    rows, head = (), ()
+
+    def __init__(self, svg):
+        self.svg, self.warnings = svg.lstrip("\ufeff"), []
+        verify_github_safe_svg(self.svg)
+        root = core.ET.fromstring(self.svg)
+        box = view_box(root)
+        if not box:
+            raise ValueError('The drawing needs a viewBox such as viewBox="0 0 640 300"')
+        self.width, self.height = math.ceil(box[2]), math.ceil(box[3])
+        named = [root.find(f"{SVG_NS}{tag}") for tag in ("title", "desc")]
+        self.about = ". ".join(" ".join("".join(node.itertext()).split()).rstrip(".") for node in named if node is not None)
+        if not self.about:
+            self.warnings.append("The drawing has no <title> and no <desc>. Say in --alt what it shows.")
+        known = {color.lower() for color in self.colors("light")}
+        written = set()
+        recolor(self.svg, lambda color: written.add(color.lower()) or color)
+        for color in sorted((written | named_colors(root)) - known):
+            self.warnings.append(f"{color} is not a color of the light theme, so it stays the same in the dark picture. See references/pictures.md")
+        if any(node.get("href") or node.get("{http://www.w3.org/1999/xlink}href") for node in root.iter(f"{SVG_NS}a")):
+            self.warnings.append("A link inside a picture does not work in a README. Take out <a> and use --link, which makes the whole picture a link.")
+        self.inspect(root, box)
+
+    def inspect(self, root, view):
+        """Text that is too small for a phone, leaves the picture or its box, or lies on other text. Shapes that stay black."""
+        lines, boxes, sizes, plain, unread = read_drawing(root).values()
+        x0, y0, x1, y1 = view[0], view[1], view[0] + view[2], view[1] + view[3]
+        found, phone = [], core.PHONE_WIDTH / view[2]
+        if plain:
+            found.append(f"{plain[0]}{f' and {len(plain) - 1} more' if len(plain) > 1 else ''} without a fill: black in both pictures. "
+                         f"Add fill=\"{THEMES['light']['text']}\" or, for lines, fill=\"none\".")
+        small = sorted((size * phone, text) for size, text in sizes if size * phone < core.MIN_PHONE_TEXT)
+        if small:
+            found.append(f"{len(small)} of {len(sizes)} texts are smaller than {core.MIN_PHONE_TEXT:g} px on a phone, the smallest is "
+                         f"{small[0][1]!r} with {small[0][0]:.1f} px. Draw {WIDTH} wide with text of {SMALL} px or more, and leave texts out.")
+        found += [f"{name!r} is not read, so the size check may miss texts. Use tag, *, .class, #id, 'a b' and 'a > b' in <style>, "
+                  "and lengths in px, em, rem or %." for name in unread]
+        for left, top, right, bottom, text, size in lines:
+            if left < x0 - 1 or right > x1 + 1 or top < y0 - 1 or bottom > y1 + 1:
+                found.append(f"{text!r} leaves the picture. It needs the space from x={px(left)} to x={px(right)}.")
+                continue
+            middle_y = (top + bottom) / 2
+            around = [b for b in boxes if b[1] <= middle_y <= b[3] and b[3] - b[1] >= size * 1.1
+                      and (b[0] <= left + 1 < b[2] or b[0] < right - 1 <= b[2])]
+            if around:
+                box = min(around, key=lambda b: (b[2] - b[0]) * (b[3] - b[1]))
+                over = max(right - box[2], box[0] - left)
+                if over > 1:
+                    found.append(f"{text!r} is up to {over:.0f} px wider than its box. Shorten the text or widen the box.")
+        for i, a in enumerate(lines):
+            for b in lines[i + 1:]:
+                if min(a[2], b[2]) - max(a[0], b[0]) > 2 and min(a[3], b[3]) - max(a[1], b[1]) > 2:
+                    found.append(f"{a[4]!r} and {b[4]!r} overlap.")
+        self.warnings += found[:8] + ([f"There are {len(found) - 8} more places like these."] if len(found) > 8 else [])
+
+    @staticmethod
+    def colors(theme):
+        one = [color for name, color in THEMES[theme].items() if name not in ("series", "tints")]
+        return [*one, *THEMES[theme]["series"], *THEMES[theme]["tints"]]
+
+    def render(self, theme):
+        table = dict(zip((c.lower() for c in self.colors("light")), self.colors(theme)))
+        text = re.sub(r"\n?<!-- md-viz svg \w+ -->", "", self.svg, count=1)
+        text = recolor(text, lambda color: table.get(color.lower(), color))
+        end = _ROOT.match(text).end()
+        text = f"{text[:end]}\n<!-- md-viz svg {theme} -->{text[end:]}"
+        verify_github_safe_svg(text)  # A damaged result must not replace the file of the user.
+        return text
+
+    def warn(self, message):
+        self.warnings.append(message)
+
+    def describe(self, limit=None):
+        if limit and len(self.about) > 1.5 * limit:
+            self.warn(f"<title> and <desc> have {len(self.about)} characters. Shorten them or give a shorter --alt: it is read aloud in one go.")
+        return self.about
+
+
+def dark_path(out):
+    return out.with_name(f"{out.stem}-dark{out.suffix}")
+
+
+def draw_files(kind, spec, out, theme="pair"):
+    """Returns ({path: bytes}, canvas, height). A pair has the same shapes in two sets of colors."""
+    first = "light" if theme == "pair" else theme
+    if kind == "svg":
+        canvas = Drawing(spec)
+        svg, dark, height = canvas.render(first), canvas.render("dark"), canvas.height
+    else:
+        svg, _, height, canvas = render(kind, spec, first)
+        dark = render(kind, spec, "dark")[0] if theme == "pair" else ""
+    files = {out: svg.encode("utf-8")}
+    if theme == "pair":
+        other = dark_path(out)
+        if other.exists() and b"<!-- md-viz " not in other.read_bytes():
+            raise ValueError(f"{other} exists and was not made by md-viz. Choose another --out.")
+        files[other] = dark.encode("utf-8")
+    return files, canvas, height
+
+
+def markdown_table(canvas, summary):
+    """The numbers of the picture as text that can be searched, copied and read aloud."""
+    def cell(value):
+        return re.sub(r"([\\|*_`~\[\]])", r"\\\1", " ".join(str(value).split())).replace("&", "&amp;").replace("<", "&lt;")
+    width = max(len(row) for row in canvas.rows)
+    used = [i for i in range(width) if i == 0 or any(i < len(row) and str(row[i]).strip() for row in canvas.rows)]
+    head = [cell(canvas.head[i]) if i < len(canvas.head) else "" for i in used]
+    numeric = [all(re.match(r"[-+\u2212\u2013]?[\d.]*", str(row[i]))[0] for row in canvas.rows if i < len(row) and str(row[i]).strip()) for i in used]
+    lines = ["| " + " | ".join(h or " " for h in head) + " |", "|" + "|".join("--:" if n and i else ":--" for i, n in enumerate(numeric)) + "|"]
+    lines += ["| " + " | ".join(cell(row[i]) if i < len(row) else "" for i in used) + " |" for row in canvas.rows]
+    return "\n".join([f"<details><summary>{esc(summary)}</summary>", "", *lines, "", "</details>"])
+
+
+def generate_chart(kind, spec, out_path, theme="pair"):
     out = Path(out_path)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_bytes(svg_text.encode("utf-8"))
-    return {
-        "type": chart_type,
-        "out": str(out.resolve()),
-        "width": width,
-        "height": height,
-        "bytes": out.stat().st_size,
-        "github_img_safe": True,
-    }
+    core.check_output(out, ".svg")
+    files, canvas, height = draw_files(kind, spec, out, theme)
+    core.publish(files)
+    return {"type": kind, "out": str(out.resolve()), "files": [str(p.resolve()) for p in files], "width": canvas.width,
+            "height": height, "bytes": sum(map(len, files.values())), "github_img_safe": True, "warnings": canvas.warnings}
 
 
 def main():
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--type", required=True, choices=CHART_TYPES, help="Zero-install SVG visual type")
-    parser.add_argument("--spec", type=Path, required=True, help="JSON input file describing the visual")
-    parser.add_argument("--out", type=Path, required=True, help="Output .svg path")
-    parser.add_argument("--readme", type=Path, default=None, help="Optional README.md to embed the SVG into")
-    parser.add_argument("--slot", default=None, help="Slot id for <!-- md-viz:start:<slot> -->")
-    parser.add_argument("--alt", default="", help="Alt text for Markdown image")
-    parser.add_argument("--link", default=None, help="Optional hyperlink wrapping the SVG")
-    parser.add_argument("--no-append", action="store_true", help="Fail if slot is missing instead of appending")
-    parser.add_argument("--json", action="store_true", help="Print JSON summary")
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--type", required=True, choices=(*CHART_TYPES, "svg"), help="svg: your own drawing in the light colors")
+    parser.add_argument("--spec", type=Path, required=True, help="JSON file with the content, or the .svg file for --type svg")
+    parser.add_argument("--out", type=Path, required=True, help="Output .svg. The dark picture gets the name <out>-dark.svg")
+    parser.add_argument("--theme", choices=("pair", "light", "dark", "neon"), default="pair",
+                        help="pair: a light and a dark picture (default). neon: one picture in the dark colors of version 0.5")
+    parser.add_argument("--readme", type=Path, help="README to put the picture into")
+    parser.add_argument("--slot", help="Name of the place in the README: <!-- md-viz:start:NAME -->")
+    parser.add_argument("--no-append", action="store_true", help="Fail if the slot is missing instead of adding it at the end")
+    parser.add_argument("--alt", default="", help="Text for readers who cannot see the picture (default: title and numbers)")
+    parser.add_argument("--link", help="Address that opens when the picture is clicked")
+    parser.add_argument("--table", nargs="?", const="Values", metavar="SUMMARY", help="Add the numbers as a folded table")
+    parser.add_argument("--json", action="store_true", help="Print a JSON report instead of the Markdown")
     args = parser.parse_args()
     if not args.readme and (args.slot is not None or args.no_append):
         parser.error("--slot and --no-append require --readme")
-
-    if args.spec.resolve() == args.out.resolve():
-        parser.error("The output cannot replace the input specification")
-    spec = json.loads(args.spec.read_text(encoding="utf-8"))
-    if not isinstance(spec, dict):
-        parser.error("Expected a JSON object for --spec")
-    if args.readme:
-        write_slot = _prepare_slot(args.readme, args.slot, not args.no_append, (args.out,))
-    base_dir = args.readme.resolve().parent if args.readme else Path.cwd().resolve()
-    rel = quote(Path(os.path.relpath(args.out.resolve(), start=base_dir)).as_posix())
-    alt = " ".join(str(args.alt or spec.get("title") or args.out.stem).splitlines()).strip()
-    alt = alt.replace("\\", "\\\\").replace("[", "\\[").replace("]", "\\]")
-    snippet = f"![{alt}]({rel})"
-    if args.link:
-        if args.link.strip().lower().startswith(("javascript:", "data:", "vbscript:")):
-            raise ValueError(f"Unsafe link scheme: {args.link!r}")
-        snippet = f"[{snippet}]({args.link})"
-    meta = generate_chart(args.type, spec, args.out)
-    meta["markdown"] = snippet
-    if args.readme:
-        meta["readme_action"] = write_slot(snippet)
-        meta["readme"] = str(args.readme.resolve())
-
+    if args.type == "svg" and args.table is not None:
+        parser.error("--table needs the numbers of a JSON file")
+    core.check_output(args.out, ".svg")
+    own = args.type == "svg" and args.theme in ("pair", "light")  # The light picture of an own drawing is its source.
+    if (core.same_file(args.out, args.spec) and not own) or core.same_file(dark_path(args.out), args.spec):
+        parser.error("The output cannot replace the input")
+    source = args.spec.read_text(encoding="utf-8-sig")
+    files, canvas, height = draw_files(args.type, source if args.type == "svg" else json.loads(source), args.out, args.theme)
+    write_readme = prepare_readme_slot(args.readme, args.slot, not args.no_append, tuple(files)) if args.readme else None
+    base = args.readme.parent if args.readme else Path.cwd()
+    alt = args.alt or canvas.describe(320) or args.out.stem
+    urls = [core.relative_url(path, base) for path in files]
+    if args.theme == "pair":
+        snippet = core.picture_html(urls[0], alt, canvas.width, dark=urls[1], link=args.link)
+    else:
+        snippet = core.image_markdown(urls[0], alt, args.link)
+    if args.table is not None:
+        if not canvas.rows:
+            raise ValueError("This picture has no values for a table. Leave out --table.")
+        snippet += "\n\n" + markdown_table(canvas, args.table)
+    for path in core.ignored_by_git(*files):
+        canvas.warn(f"{path} is ignored by git, so the picture will be missing on GitHub.")
+    action = core.publish(files, write_readme, snippet)
     if args.json:
-        print(json.dumps(meta, ensure_ascii=False, indent=2))
+        print(json.dumps({"type": args.type, "files": [str(p.resolve()) for p in files], "width": canvas.width, "height": height,
+                          "github_img_safe": True, "warnings": canvas.warnings, "markdown": snippet,
+                          **({"readme": str(args.readme.resolve()), "readme_action": action} if args.readme else {})},
+                         ensure_ascii=False, indent=2))
     else:
         print(snippet)
+    for warning in canvas.warnings:
+        print(f"Warning: {warning}", file=sys.stderr)
 
 
 if __name__ == "__main__":

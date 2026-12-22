@@ -1,0 +1,2053 @@
+"""The pictures of svg_chart.py: honest marks, complete text, refusals, command line, old input and own drawings.
+
+Positions are read from the finished SVG, so that a mistake in the drawing code cannot hide behind its own numbers.
+"""
+import contextlib
+import io
+import json
+import math
+import os
+from pathlib import Path
+import random
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILL = ROOT / "plugins/md-viz/skills/md-viz"
+SCRIPTS = SKILL / "scripts"
+sys.dont_write_bytecode = True
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
+import gif_anim  # noqa: E402
+import mdviz_core as core  # noqa: E402
+import svg_chart as chart  # noqa: E402
+
+SVG = "{http://www.w3.org/2000/svg}"
+LIGHT, DARK = chart.THEMES["light"], chart.THEMES["dark"]
+HEX = re.compile(r"#[0-9a-fA-F]{6}")
+NUMBERS = {1234567.891: "1,234,567.891", 0.1: "0.1", 1e-7: "0.0000001", 12345678901234567890: "12,345,678,901,234,567,890", -160: "-160"}
+
+
+# --- Reading a finished picture ----------------------------------------------------------------------------------
+def draw(kind, theme="light", **spec):
+    svg, _, _, canvas = chart.render(kind, spec, theme)
+    return ET.fromstring(svg), canvas
+
+
+def items(*values, **more):
+    return [{"label": f"item {i}", "value": value, **more} for i, value in enumerate(values)]
+
+
+def num(element, name):
+    return float(element.get(name, "0"))
+
+
+def strings(root):
+    return [t.text for t in root.iter(f"{SVG}text")]
+
+
+def squeeze(value):
+    """Text without spaces and with one kind of minus: a label may be broken into several lines."""
+    return re.sub(r"\s+", "", str(value)).replace("\u2212", "-")
+
+
+def seen(root):
+    return squeeze("".join(strings(root)))
+
+
+def path_points(d):
+    """End points and control points of an absolute path."""
+    points, x, y = [], 0.0, 0.0
+    for command, rest in re.findall(r"([MLHVQCAZ])([^MLHVQCAZ]*)", d):
+        v = [float(n) for n in re.findall(r"-?\d+(?:\.\d+)?", rest)]
+        if command == "H":
+            pairs = [(n, y) for n in v]
+        elif command == "V":
+            pairs = [(x, n) for n in v]
+        elif command == "A":
+            pairs = [(v[i + 5], v[i + 6]) for i in range(0, len(v), 7)]
+        else:
+            pairs = list(zip(v[::2], v[1::2]))
+        points += pairs
+        if pairs:
+            x, y = pairs[-1]
+    return points
+
+
+def polygon_points(element):
+    return [tuple(float(n) for n in pair.split(",")) for pair in element.get("points").split()]
+
+
+def extent(element):
+    """x0, y0, x1, y1 of a shape."""
+    tag = element.tag.replace(SVG, "")
+    if tag == "rect":
+        x, y = num(element, "x"), num(element, "y")
+        return x, y, x + num(element, "width"), y + num(element, "height")
+    if tag == "line":
+        xs, ys = (num(element, "x1"), num(element, "x2")), (num(element, "y1"), num(element, "y2"))
+    elif tag == "circle":
+        r = num(element, "r")
+        xs, ys = (num(element, "cx") - r, num(element, "cx") + r), (num(element, "cy") - r, num(element, "cy") + r)
+    elif tag == "path":
+        xs, ys = zip(*path_points(element.get("d")))
+    elif tag in ("polygon", "polyline"):
+        xs, ys = zip(*polygon_points(element))
+    elif tag == "text":
+        size = num(element, "font-size")
+        wide = core.text_width(element.text, size, element.get("font-weight") == "600", "monospace" in element.get("font-family", ""))
+        left = num(element, "x") - {"end": wide, "middle": wide / 2}.get(element.get("text-anchor"), 0)
+        return left, num(element, "y") - size * 0.76, left + wide, num(element, "y") + size * 0.2
+    else:
+        return None
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def marks(root):
+    """(from, to) of every bar, after a comparison with the shape that is really drawn."""
+    out = []
+    for element in root.iter():
+        if element.get("data-from") is None:
+            continue
+        a, b = num(element, "data-from"), num(element, "data-to")
+        box = extent(element)
+        low, high = (box[1], box[3]) if element.tag == f"{SVG}rect" else (box[0], box[2])
+        # A value next to zero is still one pixel long, so that it can be seen.
+        assert abs(low - min(a, b)) <= 0.5 and abs(high - max(a, b)) <= 1.0, ("data and shape differ", a, b, box)
+        out.append((a, b))
+    return out
+
+
+def luminance(color):
+    def linear(channel):
+        x = channel / 255
+        return x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
+    red, green, blue = map(linear, bytes.fromhex(color[1:]))
+    return red * 0.2126 + green * 0.7152 + blue * 0.0722
+
+
+def contrast(a, b):
+    low, high = sorted((luminance(a), luminance(b)))
+    return (high + 0.05) / (low + 0.05)
+
+
+# --- Command line ------------------------------------------------------------------------------------------------
+def run_main(*args, git=False, module=chart):
+    """main() in this process: (exit code, stdout, stderr). Without git=True nothing asks git, which saves time."""
+    out, err = io.StringIO(), io.StringIO()
+    quiet = contextlib.nullcontext() if git else patch.object(core, "git", return_value=None)
+    with quiet, patch.object(sys, "argv", ["tool", *map(str, args)]), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        try:
+            module.main()
+            code = 0
+        except SystemExit as exc:
+            code = exc.code
+        except (OSError, ValueError) as exc:  # The lines below "if __name__" of the script print these as one line.
+            code = 1
+            err.write(f"Error: {exc}\n")
+    return code, out.getvalue(), err.getvalue()
+
+
+def run_command(*args, cwd, **env):
+    done = subprocess.run([sys.executable, "-B", str(SCRIPTS / "svg_chart.py"), *map(str, args)], cwd=str(cwd), capture_output=True,
+                          env={**os.environ, "PYTHONIOENCODING": "utf-8", **env})
+    return done.returncode, done.stdout.decode("utf-8").replace("\r\n", "\n"), done.stderr.decode("utf-8").replace("\r\n", "\n")
+
+
+class FolderCase(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve()
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(self.root)  # Without --readme the printed paths start here.
+        self.readme = self.root / "README.md"
+        self.out = self.root / "docs/picture.svg"
+
+    def spec(self, content, name="spec.json"):
+        path = self.root / name
+        path.write_text(content if isinstance(content, str) else json.dumps(content), encoding="utf-8")
+        return path
+
+    def tree(self):
+        return {str(p.relative_to(self.root)): p.read_bytes() for p in self.root.rglob("*") if p.is_file() and ".git" not in p.parts}
+
+    def assert_refused(self, message, *args):
+        """The command fails with this message and no file is written or changed."""
+        before = self.tree()
+        code, out, err = run_main(*args)
+        self.assertNotEqual(code, 0, out)
+        self.assertRegex(err, message)
+        self.assertEqual(out, "")
+        self.assertEqual(self.tree(), before)
+        self.assertEqual([p for p in self.root.rglob(".md-viz-*")], [])
+
+
+# --- 1. The documented examples ----------------------------------------------------------------------------------
+def documented():
+    """(heading, language, body) of the examples in references/pictures.md."""
+    text = (SKILL / "references/pictures.md").read_text(encoding="utf-8")
+    for part in re.split(r"^## ", text, flags=re.M)[1:]:
+        for language, body in re.findall(r"^```(json|svg)\n(.*?)^```", part, re.S | re.M):
+            yield part.splitlines()[0].strip(), language, body
+
+
+class DocumentedExamples(unittest.TestCase):
+    def test_every_example_is_drawn_without_a_warning(self):
+        drawn = set()
+        for name, language, body in documented():
+            if name not in chart.CHART_TYPES:
+                continue
+            drawn.add(name)
+            for theme in ("light", "dark", "neon"):
+                with self.subTest(name=name, theme=theme):
+                    root, canvas = draw(name, theme, **json.loads(body))
+                    self.assertEqual(canvas.warnings, [])
+                    self.assertGreater(len(strings(root)), 1)
+        self.assertEqual(drawn, set(chart.CHART_TYPES))
+
+    def test_the_drawing_example(self):
+        (body,) = [body for _, language, body in documented() if language == "svg"]
+        drawing = chart.Drawing(body)
+        self.assertIn(f'viewBox="0 0 640 {drawing.height}"', body)
+        self.assertEqual((drawing.width, drawing.warnings), (640, []))
+        self.assertIn(re.search(r"<title>([^<]+?)\.?</title>", body)[1], drawing.describe())
+        for theme in ("light", "dark", "neon"):
+            self.assertTrue(core.verify_github_safe_svg(drawing.render(theme)))
+
+    def test_the_animation_example(self):
+        (body,) = [body for name, _, body in documented() if name == "Animation"]
+        for theme in ("light", "dark", "neon"):
+            frames, _, canvas = gif_anim.draw_frames(json.loads(body), theme)
+            self.assertEqual((len(frames), canvas.warnings), (7, []))
+
+    def test_the_color_table_lists_the_real_colors(self):
+        text = (SKILL / "references/pictures.md").read_text(encoding="utf-8")
+        table = text.partition("| Use | Light |")[2].partition("```svg")[0]
+        for name in ("bg", "panel", "border", "grid", "text", "muted", "rest", "accent", "tint", "good", "warn", "bad"):
+            self.assertIn(LIGHT[name], table)
+            self.assertIn(DARK[name], table)
+        for color in LIGHT["series"]:
+            self.assertIn(color, table)
+
+
+# --- 2. Honest marks ---------------------------------------------------------------------------------------------
+class HonestMarks(unittest.TestCase):
+    def assert_scale(self, pairs, values, longest=60):
+        """All bars start at the same zero and are as long as their numbers."""
+        big = max(range(len(values)), key=lambda i: abs(values[i]))
+        zero = pairs[big][0]
+        scale = (pairs[big][1] - zero) / values[big]
+        self.assertGreaterEqual(abs(pairs[big][1] - zero), longest)
+        for (start, end), value in zip(pairs, values):
+            self.assertAlmostEqual(start, zero, delta=0.01)
+            self.assertAlmostEqual(end - start, value * scale, delta=0.5)
+        return zero, scale
+
+    def test_bars_show_signed_values_on_one_scale(self):
+        for orientation in ("horizontal", "vertical"):
+            for values in ((100, -30, 45.5), (-100, -30), (3, 7, 7), (5,), (-5,), (1e-7, 3e-7), (2e9, 5e8)):
+                with self.subTest(orientation=orientation, values=values):
+                    root, _ = draw("bar", orientation=orientation, items=items(*values))
+                    pairs = marks(root)
+                    self.assertEqual(len(pairs), len(values))
+                    zero, scale = self.assert_scale(pairs, values)
+                    self.assertGreater(scale if orientation == "horizontal" else -scale, 0)
+                    axis = root.findall(f"{SVG}line")[-1]
+                    names = ("x1", "x2") if orientation == "horizontal" else ("y1", "y2")
+                    self.assertEqual([num(axis, n) for n in names], [zero, zero])
+
+    def test_a_vertical_bar_chart_has_columns(self):
+        root, canvas = draw("bar", orientation="vertical", items=items(4, 2))
+        self.assertEqual(canvas.warnings, [])
+        columns = [e for e in root.iter(f"{SVG}rect") if e.get("data-from")]
+        self.assertEqual([e.get("width") for e in columns], ["56", "56"])
+        self.assertNotEqual(columns[0].get("x"), columns[1].get("x"))
+
+    def test_zero_has_a_number_and_no_bar(self):
+        for orientation in ("horizontal", "vertical"):
+            root, _ = draw("bar", orientation=orientation, items=items(100, 0, -30))
+            self.assert_scale(marks(root), (100, -30))
+            self.assertIn("0", strings(root))
+            root, _ = draw("bar", orientation=orientation, items=items(0, 0))
+            self.assertEqual(marks(root), [])
+            self.assertEqual(strings(root).count("0"), 2)
+
+    def test_max_is_the_length_of_the_track(self):
+        root, _ = draw("bar", max=200, unit="%", items=items(50, 200, 0))
+        tracks = [e for e in root.iter(f"{SVG}rect") if e.get("fill") == LIGHT["grid"]]
+        self.assertEqual(len(tracks), 3)
+        for (start, end), share in zip(marks(root), (0.25, 1.0)):
+            self.assertAlmostEqual(start, num(tracks[0], "x"), delta=0.02)
+            self.assertAlmostEqual(end - start, num(tracks[0], "width") * share, delta=0.5)
+
+    def test_max_with_a_negative_value(self):
+        root, _ = draw("bar", max=100, items=items(100, -50))
+        track = extent(next(e for e in root.iter(f"{SVG}rect") if e.get("fill") == LIGHT["grid"]))
+        pairs = marks(root)
+        self.assert_scale(pairs, (100, -50))
+        self.assertAlmostEqual(track[0], pairs[0][0], delta=0.02)
+        self.assertAlmostEqual(track[2], pairs[0][1], delta=0.5)
+
+    def test_a_missing_value_in_a_series_is_not_zero(self):
+        root, canvas = draw("bar", series=["a", "b"], items=[{"label": "x", "values": [10, None]}, {"label": "y", "values": [0, -5]}])
+        self.assert_scale(marks(root), (10, -5))
+        self.assertEqual(strings(root).count("–"), 1)
+        self.assertEqual(canvas.rows, [["x", "10", "–"], ["y", "0", "-5"]])
+
+    def test_series_share_one_scale_and_keep_their_colors(self):
+        root, _ = draw("bar", series=["a", "b"], items=[{"label": "x", "values": [10, 20]}, {"label": "y", "values": [40, 5]}])
+        self.assert_scale(marks(root), (10, 20, 40, 5))
+        fills = [e.get("fill") for e in root.iter() if e.get("data-from")]
+        self.assertEqual(fills, [LIGHT["series"][0], LIGHT["series"][1]] * 2)
+
+    def test_each_panel_has_its_own_scale(self):
+        root, _ = draw("bar", panels=[{"title": "A", "items": items(1, 2)}, {"title": "B", "items": items(1000, 500)}])
+        pairs = marks(root)
+        self.assert_scale(pairs[:2], (1, 2))
+        self.assert_scale(pairs[2:], (1000, 500))
+
+    def test_highlight_marks_only_the_named_bar(self):
+        root, _ = draw("bar", highlight="item 1", items=items(1, 2, 3))
+        fills = [e.get("fill") for e in root.iter() if e.get("data-from")]
+        self.assertEqual(fills, [LIGHT["rest"], LIGHT["accent"], LIGHT["rest"]])
+
+    def line_points(self, **spec):
+        """The values that a reader takes from the axis, for every series."""
+        root, canvas = draw("line", **spec)
+        ticks = [(float(t.text.replace(",", "").rstrip("%")), num(t, "y")) for t in root.iter(f"{SVG}text") if t.get("text-anchor") == "end"]
+        grid = [num(line, "y1") for line in root.iter(f"{SVG}line")]
+        self.assertGreaterEqual(len(ticks), 2)
+        self.assertEqual(len(grid), len(ticks))
+        for (_, text), line in zip(ticks, grid):
+            self.assertAlmostEqual(text - line, 6, delta=0.02)  # Each number stands at its line.
+        scale = (grid[-1] - grid[0]) / (ticks[-1][0] - ticks[0][0])
+        for (tick, _), line in zip(ticks, grid):
+            self.assertAlmostEqual(line, grid[0] + (tick - ticks[0][0]) * scale, delta=0.5)
+        out = []
+        for polyline in root.iter(f"{SVG}polyline"):
+            points = polygon_points(polyline)
+            steps = [b[0] - a[0] for a, b in zip(points, points[1:])]
+            self.assertLess(max(steps) - min(steps), 0.05)
+            out.append([y for _, y in points])
+        return root, out, lambda value: grid[0] + (value - ticks[0][0]) * scale
+
+    def test_line_points_agree_with_the_axis(self):
+        cases = [
+            {"series": [[1, 5, 3]]}, {"series": [[0, 0, 0]]}, {"series": [[7, 7, 7]]}, {"series": [[-5, 10, -2.5]]},
+            {"series": [[-5, -10, -2]]}, {"min": 95, "max": 100, "series": [[96, 99.1, 97], [95, 98, 100]]},
+            {"min": 97.3, "series": [[98, 99, 97.3]]}, {"series": [[1000000, 1234567.5, 2]]}, {"min": 5, "series": [[5, 5, 5]]},
+        ]
+        for case in cases:
+            with self.subTest(case=case):
+                values = case["series"]
+                _, lines, at = self.line_points(**{**case, "x": ["a", "b", "c"], "series": [{"name": f"s{i}", "values": v} for i, v in enumerate(values)]})
+                self.assertEqual(len(lines), len(values))
+                for line, row in zip(lines, values):
+                    for y, value in zip(line, row):
+                        self.assertAlmostEqual(y, at(value), delta=0.5)
+
+    def test_line_axis_starts_at_zero_unless_min_is_given(self):
+        root, _, _ = self.line_points(x=["a", "b"], series=[{"values": [40, 90]}])
+        self.assertIn("0", strings(root))
+        area = next(e for e in root.iter(f"{SVG}polygon"))
+        zero = next(num(e, "y1") for e in root.iter(f"{SVG}line") if e.get("stroke") == LIGHT["rest"])
+        self.assertAlmostEqual(polygon_points(area)[-1][1], zero, delta=0.02)
+        self.assertEqual(list(draw("line", x=["a", "b"], area=False, series=[{"values": [40, 90]}])[0].iter(f"{SVG}polygon")), [])
+        flat = draw("line", x=["a", "b"], series=[{"values": [97, 98]}])[1]
+        self.assertRegex(" ".join(flat.warnings), "uses only 1% of the height. Set 'min'")
+
+    def test_waterfall_steps_start_where_the_last_one_ended(self):
+        cases = [((540, -210, -140, 25, 215), "total"), ((50, -80, 20, -10), "total"), ((100, 50, 20), "change"), ((0, 5, -5), "change"),
+                 ((-20, -30, 60, 10), "total"), ((0.1, 0.2, 0.3), "total")]
+        for values, last in cases:
+            with self.subTest(values=values):
+                rows = items(*values)
+                rows[-1]["type"] = last
+                root, _ = draw("waterfall", items=rows)
+                expected, running = [], 0.0
+                for i, value in enumerate(values):
+                    if i == 0 or (last == "total" and i == len(values) - 1):
+                        expected.append((0.0, value))
+                        running = value
+                    else:
+                        expected.append((running, running + value))
+                        running += value
+                expected = [pair for pair in expected if pair[0] != pair[1]]
+                pairs = marks(root)
+                self.assertEqual(len(pairs), len(expected))
+                ends = sorted((value, x) for a, b in zip(expected, pairs) for value, x in zip(a, b))
+                scale = (ends[-1][1] - ends[0][1]) / (ends[-1][0] - ends[0][0])
+                self.assertGreater(ends[-1][1] - ends[0][1], 100)
+                for value, x in ends:
+                    self.assertAlmostEqual(x, ends[0][1] + (value - ends[0][0]) * scale, delta=0.5)
+
+    def test_a_guessed_total_is_reported(self):
+        rows = items(100, -30, 70)
+        self.assertRegex(" ".join(draw("waterfall", items=rows)[1].warnings), "'item 2' is drawn as the total")
+        rows[-1]["type"] = "total"
+        self.assertEqual(draw("waterfall", items=rows)[1].warnings, [])
+
+    def test_a_waterfall_total_in_the_middle(self):
+        root, _ = draw("waterfall", items=[{"label": "a", "value": 10}, {"label": "b", "value": 10}, {"label": "sum", "value": 20, "type": "total"},
+                                           {"label": "c", "value": -5}, {"label": "end", "value": 15, "type": "total"}])
+        pairs = marks(root)
+        self.assertAlmostEqual(pairs[2][0], pairs[0][0], delta=0.02)
+        self.assertAlmostEqual(pairs[2][1], pairs[1][1], delta=0.02)
+        self.assertAlmostEqual(pairs[3][0], pairs[2][1], delta=0.02)
+        self.assertIn("+10", strings(root))
+        self.assertNotIn("+20", strings(root))
+
+    def test_a_last_step_without_a_type_is_not_silently_a_total(self):
+        # 100 and another 100 make 200 and not "100, total 100".
+        try:
+            root, canvas = draw("waterfall", items=[{"label": "Before", "value": 100}, {"label": "New module", "value": 100}])
+        except ValueError:
+            return
+        pairs = marks(root)
+        self.assertTrue(canvas.warnings or abs(pairs[1][0] - pairs[0][1]) < 0.5, "the step starts at zero again and nobody is told")
+
+    def heat(self, **spec):
+        """Rows of (color, text) as they stand in the picture."""
+        root, canvas = draw("heatmap", **spec)
+        cells = [e for e in root.iter(f"{SVG}rect") if e.get("rx") == "4"]
+        texts = [t for t in root.iter(f"{SVG}text") if t.get("text-anchor") == "middle"]
+        rows = {}
+        for cell in cells:
+            x0, y0, x1, y1 = extent(cell)
+            inside = [t.text for t in texts if x0 <= num(t, "x") <= x1 and y0 <= num(t, "y") <= y1]
+            rows.setdefault(y0, []).append((x0, cell.get("fill"), inside))
+        return [[cell[1:] for cell in sorted(rows[y])] for y in sorted(rows)], canvas
+
+    def share(self, color, low, high):
+        """Where the color lies between two colors, read from the channel that changes most and compared with the others."""
+        parts = [[int(c[i:i + 2], 16) for i in (1, 3, 5)] for c in (color, low, high)]
+        part, a, b = max(zip(*parts), key=lambda channel: abs(channel[2] - channel[1]))
+        share = (part - a) / (b - a)
+        for part, a, b in zip(*parts):
+            self.assertAlmostEqual(part, a + (b - a) * share, delta=1.6)
+        return share
+
+    def test_heatmap_cells_have_the_place_and_the_color_of_their_number(self):
+        matrix = [[10, 20, 50], [100, 5, 75]]
+        for bounds, low, high in (({}, 5, 100), ({"vmin": 0, "vmax": 200}, 0, 200), ({"vmax": 105}, 5, 105)):
+            rows, _ = self.heat(rows=["a", "b"], columns=["x", "y", "z"], matrix=matrix, **bounds)
+            self.assertEqual([[text for _, text in row] for row in rows], [[[str(v)] for v in row] for row in matrix])
+            for row, numbers in zip(rows, matrix):
+                for (color, _), value in zip(row, numbers):
+                    self.assertAlmostEqual(self.share(color, LIGHT["low"], LIGHT["high"]), (value - low) / (high - low), delta=0.02)
+
+    def test_the_color_scale_ends_at_the_largest_value(self):
+        ((first, _, last),), _ = self.heat(rows=["a"], columns=["x", "y", "z"], matrix=[[20, 30, 40]])
+        self.assertEqual((first[0], last[0]), (LIGHT["low"], LIGHT["high"]))
+
+    def test_heatmap_with_two_directions_and_with_equal_values(self):
+        (row,), _ = self.heat(rows=["a"], columns=["w", "x", "y", "z"], matrix=[[-50, 0, 50, 100]])
+        self.assertEqual(row[1][0], LIGHT["zero"])
+        self.assertEqual(row[3][0], LIGHT["series"][0])
+        self.assertAlmostEqual(self.share(row[0][0], LIGHT["zero"], LIGHT["series"][7]), 0.5, delta=0.02)
+        self.assertAlmostEqual(self.share(row[2][0], LIGHT["zero"], LIGHT["series"][0]), 0.5, delta=0.02)
+        (row,), _ = self.heat(rows=["a"], columns=["x", "y"], matrix=[[7, 7]])
+        self.assertEqual(row[0][0], row[1][0])
+        ((cell,),), _ = self.heat(rows=["a"], columns=["x"], matrix=[[3]])
+        self.assertEqual(cell[1], ["3"])
+
+    def test_sankey_widths_and_joints(self):
+        links = [("Web", "Cache", 100), ("Web", "Database", 20), ("Mobile", "Database", 15), ("Mobile", "Cache", 0.5)]
+        root, _ = draw("sankey", links=[dict(zip(("source", "target", "value"), link)) for link in links])
+        ribbons = [e for e in root.iter(f"{SVG}path") if e.get("data-value")]
+        nodes = [e for e in root.iter(f"{SVG}rect") if e.get("data-value")]
+        self.assertEqual((len(ribbons), len(nodes)), (4, 4))
+        scale = num(ribbons[0], "data-value") / 100
+        self.assertGreater(scale * 100, 60)
+        sums = {}
+        for ribbon, (source, target, value) in zip(ribbons, links):
+            self.assertAlmostEqual(num(ribbon, "data-value"), value * scale, delta=0.5)
+            points = path_points(ribbon.get("d"))
+            left, right = min(x for x, _ in points), max(x for x, _ in points)
+            for name, x in ((("source", source), left), (("target", target), right)):
+                ys = [y for px, y in points if px == x]
+                self.assertAlmostEqual(max(ys) - min(ys), value * scale, delta=0.5)
+                sums.setdefault(name, []).append((min(ys), max(ys)))
+        for node, name in zip(nodes, (("source", "Web"), ("source", "Mobile"), ("target", "Cache"), ("target", "Database"))):
+            _, y0, _, y1 = extent(node)
+            self.assertAlmostEqual(y1 - y0, num(node, "data-value"), delta=0.02)
+            self.assertAlmostEqual(y1 - y0, sum(b - a for a, b in sums[name]), delta=0.5)
+            spans = sorted(sums[name])  # The ribbons fill the box from top to bottom without a gap.
+            self.assertAlmostEqual(spans[0][0], y0, delta=0.5)
+            self.assertAlmostEqual(spans[-1][1], y1, delta=0.5)
+            for a, b in zip(spans, spans[1:]):
+                self.assertAlmostEqual(a[1], b[0], delta=0.5)
+
+    def test_donut_slices_have_the_angle_of_their_share(self):
+        for values in ((62, 24, 8), (90, 10), (1, 1), (5, 0, 5), (1000, 1)):
+            with self.subTest(values=values):
+                root, _ = draw("donut", items=items(*values))
+                slices = [e for e in root.iter(f"{SVG}path") if e.get("data-share")]
+                shares = [v / sum(values) for v in values if v]
+                self.assertEqual(len(slices), len(shares))
+                at = 0.0
+                for element, share in zip(slices, shares):
+                    self.assertAlmostEqual(num(element, "data-share"), share, delta=1e-6)
+                    d = element.get("d")
+                    large = int(re.search(r"A100 100 0 (\d) 1", d)[1])
+                    (x0, y0), (x1, y1) = path_points(d)[:2]
+                    cx, cy = 120, self.donut_center(root)
+                    a, b = (math.atan2(y - cy, x - cx) + math.pi / 2 for x, y in ((x0, y0), (x1, y1)))
+                    swept = (b - a) % (2 * math.pi)
+                    self.assertEqual(large, int(swept > math.pi))
+                    # 0.5 px on the outer edge, plus the gap of at most 0.02 between two slices.
+                    self.assertAlmostEqual(a % (2 * math.pi), at, delta=0.006)
+                    self.assertLessEqual(swept, share * 2 * math.pi + 0.006)
+                    self.assertGreaterEqual(swept, share * 2 * math.pi - 0.026)
+                    at += share * 2 * math.pi
+
+    @staticmethod
+    def donut_center(root):
+        first = next(e for e in root.iter(f"{SVG}path") if e.get("data-share"))
+        return path_points(first.get("d"))[0][1] + 100  # The first slice starts at the top of the ring.
+
+    def test_a_single_slice_is_a_closed_ring(self):
+        for values in ((100,), (100, 0), (0, 100, 0)):
+            root, _ = draw("donut", items=items(*values))
+            self.assertEqual(len(root.findall(f"{SVG}circle")), 1)
+            self.assertEqual([e for e in root.iter(f"{SVG}path") if e.get("data-share")], [])
+            self.assertIn("100 · 100.0%", strings(root))
+
+    def test_radar_points_lie_on_their_axis_at_their_value(self):
+        for limit, rows in ((5, [[2, 4, 3, 0, 5], [5, 3, 4, 4, 4]]), (None, [[10, 10, 10]]), (10, [[1, 5, 2]]), (200, [[50, 100, 200, 0]])):
+            spec = {"max": limit} if limit else {}
+            root, _ = draw("radar", axes=[f"a{i}" for i in range(len(rows[0]))], series=[{"name": f"s{i}", "values": r} for i, r in enumerate(rows)], **spec)
+            polygons = list(root.iter(f"{SVG}polygon"))
+            rings = [polygon_points(p) for p in polygons if p.get("fill") == "none"]
+            shapes = [polygon_points(p) for p in polygons if p.get("fill") != "none"]
+            outer = rings[-1]
+            cx, cy = (sum(axis) / len(outer) for axis in zip(*outer))
+            self.assertAlmostEqual(math.hypot(outer[0][0] - cx, outer[0][1] - cy), 140, delta=0.5)
+            self.assertEqual(len(shapes), len(rows))
+            for shape, row in zip(shapes, rows):
+                for (x, y), (ox, oy), value in zip(shape, outer, row):
+                    share = value / (limit or max(rows[0]))
+                    self.assertAlmostEqual(x, cx + (ox - cx) * share, delta=0.5)
+                    self.assertAlmostEqual(y, cy + (oy - cy) * share, delta=0.5)
+            self.assertIn(f"0 – {limit or 10}", strings(root))
+
+    def test_timeline_fills_exactly_the_active_steps(self):
+        active = [[0, 1], [], [4], [0, 2, 4]]
+        root, _ = draw("timeline", steps=5, tracks=[{"label": f"t{i}", "active": a} for i, a in enumerate(active)])
+        rows = {}
+        for cell in root.iter(f"{SVG}rect"):
+            if cell.get("height") == "28":
+                rows.setdefault(num(cell, "y"), []).append((num(cell, "x"), cell.get("fill")))
+        found = [[i for i, (_, fill) in enumerate(sorted(rows[y])) if fill == LIGHT["accent"]] for y in sorted(rows)]
+        self.assertEqual(found, active)
+        self.assertEqual({len(row) for row in rows.values()}, {5})
+
+    def test_arrows_of_layers_end_at_the_named_box(self):
+        root, _ = draw("layers", layers=[
+            {"boxes": [{"label": "a", "to": ["y"]}, {"label": "b", "to": ["x", "z"]}, {"label": "c"}]},
+            {"boxes": [{"label": "x"}, {"label": "y"}, {"label": "z"}]}])
+        boxes = {}
+        for text in root.iter(f"{SVG}text"):
+            boxes[text.text] = next(extent(r) for r in root.iter(f"{SVG}rect") if r.get("rx") == "10"
+                                    and extent(r)[0] <= num(text, "x") <= extent(r)[2] and extent(r)[1] <= num(text, "y") <= extent(r)[3])
+        paths = list(root.iter(f"{SVG}path"))
+        ends = []
+        for line, head in zip(paths[::2], paths[1::2]):
+            (x, y), (tip_x, tip_y) = path_points(line.get("d"))[0], path_points(head.get("d"))[-1]
+            start = [n for n, (x0, _, x1, y1) in boxes.items() if x0 <= x <= x1 and 0 <= y - y1 <= 6]
+            end = [n for n, (x0, y0, x1, _) in boxes.items() if x0 <= tip_x <= x1 and 0 <= y0 - tip_y <= 6]
+            ends.append((start, end))
+        self.assertEqual(ends, [(["a"], ["y"]), (["b"], ["x"]), (["b"], ["z"])])
+
+
+    def test_max_is_used_when_no_value_reaches_it(self):
+        root, _ = draw("bar", max=200, items=items(50, 100))
+        track = next(e for e in root.iter(f"{SVG}rect") if e.get("fill") == LIGHT["grid"])
+        for (start, end), share in zip(marks(root), (0.25, 0.5)):
+            self.assertAlmostEqual(end - start, num(track, "width") * share, delta=0.5)
+
+    def test_numbers_stand_beside_their_bars(self):
+        for orientation in ("horizontal", "vertical"):
+            root, _ = draw("bar", orientation=orientation, items=items(100, -40))
+            bars = [extent(e) for e in root.iter() if e.get("data-from")]
+            up, down = (extent(next(t for t in root.iter(f"{SVG}text") if t.text == words)) for words in ("100", "-40"))
+            with self.subTest(orientation):
+                if orientation == "horizontal":
+                    self.assertGreaterEqual(up[0], bars[0][2])
+                    self.assertLessEqual(down[2], bars[1][0])
+                else:
+                    self.assertLessEqual(up[3], bars[0][1])
+                    self.assertGreaterEqual(down[1], bars[1][3])
+
+    def test_own_texts_belong_to_their_series(self):
+        root, canvas = draw("bar", series=["a", "b"], items=[{"label": "x", "values": [1, 2], "text": ["one", "two"]}])
+        self.assertEqual([t for t in strings(root) if t in ("one", "two")], ["one", "two"])
+        self.assertEqual(canvas.rows, [["x", "one", "two"]])
+
+    def test_panels_are_named_in_the_text(self):
+        canvas = draw("bar", panels=[{"title": "A", "items": items(1)}, {"title": "B", "items": items(2)}])[1]
+        self.assertEqual(canvas.rows, [["A, item 0", "1"], ["B, item 0", "2"]])
+
+    def test_the_area_of_a_line_ends_at_zero_and_not_at_the_bottom(self):
+        root, _, at = self.line_points(x=["a", "b"], series=[{"values": [-50, 90]}])
+        base = polygon_points(next(root.iter(f"{SVG}polygon")))[-2:]
+        self.assertGreater(at(-50) - at(0), 20)
+        self.assertEqual([round(y - at(0)) for _, y in base], [0, 0])
+
+    def test_the_axis_goes_beyond_the_largest_value(self):
+        root, _, _ = self.line_points(x=["a", "b"], series=[{"values": [40, 90]}])
+        self.assertEqual([t.text for t in root.iter(f"{SVG}text") if t.get("text-anchor") == "end"], ["0", "25", "50", "75", "100"])
+
+    def test_every_line_ends_with_its_own_last_number(self):
+        root, lines, _ = self.line_points(x=["a", "b"], series=[{"name": "s", "values": [1, 50]}, {"name": "t", "values": [2, 90]}])
+        ends = {t.text: num(t, "y") for t in root.iter(f"{SVG}text") if t.get("font-weight") == "600"}
+        self.assertEqual(set(ends), {"50", "90"})
+        for words, line in zip(("50", "90"), lines):
+            self.assertAlmostEqual(ends[words], line[-1] + 7, delta=0.5)
+
+    def test_a_flat_line_is_reported_up_to_15_percent(self):
+        for low, words in ((90, "uses only 10% of the height"), (50, None)):
+            warnings = " ".join(draw("line", x=["a", "b"], series=[{"values": [low, 100]}])[1].warnings)
+            self.assertEqual(warnings.partition(". ")[0].partition("line ")[2], words or "")
+
+    def test_the_first_and_the_last_label_always_stay(self):
+        names = [f"month {i}" for i in range(1, 31)]
+        for kind, spec in (("line", {"x": names, "series": [{"values": list(range(30))}]}),
+                           ("timeline", {"labels": names, "tracks": [{"label": "a", "active": [0]}]})):
+            root, canvas = draw(kind, **spec)
+            shown = [t for t in strings(root) if t in names]
+            self.assertEqual((shown[0], shown[-1], canvas.warnings), ("month 1", "month 30", []), kind)
+            self.assertLess(len(shown), 30)
+
+    def test_waterfall_colors_tell_sums_gains_and_losses_apart(self):
+        root, _ = draw("waterfall", items=[*items(100, -30, 10), {"label": "end", "value": 80, "type": "total"}])
+        fills = [e.get("fill") for e in root.iter() if e.get("data-from")]
+        self.assertEqual(fills, [LIGHT["rest"], LIGHT["series"][1], LIGHT["accent"], LIGHT["rest"]])
+
+    def test_sankey_ribbons_have_the_color_of_their_source(self):
+        links = [("Web", "Cache", 3), ("Mobile", "Cache", 2), ("Web", "Database", 1)]
+        root, _ = draw("sankey", links=[dict(zip(("source", "target", "value"), link)) for link in links])
+        nodes = [e.get("fill") for e in root.iter(f"{SVG}rect") if e.get("data-value")]
+        ribbons = [e.get("fill") for e in root.iter(f"{SVG}path") if e.get("data-value")]
+        self.assertNotEqual(nodes[0], nodes[1])
+        self.assertEqual(ribbons, [nodes[0], nodes[1], nodes[0]])
+
+    def test_donut_numbers(self):
+        shown = strings(draw("donut", items=items(62, 24, 8))[0])
+        for words in ("94", "62 · 66.0%", "24 · 25.5%", "8 · 8.5%"):
+            self.assertIn(words, shown)
+        shown = strings(draw("donut", unit="%", items=items(60, 40))[0])  # A second percentage would only confuse.
+        self.assertEqual(sorted(t for t in shown if "item" not in t), ["100%", "40%", "60%"])
+
+    def test_chosen_colors_are_used(self):
+        for theme, colors in (("light", LIGHT), ("dark", DARK)):
+            root, _ = draw("bar", theme, accent="green", items=items(1))
+            self.assertEqual([e.get("fill") for e in root.iter() if e.get("data-from")], [colors["series"][5]])
+            rows = [{"name": "a", "values": [1, 2], "color": "teal"}, {"name": "b", "values": [2, 1]}]
+            root, _ = draw("line", theme, x=["a", "b"], series=rows)
+            self.assertEqual([e.get("stroke") for e in root.iter(f"{SVG}polyline")], [colors["series"][2], colors["series"][1]])
+
+    def test_arrows_of_a_flow_lead_to_the_next_step(self):
+        root, _ = draw("flow", steps=[{"label": "a"}, {"label": "b"}, {"label": "c"}])
+        dots = [num(c, "cy") for c in root.iter(f"{SVG}circle")]
+        paths = [path_points(p.get("d")) for p in root.iter(f"{SVG}path")]
+        self.assertEqual((len(dots), len(paths)), (3, 4))
+        for line, head, above, below in zip(paths[::2], paths[1::2], dots, dots[1:]):
+            self.assertLess(above, line[0][1])
+            self.assertLess(line[0][1], head[-1][1])
+            self.assertLess(head[-1][1], below)
+
+    def test_a_number_with_a_detail_pushes_the_next_step_down(self):
+        root, canvas = draw("flow", steps=[{"label": "a", "value": 5, "detail": "files"}, {"label": "b", "value": 6}])
+        self.assertEqual(canvas.warnings, [])
+        texts = {t.text: extent(t) for t in root.iter(f"{SVG}text")}
+        self.assertLess(texts["files"][3], texts["6"][1])
+
+    def test_parts_outside_the_project_have_a_dashed_border(self):
+        for layer, dashed in (({"boxes": [{"label": "a"}, {"label": "b", "outside": True}]}, 1),
+                              ({"title": "t", "outside": True, "boxes": [{"label": "a"}]}, 1), ({"boxes": [{"label": "a"}]}, 0)):
+            root, _ = draw("layers", layers=[layer])
+            self.assertEqual(sum(1 for r in root.iter(f"{SVG}rect") if r.get("stroke-dasharray")), dashed)
+
+    def test_the_text_version_has_every_part(self):
+        canvas = draw("kpi", items=[{"label": "Time", "value": "12 ms", "delta": "-20%", "note": "median"}])[1]
+        self.assertEqual(canvas.describe(), "Time: 12 ms, -20%, median")
+        canvas = draw("hero", title="tool", tagline="Does it", pills=["fast", "small"])[1]
+        self.assertEqual(canvas.describe(), "tool. Does it; fast; small")
+
+    def test_the_title_can_be_left_out_of_the_picture(self):
+        root, canvas = draw("bar", title="In the heading", show_title=False, items=items(1))
+        self.assertNotIn("In the heading", strings(root))
+        self.assertEqual(root.find(f"{SVG}title").text, "In the heading")
+        self.assertIn("In the heading", canvas.describe())
+
+    def bar_fills(self, theme="light", **spec):
+        return [e.get("fill") for e in draw("bar", theme, **spec)[0].iter() if e.get("data-from")]
+
+    def test_entries_without_a_color_never_share_one(self):
+        """Every type, theme and accent; own colors as a name, as a hex color of either palette and as another hex color."""
+        rnd = random.Random(7)
+        own = [*chart.COLOR_NAMES, *LIGHT["series"], *(c.upper() for c in DARK["series"]), "#123456", "accent", "good", "rest"]
+        for number in range(400):
+            theme = rnd.choice(("light", "dark", "neon"))
+            count = rnd.randint(2, 8)
+            chosen = {i: rnd.choice(own) for i in range(count) if rnd.random() < 0.3}
+            accent = {"accent": rnd.choice(own)} if rnd.random() < 0.7 else {}
+            rows = [{"label": f"n{i}", "value": i + 1, **({"color": chosen[i]} if i in chosen else {})} for i in range(count)]
+            root, _ = draw("donut", theme, items=rows, **accent)
+            ring = [e.get("fill") for e in root.iter(f"{SVG}path")]
+            squares = [e.get("fill") for e in root.iter(f"{SVG}rect") if e.get("width") == "14"]
+            with self.subTest(number=number, theme=theme, accent=accent, chosen=chosen):
+                self.assertEqual(ring, squares)
+                self.assertEqual(len(ring), count)
+                for i, fill in enumerate(ring):
+                    if i not in chosen:
+                        self.assertNotIn(fill.lower(), [other.lower() for k, other in enumerate(ring) if k != i])
+
+    def test_the_next_free_color_of_the_palette_is_taken(self):
+        """Colors by their place in the palette, in every type that gives them out."""
+        def rows(*colors, **more):
+            return [{"name": f"n{i}", "values": [1, 2, 3], **({"color": c} if c else {}), **more} for i, c in enumerate(colors)]
+        cases = [  # accent, own colors, expected places in the palette
+            (None, (None, None, None), (0, 1, 2)), ("orange", (None, None, None), (1, 2, 3)), ("teal", (None, None, None), (2, 1, 3)),
+            (None, ("orange", None, None), (1, 2, 3)), (None, (None, "#0969DA", None), (1, None, 2)), (None, ("red", "red", None), (7, 7, 2)),
+            (None, ("#f47230", None), (None, 2)), ("#E76624", (None, None), (None, 2)), ("orange", ("teal", None), (2, 3)),
+        ]
+        for theme in ("light", "dark"):
+            palette = chart.THEMES[theme]["series"]
+            for accent, own, places in cases:
+                expected = [None if place is None else palette[place] for place in places]
+                more = {"accent": accent} if accent else {}
+                line = [e.get("stroke") for e in draw("line", theme, x=["a", "b", "c"], series=rows(*own), **more)[0].iter(f"{SVG}polyline")]
+                radar = [e.get("stroke") for e in draw("radar", theme, axes=["a", "b", "c"], series=rows(*own), **more)[0].iter(f"{SVG}polygon")][4:]
+                with self.subTest(theme=theme, accent=accent, own=own):
+                    self.assertEqual(line, radar)
+                    self.assertEqual([None if place is None else color for color, place in zip(line, places)], expected)
+        two = {"series": ["a", "b"], "items": [{"label": "x", "values": [1, 2]}]}
+        self.assertEqual(self.bar_fills(accent="orange", **two), [LIGHT["series"][1], LIGHT["series"][2]])
+        self.assertEqual(self.bar_fills(accent="orange", panels=[two]), [LIGHT["series"][1], LIGHT["series"][2]])
+
+    def test_colors_of_sankey_and_waterfall_with_an_accent(self):
+        for owner, places in (("Mobile", (1, 2, 3)), ("Web", (1, 3, 4))):  # A source may have the color of its own flow.
+            links = [{"source": name, "target": "x", "value": 3, **({"color": "teal"} if name == owner else {})} for name in ("Web", "Mobile", "Desk")]
+            root, _ = draw("sankey", accent="orange", links=links)
+            nodes = [e.get("fill") for e in root.iter(f"{SVG}rect") if e.get("data-value")][:3]
+            self.assertEqual(nodes, [LIGHT["series"][i] for i in places])
+        root, _ = draw("waterfall", accent="orange", items=[*items(100, 10, -30), {"label": "end", "value": 80, "type": "total"}])
+        self.assertEqual([e.get("fill") for e in root.iter() if e.get("data-from")], [LIGHT["rest"], LIGHT["series"][1], LIGHT["series"][2], LIGHT["rest"]])
+
+    def test_a_missing_value_in_a_column(self):
+        for rows, count in (([[3], [None]], 1), ([[None], [-5], [4]], 2)):
+            root, canvas = draw("bar", orientation="vertical", unit="s", series=["run"],
+                                items=[{"label": f"n{i}", "values": v} for i, v in enumerate(rows)])
+            self.assertEqual((canvas.warnings, len(marks(root))), ([], count))
+            (dash,) = [t for t in root.iter(f"{SVG}text") if t.text == "–"]
+            zero = marks(root)[0][0]
+            self.assertEqual((num(dash, "y"), dash.get("fill")), (round(zero - 8, 2), LIGHT["muted"]))
+            self.assertIn(f"n{0 if rows[0] == [None] else 1}: –", canvas.describe())
+
+    def test_highlight_names_series_when_there_are_some(self):
+        spec = {"series": ["x", "y", "z"], "items": [{"label": "build", "values": [3, 4, 5]}]}
+        self.assertEqual(self.bar_fills(highlight="y", **spec), [LIGHT["rest"], LIGHT["accent"], LIGHT["rest"]])
+        self.assertEqual(self.bar_fills(highlight=["x", "z"], **spec), [LIGHT["accent"], LIGHT["rest"], LIGHT["series"][1]])
+
+    def test_a_layer_without_a_title_can_be_marked(self):
+        for keys, fill, border, dash in (({"highlight": True}, "tint", "accent", None), ({"outside": True}, "bg", "border", "7 5"),
+                                         ({"highlight": True, "outside": True}, "tint", "accent", "7 5")):
+            root, canvas = draw("layers", layers=[{**keys, "boxes": [{"label": "A"}]}, {"boxes": [{"label": "B"}]}])
+            (frame,) = [r for r in root.iter(f"{SVG}rect") if r.get("rx") == "12" and r.get("stroke")]
+            self.assertEqual((frame.get("fill"), frame.get("stroke"), frame.get("stroke-dasharray")), (LIGHT[fill], LIGHT[border], dash))
+            box, other = [extent(r) for r in root.iter(f"{SVG}rect") if r.get("rx") == "10"]
+            x0, y0, x1, y1 = extent(frame)
+            self.assertEqual((round(box[0] - x0), round(box[1] - y0), round(x1 - box[2]), round(y1 - box[3])), (14, 14, 14, 14))
+            self.assertGreater(other[1], y1)
+            self.assertEqual(canvas.warnings, [])
+
+    def layer_arrows(self, above, below, **titles):
+        """(source, target, vertical pieces) of each arrow, read from the picture, and the canvas."""
+        spec = [{"boxes": above, **titles.get("one", {})}, {"boxes": below, **titles.get("two", {})}]
+        root, canvas = draw("layers", layers=spec)
+        boxes = [extent(r) for r in root.iter(f"{SVG}rect") if r.get("rx") == "10"]
+        out = []
+        for path in root.iter(f"{SVG}path"):
+            if path.get("fill") == "none":
+                points = path_points(path.get("d"))
+                ends = [[b["label"] for b, (x0, _, x1, _) in zip(row, places) if x0 <= x <= x1]
+                        for row, places, x in ((above, boxes[:len(above)], points[0][0]), (below, boxes[len(above):], points[-1][0]))]
+                self.assertEqual([len(e) for e in ends], [1, 1])
+                out.append((*(e[0] for e in ends), [(a[0], a[1], b[1]) for a, b in zip(points, points[1:]) if a[0] == b[0]]))
+        return out, canvas
+
+    @staticmethod
+    def too_close(arrows):
+        return [(one[:2], two[:2]) for i, one in enumerate(arrows) for two in arrows[i + 1:] if one[0] != two[0] and one[1] != two[1]
+                and any(abs(a - b) < 7.98 and min(a1, b1) > max(a0, b0) for a, a0, a1 in one[2] for b, b0, b1 in two[2])]
+
+    def test_arrows_that_do_not_belong_together_stay_apart(self):
+        arrows, _ = self.layer_arrows([{"label": "orders", "to": ["cache"]}, {"label": "stock", "to": ["database"]}, {"label": "mail"},
+                                       {"label": "search"}], [{"label": "database"}, {"label": "cache"}, {"label": "queue"}])
+        self.assertEqual([a[:2] for a in arrows], [("orders", "cache"), ("stock", "database")])
+        self.assertEqual(self.too_close(arrows), [])
+        # The arrow of stock turns away first, so that the other one can still come down at the nearest place of its box.
+        self.assertEqual([[x for x, _, _ in a[2]] for a in arrows], [[89.75, 240.67], [243.25, 194.67]])
+        self.assertEqual(arrows[0][2][1][1] - arrows[1][2][0][2], 14)
+        rnd = random.Random(5)
+        for many in (False, True):
+            for left in range(1, 5):
+                for right in range(1, 5):
+                    for number in range(30):
+                        above, below = ([{"label": f"{side}{i}", **({"span": 2} if rnd.random() < 0.1 else {})} for i in range(count)]
+                                        for side, count in (("a", left), ("b", right)))
+                        for box in above:
+                            if rnd.random() < 0.85 or box is above[0]:
+                                box["to"] = [f"b{k}" for k in rnd.sample(range(right), rnd.randint(1, right) if many else 1)]
+                        titles = {key: {"title": "t"} for key in ("one", "two") if rnd.random() < 0.3}
+                        if sum(b.get("span", 1) for b in above) > 5 or sum(b.get("span", 1) for b in below) > 5:
+                            continue
+                        arrows, canvas = self.layer_arrows(above, below, **titles)
+                        with self.subTest(above=above, below=below, titles=titles):
+                            self.assertEqual(sorted(a[:2] for a in arrows), sorted((b["label"], t) for b in above for t in b.get("to", [])))
+                            self.assertEqual((self.too_close(arrows), canvas.warnings), ([], []))
+
+    def test_arrows_without_room_are_named(self):
+        def box(key, x0, x1, *to):
+            return {"key": key, "x0": x0, "x1": x1, "to": list(to)}
+        canvas = chart.Canvas("layers", {}, "light")
+        # Both ends have room for one place only, and it lies below the start of the other arrow.
+        routes = chart.arrow_routes(canvas, [box("a", 0, 40, "y"), box("b", 60, 100, "x")], [box("x", 4, 36), box("y", 64, 96)], False)
+        self.assertEqual(routes, [(20.0, 0, 80), (80.0, 1, 20)])
+        self.assertEqual(canvas.warnings, ["The arrows from 'b' to 'x' and from 'a' to 'y' run on top of each other. Change the order of the boxes."])
+
+    def end_values(self, **spec):
+        root, canvas = draw("line", **spec)
+        ends = [(t.text, num(t, "y")) for t in root.iter(f"{SVG}text") if t.get("font-weight") == "600"]
+        lines = [polygon_points(e)[-1][1] for e in root.iter(f"{SVG}polyline")]
+        return ends, lines, canvas
+
+    def test_close_end_values_move_apart_in_their_order(self):
+        ends, lines, canvas = self.end_values(unit="%", min=95, max=100, x=["Jan", "Feb", "Mar"], series=[
+            {"name": "API", "values": [96, 97, 99.1]}, {"name": "Web", "values": [95.5, 96, 98.9]}, {"name": "DB", "values": [97, 98, 99.9]}])
+        self.assertEqual(([words for words, _ in ends], canvas.warnings), (["99.1%", "98.9%", "99.9%"], []))
+        api, web, db = [y for _, y in ends]
+        self.assertAlmostEqual(web - api, 21, delta=0.02)
+        self.assertAlmostEqual(db, lines[2] + 7, delta=0.02)  # It has room and stays.
+        self.assertAlmostEqual((api + web) / 2, (lines[0] + lines[1]) / 2 + 7, delta=0.02)
+
+    def test_every_line_has_its_end_value_or_is_named(self):
+        rnd, left_out = random.Random(11), 0
+        for number in range(200):
+            count = rnd.randint(1, 8)
+            last = [round(rnd.choice((100, 101, 100 * rnd.random())), 2) for _ in range(count)]
+            ends, lines, canvas = self.end_values(height=rnd.choice((200, 330)), x=["a", "b"],
+                                                  series=[{"name": f"n{i}", "values": [0, v]} for i, v in enumerate(last)])
+            words = [core.number_text(v) for v in last]
+            with self.subTest(number=number, last=last):
+                named = [i for i in range(count) if f"'n{i}'" in " ".join(canvas.warnings)]
+                left_out += bool(named)
+                self.assertEqual([w for w, _ in ends], [w for i, w in enumerate(words) if i not in named])
+                shown = sorted((y, lines[i]) for (_, y), i in zip(ends, [i for i in range(count) if i not in named]))
+                self.assertEqual([line for _, line in shown], sorted(line for _, line in shown))
+                self.assertTrue(all(b[0] - a[0] >= 20.98 for a, b in zip(shown, shown[1:])))
+        self.assertGreater(left_out, 5)
+        _, _, canvas = self.end_values(height=200, x=["a", "b"], series=[{"name": f"n{i}", "values": [0, 9]} for i in range(7)])
+        self.assertEqual(canvas.warnings, ["The right edge has no room for the last value of 'n5', 'n6'. Show fewer series, or add --table to give the values as text."])
+
+    def test_the_accent_is_the_main_color_of_a_heatmap(self):
+        spec = {"rows": ["r"], "columns": ["a", "b"], "matrix": [[1, 2]]}
+        for theme in ("light", "dark", "neon"):
+            t = chart.THEMES[theme]
+            fills = [e.get("fill") for e in draw("heatmap", theme, accent="red", **spec)[0].iter(f"{SVG}rect") if e.get("rx") == "4"]
+            ramp = [chart.mix(t["series"][7], "#ffffff", 0.8), chart.mix(t["series"][7], "#000000", 0.4)]
+            self.assertEqual(fills, ramp if theme == "light" else ramp[::-1])
+        spec["matrix"] = [[-2, 2]]
+        for accent, poles in ((None, (7, 0)), ("teal", (7, 2)), ("red", (0, 7)), ("orange", (0, 1))):
+            root, canvas = draw("heatmap", **({"accent": accent} if accent else {}), **spec)
+            self.assertEqual([e.get("fill") for e in root.iter(f"{SVG}rect") if e.get("rx") == "4"], [LIGHT["series"][i] for i in poles])
+        root, canvas = draw("heatmap", accent="red", rows=["a"], columns=[str(i) for i in range(20)], matrix=[[1000 + i for i in range(20)]])
+        self.assertIn("1,019", strings(root))  # The end of the color scale below the cells.
+
+    def test_an_accent_without_effect_is_reported(self):
+        start = "'accent' changes nothing in this picture: "
+        cases = [("kpi", {"items": items(1, 2)}, "cards have no main color. Give the items a 'color'."),
+                 ("layers", {"layers": [{"boxes": [{"label": "a"}]}]}, "only a highlighted box or layer has the main color. Give one of them \"highlight\": true."),
+                 ("waterfall", {"items": [*items(5, -2), {"label": "end", "value": 3, "type": "total"}]}, "only an increase has the main color. Give the items a 'color'.")]
+        for kind, spec, words in cases:
+            self.assertEqual(draw(kind, accent="teal", **spec)[1].warnings, [start + words])
+            self.assertEqual(draw(kind, "neon", accent="teal", **spec)[1].warnings, [])  # The frame has the color.
+            self.assertEqual(draw(kind, **spec)[1].warnings, [])
+        self.assertEqual(draw("layers", accent="teal", layers=[{"boxes": [{"label": "a", "highlight": True}]}])[1].warnings, [])
+
+    def test_max_draws_a_track_behind_each_column(self):
+        root, canvas = draw("bar", orientation="vertical", max=100, unit="%", items=items(25, 100, 0))
+        self.assertEqual(canvas.warnings, [])
+        tracks = [extent(e) for e in root.iter(f"{SVG}rect") if e.get("fill") == LIGHT["grid"]]
+        columns = [extent(e) for e in root.iter(f"{SVG}rect") if e.get("data-from")]
+        self.assertEqual(len(tracks), 3)
+        for track, column, share in zip(tracks, columns, (0.25, 1)):
+            self.assertEqual((track[0], track[2]), (column[0], column[2]))
+            self.assertAlmostEqual(column[3], track[3], delta=0.02)
+            self.assertAlmostEqual(column[3] - column[1], (track[3] - track[1]) * share, delta=0.02)
+        self.assertEqual({num(t, "y") for t in root.iter(f"{SVG}text") if t.text in ("25%", "100%", "0%")}, {tracks[0][1] - 8})
+        root, _ = draw("bar", orientation="vertical", max=100, items=items(50, -50))
+        zero = marks(root)[0][0]
+        self.assertEqual({extent(e)[3] for e in root.iter(f"{SVG}rect") if e.get("fill") == LIGHT["grid"]}, {zero})
+
+    def test_columns_of_several_series(self):
+        canvas = draw("bar", orientation="vertical", series=["x", "y"], items=[{"label": "a", "values": [3, 4]}, {"label": "b", "values": [1, 2]}])[1]
+        self.assertEqual(canvas.warnings, ["Vertical bars show one value for each label, so the bars of several series are horizontal. Leave 'orientation' out."])
+
+    def test_null_is_never_drawn_as_none(self):
+        root, canvas = draw("bar", unit="s", series=["x", "y"], items=[{"label": "a", "values": [3, 4], "text": ["about 3 s", None]}])
+        self.assertEqual((strings(root), canvas.rows), (["x", "y", "a", "about 3 s", "4 s"], [["a", "about 3 s", "4 s"]]))
+        root, canvas = draw("flow", steps=[{"label": "a", "table": [["x", None], [None, 1234567.5], [None, "007"]]}, {"label": "b", "value": 0}])
+        self.assertEqual((strings(root), canvas.warnings), (["a", "x", "1,234,567.5", "007", "b", "0"], []))
+        for kind, spec in (("line", {"x": ["a", "b"]}), ("radar", {"axes": ["a", "b"], "max": 5})):
+            spec[["x", "axes"][kind == "radar"]].append("c")
+            root, canvas = draw(kind, series=[{"name": None, "values": [1, 2, 3]}, {"values": [2, 2, 2]}], **spec)
+            self.assertEqual([t for t in strings(root) if "e" in t], ["Series 1", "Series 2"])
+        draw("layers", layers=[{"boxes": [{"label": "a", "id": None, "to": ["b"]}]}, {"boxes": [{"label": "b", "id": None}]}])
+
+
+# --- 3. Text -----------------------------------------------------------------------------------------------------
+def one_number(kind, value):
+    """A small picture of this type with the number in it."""
+    return {
+        "flow": {"steps": [{"label": "a", "value": value}, {"label": "b", "detail": "a detail that needs room"}]},
+        "bar": {"items": items(value)}, "kpi": {"items": items(value)},
+        "waterfall": {"items": [*items(value), {"label": "end", "value": value, "type": "total"}]},
+        "heatmap": {"rows": ["r"], "columns": ["c"], "matrix": [[value]]},
+        "donut": {"items": items(value)}, "sankey": {"links": [{"source": "a", "target": "b", "value": value}]},
+        "line": {"x": ["a", "b"], "series": [{"values": [value, value]}]},
+        "radar": {"axes": ["a", "b", "c"], "series": [{"values": [value] * 3}]},
+    }[kind]
+
+
+WORDS = ("API Web build cache parallel tests worldcitiespop.csv internationalization configuration-management PostgreSQL npm --everything "
+         "안녕 플러그인 데이터베이스 연결 상태 확인 서버 켜기 측정값 요청지연중앙값 日本語の説明 数据库连接 😀 café Größe <b>&\"'").split()
+
+
+class RandomSpecs:
+    """Content that nobody chose: long and short words of several scripts, small and large numbers."""
+
+    def __init__(self, seed):
+        self.r = random.Random(seed)
+
+    def text(self, low=1, high=4):
+        return " ".join(self.r.choice(WORDS) for _ in range(self.r.randint(low, high)))
+
+    def number(self):
+        r, k = self.r, self.r.random()
+        if k < 0.15:
+            return r.choice([0, 1, 5, 100])
+        if k < 0.5:
+            return r.randint(0, 100)
+        if k < 0.8:
+            return round(r.uniform(0, 1000), r.randint(0, 4))
+        return r.randint(0, 10 ** r.randint(3, 9)) if k < 0.95 else round(r.uniform(0, 1), 5)
+
+    def signed(self):
+        return self.number() * self.r.choice([1, 1, -1])
+
+    def maybe(self, chance, **values):
+        return values if self.r.random() < chance else {}
+
+    def make(self, kind):
+        r, text = self.r, self.text
+        n = r.randint(1, 8)
+        unit = {"unit": r.choice(["", "", "%", "ms", "s", "초", "rows", "MB/s"])}
+        spec = {**self.maybe(0.9, title=text(1, 6)), **self.maybe(0.3, subtitle=text(1, 8)), **self.maybe(0.3, note=text(1, 10)),
+                **self.maybe(0.2, accent=r.choice(["#ff0000", "#ffffff", "#000000", "teal", "purple"]))}
+        if kind == "flow":
+            spec["steps"] = [{"label": text(), **self.maybe(0.6, note=text(1, 8)), **self.maybe(0.5, value=r.choice([self.number(), text(1, 3)])),
+                              **self.maybe(0.3, detail=text(1, 3)), **self.maybe(0.3, code=True),
+                              **self.maybe(0.1, table=[[text(1, 2) for _ in range(3)] for _ in range(3)])} for _ in range(r.randint(2, 9))]
+        elif kind == "layers":
+            spec["layers"] = [{**self.maybe(0.3, title=text()), "boxes": [{"label": f"{text(1, 2)} {k}{i}", **self.maybe(0.6, note=text(1, 5))}
+                                                                         for i in range(r.randint(1, 4))]} for k in range(r.randint(1, 4))]
+            spec.update(self.maybe(0.3, arrows=False))
+        elif kind == "bar" and r.random() < 0.4:
+            count = r.randint(1, 4)
+            spec.update(unit, series=[f"{text(1, 2)} {i}" for i in range(count)],
+                        items=[{"label": text(), "values": [1, *(self.signed() if r.random() < 0.9 else None for _ in range(count - 1))]} for _ in range(n)])
+        elif kind == "bar":
+            spec.update(unit, items=[{"label": text(), "value": self.signed()} for _ in range(n)], orientation=r.choice(["horizontal", "vertical"]))
+        elif kind == "line":
+            count = r.choice([2, 5, 12, 40])
+            spec.update(unit, x=[text(1, 2) if r.random() < 0.5 else f"2026-{i:02}" for i in range(count)],
+                        series=[{"name": f"{text(1, 2)} {i}", "values": [self.signed() for _ in range(count)]} for i in range(r.randint(1, 5))])
+        elif kind == "kpi":
+            spec["items"] = [{"label": text(), "value": r.choice([self.number(), text(1, 2)]), **self.maybe(0.5, note=text()),
+                              **self.maybe(0.4, delta=text(1, 1))} for _ in range(n)]
+        elif kind == "timeline":
+            count = r.choice([2, 5, 12, 30, 60])
+            spec.update(steps=count, tracks=[{"label": text(), "active": sorted(r.sample(range(count), r.randint(0, count)))} for _ in range(n)])
+            spec.update(self.maybe(0.5, labels=[text(1, 1) for _ in range(count)]))
+        elif kind == "heatmap":
+            count = r.randint(1, 24)
+            spec.update(unit, rows=[text(1, 3) for _ in range(n)], columns=[text(1, 2) for _ in range(count)],
+                        matrix=[[self.signed() for _ in range(count)] for _ in range(n)])
+        elif kind == "waterfall":
+            spec.update(unit, items=[{"label": text(), "value": self.number()}, *({"label": text(), "value": self.signed(), "type": "change"} for _ in range(n))])
+        elif kind == "sankey":
+            spec.update(unit, links=[{"source": "s" + text(1, 2), "target": "t" + text(1, 2), "value": self.number() + 0.5} for _ in range(n)])
+        elif kind == "donut":
+            spec.update(unit, items=[{"label": text(), "value": self.number() + 1} for _ in range(n)])
+        elif kind == "radar":
+            count = r.randint(3, 12)
+            spec.update(axes=[text(1, 3) for _ in range(count)], series=[{"name": f"{text(1, 2)} {i}", "values": [self.number() + 1 for _ in range(count)]}
+                                                                         for i in range(r.randint(1, 3))])
+        else:
+            spec.pop("subtitle", None)
+            spec.update(title=text(1, 5), tagline=text(1, 12), pills=[text(1, 3) for _ in range(r.randint(0, 6))])
+        return spec
+
+
+def label_texts(kind, spec):
+    """Texts that the picture has to show completely unless it says that it cut them."""
+    out = [spec.get("title"), spec.get("subtitle"), spec.get("note"), spec.get("tagline")]
+    for row in [*spec.get("items", []), *spec.get("steps", [] if kind == "flow" else [])] if kind != "timeline" else spec["tracks"]:
+        out += [row.get("label"), row.get("note"), row.get("detail"), row.get("delta")]
+    for layer in spec.get("layers", []):
+        out += [layer.get("title"), *(box.get(key) for box in layer["boxes"] for key in ("label", "note"))]
+    out += [link[key] for link in spec.get("links", []) for key in ("source", "target")]
+    out += [*spec.get("axes", []), *(spec.get("rows", [])), *(spec.get("pills", []))]
+    return [text for text in out if text]
+
+
+class CompleteText(unittest.TestCase):
+    def assert_shown(self, kind, value, words):
+        root, canvas = draw(kind, **one_number(kind, value))
+        self.assertIn(words, squeeze(canvas.describe()))
+        self.assertIn(words, squeeze(root.find(f"{SVG}desc").text))
+        self.assertIn(words, seen(root))
+        self.assertFalse([w for w in canvas.warnings if "is cut" in w])
+
+    def test_every_digit_of_a_number_is_shown(self):
+        for value, words in NUMBERS.items():
+            for kind in ("flow", "bar", "kpi", "waterfall", "heatmap", "donut", "sankey", "line", "radar"):
+                if value < 0 and kind in ("donut", "sankey", "radar"):
+                    continue  # These three refuse negative numbers, see Refusals.
+                with self.subTest(kind=kind, value=value):
+                    if value == 12345678901234567890 and kind in ("sankey", "line"):
+                        # No room for 20 digits. An error is right, a shorter number is not.
+                        with self.assertRaisesRegex(ValueError, "does not fit|too much room"):
+                            draw(kind, **one_number(kind, value))
+                    elif value == 12345678901234567890 and kind == "radar":
+                        self.assertIn(words, draw(kind, **one_number(kind, value))[1].describe())
+                    else:
+                        self.assert_shown(kind, value, words)
+
+    def test_numbers_in_series_in_tracks_and_in_vertical_bars(self):
+        root, canvas = draw("bar", orientation="vertical", items=items(1234567.891, -160, 0.1))
+        self.assertEqual(canvas.warnings, [])
+        root2, canvas2 = draw("bar", series=["a", "b"], items=[{"label": "x", "values": [1234567.891, -160]}, {"label": "y", "values": [0.1, 1e-7]}])
+        for words in ("1,234,567.891", "-160", "0.1"):
+            for shown in (seen(root), canvas.describe(), seen(root2), canvas2.describe()):
+                self.assertIn(words, shown)
+        self.assertIn("0.0000001", seen(root2))
+
+    def test_a_number_in_a_flow_stays_on_one_line(self):
+        for value, words in {3173958: "3,173,958", 1e-7: "0.0000001"}.items():
+            with self.subTest(value=value):
+                root, canvas = draw("flow", steps=[{"label": "in", "value": value}, {"label": "out", "value": 10}])
+                self.assertIn(words, strings(root))
+                self.assertEqual(canvas.warnings, [])
+
+    def test_large_whole_numbers_keep_their_last_digit(self):
+        # A float would end in 992.
+        for kind in ("bar", "kpi", "heatmap", "waterfall", "donut", "sankey", "radar"):
+            with self.subTest(kind=kind):
+                self.assert_shown(kind, 9007199254740993, "9,007,199,254,740,993")
+
+    def test_small_numbers_are_not_rounded_to_zero(self):
+        for kind in ("bar", "kpi", "heatmap"):
+            for value, words in ((1e-12, "0.000000000001"), (0.12345678901234, "0.12345678901234")):
+                with self.subTest(kind=kind, value=value):
+                    self.assert_shown(kind, value, words)
+
+    def test_units_and_own_texts(self):
+        root, canvas = draw("bar", unit="ms", items=[{"label": "a", "value": 1200}, {"label": "b", "value": 5, "text": "about 5 & more"}])
+        self.assertIn("1,200 ms", strings(root))
+        self.assertIn("about 5 & more", strings(root))
+        self.assertIn("a: 1,200 ms; b: about 5 & more", canvas.describe())
+        self.assertIn("88.9%", strings(draw("bar", unit="%", items=items(88.9))[0]))
+        self.assertIn("+25 s", strings(draw("waterfall", unit="s", items=[*items(5, 25), {"label": "sum", "value": 30}])[0]))
+
+    def test_the_limited_alt_text_ends_at_a_whole_entry(self):
+        _, canvas = draw("bar", title="Many", items=[{"label": f"entry {i}", "value": i * 1000 + 111} for i in range(60)])
+        short, whole = canvas.describe(320), canvas.describe()
+        self.assertLessEqual(len(short), 323)
+        self.assertTrue(short.endswith("; …"))
+        self.assertTrue(whole.startswith(short[:-3] + "; "))
+        self.assertIn("entry 59: 59,111", whole)
+
+    def assert_readable(self, root, background):
+        """Every text has a contrast of 4.5:1 to the box below it or to the picture."""
+        shapes = []
+        for element in root.iter():
+            if element.tag == f"{SVG}rect" and element.get("fill-opacity") is None:
+                shapes.append((extent(element), element.get("fill")))
+            elif element.tag == f"{SVG}text":
+                x0, y0, x1, y1 = extent(element)
+                x, y = (x0 + x1) / 2, (y0 + y1) / 2
+                below = [fill for (a, b, c, d), fill in shapes if a <= x <= c and b <= y <= d]
+                ground = below[-1] if below else background
+                if contrast(element.get("fill"), ground) < 4.5:
+                    self.fail(f"{element.text!r}: {element.get('fill')} on {ground}")
+
+    def test_random_content_stays_inside_complete_and_readable(self):
+        maker = RandomSpecs(20260601)
+        for kind in chart.CHART_TYPES:
+            drawn = 0
+            for number in range(25):
+                spec = maker.make(kind)
+                with self.subTest(kind=kind, number=number):
+                    try:
+                        svg, width, height, canvas = chart.render(kind, spec, "light")
+                    except ValueError as exc:  # Too much for one picture is refused with a hint, never drawn badly.
+                        self.assertRegex(str(exc), r"does not fit|too much room|too long|too narrow|Say where the arrows go")
+                        continue
+                    drawn += 1
+                    root = ET.fromstring(svg)
+                    self.assertEqual(root.get("viewBox"), f"0 0 {width} {height}")
+                    boxes = []
+                    for element in root.iter():
+                        box = extent(element)
+                        if box:
+                            self.assertGreaterEqual(min(box[:2]), -0.6, (element.tag, element.text))
+                            self.assertLessEqual(box[2], width + 0.6, (element.tag, element.text))
+                            self.assertLessEqual(box[3], height + 0.6, (element.tag, element.text))
+                        if element.tag == f"{SVG}text":
+                            boxes.append((box, element.text))
+                    self.assert_readable(root, LIGHT["bg"])
+                    told = squeeze(" ".join(canvas.warnings))
+                    shown = seen(root)
+                    for text in label_texts(kind, spec):
+                        self.assertTrue(squeeze(text) in shown or squeeze(repr(text)) in told, f"{text!r} is cut and nobody is told")
+                    if "overlap" not in told:
+                        for i, (a, one) in enumerate(boxes):
+                            for b, two in boxes[i + 1:]:
+                                self.assertFalse(min(a[2], b[2]) - max(a[0], b[0]) > 1.5 and min(a[3], b[3]) - max(a[1], b[1]) > 1.5, (one, two))
+                    dark = chart.render(kind, spec, "dark")[0]
+                    self.assert_readable(ET.fromstring(dark), DARK["bg"])
+                    if kind != "heatmap":
+                        plain = [HEX.sub("#", s).replace(f"md-viz {kind} {theme}", "") for s, theme in ((svg, "light"), (dark, "dark"))]
+                        self.assertEqual(plain[0], plain[1])
+                        self.assertNotEqual(svg, dark)
+            self.assertGreaterEqual(drawn, 18, kind)
+
+    def test_overlapping_texts_are_reported(self):
+        canvas = chart.Canvas("bar", {}, "light")
+        canvas.text(20, 40, "first text")
+        canvas.text(60, 44, "second text")
+        canvas.finish(60)
+        self.assertRegex(" ".join(canvas.warnings), "'first text' and 'second text' overlap")
+
+    def test_a_cut_text_and_a_wide_picture_are_reported(self):
+        _, canvas = draw("timeline", tracks=[{"label": "configuration management of every single plugin " * 3, "active": [0]}])
+        self.assertRegex(" ".join(canvas.warnings), "is cut to .*Use a shorter text")
+        _, canvas = draw("bar", width=1200, items=items(1))
+        self.assertRegex(" ".join(canvas.warnings), "At width 1200 the smallest text is 6.0 px high on a phone")
+
+    def test_a_cut_line_is_reported_in_small_places_too(self):
+        long = "configuration management of every single plugin and every single host in the world " * 2
+        for kind, spec in (("hero", {"title": "a", "pills": [long]}),
+                           ("line", {"x": ["a", "b"], "series": [{"name": long, "values": [1, 2]}]}),
+                           ("flow", {"steps": [{"label": "a", "table": [["x"], [long]]}, {"label": "b"}]})):
+            with self.subTest(kind):
+                self.assertRegex(" ".join(draw(kind, **spec)[1].warnings), "is cut to .*Use a shorter text")
+
+    def test_missing_room_is_reported(self):
+        _, canvas = draw("bar", orientation="vertical", items=[{"label": "a rather long name for one bar", "value": i + 1} for i in range(9)])
+        self.assertEqual(canvas.warnings, ["The vertical bars have no room for all labels, so the bars are horizontal."])
+        root, canvas = draw("heatmap", rows=["a"], columns=[str(i) for i in range(20)], matrix=[[1000 + i for i in range(20)]])
+        self.assertNotIn("1,005", strings(root))
+        self.assertRegex(" ".join(canvas.warnings), "too narrow for the numbers. Add --table")
+
+    def test_text_may_not_leave_the_picture_on_any_side(self):
+        for x, y, anchor in ((600, 40, "start"), (20, 40, "end"), (20, 5, "start"), (20, 200, "start")):
+            canvas = chart.Canvas("bar", {}, "light")
+            canvas.text(x, y, "a text with several words", anchor=anchor)
+            with self.subTest(x=x, y=y), self.assertRaisesRegex(ValueError, "'a text with several words' does not fit into the picture"):
+                canvas.finish(100)
+
+    def test_theme_colors_are_readable(self):
+        for name, theme in chart.THEMES.items():
+            for text in ("text", "muted"):
+                for ground in ("bg", "panel", "tint"):
+                    self.assertGreaterEqual(contrast(theme[text], theme[ground]), 4.5, (name, text, ground))
+            for mark in ("accent", "rest", "good", "warn", "bad"):
+                self.assertGreaterEqual(contrast(theme[mark], theme["bg"]), 3, (name, mark))
+            self.assertEqual(len(set(theme["series"])), len(chart.COLOR_NAMES))
+
+    def test_heatmap_numbers_are_readable_at_every_percentage(self):
+        for theme in chart.THEMES:
+            for bounds in ((0, 100), (-50, 50)):
+                values = [*range(bounds[0], bounds[1] + 1), bounds[1]]
+                rows = [values[i:i + 6] for i in range(0, 102, 6)]
+                root, _ = draw("heatmap", theme, rows=list("abcdefghijklmnopq"), columns=list("abcdef"), matrix=rows, vmin=bounds[0], vmax=bounds[1])
+                self.assertEqual([t for t in strings(root) if re.fullmatch(r"-?\d+", t)], [str(v) for row in rows for v in row])
+                self.assert_readable(root, chart.THEMES[theme]["bg"])
+
+        for gray in range(256):
+            color = f"#{gray:02x}{gray:02x}{gray:02x}"
+            self.assertGreaterEqual(contrast(chart.ink_on(color), color), 4.5)
+
+    def test_hex_colors_are_moved_until_they_can_be_seen(self):
+        for theme, color in (("light", "#ffffee"), ("dark", "#101010"), ("neon", "#101010")):
+            for kind in ("bar", "donut", "waterfall", "kpi", "hero"):
+                spec = {"title": "x"} if kind == "hero" else {"items": items(2, 2, color=color, **({"delta": "-20%"} if kind == "kpi" else {}))}
+                root, _ = draw(kind, theme, accent=color, **spec)
+                self.assertNotIn(color, [e.get("fill") for e in root.iter()])
+                self.assert_readable(root, chart.THEMES[theme]["bg"])
+            root, _ = draw("bar", theme, items=items(1, color=color))
+            (fill,) = [e.get("fill") for e in root.iter() if e.get("data-from")]
+            self.assertGreaterEqual(contrast(fill, chart.THEMES[theme]["bg"]), 3)
+
+
+# --- 4. Refusals -------------------------------------------------------------------------------------------------
+class Refusals(FolderCase):
+    def refuse(self, kind, spec, message):
+        with self.subTest(kind=kind, spec=str(spec)[:90]):
+            self.assert_refused(message, "--type", kind, "--spec", self.spec(spec), "--out", self.out)
+
+    def test_unknown_keys_at_every_level(self):
+        rows = items(1)
+        cases = [
+            ("bar", {"items": rows, "tittle": "x"}, "'tittle' in bar", "title"),
+            ("bar", {"items": [{"label": "a", "value": 1, "colour": "red"}]}, r"'colour' in items\[0\]", "color"),
+            ("bar", {"panels": [{"items": rows, "untis": "s"}]}, r"'untis' in panels\[0\]", "unit"),
+            ("bar", {"panels": [{"items": [{"label": "a", "value": 1, "txt": "b"}]}]}, r"'txt' in panels\[0\].items\[0\]", "text"),
+            ("layers", {"layers": [{"boxes": [{"label": "a"}], "highligt": True}]}, r"'highligt' in layers\[0\]", "highlight"),
+            ("layers", {"layers": [{"boxes": [{"label": "a", "notes": "b"}]}]}, r"'notes' in layers\[0\].boxes\[0\]", "note"),
+            ("flow", {"steps": [{"label": "a"}, {"label": "b", "detial": "c"}]}, r"'detial' in steps\[1\]", "detail"),
+            ("line", {"x": ["a", "b"], "series": [{"value": [1, 2], "values": [1, 2]}]}, r"'value' in series\[0\]", "values"),
+            ("radar", {"axes": ["a", "b", "c"], "series": [{"label": "n", "names": "n", "values": [1, 2, 3]}]}, r"'label' in series\[0\]", None),
+            ("timeline", {"tracks": [{"label": "a", "active": [0], "activ": [1]}]}, r"'activ' in tracks\[0\]", "active"),
+            ("sankey", {"links": [{"source": "a", "target": "b", "value": 1, "sorce": "c"}]}, r"'sorce' in links\[0\]", "source"),
+            ("waterfall", {"items": rows, "Unit": "s"}, "'Unit' in waterfall", "unit"),
+            ("heatmap", {"rows": ["a"], "columns": ["b"], "matrix": [[1]], "v_min": 0}, "'v_min' in heatmap", "vmin"),
+            ("donut", {"items": rows, "centre_label": "x"}, "'centre_label' in donut", "center_label"),
+            ("kpi", {"items": rows, "colums": 2}, "'colums' in kpi", "columns"),
+            ("hero", {"title": "a", "tag_line": "b"}, "'tag_line' in hero", "tagline"),
+        ]
+        for kind, spec, place, hint in cases:
+            self.refuse(kind, spec, f"Error: Unknown key {place}\\." + (f" Did you mean '{hint}'\\?" if hint else "") + ".*Known keys: ")
+
+    def test_a_list_an_object_or_a_yes_where_a_text_belongs(self):
+        rows = items(1)
+        cases = [
+            ("bar", {"items": rows, "note": ["one", "two"]}, r"note in bar must be a text, not \["),
+            ("bar", {"items": rows, "title": {"a": 1}}, r"title in bar must be a text, not \{"),
+            ("bar", {"items": rows, "subtitle": True}, "subtitle in bar must be a text, not true"),
+            ("bar", {"items": [{"label": ["a"], "value": 1}]}, r"label in items\[0\] must be a text"),
+            ("bar", {"items": [{"label": "a", "values": [1, 2], "text": ["x", ["y"]]}], "series": ["b", "c"]}, r"text\[1\] in items\[0\] must be a text"),
+            ("bar", {"panels": [{"title": ["a"], "items": rows}]}, r"title in panels\[0\] must be a text"),
+            ("flow", {"steps": [{"label": "a"}, {"label": "b", "detail": ["c"]}]}, r"detail in steps\[1\] must be a text"),
+            ("layers", {"layers": [{"boxes": [{"label": "a", "note": ["b", ["c"]]}]}]}, r"note\[1\] in layers\[0\]\.boxes\[0\] must be a text"),
+            ("line", {"x": ["a", None], "series": [{"values": [1, 2]}]}, r"x\[1\] in line must be a text, not null"),
+            ("radar", {"axes": ["a", ["b"], "c"], "series": [{"values": [1, 2, 3]}]}, r"axes\[1\] in radar must be a text"),
+            ("heatmap", {"rows": [["a"]], "columns": ["b"], "matrix": [[1]]}, r"rows\[0\] in heatmap must be a text"),
+            ("timeline", {"labels": ["a", False], "tracks": [{"label": "a", "active": [0]}]}, r"labels\[1\] in timeline must be a text"),
+            ("hero", {"title": "a", "pills": ["b", {"c": 1}]}, r"pills\[1\] in hero must be a text"),
+        ]
+        for kind, spec, message in cases:
+            self.refuse(kind, spec, message)
+
+    def test_a_number_as_a_name_and_a_list_where_it_is_allowed(self):
+        root, _ = draw("bar", title=2026, items=[{"label": 1, "value": 2}, {"label": "b", "value": 3}])
+        self.assertIn("2026", seen(root))
+        root, _ = draw("layers", layers=[{"boxes": [{"label": "a", "note": ["first line", "second line"]}]}])
+        self.assertIn("firstlinesecondline", seen(root))
+        root, _ = draw("bar", series=["x", "y"], items=[{"label": "a", "values": [1, None], "text": ["one", None]}])
+        self.assertIn("one", seen(root))
+
+    def test_a_key_that_has_no_effect_is_not_ignored(self):
+        panel = [{"items": items(1, 2)}]
+        for kind, spec in (("bar", {"panels": panel, "unit": "ms"}), ("bar", {"panels": panel, "highlight": "no such label"}),
+                           ("hero", {"title": "xsv", "subtitle": "a subtitle"})):
+            with self.subTest(kind=kind, spec=spec):
+                try:
+                    root, canvas = draw(kind, **spec)
+                except ValueError as exc:
+                    self.assertRegex(str(exc), "unit|highlight|subtitle")
+                    continue
+                self.assertTrue(canvas.warnings or "subtitle" in seen(root) or "ms" in seen(root))
+
+    def test_values_that_are_not_finite_numbers(self):
+        for invalid in (None, True, False, float("nan"), float("inf"), "-Infinity", "1e999", "12 ms", "1,234", "", [1], {"a": 1}):
+            cases = {
+                "bar": {"items": items(1, invalid)},
+                "waterfall": {"items": items(1, invalid)}, "donut": {"items": items(1, invalid)},
+                "line": {"x": ["a", "b"], "series": [{"values": [1, invalid]}]},
+                "radar": {"axes": ["a", "b", "c"], "series": [{"values": [1, invalid, 2]}]},
+                "sankey": {"links": [{"source": "a", "target": "b", "value": invalid}]},
+                "heatmap": {"rows": ["a"], "columns": ["b"], "matrix": [[invalid]]},
+            }
+            for kind, spec in cases.items():
+                self.refuse(kind, spec, r"must be a finite number, not|\[\d\] in \w+ needs 'value'")
+        for invalid in (True, float("nan"), "big"):
+            self.refuse("bar", {"series": ["a"], "items": [{"label": "x", "values": [invalid]}]}, "must be a finite number")
+            self.refuse("bar", {"max": invalid, "items": items(1)}, "max must be a finite number")
+            self.refuse("line", {"min": invalid, "x": ["a", "b"], "series": [{"values": [1, 2]}]}, "min must be a finite number")
+        for invalid in (True, float("nan"), float("-inf")):
+            self.refuse("kpi", {"items": items(invalid)}, "must be a finite number")
+
+    def test_flow_and_kpi_values_that_are_neither_a_number_nor_a_text(self):
+        for invalid in (True, float("nan"), float("inf"), [1, 2], {"a": 1}):
+            for kind in ("flow", "kpi"):
+                with self.subTest(kind=kind, value=invalid):
+                    spec = self.spec(one_number(kind, invalid))
+                    self.assert_refused("must be a finite number|must be a number or", "--type", kind, "--spec", spec, "--out", self.out)
+
+    def test_wrong_counts(self):
+        for values in ([1, 2], [1, 2, 3, 4], "123", 5):
+            self.refuse("line", {"x": ["a", "b", "c"], "series": [{"values": values}]}, r"series\[0\]\.values needs 3 numbers")
+            self.refuse("radar", {"axes": ["a", "b", "c"], "series": [{"values": values}]}, r"series\[0\]\.values needs 3 numbers")
+            self.refuse("bar", {"series": ["a", "b", "c"], "items": [{"label": "x", "values": values}]}, r"items\[0\] needs 'values' with 3 numbers")
+        for matrix in ([[80, 90, 1000], [60]], [[80], [60]], [[1, 2]], ["12", "34"], [[1, 2], [3, 4], [5, 6]]):
+            self.refuse("heatmap", {"rows": ["a", "b"], "columns": ["c", "d"], "matrix": matrix}, "matrix needs 2 rows with 2 numbers each")
+        self.refuse("bar", {"series": ["a", "b"], "items": [{"label": "x", "values": [1, 2], "text": ["one"]}]}, "text needs one text for each value")
+        self.refuse("timeline", {"steps": 3, "labels": ["a", "b"], "tracks": [{"label": "a", "active": []}]}, "labels needs 3 names")
+        self.refuse("timeline", {"steps": 3, "labels": ["a", "b", "c", "d"], "tracks": [{"label": "a", "active": []}]}, "labels needs 3 names")
+        for wide in (100, 5000, 640.5):
+            self.refuse("bar", {"width": wide, "items": items(1)}, "width must be a whole number from 320 to 2000")
+        self.refuse("layers", {"layers": [{"boxes": [{"label": "a"}]}, {"boxes": [{"label": "a"}]}]}, "Two boxes are called 'a'")
+        for active in ([3], [-1], [True], [1.0], "0", ["0"]):
+            self.refuse("timeline", {"steps": 3, "tracks": [{"label": "a", "active": active}]}, r"tracks\[0\]\.active must list step numbers from 0 to 2")
+        self.refuse("flow", {"steps": [{"label": "a"}]}, "flow needs 2 to 9 steps")
+        self.refuse("flow", {"steps": [{"label": "a"}] * 10}, "flow needs 2 to 9 steps")
+        self.refuse("flow", {"steps": [{"label": "a", "table": [["x", "y"], ["1"]]}, {"label": "b"}]}, "rows of the same length")
+        self.refuse("line", {"x": ["a"], "series": [{"values": [1]}]}, "at least two x labels")
+        self.refuse("radar", {"axes": ["a", "b"], "series": [{"values": [1, 2]}]}, "3 to 12 axes")
+        self.refuse("waterfall", {"items": items(1)}, "at least two items")
+        for kind, key in (("bar", "items"), ("flow", "steps"), ("layers", "layers"), ("sankey", "links"), ("timeline", "tracks"), ("line", "x")):
+            for empty in ({}, {key: []}, {key: "text"}):
+                self.refuse(kind, empty, f"needs a non-empty list '{key}'")
+        self.refuse("hero", {"tagline": "a"}, "hero needs a 'title'")
+        self.refuse("bar", {"items": [{"value": 1}]}, r"items\[0\] in bar needs 'label'")
+        self.refuse("bar", {"items": items(1), "panels": [{"items": items(1)}]}, "either 'items' or 'panels'")
+        self.refuse("bar", {"items": items(1), "orientation": "sideways"}, "'vertical' or 'horizontal'")
+        self.refuse("bar", {"items": items(1), "highlight": "item 9"}, "highlight names 'item 9', which is not a label")
+        self.refuse("bar", [1, 2], "bar must be a JSON object")
+        self.refuse("bar", "{", "Error: .*line 1 column 2")
+
+    def test_two_items_of_a_waterfall_need_a_type(self):
+        two = [{"label": "Before", "value": 540}, {"label": "After", "value": 215}]
+        self.refuse("waterfall", {"items": two}, r'\AError: The last item is 215, but the item before it is 540\. Correct a number, or add "type": "change" '
+                    r"if it is another step\. To compare two values, use the type bar\.\n\Z")
+        root, canvas = draw("waterfall", items=[two[0], {**two[1], "type": "change"}])
+        self.assertEqual((canvas.warnings, canvas.rows), ([], [["Before", "540"], ["After", "+215"]]))
+        root, canvas = draw("waterfall", items=[two[0], {**two[1], "value": 540}])
+        self.assertEqual(canvas.rows, [["Before", "540"], ["After", "540"]])
+        self.assertRegex(" ".join(canvas.warnings), r"\A'After' is drawn as the total")
+        self.assertEqual(draw("waterfall", items=items(540, -210))[1].rows[1], ["item 1", "\u2212210"])
+
+    def test_keys_that_work_only_with_or_without_series(self):
+        rows = [{"label": "build", "values": [3, 4]}, {"label": "test", "values": [1, 2]}]
+        several = {"series": ["x", "y"], "items": rows}
+        for spec in ({**several, "highlight": "build"}, {**several, "highlight": ["x", "build"]}, {"panels": [{**several, "highlight": "build"}]}):
+            self.refuse("bar", spec, r"\AError: highlight names 'build', which is not a series\. With 'series' it takes their names: x, y\n\Z")
+        self.refuse("bar", {**several, "items": [{**rows[0], "color": "red"}]},
+                    r"\AError: items\[0\]\.color works only without 'series'\. Mark a whole series with 'highlight'\n\Z")
+        self.refuse("bar", {**several, "items": [rows[0], {**rows[1], "value": 5}]}, r"\AError: items\[1\]\.value works only without 'series'\. Use 'values'\n\Z")
+        self.refuse("bar", {"items": [{"label": "a", "value": 1, "values": [1]}]}, r"\AError: items\[0\]\.values works only with 'series'\. Use 'value'\n\Z")
+
+    def test_lists_and_objects_that_were_drawn_with_their_brackets(self):
+        rows = [{"label": "build", "values": [3, 4]}]
+        for spec, place in (({"series": [{"name": "x"}, {"name": "y"}], "items": rows}, "bar"),
+                            ({"panels": [{"series": [{"name": "x"}, {"name": "y"}], "items": rows}]}, r"panels\[0\]")):
+            self.refuse("bar", spec, r"\AError: series\[0\] in " + place + r""" must be a text, not \{"name": "x"\}\n\Z""")
+        self.refuse("bar", {"series": ["x", None], "items": rows}, r"series\[1\] in bar must be a text, not null")
+        self.refuse("layers", {"layers": [{"boxes": [{"label": ["Post", "greSQL"]}]}]},
+                    r"""\AError: label in layers\[0\]\.boxes\[0\] must be a text, not \["Post", "greSQL"\]\n\Z""")
+        for cell, words in ((["a"], r'\["a"\]'), ({"a": 1}, r'\{"a": 1\}'), (True, "true")):
+            self.refuse("flow", {"steps": [{"label": "a", "table": [["x", "y"], ["1", cell]]}, {"label": "b"}]},
+                        r"\AError: table\[1\]\[1\] must be a text, a number or null, not " + words + r"\n\Z")
+        self.refuse("timeline", {"steps": 3, "labels": "abc", "tracks": [{"label": "a", "active": [0]}]}, "timeline needs a non-empty list 'labels'")
+
+    def test_wrong_sums(self):
+        wrong = [{"label": "a", "value": 540}, {"label": "b", "value": -210}]
+        self.refuse("waterfall", {"items": [*wrong, {"label": "sum", "value": 215, "type": "total"}]}, "The total 'sum' is 215, but the items before it add up to 330")
+        self.refuse("waterfall", {"items": [*wrong, {"label": "sum", "value": 215}]}, 'The last item is 215, but the changes add up to 330.*"type": "change"')
+        self.refuse("waterfall", {"items": [*wrong, {"label": "m", "value": 5, "type": "total"}, {"label": "n", "value": 5, "type": "change"}]}, "The total 'm' is 5")
+        self.refuse("waterfall", {"items": [*wrong, {"label": "sum", "value": 330, "type": "sum"}]}, r"items\[2\].type is 'sum'. Use \"total\"")
+        for last in ({"value": 330}, {"value": 330, "type": "total"}, {"value": 215, "type": "change"}):
+            draw("waterfall", items=[*wrong, {"label": "end", **last}])
+        rounded = [{"label": str(v), "value": v} for v in (33.3, 33.3, 33.3)]
+        draw("waterfall", items=[*rounded, {"label": "sum", "value": 100.0, "type": "total"}])  # Rounded parts may miss the sum a little.
+        self.refuse("waterfall", {"items": [*rounded, {"label": "sum", "value": 100.3, "type": "total"}]}, "The total 'sum' is 100.3, but .* add up to 99.9")
+
+    def test_a_wrong_last_sum_is_noticed_when_it_is_negative_or_small(self):
+        for values in ((-100, -50, -140), (540, -300, 100)):
+            self.refuse("waterfall", {"items": items(*values)}, "The last item is")
+
+    def test_values_outside_the_scale(self):
+        self.refuse("bar", {"max": 100, "items": items(120)}, "max 100 is smaller than the value 120")
+        self.refuse("bar", {"max": 0, "items": items(0)}, "max 0 is smaller")
+        self.refuse("line", {"max": 5, "x": ["a", "b"], "series": [{"values": [1, 6]}]}, "min and max must include all values")
+        self.refuse("line", {"min": 2, "x": ["a", "b"], "series": [{"values": [1, 6]}]}, "min and max must include all values")
+        self.refuse("radar", {"max": 5, "axes": ["a", "b", "c"], "series": [{"values": [1, 2, 6]}]}, "between zero and a positive max")
+        self.refuse("radar", {"max": 0, "axes": ["a", "b", "c"], "series": [{"values": [0, 0, 0]}]}, "between zero and a positive max")
+        self.refuse("radar", {"axes": ["a", "b", "c"], "series": [{"values": [1, -2, 6]}]}, "between zero and a positive max")
+        self.refuse("heatmap", {"vmin": 5, "vmax": 1, "rows": ["a"], "columns": ["b"], "matrix": [[3]]}, "vmax must not be smaller than vmin")
+        for values in ((100, -30), (0, 0), (-1,)):
+            self.refuse("donut", {"items": items(*values)}, "donut needs values of zero or more with a positive sum")
+        for value in (0, -5):
+            self.refuse("sankey", {"links": [{"source": "a", "target": "b", "value": value}]}, "sankey values must be larger than zero")
+        self.refuse("bar", {"items": items(1e308, -1e308)}, "axis range must be a finite number")
+
+    def test_colors(self):
+        self.refuse("donut", {"items": items(*range(1, 10))}, "More than 8 colors cannot be told apart")
+        self.refuse("donut", {"accent": "#123456", "items": items(*range(1, 10))}, "More than 8 colors cannot be told apart")
+        self.refuse("line", {"x": ["a", "b"], "series": [{"values": [i, i]} for i in range(9)]}, "More than 8 colors")
+        self.refuse("sankey", {"links": [{"source": str(i), "target": "t", "value": 1} for i in range(9)]}, "at most 8 sources")
+        for color in ("gray", "#fff", "0969da", "url(#a)", "#0969da\" onload=\"x"):
+            self.refuse("bar", {"items": items(1), "accent": color}, "Unknown color .*Use a name")
+            self.refuse("bar", {"items": items(1, color=color)}, "Unknown color .*Use a name")
+
+    def test_arrows_that_go_nowhere(self):
+        def layers(target, last=None):
+            return {"layers": [{"boxes": [{"label": "a", "to": [target]}]}, {"boxes": [{"label": "b"}]}, {"boxes": [{"label": "c", **(last or {})}]}]}
+        self.refuse("layers", layers("nobody"), "'a' points to 'nobody', which is not a box")
+        self.refuse("layers", layers("c"), "'a' points to 'c', which is not in the next layer")
+        self.refuse("layers", layers("b", {"to": ["a"]}), "'c' points to 'a', which is not in the next layer")
+        self.refuse("layers", {"layers": [{"boxes": [{"label": "a"}, {"label": "a"}]}]}, "Two boxes are called 'a'. Give one of them an 'id'")
+        draw("layers", layers=[{"boxes": [{"label": "a"}, {"label": "a", "id": "a2"}]}])
+        self.refuse("sankey", {"links": [{"source": "a", "target": "b", "value": 1}, {"source": "b", "target": "c", "value": 1}]}, "'b' is a source and a target")
+
+    def test_control_characters(self):
+        for char, name in (("\x00", "U+0000"), ("\x1b", "U+001B"), ("\x7f", "U+007F"), ("\ufffe", "U+FFFE"), ("\ud800", "U+D800")):
+            for kind, spec in (("bar", {"items": [{"label": f"a{char}b", "value": 1}]}), ("bar", {"title": f"a{char}", "items": items(1)}),
+                               ("hero", {"title": "a", "pills": [char]}), ("flow", {"steps": [{"label": "a"}, {"label": "b", "note": char}]})):
+                self.refuse(kind, spec, f"control character {re.escape(name)}")
+        self.assert_refused("control character U\\+0001", "--type", "bar", "--spec", self.spec({"items": items(1)}), "--out", self.out, "--alt", "a\x01b")
+
+    def test_a_text_without_room_is_refused_and_not_cut_off(self):
+        self.refuse("bar", {"items": [{"label": "a", "value": 1, "text": "a very long text instead of the number " * 3}]}, "too long for a bar chart")
+        self.refuse("layers", {"layers": [{"boxes": [{"label": str(i)} for i in range(6)]}]}, "too many boxes")
+
+    def test_outputs(self):
+        spec = self.spec({"items": items(1)})
+        for name in ("picture.png", "picture", "picture.svg.txt"):
+            self.assert_refused(r"The output must end with \.svg", "--type", "bar", "--spec", spec, "--out", self.root / name)
+        folder = self.root / "folder.svg"
+        folder.mkdir()
+        self.assert_refused("The output is a folder", "--type", "bar", "--spec", spec, "--out", folder)
+        drawing = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><title>a</title></svg>'
+        for name, theme in (("own.svg", "dark"), ("own.svg", "neon"), ("other-dark.svg", "pair")):
+            source = self.spec(drawing, name)
+            self.assert_refused("The output cannot replace the input", "--type", "svg", "--spec", source, "--theme", theme,
+                                "--out", self.root / name.replace("-dark", ""))
+        source = self.spec({"items": items(1)}, "numbers.svg")
+        self.assert_refused("The output cannot replace the input", "--type", "bar", "--spec", source, "--out", source)
+
+    def test_the_dark_picture_of_somebody_else_is_kept(self):
+        spec = self.spec({"items": items(1)})
+        self.out.parent.mkdir()
+        dark = self.out.with_name("picture-dark.svg")
+        dark.write_text('<svg xmlns="http://www.w3.org/2000/svg"/>', encoding="utf-8")
+        args = ("--type", "bar", "--spec", spec, "--out", self.out)
+        self.assert_refused("picture-dark.svg exists and was not made by md-viz", *args)
+        self.assertEqual(run_main(*args, "--theme", "light")[0], 0)
+        dark.unlink()
+        self.assertEqual(run_main(*args)[0], 0)
+        self.assertEqual(run_main(*args)[0], 0)  # Its own dark picture may be replaced.
+
+    def test_unsafe_links(self):
+        spec = self.spec({"items": items(1)})
+        for link in ("javascript:alert(1)", "JavaScript:x", "data:text/html,x", "vbscript:x", "file:///etc/passwd", "https://example.com/a b",
+                     'https://example.com/"x', "java\nscript:x", "<b>"):
+            for theme in ("pair", "neon"):
+                self.assert_refused("Unsafe link", "--type", "bar", "--spec", spec, "--out", self.out, "--theme", theme, "--link", link)
+
+    def test_options_that_need_each_other(self):
+        spec = self.spec({"items": items(1)})
+        for extra in (("--slot", "a"), ("--no-append",)):
+            self.assert_refused("--slot and --no-append require --readme", "--type", "bar", "--spec", spec, "--out", self.out, *extra)
+        self.assert_refused("invalid choice", "--type", "pie", "--spec", spec, "--out", self.out)
+        self.assert_refused("No such file|cannot find", "--type", "bar", "--spec", self.root / "missing.json", "--out", self.out)
+
+
+# --- 5. Command line ---------------------------------------------------------------------------------------------
+class CommandLine(FolderCase):
+    BAR = {"title": "Two values", "items": [{"label": "a", "value": 1}, {"label": "b | c", "value": -2.5}]}
+
+    def args(self, *more, spec=None, kind="bar"):
+        return ("--type", kind, "--spec", self.spec(spec or self.BAR), "--out", self.out, *more)
+
+    def test_a_real_command_line(self):
+        code, out, err = run_command(*self.args(), cwd=self.root)
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual(out, '<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="docs/picture-dark.svg">\n'
+                              '  <img src="docs/picture.svg" width="640" alt="Two values. a: 1; b | c: -2.5">\n</picture>\n')
+        self.assertEqual(sorted(p.name for p in self.out.parent.iterdir()), ["picture-dark.svg", "picture.svg"])
+        before = self.tree()
+        code, out, err = run_command("--type", "bar", "--spec", self.spec({"items": [{"label": "a", "valeu": 1}]}), "--out", self.out, cwd=self.root)
+        self.assertEqual((code, out), (1, ""))
+        self.assertRegex(err, r"\AError: Unknown key 'valeu' in items\[0\]\. Did you mean 'value'\?[^\n]*\n\Z")
+        self.assertEqual({k: v for k, v in self.tree().items() if k != "spec.json"}, {k: v for k, v in before.items() if k != "spec.json"})
+
+    def test_themes(self):
+        for theme, names in (("pair", {"picture.svg", "picture-dark.svg"}), ("light", {"picture.svg"}), ("dark", {"picture.svg"}), ("neon", {"picture.svg"})):
+            with self.subTest(theme=theme):
+                shutil.rmtree(self.out.parent, ignore_errors=True)
+                code, out, _ = run_main(*self.args("--theme", theme))
+                self.assertEqual(code, 0)
+                self.assertEqual({p.name for p in self.out.parent.iterdir()}, names)
+                first = "light" if theme == "pair" else theme
+                text = self.out.read_text(encoding="utf-8")
+                self.assertIn(f"<!-- md-viz bar {first} -->", text)
+                self.assertIn(f'fill="{chart.THEMES[first]["bg"]}"', text)
+                self.assertEqual("<picture>" in out, theme == "pair")
+                self.assertEqual("![Two values. a: 1; b | c: -2.5](" in out, theme != "pair")
+        run_main(*self.args())
+        dark = self.out.with_name("picture-dark.svg").read_text(encoding="utf-8")
+        self.assertIn("<!-- md-viz bar dark -->", dark)
+        self.assertIn(f'fill="{DARK["bg"]}"', dark)
+
+    def test_the_readme_gets_paths_relative_to_itself_and_a_second_run_changes_nothing(self):
+        readme = self.root / "guide/README.md"
+        readme.parent.mkdir()
+        readme.write_bytes(b"# Title\r\n\r\n<!-- md-viz:start:one -->\r\nold\r\n<!-- md-viz:end:one -->\r\n\r\nLast line")
+        self.out = self.root / "docs/그림 1.svg"
+        args = self.args("--readme", readme, "--slot", "one")
+        code, out, err = run_main(*args)
+        self.assertEqual((code, err), (0, ""))
+        name = "../docs/%EA%B7%B8%EB%A6%BC%201"
+        body = (f'<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="{name}-dark.svg">\n'
+                f'  <img src="{name}.svg" width="640" alt="Two values. a: 1; b | c: -2.5">\n</picture>')
+        self.assertEqual(out, body + "\n")
+        self.assertEqual(readme.read_bytes().decode(), ("# Title\n\n<!-- md-viz:start:one -->\n" + body + "\n<!-- md-viz:end:one -->\n\nLast line").replace("\n", "\r\n"))
+        files = [readme, *self.out.parent.iterdir()]
+        self.assertEqual(len(files), 3)
+        for path in files:
+            os.utime(path, (1_000_000_000, 1_000_000_000))
+        before = self.tree()
+        self.assertEqual(run_main(*args)[0], 0)
+        self.assertEqual(self.tree(), before)
+        self.assertEqual([int(p.stat().st_mtime) for p in files], [1_000_000_000] * 3)
+
+    def test_a_missing_slot_is_added_or_refused(self):
+        self.readme.write_text("# Title\n", encoding="utf-8")
+        self.assert_refused("Slot 'one' not found", *self.args("--readme", self.readme, "--slot", "one", "--no-append"))
+        self.assertEqual(run_main(*self.args("--readme", self.readme, "--slot", "one"))[0], 0)
+        self.assertRegex(self.readme.read_text(encoding="utf-8"),
+                         r"\A# Title\n\n<!-- md-viz:start:one -->\n<picture>\n(?:.*\n)+</picture>\n<!-- md-viz:end:one -->\n\Z")
+
+    def test_a_readme_problem_leaves_the_old_pictures(self):
+        run_main(*self.args())
+        self.assertEqual(len(list(self.out.parent.iterdir())), 2)
+        for text, extra, message in (("<!-- md-viz:start:one -->\n", ["--slot", "one"], "never closed"), ("text\n", ["--slot", "../x"], "Invalid slot name"),
+                                     ("text\n", [], "Invalid slot name None"), ("```\ncode\n", ["--slot", "one"], "code block that opens on line 1 never closes")):
+            with self.subTest(text=text, extra=extra):
+                self.readme.write_text(text, encoding="utf-8")
+                self.assert_refused(message, *self.args("--readme", self.readme, *extra, spec={"items": items(5)}))
+        self.readme.write_text("text\n", encoding="utf-8")
+        args = self.args("--readme", self.readme, "--slot", "one", spec={"items": items(5)})
+        real = Path.replace
+
+        def fail_for_readme(path, target):
+            if Path(target).name == "README.md":
+                raise PermissionError("README is locked")
+            return real(path, target)
+        with patch.object(Path, "replace", fail_for_readme):
+            self.assert_refused("README is locked", *args)
+
+    def test_two_slots_may_not_share_a_picture(self):
+        args = self.args("--readme", self.readme)
+        self.assertEqual(run_main(*args, "--slot", "one")[0], 0)
+        self.assert_refused("Slot 'one' already shows picture.svg", *args, "--slot", "two")
+
+    def test_a_file_name_that_ends_like_another_one(self):
+        for name, slot in (("sidebar.svg", "one"), ("bar.svg", "two")):
+            self.out = self.root / name
+            code, _, err = run_main(*self.args("--readme", self.readme, "--slot", slot))
+            self.assertEqual((code, err), (0, ""))
+
+    @unittest.skipUnless(os.name == "nt", "only Windows has drives")
+    def test_an_output_on_another_drive(self):
+        args = self.args()
+        with patch.object(Path, "cwd", return_value=Path("Q:/work")):
+            code, _, err = run_main(*args)
+        self.assertEqual((code, err), (0, ""))
+        self.assertTrue(self.out.exists())
+
+    def test_table(self):
+        code, out, _ = run_main(*self.args("--table", spec={"title": "t", "items": [{"label": "a | <b>", "value": 1234.5}, {"label": "c\\", "value": -2}]}))
+        self.assertEqual(code, 0)
+        self.assertTrue(out.endswith("</picture>\n\n<details><summary>Values</summary>\n\n|   |   |\n|:--|--:|\n| a \\| &lt;b> | 1,234.5 |\n| c\\\\ | -2 |\n\n</details>\n"), out)
+        spec = {"series": ["x", "y"], "items": [{"label": "a", "values": [1, None]}]}
+        self.assertIn("<summary>All &lt;3&gt;</summary>\n\n|   | x | y |\n|:--|--:|--:|\n| a | 1 | – |\n", run_main(*self.args("--table", "All <3>", spec=spec))[1])
+
+    def test_a_table_without_values(self):
+        self.assert_refused(r"\AError: This picture has no values for a table\. Leave out --table\.\n\Z",
+                            *self.args("--table", spec={"title": "slowlog"}, kind="hero"))
+
+    def test_table_labels_stay_literal(self):
+        # Otherwise __init__.py becomes a bold "init" with ".py", and *args* becomes italic.
+        spec = {"items": [{"label": "__init__.py", "value": 1}, {"label": "*args*", "value": 2}]}
+        table = run_main(*self.args("--table", spec=spec))[1].partition("<details>")[2]
+        self.assertNotRegex(table, r"\| (__init__\.py|\*args\*) \|")
+
+    def test_alt_and_link_are_escaped(self):
+        alt = 'A "quoted" <b>\n\n& [more]'
+        out = run_main(*self.args("--alt", alt, "--link", "https://example.com/?a=1&b=2"))[1]
+        self.assertIn('alt="A &quot;quoted&quot; &lt;b&gt; &amp; [more]"', out)
+        self.assertTrue(out.startswith('<a href="https://example.com/?a=1&amp;b=2">\n<picture>'))
+        self.assertTrue(out.endswith("</picture>\n</a>\n"))
+        self.assertIsNotNone(ET.fromstring(out.replace('alt="A', 'x="A').replace("media=", "m=").replace('.svg">', '.svg"/>').replace('more]">', 'more]"/>')))
+        out = run_main(*self.args("--alt", "a [b] \\ c", "--link", "#top", "--theme", "neon"))[1]
+        self.assertRegex(out, r"\A\[!\[a \\\[b\\\] \\\\ c\]\([^)]*picture\.svg\)\]\(#top\)\n\Z")
+
+    def test_the_json_report(self):
+        args = self.args("--json", "--readme", self.readme, "--slot", "one", spec={**self.BAR, "width": 1200})
+        for action in ("appended", "replaced"):
+            code, out, err = run_main(*args)
+            report = json.loads(out)
+            self.assertEqual(code, 0)
+            self.assertEqual(set(report), {"type", "files", "width", "height", "github_img_safe", "warnings", "markdown", "readme", "readme_action"})
+            self.assertEqual((report["type"], report["width"], report["github_img_safe"], report["readme_action"]), ("bar", 1200, True, action))
+            self.assertEqual(report["files"], [str(self.out), str(self.out.with_name("picture-dark.svg"))])
+            self.assertEqual(report["readme"], str(self.readme))
+            self.assertEqual(ET.parse(str(self.out)).getroot().get("height"), str(report["height"]))
+            self.assertIn(report["markdown"], self.readme.read_text(encoding="utf-8"))
+            self.assertEqual(len(report["warnings"]), 1)
+            self.assertIn("px high on a phone", report["warnings"][0])
+            self.assertEqual(err, f"Warning: {report['warnings'][0]}\n")
+        self.assertNotIn("readme", json.loads(run_main(*self.args("--json"))[1]))
+
+    @unittest.skipUnless(shutil.which("git"), "git is not installed")
+    def test_an_ignored_output_gives_a_warning(self):
+        nowhere = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull}
+        with patch.dict(os.environ, nowhere):
+            subprocess.run(["git", "init", "-q", str(self.root)], check=True, capture_output=True)
+            for pattern, names in (("docs/", ("picture.svg", "picture-dark.svg")), ("*-dark.svg", ("picture-dark.svg",)), ("art/", ())):
+                with self.subTest(pattern=pattern):
+                    (self.root / ".gitignore").write_text(pattern + "\n", encoding="utf-8")
+                    code, out, err = run_main(*self.args("--json"), git=True)
+                    wanted = [f"{self.out.with_name(name)} is ignored by git, so the picture will be missing on GitHub." for name in names]
+                    self.assertEqual((code, json.loads(out)["warnings"]), (0, wanted))
+                    self.assertEqual(err, "".join(f"Warning: {text}\n" for text in wanted))
+
+
+# --- 6. Input of version 0.5.0 -----------------------------------------------------------------------------------
+OLD_KPI = {
+    "title": "Zero-Install Visual Stack", "subtitle": "KPI STRIP", "accent": "#00F5D4",
+    "items": [{"label": "EXTERNAL DEPS", "value": "0", "delta": "STDLIB", "note": "No npm / pip / browser"},
+              {"label": "SVG VISUALS", "value": "10", "delta": "SAFE", "note": "Pure GitHub <img> SVG"},
+              {"label": "GITHUB NATIVE", "value": "6", "delta": "LIVE", "note": "Mermaid · MathJax · GeoJSON"},
+              {"label": "ANIMATION", "value": "GIF+PNG", "delta": "A11Y", "note": "Reduced-motion <picture>"}],
+}
+# One small input for each old type with all keys that version 0.5.0 knew.
+OLD_SPECS = {
+    "hero": {"title": "MD-VIZ", "kicker": "README", "tagline": "Pictures", "accent": "#00F5D4", "accent2": "#FF2E93", "accent3": "#C8FF00",
+             "pills": ["ONE", "TWO", "THREE"], "width": 1040, "height": 260},
+    "kpi": {**OLD_KPI, "columns": 4, "card_width": 228},
+    "bar": {"title": "t", "subtitle": "s", "accent": "#C8FF00", "unit": " pcs", "orientation": "vertical", "width": 640, "height": 360,
+            "items": [{"label": "Shirt", "value": 320, "color": "#00F5D4"}, {"label": "Cap", "value": 140}]},
+    "line": {"title": "t", "subtitle": "s", "accent": "#00F5D4", "area": True, "width": 840, "height": 370, "x": ["18:00", "18:10", "18:20"],
+             "series": [{"name": "North", "values": [120, 340, 560], "color": "#00F5D4"}, {"name": "East", "values": [80, 200, 410], "color": "#FF2E93"}]},
+    "donut": {"title": "t", "subtitle": "s", "accent": "#FFBB54", "unit": " kWh", "center_label": "TOTAL", "width": 760, "height": 320,
+              "items": [{"label": "Light", "value": 42, "color": "#00F5D4"}, {"label": "Sound", "value": 28}]},
+    "heatmap": {"title": "t", "subtitle": "s", "accent": "#FF2E93", "rows": ["East", "West"], "columns": ["T1", "T2"], "vmin": 0, "vmax": 100,
+                "cell_width": 96, "matrix": [[72, 88], [64, 91]]},
+    "waterfall": {"title": "t", "subtitle": "s", "accent": "#38BDF8", "unit": "", "width": 700, "height": 360,
+                  "items": [{"label": "Start", "value": 1200, "type": "total"}, {"label": "Released", "value": 100, "color": "#C8FF00"},
+                            {"label": "Sightline", "value": -160}, {"label": "Final", "value": 1140, "type": "total"}]},
+    "radar": {"title": "t", "subtitle": "s", "accent": "#C084FC", "max": 100, "width": 760, "height": 420, "axes": ["-60°", "+0°", "+60°"],
+              "series": [{"name": "Cyan", "values": [20, 100, 35], "color": "#00F5D4"}, {"name": "Amber", "values": [40, 90, 40]}]},
+    "sankey": {"title": "t", "subtitle": "s", "accent": "#FFBB54", "unit": "", "width": 820, "height": 360,
+               "links": [{"source": "North", "target": "Floor", "value": 300, "color": "#00F5D4"}, {"source": "East", "target": "Floor", "value": 120}]},
+    "timeline": {"title": "t", "subtitle": "s", "accent": "#C8FF00", "steps": 32, "width": 840,
+                 "tracks": [{"label": "Wash", "color": "#00F5D4", "active": [0, 1, 2, 3, 31]}, {"label": "Beam", "active": [2, 3]}]},
+}
+
+
+class OldInput(FolderCase):
+    def test_the_old_guide_and_the_old_plugin_readme(self):
+        """svg_chart.py --type kpi --spec kpi.json --out … --readme … --slot kpi --alt "…" (markdown-patterns.md and README.md of 0.5.0)"""
+        spec = self.spec(OLD_KPI, "kpi.json")
+        code, out, err = run_main("--type", "kpi", "--spec", spec.name, "--out", "docs/art/kpi.svg", "--readme", "README.md", "--slot", "kpi",
+                                  "--alt", "Zero-install stack KPI strip")
+        self.assertEqual((code, err), (0, "Warning: 'accent' changes nothing in this picture: cards have no main color. Give the items a 'color'.\n"))
+        text = self.readme.read_text(encoding="utf-8")
+        self.assertEqual(text, f"<!-- md-viz:start:kpi -->\n{out}<!-- md-viz:end:kpi -->\n")
+        self.assertIn('<img src="docs/art/kpi.svg" width="640" alt="Zero-install stack KPI strip">', text)
+        shown = seen(ET.parse(str(self.root / "docs/art/kpi.svg")).getroot())
+        for item in OLD_KPI["items"]:
+            for value in item.values():
+                self.assertIn(squeeze(value), shown)
+
+    def test_a_slot_of_the_old_version_is_replaced(self):
+        self.readme.write_text("a\n<!-- md-viz:start:kpi -->\n![old](docs/picture.svg)\n<!-- md-viz:end:kpi -->\nb\n", encoding="utf-8")
+        args = ("--type", "kpi", "--spec", self.spec(OLD_KPI), "--out", self.out, "--readme", self.readme, "--slot", "kpi", "--no-append")
+        self.assertEqual(run_main(*args)[0], 0)
+        self.assertRegex(self.readme.read_text(encoding="utf-8"), r"\Aa\n<!-- md-viz:start:kpi -->\n<picture>\n(?:.*\n)+</picture>\n<!-- md-viz:end:kpi -->\nb\n\Z")
+
+    def test_the_seat_example(self):
+        spec = json.loads((ROOT / "examples/data/seat-change.json").read_text(encoding="utf-8"))
+        root, canvas = draw("bar", **spec)
+        self.assertEqual(canvas.warnings, [])
+        HonestMarks.assert_scale(self, marks(root), (100, -160, -40))
+        for words in ("100", "-160", "-40", "0"):
+            self.assertIn(words, strings(root))
+
+    def test_all_old_types_and_keys(self):
+        self.assertLess(set(OLD_SPECS), set(chart.CHART_TYPES))
+        self.assertEqual(len(OLD_SPECS), 10)
+        for kind, spec in OLD_SPECS.items():
+            for theme in ("light", "dark", "neon"):
+                with self.subTest(kind=kind, theme=theme):
+                    root, canvas = draw(kind, theme, **spec)
+                    # The old widths are questioned, and an accent that no part of these two pictures has.
+                    told = ["accent" for w in canvas.warnings if w.startswith("'accent' changes nothing")]
+                    self.assertEqual(told, ["accent"] if kind in ("kpi", "waterfall") and theme != "neon" else [])
+                    self.assertFalse([w for w in canvas.warnings if "phone" not in w and "'accent'" not in w])
+                    self.assertIn(squeeze(spec["title"]), seen(root))
+
+    def test_generate_chart_still_writes_a_picture(self):
+        report = chart.generate_chart("kpi", OLD_KPI, self.out)
+        self.assertEqual({key: report[key] for key in ("type", "out", "github_img_safe")}, {"type": "kpi", "out": str(self.out), "github_img_safe": True})
+        self.assertEqual(report["bytes"], sum(p.stat().st_size for p in self.out.parent.iterdir()))
+        with self.assertRaisesRegex(ValueError, "Unsupported picture type 'pie'"):
+            chart.generate_chart("pie", OLD_KPI, self.out)
+
+
+# --- 7. Your own drawing -----------------------------------------------------------------------------------------
+def wrap_svg(body, attributes='viewBox="0 0 640 300"'):
+    return f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" {attributes}><title>T</title><desc>D</desc>{body}</svg>'
+
+
+class OwnDrawing(FolderCase):
+    def args(self, drawing, *more):
+        return ("--type", "svg", "--spec", self.spec(drawing, "drawing.svg"), "--out", self.out, *more)
+
+    def test_colors_are_exchanged(self):
+        lists = ("series", "tints")
+        names = [n for n in LIGHT if n not in (*lists, "low", "high")]
+        light, dark = ([theme[n] for n in names] + [c for n in lists for c in theme[n]] for theme in (LIGHT, DARK))
+        body = "".join(f'<rect fill="{color.upper() if i % 2 else color}"/>' for i, color in enumerate(light))
+        code, out, err = run_main(*self.args(wrap_svg(body)))
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn('width="640" alt="T. D"', out)
+        for path, colors in ((self.out, light), (self.out.with_name("picture-dark.svg"), dark)):
+            root = ET.parse(str(path)).getroot()
+            self.assertEqual([r.get("fill").lower() for r in root.iter(f"{SVG}rect")], [c.lower() for c in colors])
+        self.assertEqual(run_main(*self.args(wrap_svg(body)))[0], 0)  # The marks of md-viz are found in the second run.
+
+    def test_a_drawing_may_be_its_own_light_picture(self):
+        source = self.spec(wrap_svg('<rect fill="#ffffff"/>'), "own.svg")
+        for _ in range(3):
+            self.assertEqual(run_main("--type", "svg", "--spec", source, "--out", source)[::2], (0, ""))
+            text = source.read_text(encoding="utf-8")
+            self.assertEqual(text.count("<!-- md-viz svg light -->"), 1)  # The mark does not pile up.
+            self.assertIn('fill="#ffffff"', text)
+            self.assertIn(f'fill="{DARK["bg"]}"', (self.root / "own-dark.svg").read_text(encoding="utf-8"))
+
+    def test_other_colors_are_reported(self):
+        for color in ("#123456", "#abc", "rgb(1, 2, 3)", "hsl(1, 2%, 3%)"):
+            code, _, err = run_main(*self.args(wrap_svg(f'<rect fill="{color}"/><rect fill="#ffffff"/>')))
+            self.assertEqual(code, 0)
+            self.assertRegex(err, rf"\AWarning: {re.escape(color)} is not a color of the light theme[^\n]*\n\Z")
+
+    def test_named_colors_are_reported(self):
+        # fill="black" would stay black on the dark background.
+        err = run_main(*self.args(wrap_svg('<text y="20" fill="black">Hello</text>')))[2]
+        self.assertRegex(err, "black is not a color of the light theme")
+
+    def test_a_drawing_with_a_long_first_tag_can_be_made_again(self):
+        spaces = " ".join(f'xmlns:n{i}="http://www.example.com/a/long/name/{i}"' for i in range(20))
+        args = self.args(wrap_svg("", f'{spaces} viewBox="0 0 10 10"'))
+        self.assertEqual(run_main(*args)[0], 0)
+        code, _, err = run_main(*args)
+        self.assertEqual((code, err), (0, ""))
+
+    def own_warnings(self, body, attributes='viewBox="0 0 640 300"'):
+        code, _, err = run_main(*self.args(wrap_svg(body, attributes)))
+        self.assertEqual(code, 0, err)
+        return err.splitlines()
+
+    def test_text_that_cannot_be_read_is_reported(self):
+        box = '<rect x="20" y="20" width="200" height="60" fill="#f6f8fa"/>'
+        good = [
+            f'{box}<text x="30" y="55" font-size="20" fill="#1f2328">Short</text>',
+            '<g transform="scale(2)"><text x="20" y="40" font-size="10" fill="#1f2328">Scaled</text></g>',
+            '<style>.big{font-size:20px}</style><text class="big" x="20" y="40" fill="#1f2328">Styled</text>',
+            '<text x="20" y="40" font-size="20" fill="#1f2328">Above</text><text x="20" y="70" font-size="20" fill="#1f2328">Below</text>',
+        ]
+        for body in good:
+            with self.subTest(body=body):
+                self.assertEqual(self.own_warnings(body), [])
+        for body, message in (
+            ('<text x="20" y="40" font-size="12" fill="#1f2328">Tiny</text>', "1 of 1 texts are smaller than 9 px on a phone, the smallest is 'Tiny' with 6.7 px"),
+            ('<g transform="scale(0.5)"><text x="20" y="40" font-size="20" fill="#1f2328">Tiny</text></g>', "the smallest is 'Tiny' with 5.6 px"),
+            ('<text x="600" y="40" font-size="20" fill="#1f2328">Too far right</text>', "'Too far right' leaves the picture"),
+            (f'{box}<text x="30" y="55" font-size="20" fill="#1f2328">Much longer than its box</text>', "'Much longer than its box' is up to .* wider than its box"),
+            ('<text x="20" y="40" font-size="20" fill="#1f2328">One</text><text x="25" y="44" font-size="20" fill="#1f2328">Two</text>', "'One' and 'Two' overlap"),
+        ):
+            with self.subTest(body=body):
+                (line,) = self.own_warnings(body)
+                self.assertRegex(line, message)
+
+    def test_the_mark_of_md_viz_follows_the_real_first_tag(self):
+        inner = '<rect width="640" height="300" fill="#ffffff"/>'
+        doctype = '<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"\n "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">\n'
+        long_tag = wrap_svg(inner, 'viewBox="0 0 640 300" aria-label="input -> output" data-a=\'<svg "x">\''.replace("<", "&lt;"))
+        plain = wrap_svg(inner)
+        for head, drawing in (("", long_tag), ("<!-- Made from <svg> template -->\n", plain), ('<?xml version="1.0"?>\n<?made by="<svg>"?>\n', plain),
+                              ('<?xml version="1.0"?>\n' + doctype, plain), ("<!-- 1 > 0 -->" + doctype + "<!-- <svg a='>'> -->", long_tag)):
+            source = self.spec(head + drawing, "own.svg")
+            first = head + drawing[:drawing.index("<title>")]
+            for _ in range(2):  # The second run reads the result of the first one.
+                with self.subTest(head=head, drawing=drawing):
+                    self.assertEqual(run_main("--type", "svg", "--spec", source, "--out", source)[::2], (0, ""))
+                    for path, theme in ((source, "light"), (self.root / "own-dark.svg", "dark")):
+                        rest = drawing[drawing.index("<title>"):].replace("#ffffff", chart.THEMES[theme]["bg"])
+                        self.assertEqual(path.read_text(encoding="utf-8"), f"{first}\n<!-- md-viz svg {theme} -->{rest}")
+                        ET.parse(str(path))
+
+    def test_a_damaged_result_does_not_replace_the_source(self):
+        source = self.spec(wrap_svg('<rect fill="#ffffff"/>'), "own.svg")
+        before = source.read_bytes()
+        with patch.object(chart, "_ROOT", re.compile("<svg")):  # As if the first tag were not found completely.
+            code, out, err = run_main("--type", "svg", "--spec", source, "--out", source)
+        self.assertNotEqual(code, 0)
+        self.assertEqual(out, "")
+        self.assertRegex(str(code) + err, "Not valid XML: ")
+        self.assertEqual(source.read_bytes(), before)
+        self.assertFalse((self.root / "own-dark.svg").exists())
+
+    def test_only_colors_are_read_and_exchanged(self):
+        style = '#abc, #fade{fill:#0969da;stroke:rgb(1, 2, 3)} /* #345 */ text::after{content:"#456 #0969da"} @media print{.a{color:#1f2328}}'
+        body = ('<defs><linearGradient id="fade"><stop stop-color="#0969da"/></linearGradient></defs><rect id="0969da" fill="url(#fade)" data-color="#0969da"/>'
+                '<rect fill="url(#fade) #0969da" style="font-family:\'#567\',&#39;Segoe UI&#39;;stroke: #1F2328 ;mask:url(#abc)"/>'
+                '<rect fill="none"><animate attributeName="fill" values="#ffffff;#0969da"/></rect><!-- fill="#789" -->'
+                '<text id="abc" x="20" y="60" font-size="18" fill="#1f2328">&#8594; &#128640; Fixes #123 and #4567, accent #0969da rgb(4, 5, 6)</text>')
+        drawing = wrap_svg(f"<style>{style}</style><style><![CDATA[#abc > a{{fill:#0969da}}]]></style>{body}")
+        blue, ink, white = DARK["series"][0], DARK["text"], DARK["bg"]
+        dark = (drawing.replace("fill:#0969da", f"fill:{blue}").replace("color:#1f2328", f"color:{ink}").replace('stop-color="#0969da"', f'stop-color="{blue}"')
+                .replace("(#fade) #0969da", f"(#fade) {blue}").replace("#1F2328", ink).replace("#ffffff;#0969da", f"{white};{blue}")
+                .replace('fill="#1f2328"', f'fill="{ink}"'))
+        made = chart.Drawing(drawing)
+        self.assertEqual(made.render("dark"), dark.replace("><title>", ">\n<!-- md-viz svg dark --><title>"))
+        self.assertEqual(made.render("light"), drawing.replace("#1F2328", LIGHT["text"]).replace("><title>", ">\n<!-- md-viz svg light --><title>"))
+        self.assertEqual([w.split(" is not ")[0] for w in made.warnings], ["rgb(1, 2, 3)", "'text::after'", "'@media'"])
+
+    SMALL = "smaller than 9 px on a phone, the smallest is 'small one' with {:.1f} px. Draw 640 wide with text of 18 px or more, and leave texts out."
+
+    def test_small_text_is_found_whatever_sets_its_size(self):
+        text = '<text {} x="20" y="60" fill="#1f2328">small one</text>'
+        for body, size in (
+            ('<style>.small{font-size:9px} text{font-size:18px}</style>' + text.format('class="big small"'), 9),
+            ('<style>text.small{font-size:9px}</style>' + text.format('class="small"'), 9),
+            ('<style>.legend text{font-size:9px} text{font-size:20px}</style><g class="legend"><g>' + text.format("") + "</g></g>", 9),
+            ('<style>#a{font-size:9px} .b.c{font-size:20px}</style>' + text.format('id="a" class="b c"'), 9),
+            ('<style>g &gt; g > text, rect{font-size:9px}</style><g><g>' + text.format('font-size="20"') + "</g></g>", 9),
+            ('<style>*{font-size:9px}</style>' + text.format('font-size="20"'), 9),
+            ('<style>text{font-size:9px !important} #a{font-size:20px}</style>' + text.format('id="a" style="font-size:20px"'), 9),
+            ('<style>text{font-size:20px} /* text{font-size:30px} */ text{font:600 9px/1.4 monospace}</style>' + text.format(""), 9),
+            ('<defs><g id="k">' + text.format('font-size="8"') + '</g></defs><use href="#k" x="9"/>', 8),
+            ('<symbol id="k" viewBox="0 0 100 50"><g font-size="20">' + text.format("") + '</g></symbol><use xlink:href="#k" width="50" height="25"/>', 10),
+            ('<svg width="320" height="160" viewBox="0 0 640 320">' + text.format('font-size="18"') + "</svg>", 9),
+            ('<svg width="50%" height="50%" viewBox="0 0 640 300">' + text.format('font-size="18"') + "</svg>", 9),
+            (text.format('font-size="8pt"'), 32 / 3), (text.format('font-size="0.5em"'), 9), (text.format('style="font-size:50%"'), 9),
+            ('<g font-size="30">' + text.format('font-size=".5rem"') + "</g>", 9), (text.format('font-size=".1in"'), 9.6),
+            (text.format('font-size="3mm"'), 11.3386), (text.format('font-size="0.3cm"'), 11.3386), (text.format('font-size="0.5pc"'), 8),
+        ):
+            with self.subTest(body=body):
+                self.assertEqual(self.own_warnings(body, 'viewBox="0 0 640 300" font-size="18"'),
+                                 ["Warning: 1 of 1 texts are " + self.SMALL.format(size * 358 / 640)])
+
+    def test_large_text_is_not_called_small(self):
+        for body in ('<text x="20" y="60" font-size="1.2em" fill="#1f2328">Bigger</text>', '<text x="20" y="60" font-size="15pt" fill="#1f2328">Points</text>',
+                     '<style>.a{font-size:20px} text{font-size:9px}</style><text class="a" x="20" y="60" fill="#1f2328">Class</text>',
+                     '<style>g > text{font-size:9px} .b text{font-size:9px} text.c{font-size:9px}</style><g><a><text x="20" y="60" fill="#1f2328">Other</text></a></g>',
+                     '<defs><text id="k" font-size="8" fill="#1f2328">not shown</text></defs><symbol id="s"><path d="M0 0L9 9L0 9z"/></symbol>',
+                     '<defs><text id="k" font-size="9" x="1" y="9" fill="#1f2328">twice</text></defs><use href="#k" transform="scale(2)"/>',
+                     '<svg width="0" height="9" viewBox="0 0 9 9"><text>not shown</text></svg>', '<text transform="scale(-1)" x="-99" y="-20" style="size:5px;fill:#1f2328">turned</text>',
+                     '<text transform="translate(9.5.5)scale(1)" x="20" y="60" fill="#1f2328">short numbers</text>', '<g id="a"><use href="#a"/></g>', '<use href="#missing"/>', "<style>@font-face{font-family:x;src:url(data:font/woff2;base64,AA)}</style>"):
+            with self.subTest(body=body):
+                self.assertEqual(self.own_warnings(body, 'viewBox="0 0 640 300" font-size="18"'), [])
+
+    def test_sizes_that_cannot_be_read_are_named(self):
+        text = '<text x="20" y="60" font-size="18" fill="#1f2328">Text</text>'
+        for body, names in (("<style>text:first-child{font-size:9px}</style>" + text, ["text:first-child"]), ("<style>[x] text, text + a{}</style>", ["[x] text", "text + a"]),
+                            ("<style>@media (max-width:9px){text{font-size:9px}}</style>" + text, ["@media"]), ("<style>@media(a){@supports(b){text{font-size:9px}}} @media x{}</style>", ["@media"]),
+                            ("<style>g{fill:red; text{font-size:9px}}</style>".replace("fill:red", "fill:#ffffff"), ["g"]),
+                            (text.replace('"18"', '"2vw"') * 2, ["font-size:2vw"]), (text.replace('"18"', '"var(--a)"'), ["font-size:var(--a)"]),
+                            (text.replace('x="20"', 'x="2ch"'), ["x=2ch"])):
+            with self.subTest(body=body):
+                found = [w for w in self.own_warnings(body) if "overlap" not in w and "phone" not in w]
+                self.assertEqual(found, [f"Warning: {name!r} is not read, so the size check may miss texts. Use tag, *, .class, #id, 'a b' and 'a > b' in <style>, "
+                                         "and lengths in px, em, rem or %." for name in names])
+
+    def test_a_use_that_multiplies_itself_ends(self):
+        levels = "".join('<g id="g{}">{}</g>'.format(i, '<use href="#g{}"/>'.format(i - 1) * 10) for i in range(1, 12))
+        self.assertEqual([w.split(" is not read")[0] for w in self.own_warnings(f'<defs><g id="g0"/>{levels}</defs><use href="#g11"/>')], ["Warning: 'more than 10000 <use>'"])
+
+    def lines(self, body):
+        """The places of the texts: [(left, top, right, bottom, text, size)]"""
+        return [(*(round(v, 2) for v in line[:4]), *line[4:]) for line in chart.read_drawing(ET.fromstring(wrap_svg(body)))["lines"]]
+
+    def test_places_of_texts(self):
+        def wide(text, size=20):
+            return core.text_width(text, size)
+        one, two, rest = wide("H"), wide("2", 10), wide("O is water")
+        formula = '<text x="{}" y="60" font-size="20"{}>H<tspan dy="4" font-size="10">2</tspan><tspan dy="-4">O is <tspan>water</tspan></tspan>\n </text>'
+        for x, extra, left in ((20, "", 20), (300, ' text-anchor="end"', 300 - one - two - rest), (300, ' text-anchor="middle"', 300 - (one + two + rest) / 2)):
+            self.assertEqual(self.lines(formula.format(x, extra)), [
+                (round(left, 2), 44.8, round(left + one, 2), 64, "H", 20), (round(left + one, 2), 56.4, round(left + one + two, 2), 66, "2", 10),
+                (round(left + one + two, 2), 44.8, round(left + one + two + rest, 2), 64, "O is water", 20)])
+        self.assertEqual(self.lines('<text x="20" y="60" font-size="20">ab <tspan dx="10">cd</tspan> <tspan x="30" dy="1.2em">ef</tspan><tspan y="99">gh</tspan></text>'), [
+            (20, 44.8, round(30 + wide("ab cd"), 2), 64, "ab cd", 20), (30, 68.8, round(30 + wide("ef"), 2), 88, "ef", 20),
+            (round(30 + wide("ef"), 2), 83.8, round(30 + wide("efgh"), 2), 103, "gh", 20)])
+        self.assertEqual(self.lines('<text x="50%" y="1in" font-size="20">a<title>not shown</title></text>'), [(320, 80.8, round(320 + wide("a"), 2), 100, "a", 20)])
+        text, w = '<text id="t" x="10" y="20" font-size="20">a</text>', wide("a")
+        for body, dx, dy, scale in (
+            (f'<defs>{text}</defs><use href="#t" x="100" y="50" transform="translate(5)"/>', 105, 50, 1),
+            (f'<svg x="100" y="50" width="200" height="100" viewBox="10 0 100 100">{text}</svg>', 100 + 50 - 10, 50, 1),
+            (f'<svg x="100" y="50" width="200" height="100" viewBox="0 0 100 100" preserveAspectRatio="xMaxYMin slice">{text}</svg>', 100, 50, 2),
+            (f'<svg width="100" height="200" viewBox="0 0 50 50" preserveAspectRatio="xMinYMax">{text}</svg>', 0, 100, 2),
+            (f'<symbol id="s" viewBox="0 0 10 10">{text}</symbol><use href="#s" x="7" width="20" height="20"/>', 7, 0, 2),
+        ):
+            with self.subTest(body=body):
+                self.assertEqual(self.lines(body), [(dx + scale * 10, round(dy + scale * 4.8, 2), round(dx + scale * (10 + w), 2), dy + scale * 24, "a", 20 * scale)])
+        self.assertEqual(self.lines(f'<g transform="translate(9.5.5)">{text}</g>'), [(19.5, 5.3, round(19.5 + w, 2), 24.5, "a", 20)])
+        self.assertEqual(self.lines(f'<svg width="100" height="200" viewBox="0 0 50 50" preserveAspectRatio="none">{text}</svg>'), [])
+        water = '<text x="20" y="60" font-size="18" fill="#1f2328">H<tspan dy="4">2</tspan><tspan dy="-4">O is water</tspan></text>'
+        self.assertEqual(self.own_warnings(water), [])
+
+    def test_shapes_without_a_fill_in_definitions(self):
+        head = '<path d="M0 0L10 5L0 10z"{}/>'
+        line = '<path d="M20 100H300" fill="none" stroke="#59636e" marker-end="url(#a)"/>'
+        warning = 'Warning: <path> without a fill: black in both pictures. Add fill="#1f2328" or, for lines, fill="none".'
+        for body, found in ((f'<defs><marker id="a">{head}</marker></defs>{line}', 1), (f'<marker id="a">{head}</marker><style>path{{marker-start:url("#a");fill:none}}</style>', 0),
+                            (f'<marker id="a">{head}</marker><style>line{{marker-start:url("#a")}}</style>', 1), (f'<defs><marker id="unused">{head}</marker></defs>{line}', 0),
+                            (f'<pattern id="p">{head}</pattern><rect width="9" height="9" fill="url(#p)"/>', 1), (f'<symbol id="s">{head}</symbol><use href="#s"/><use href="#s" x="9"/>', 1),
+                            (f'<defs>{head}</defs>', 0), (f'<defs><g id="g">{head}</g></defs><use href="#g"/>', 1), (f'<defs><g id="g">{head}</g></defs><use href="#g" fill="#1f2328"/>', 0),
+                            (f'<defs fill="#1f2328"><marker id="a">{head}</marker></defs>{line}', 0), (f'<clipPath id="c">{head}</clipPath><mask id="m">{head}</mask>', 0)):
+            with self.subTest(body=body):
+                self.assertEqual(self.own_warnings(body.replace("{}", "")), [warning] * found)
+
+    def test_a_link_inside_the_picture_is_reported(self):
+        for link in ('href="https://example.com/"', 'xlink:href="#a"'):
+            self.assertEqual(self.own_warnings(f'<a {link}><rect width="9" height="9" fill="#ffffff"/></a>'), [
+                "Warning: A link inside a picture does not work in a README. Take out <a> and use --link, which makes the whole picture a link."])
+
+    def test_unsafe_and_incomplete_drawings_are_refused(self):
+        for drawing, message in ((wrap_svg("<script/>"), "Forbidden GitHub SVG element: <script>"), (wrap_svg("", ""), "needs a viewBox"),
+                                 (wrap_svg("", 'viewBox="0 0 640"'), "needs a viewBox"), (wrap_svg("", 'viewBox="0 0 0 10"'), "needs a viewBox"),
+                                 (wrap_svg('<image href="https://example.com/a.png"/>'), "loads something from outside"),
+                                 ("<svg viewBox='0 0 1 1'/>", "SVG namespace"), ("<svg", "Not valid XML"), ('{"items": []}', "Not valid XML")):
+            with self.subTest(drawing=drawing):
+                self.assert_refused(message, *self.args(drawing))
+        self.assert_refused("--table needs the numbers of a JSON file", *self.args(wrap_svg(""), "--table"))
+
+    def test_a_drawing_without_a_description(self):
+        bare = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"/>'
+        code, out, err = run_main(*self.args(bare))
+        self.assertEqual(code, 0)
+        self.assertIn("has no <title> and no <desc>. Say in --alt what it shows.", err)
+        self.assertIn('alt="picture"', out)
+
+
+# --- 8. Safe files -----------------------------------------------------------------------------------------------
+class SafeSvg(unittest.TestCase):
+    def test_unsafe_content_is_refused(self):
+        cases = {
+            "<script>x</script>": "<script>", "<g><SCRIPT/></g>": "<script>", "<foreignObject/>": "<foreignobject>", "<iframe/>": "<iframe>",
+            '<rect onclick="x"/>': "attribute: onclick", '<g ONLOAD="x"/>': "attribute: ONLOAD",
+            '<a href="javascript:x"/>': "attribute: href", '<a href=" java&#10;script:x"/>': "attribute: href", '<a xlink:href="JavaScript:x"/>': "attribute: ",
+            '<image href="https://example.com/a.png"/>': "from outside", '<image xlink:href="http://example.com/a.png"/>': "from outside",
+            '<use href="other.svg#a"/>': "from outside", '<image href="//example.com/a.png"/>': "from outside", '<a href="data:text/html,x"/>': "must begin with",
+            '<rect fill="url(http://example.com/a.svg#b)"/>': "from outside", '<rect style="fill:url( \'https://example.com/a\')"/>': "from outside",
+            "<style>rect{fill:url(http://example.com/a)}</style>": "style loads", "<style>@import 'a.css';</style>": "style loads",
+            "<style>@font-face{src:url( \"https://example.com/f.woff\")}</style>": "style loads",
+        }
+        for body, message in cases.items():
+            with self.subTest(body=body), self.assertRaisesRegex(ValueError, re.escape(message)):
+                core.verify_github_safe_svg(wrap_svg(body))
+        for head in ('<!doctype svg [<!ENTITY a "b">]>', '<!DOCTYPE svg [<!ENTITY a SYSTEM "file:///etc/passwd">]>'):
+            with self.subTest(head=head), self.assertRaisesRegex(ValueError, "DOCTYPE or ENTITY"):
+                core.verify_github_safe_svg(head + wrap_svg(""))
+        for text, message in (("<svg", "Not valid XML"), ("<svg/>", "SVG namespace"), ('<html xmlns="http://www.w3.org/1999/xhtml"/>', "SVG namespace")):
+            with self.assertRaisesRegex(ValueError, message):
+                core.verify_github_safe_svg(text)
+
+    def test_hidden_ways_to_load_or_run_something(self):
+        where = "https://example.com/a"
+        cases = {
+            "The SVG style loads something from outside": [
+                f"<style>@\\69mport '{where}';</style>", f"<style>@i\\mport '{where}';</style>", f"<style>@\\000069mport '{where}';</style>",
+                f"<style>@&#92;69 mport '{where}';</style>", f"<style>@im<!-- x -->port '{where}';</style>", f"<style><desc/>@import '{where}';</style>",
+                f"<style>@im<g>x</g>port '{where}';</style>", f"<style><![CDATA[@IMPORT/**/'{where}';]]></style>", f"<style>text{{fill:u\\72l({where}#x)}}</style>",
+                f"<style>a{{b:'/*'}} g{{fill:url({where})}} a{{b:'*/'}}</style>", f'<style>g{{fill:url("\\\n{where}")}}</style>',
+                f"<style>g{{background:-webkit-im\\61ge-set('{where}' 1x)}}</style>", "<style>g{mask:url(data:image/svg+xml,x#m)}</style>",
+                "<style>g{mask:url(data:text/html,x)}</style>"],
+            "The SVG loads something from outside": [
+                f'<rect style="fill:u\\72l({where}#x)"/>', f'<rect fill="u\\72l({where}#x)"/>', '<g mask="url(\\22 #a)"/>', f'<g fill="url(#a) url({where})"/>',
+                f'<g cursor="url({where}),auto"/>', f'<rect><set attributeName="fill" to="url({where}#p)"/></rect>',
+                f'<rect><animate attributeName="mask" values="none;url({where}#p)"/></rect>', '<use href="data:image/svg+xml;base64,AAAA#x"/>',
+                f'<use href="{where}#a"/>', f'<feImage href="{where}"/>', f'<linearGradient xlink:href="{where}#a"/>', '<image href="\\\\example.com\\a"/>',
+                f'<a href="#a" ping="{where}"/>', f'<math xmlns="http://www.w3.org/1998/Math/MathML" href="{where}"/>'],
+            "Forbidden SVG attribute: ": [f'<g xml:base="{where}"><use href="#a"/></g>', '<animate onend="x"/>', '<g onfocusin="x"/>', '<a href="java&#9;script:x"/>',
+                                          '<a><animate attributeName="x" values="#a;javascript:x"/></a>'],
+            "Forbidden GitHub SVG element: <script>": ['<x:script xmlns:x="urn:x"/>'],
+            "The SVG holds the HTML element <": [f"<h:{tag}/>" for tag in ("p", f'img srcset="{where} 1x"', f'meta http-equiv="refresh" content="0;url={where}"',
+                                                                           f'body background="{where}"', "style")],
+            "in the SVG must begin with https://, http://, mailto: or #": ['<a href="vbscript:x"/>', '<a href="file:///c:/x"/>', '<a href="data:image/svg+xml,x"/>', '<a href="page.html"/>'],
+        }
+        for message, bodies in cases.items():
+            for body in bodies:
+                with self.subTest(body=body), self.assertRaisesRegex(ValueError, re.escape(message)):
+                    core.verify_github_safe_svg(wrap_svg(body, 'xmlns:h="http://www.w3.org/1999/xhtml"'))
+
+    def test_a_doctype_without_definitions_is_accepted(self):
+        svg11 = '<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"\n "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">'
+        for head in ("<!DOCTYPE svg>", svg11, f'<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n{svg11}\n<!-- Generated by graphviz -->\n'):
+            with self.subTest(head=head):
+                self.assertTrue(core.verify_github_safe_svg(head + wrap_svg("")))
+        message = "The SVG has a DOCTYPE or ENTITY declaration that defines or loads something. Remove it: a drawing works without"
+        for head in ('<!DOCTYPE svg [<!ENTITY a "b">]>', f'{svg11[:-1]} [<!ENTITY a "b">]>', "<!DOCTYPE svg []>", '<!DOCTYPE svg SYSTEM "https://example.com/a.dtd">',
+                     '<!-- <!DOCTYPE svg> --><!DOCTYPE svg [<!ENTITY a "b">]>'):
+            with self.subTest(head=head), self.assertRaises(ValueError) as caught:
+                core.verify_github_safe_svg(head + wrap_svg(""))
+            self.assertEqual(str(caught.exception), message)
+        # Browsers know the names of HTML in such a file: &lpar; is a parenthesis.
+        with self.assertRaisesRegex(ValueError, "Not valid XML: undefined entity: line 2"):
+            core.verify_github_safe_svg(svg11.replace("SVG 1.1", "XHTML 1.0 Strict") + wrap_svg('<g style="fill:url&lpar;https://example.com/a)"/>'))
+
+    def test_harmless_attributes_and_links_are_accepted(self):
+        for body in ('<g aria-label="image (left): before"/>', '<g data-name="src(main)" id="url(a)" class="src(a)"/>', '<g one="1"/>', '<g aria-label="javascript: the good parts"/>',
+                     '<a href="https://example.com/"/>', '<a xlink:href="http://example.com/"/>', '<a href="mailto:a@example.com"/>', '<a href="#a"/>',
+                     '<image href="data:image/svg+xml;base64,AAAA"/>', "<style>@font-face{src:url('data:font/woff2;base64,AA')}</style>",
+                     "<style>@font-face{src:url(data:application/x-font-woff;base64,AA)} g{background:url(data:image/png;base64,AA)}</style>", '<rect><set attributeName="fill" to="url(#a)"/></rect>'):
+            with self.subTest(body=body):
+                self.assertTrue(core.verify_github_safe_svg(wrap_svg(body)))
+
+    def test_internal_references_are_accepted(self):
+        for body in ('<use href="#a"/>', '<use xlink:href="#a"/>', '<rect fill="url(#a)"/>', "<rect fill=\"url('#a')\"/>", '<rect style="fill: url( #a )"/>',
+                     '<image href="data:image/png;base64,AAAA"/>', "<style>rect{fill:url(#a)}</style>", "<style>@media (x){rect{fill:red}}</style>",
+                     "<text>javascript is a word, url(http://example.com) too</text>", "<!-- <script> in a comment -->"):
+            with self.subTest(body=body):
+                self.assertTrue(core.verify_github_safe_svg(wrap_svg(body)))
+
+    def test_less_common_ways_to_load_something(self):
+        cases = ['<?xml version="1.0"?><?xml-stylesheet href="https://example.com/a.css"?>' + wrap_svg(""),
+                 wrap_svg('<style>rect{mask-image:image-set("https://example.com/a.png" 1x)}</style>'),
+                 wrap_svg('<use href="#a"><set attributeName="href" to="https://example.com/a.svg#b"/></use>')]
+        for text in cases:
+            with self.subTest(text=text), self.assertRaisesRegex(ValueError, "outside"):
+                core.verify_github_safe_svg(text)
+
+
+if __name__ == "__main__":
+    unittest.main()

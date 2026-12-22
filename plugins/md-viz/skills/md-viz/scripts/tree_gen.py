@@ -1,232 +1,253 @@
-"""Zero-install real-repository column-aligned annotated directory tree generator for GitHub README.md."""
+"""List the folders and files of a repository for a README, as an annotated tree or as a list of links.
+
+Python 3.9 or later, standard library only. The files come from git, so ignored files stay out.
+"""
 import argparse
+from fnmatch import fnmatchcase
 import json
+import os
 from pathlib import Path
 import re
 import sys
-import unicodedata
+from urllib.parse import quote
 
-DEFAULT_EXCLUDES = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", ".pytest_cache", ".mypy_cache"}
-SLOT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+sys.dont_write_bytecode = True  # Leave no cache files in the installed plugin.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import mdviz_core as core  # noqa: E402
+from mdviz_core import display_width, prepare_readme_slot, update_readme_slot  # noqa: E402,F401
+
+CACHES = (".git", "__pycache__", ".pytest_cache", ".mypy_cache", "*.pyc")  # --all shows them only when git tracks them.
+GENERATED = ("node_modules", ".venv", "venv", "dist")  # Also left out where git cannot tell what is ignored.
+LONG_TREE = 30  # Lines of an open code block, as in readme_check.py.
+LONG_LIST = 60
 
 
-def display_width(text):
-    return sum(2 if unicodedata.east_asian_width(c) in ("F", "W") else 1 for c in text)
+def printable(name):
+    return "".join(c if c.isprintable() else "\ufffd" for c in name)
 
 
-def default_role(path, is_dir):
-    name = path.name.lower()
-    if is_dir:
-        known_dirs = {
-            ".github": "GitHub automation & workflows",
-            "workflows": "GitHub Actions CI definitions",
-            "docs": "Documentation & visual assets",
-            "src": "Core application source",
-            "tests": "Automated test suite",
-            "scripts": "Utility & build scripts",
-            "plugins": "Installable plugin packages",
-            "skills": "Reusable agent skills",
-            "examples": "Reproducible usage examples",
-            "tools": "Release & maintenance tools",
-            "assets": "Static images & visual assets",
-        }
-        return known_dirs.get(name, f"{path.name} directory")
-    known_files = {
-        "readme.md": "Primary repository guide",
-        "readme.ko.md": "Korean documentation parity",
-        "license": "Open-source license",
-        "security.md": "Security policy & boundaries",
-        "skill.md": "Agent skill instructions",
-        "plugin.json": "Plugin manifest",
-        "package.json": "Node package manifest",
-        "pyproject.toml": "Python project configuration",
-    }
-    return known_files.get(name, f"{path.suffix.lstrip('.').upper() or 'Project'} file")
+def git_files(root):
+    """Paths below root that git tracks or would add. None without git, without a repository of this folder or in an ignored folder."""
+    if not core.repository(root):
+        return None
+    listed = core.git(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
+    if not listed:
+        return None
+    deleted = core.git(root, "ls-files", "-z", "--deleted") or b""
+    paths, linked = set(), {"": ""}
+
+    def link_above(folder):
+        """The first linked folder on the way to this one. git for Windows follows junctions to places outside the repository."""
+        if folder not in linked:
+            above = link_above(folder.rpartition("/")[0])
+            linked[folder] = above or (folder if os.path.isdir(root / folder) and core.is_linked(root / folder) else "")
+        return linked[folder]
+
+    for name in set(listed.split(b"\0")) - set(deleted.split(b"\0")) - {b""}:
+        path = os.fsdecode(name)
+        paths.add(link_above(path.rstrip("/").rpartition("/")[0]) or path)
+    return sorted(paths)
+
+
+def walk_files(root, max_depth, left_out=CACHES):
+    """The files on the disk. Folders that are deeper than the tree are not opened. Links are not followed."""
+    found, waiting = [], [("", 1)]
+    while waiting:
+        folder, depth = waiting.pop()
+        for entry in os.scandir(root / folder):
+            path = f"{folder}{entry.name}"
+            if any(fnmatchcase(entry.name, pattern) for pattern in left_out):
+                continue
+            if entry.is_dir(follow_symlinks=False) and not core.is_linked(entry.path):
+                found.append(path + "/")
+                if depth < max_depth:
+                    waiting.append((path + "/", depth + 1))
+            else:
+                found.append(path)
+    return found
+
+
+def nest(paths):
+    """{name: {...} for a folder, None for a file}"""
+    top = {}
+    for path in paths:
+        node = top
+        *folders, name = path.rstrip("/").split("/")
+        for folder in folders:
+            node = node.setdefault(folder, {})
+        node.setdefault(name, {} if path.endswith("/") else None)
+    return top
+
+
+def clean_path(path):
+    path = str(path).replace("\\", "/").rstrip("/")
+    while path.startswith("./"):
+        path = path[2:]
+    return path or "."
+
+
+def matches(path, pattern):
+    """A name, a path or a pattern. ** stands for any folders, also for none, and a slash in front for the top folder, as in .gitignore."""
+    if pattern.startswith("/"):
+        pattern = pattern[1:]
+        if "/" in path and "/" not in pattern:
+            return False
+    elif "/" not in pattern:
+        path = path.rsplit("/", 1)[-1]
+    short = pattern.replace("/**/", "/")
+    return path == pattern or any(fnmatchcase(path, p) for p in (pattern, short, short[3:] if short.startswith("**/") else short))
+
+
+def collect(root, max_depth=3, roles=None, excludes=(), everything=False, limit=25, name=None):
+    """Returns (rows, warnings). A row is (depth, branch, name, path or None, description)."""
+    root = core.full_path(root)
+    if not root.is_dir():
+        raise ValueError(f"Not a folder: {root}")
+    if max_depth < 0 or limit < 1:
+        raise ValueError("--max-depth must be 0 or more and --limit 1 or more")
+    warnings = []
+    if roles is not None and (not isinstance(roles, dict) or not all(isinstance(v, str) for v in roles.values())):
+        raise ValueError('The roles must be a JSON object such as {"src/": "Application code"}')
+    title = f"{name or root.name}/"
+    described = {Path(os.path.normpath(key.replace("\\", "/").lstrip("/"))).as_posix(): " ".join(value.split()) for key, value in (roles or {}).items()}
+    about = described.pop(".", described.pop(clean_path(title), "") if not (root / clean_path(title)).exists() else "")
+    for path in described:
+        file, problem = core.find_file(root, root / path)
+        if not file:
+            warnings.append(f"The roles describe {path!r}, which {problem}.")
+    paths = git_files(root)
+    if everything:
+        paths = walk_files(root, max_depth) + (paths or [])  # Folders first: git lists a submodule like a file.
+    elif paths is None:
+        paths = walk_files(root, max_depth, CACHES + GENERATED)
+        other = core.git(root, "rev-parse", "--show-toplevel") and not core.repository(root)
+        warnings.append(f"{'The settings in .git name another folder' if other else 'git gave no file list'}, so files that git ignores may be in "
+                        f"the tree. Look through it. {', '.join(GENERATED)} are shown only with --all.")
+    patterns = {clean_path(pattern): False for pattern in excludes or ()}
+    rows = [(0, "", title, ".", about)]
+
+    def visit(node, folder, prefix, depth):
+        for entry, inside in node.items():  # git lists a submodule like a file.
+            if inside is None and depth <= max_depth and os.path.isdir(root / folder / entry) and not core.is_linked(root / folder / entry):
+                node[entry] = {}
+        entries = []
+        for entry in sorted(node, key=lambda n: (node[n] is None, n.lower(), n)):
+            hits = [pattern for pattern in patterns if matches(folder + entry, pattern)]
+            patterns.update(dict.fromkeys(hits, True))
+            if not hits:
+                entries.append(entry)
+        if depth > max_depth:
+            return
+        shown = entries if len(entries) <= limit else entries[:limit - 1]
+        for entry in shown:
+            path, last = folder + entry, entry == entries[-1]
+            inside = node[entry]
+            rows.append((depth, f"{prefix}{'└── ' if last else '├── '}", printable(entry) + ("/" if inside is not None else ""),
+                         path, described.get(path, "")))
+            if inside:
+                visit(inside, path + "/", prefix + ("    " if last else "│   "), depth + 1)
+        if len(shown) < len(entries):
+            rows.append((depth, f"{prefix}└── ", f"… +{len(entries) - len(shown)} more", None, ""))
+
+    visit(nest(paths), "", "", 1)
+    warnings += [f"--exclude {pattern!r} matches nothing in the tree." for pattern, used in patterns.items() if not used]
+    return rows, warnings
 
 
 def build_tree_rows(root, max_depth=3, roles=None, excludes=None):
-    root = Path(root).resolve()
-    role_map = roles or {}
-    skip = set(DEFAULT_EXCLUDES) | set(excludes or ())
-
-    rows = [(f"{root.name}/", role_map.get(".", role_map.get(f"{root.name}/", "Repository root")))]
-
-    def walk(directory, prefix, depth):
-        if depth > max_depth:
-            return
-        entries = [
-            p for p in directory.iterdir()
-            if p.name not in skip and not p.name.endswith(".pyc") and not _linked(p)
-        ]
-        entries.sort(key=lambda p: (not p.is_dir(), p.name.lower()))
-        for idx, entry in enumerate(entries):
-            is_last = idx == len(entries) - 1
-            branch = "└── " if is_last else "├── "
-            is_dir = entry.is_dir()
-            rel = entry.relative_to(root).as_posix() + ("/" if is_dir else "")
-            label = f"{prefix}{branch}{entry.name}{'/' if is_dir else ''}"
-            role = role_map.get(rel) or role_map.get(rel.rstrip("/")) or default_role(entry, is_dir)
-            rows.append((label, role))
-            if is_dir and depth < max_depth:
-                walk(entry, prefix + ("    " if is_last else "│   "), depth + 1)
-
-    walk(root, "", 1)
-    return rows
+    return [(branch + name, role) for _, branch, name, _, role in collect(root, max_depth, roles, excludes)[0]]
 
 
 def format_annotated_tree(rows):
-    max_w = max(display_width(left) for left, _ in rows)
-    col = max_w + 2
-    lines = []
-    for left, role in rows:
-        pad = " " * (col - display_width(left))
-        lines.append(f"{left}{pad}← {role}")
-    return "\n".join(lines)
+    """Descriptions start in one column. A line without a description ends after the name."""
+    column = max((display_width(left) for left, role in rows if role), default=0) + 2
+    return "\n".join(f"{left}{' ' * (column - display_width(left))}← {role}" if role else left for left, role in rows)
+
+
+def fence(body):
+    mark = "`" * max(3, 1 + max(map(len, re.findall("`+", body)), default=0))
+    return f"{mark}text\n{body}\n{mark}"
 
 
 def render_tree_fence(root, max_depth=3, roles=None, excludes=None):
-    rows = build_tree_rows(root, max_depth=max_depth, roles=roles, excludes=excludes)
-    body = format_annotated_tree(rows)
-    return f"```text\n{body}\n```", len(rows)
+    rows = build_tree_rows(root, max_depth, roles, excludes)
+    return fence(format_annotated_tree(rows)), len(rows)
 
 
-def _linked(path):
-    """Skip symbolic links and Windows reparse points, including junctions."""
-    import stat
+def places(root, base):
+    """The ways to the root and to the folder of the page from the folder that holds both, or None. A link may not lead out of the repository."""
+    top = core.repository(base)
+    for folder in (top,) if top else (root, base):
+        ways = [core.path_below(folder, place) for place in (root, base)]
+        if None not in ways:
+            return [way.as_posix() for way in ways]
+    return None
 
-    mode = path.lstat()
-    return stat.S_ISLNK(mode.st_mode) or (
-        hasattr(mode, "st_file_attributes") and bool(mode.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT)
-    )
 
-
-def _slots(lines):
-    """Collect standalone marker pairs outside CommonMark backtick/tilde fences."""
-    pairs = {}
-    active = fence = None
-    for i, raw in enumerate(lines):
-        line = raw.rstrip("\r\n")
-        if fence:
-            if fence.fullmatch(line):
-                fence = None
-            continue
-        opener = re.match(r"^ {0,3}(~~~+|```+)(.*)$", line)
-        if opener:
-            run, info = opener.groups()
-            if run[0] == "~" or "`" not in info:
-                fence = re.compile(r" {0,3}" + run[0] + "{" + str(len(run)) + r",}[ \t]*")
-            continue
-        if not re.match(r"^ {0,3}<!--[ \t]*md-viz:", line):
-            continue
-        marker = re.fullmatch(r" {0,3}<!-- md-viz:(start|end):([^ ]+) -->[ \t]*", line)
-        if not marker or not SLOT_RE.fullmatch(marker[2]):
-            raise ValueError(f"Malformed md-viz marker on line {i + 1}")
-        kind, key = marker.groups()
-        if kind == "start":
-            if active or key in pairs:
-                raise ValueError(f"Nested or duplicate md-viz slot on line {i + 1}")
-            active = key
-            begin = i
-        elif active != key:
-            raise ValueError(f"Unmatched md-viz end on line {i + 1}")
+def format_links(rows, ways):
+    """A nested list. It needs no equal character widths, so it also fits Korean, Chinese and Japanese names."""
+    lines = []
+    for depth, _, name, path, role in rows[1:]:
+        if path is None:
+            shown = name
         else:
-            pairs[key] = (begin, i)
-            active = None
-    if active or fence:
-        raise ValueError("Unclosed md-viz slot or Markdown code fence")
-    return pairs
-
-
-def prepare_readme_slot(readme_path, slot, append_if_missing=True, outputs=()):
-    """Validate before generating assets. The returned writer checks for competing edits."""
-    if not slot or not SLOT_RE.fullmatch(slot):
-        raise ValueError(f"Invalid slot name {slot!r}")
-    path = Path(readme_path)
-    if not path.parent.is_dir():
-        raise ValueError("README parent directory does not exist")
-    if path.is_symlink() or (path.exists() and _linked(path)):
-        raise ValueError("Refusing a linked README")
-    for out in outputs:
-        if path.resolve() == out.resolve() or (path.exists() and out.exists() and path.samefile(out)):
-            raise ValueError("An asset cannot overwrite the README")
-    original = path.read_bytes() if path.exists() else None
-    text = (original or b"").decode("utf-8")
-    bom = text[:1] if text.startswith("\ufeff") else ""
-    text = text[len(bom):]
-    lines = text.splitlines(keepends=True)
-    match = _slots(lines).get(slot)
-    if not match and not append_if_missing:
-        raise ValueError(f"Slot {slot!r} not found in {path}")
-    if match:
-        begin, end = match
-        prefix, suffix = "".join(lines[:begin + 1]), "".join(lines[end:])
-        newline = "\r\n" if prefix.endswith("\r\n") else "\n"
-    else:
-        newline = "\r\n" if text.partition("\n")[0].endswith("\r") else "\n"
-        sep = ""
-        if text and not text.endswith(newline * 2):
-            sep = newline if text.endswith("\n") else newline * 2
-        prefix = f"{text}{sep}<!-- md-viz:start:{slot} -->{newline}"
-        suffix = f"<!-- md-viz:end:{slot} -->{newline}"
-
-    def write(snippet):
-        import tempfile
-
-        body = snippet.replace("\r\n", "\n").replace("\r", "\n").replace("\n", newline)
-        updated = bom + prefix + body + newline + suffix
-        _slots(updated[len(bom):].splitlines(keepends=True))
-        data = updated.encode("utf-8")
-        if data != original:
-            tmp = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
-            staged = Path(tmp.name)
-            try:
-                with tmp:
-                    tmp.write(data)
-                if path.is_symlink() or (path.read_bytes() if path.exists() else None) != original:
-                    raise ValueError("README changed since validation")
-                if original is not None:
-                    staged.chmod(path.stat().st_mode)
-                staged.replace(path)
-            finally:
-                staged.unlink(missing_ok=True)
-        return "replaced" if match else "appended"
-
-    return write
-
-
-def update_readme_slot(readme_path, slot, snippet, append_if_missing=True):
-    return prepare_readme_slot(readme_path, slot, append_if_missing)(snippet)
+            mark = "`" * (1 + max(map(len, re.findall("`+", name)), default=0))
+            pad = " " if len(mark) > 1 else ""
+            shown = f"{mark}{pad}{name}{pad}{mark}"
+            if ways:  # The names as they are in the tree. A linked folder stays a name in this repository.
+                way = Path(os.path.relpath(f"/{ways[0]}/{path}", f"/{ways[1]}")).as_posix()
+                shown = f"[{shown}]({quote(way)})"
+        text = role.replace("\\", "\\\\").replace("<", "&lt;").replace("[", "\\[")
+        lines.append(f"{'  ' * (depth - 1)}- {shown}{': ' + text if text else ''}")
+    return "\n".join(lines)
 
 
 def main():
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=Path("."), help="Target repository directory to inspect")
-    parser.add_argument("--max-depth", type=int, default=3, help="Maximum directory depth (default: 3)")
-    parser.add_argument("--roles", type=Path, default=None, help="Optional JSON file mapping relative paths to role descriptions")
-    parser.add_argument("--exclude", action="append", default=[], help="Extra directory/file names to exclude")
-    parser.add_argument("--readme", type=Path, default=None, help="Optional README.md to embed the tree into")
-    parser.add_argument("--slot", default=None, help="Slot id for <!-- md-viz:start:<slot> -->")
-    parser.add_argument("--no-append", action="store_true", help="Fail if slot is missing instead of appending")
-    parser.add_argument("--json", action="store_true", help="Print JSON summary")
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--root", type=Path, default=Path("."), help="Folder to list (default: this one)")
+    parser.add_argument("--max-depth", type=int, default=3, help="How many levels to show (default: 3)")
+    parser.add_argument("--roles", type=Path, help='JSON file with descriptions: {"src/": "Application code"}')
+    parser.add_argument("--exclude", action="append", default=[], help="Leave out a name, a path or a pattern such as '*.svg'. May be repeated")
+    parser.add_argument("--all", action="store_true",
+                        help="Also list files that git ignores. Only " + ", ".join(CACHES).replace("%", "%%") + " stay out, unless git tracks them")
+    parser.add_argument("--limit", type=int, default=25, help="Entries per folder. The rest is counted in one line (default: 25)")
+    parser.add_argument("--name", help="Name in the first line (default: the folder name)")
+    parser.add_argument("--format", choices=("tree", "list"), default="tree", help="tree: a code block (default). list: links to the files")
+    parser.add_argument("--fold", metavar="SUMMARY", help="Fold the result under this line")
+    parser.add_argument("--readme", type=Path, help="README to put the result into")
+    parser.add_argument("--slot", help="Name of the place in the README: <!-- md-viz:start:NAME -->")
+    parser.add_argument("--no-append", action="store_true", help="Fail if the slot is missing instead of adding it at the end")
+    parser.add_argument("--json", action="store_true", help="Print a JSON report instead of the Markdown")
     args = parser.parse_args()
     if not args.readme and (args.slot is not None or args.no_append):
         parser.error("--slot and --no-append require --readme")
-
-    roles = json.loads(args.roles.read_text(encoding="utf-8")) if args.roles else {}
-    fence, count = render_tree_fence(args.root, max_depth=args.max_depth, roles=roles, excludes=args.exclude)
-    meta = {"root": str(args.root.resolve()), "entries": count, "markdown": fence}
-    if args.readme:
-        if not args.slot:
-            parser.error("--slot is required when --readme is set")
-        meta["readme_action"] = update_readme_slot(args.readme, args.slot, fence, append_if_missing=not args.no_append)
-        meta["readme"] = str(args.readme.resolve())
-
-    if args.json:
-        print(json.dumps(meta, ensure_ascii=False, indent=2))
+    if args.readme and not args.slot:
+        parser.error("--slot is required when --readme is set")
+    write_readme = prepare_readme_slot(args.readme, args.slot, not args.no_append) if args.readme else None
+    roles = json.loads(args.roles.read_text(encoding="utf-8-sig")) if args.roles else None
+    rows, warnings = collect(args.root, args.max_depth, roles, args.exclude, args.all, args.limit, args.name)
+    if len(rows) > (LONG_LIST if args.format == "list" else LONG_TREE) and not args.fold:
+        warnings.append(f"The {args.format} has {len(rows)} lines. Fold it with --fold SUMMARY, or use --max-depth, --exclude or --limit.")
+    if args.format == "list":
+        ways = places(args.root, args.readme.parent if args.readme else Path.cwd())
+        markdown = format_links(rows, ways)
+        if not ways:
+            warnings.append(f"The list has no links, because {'the README' if args.readme else 'the current folder'} is in another "
+                            "repository or folder than the files.")
     else:
-        print(fence)
+        markdown = fence(format_annotated_tree([(branch + name, role) for _, branch, name, _, role in rows]))
+    if args.fold:
+        markdown = f"<details><summary>{core.esc(args.fold)}</summary>\n\n{markdown}\n\n</details>"
+    report = {"root": str(core.full_path(args.root)), "entries": len(rows), "warnings": warnings, "markdown": markdown}
+    if write_readme:
+        report["readme_action"] = write_readme(markdown)
+        report["readme"] = str(core.full_path(args.readme))
+    print(json.dumps(report, ensure_ascii=False, indent=2) if args.json else markdown)
+    for warning in warnings:
+        print(f"Warning: {warning}", file=sys.stderr)
 
 
 if __name__ == "__main__":

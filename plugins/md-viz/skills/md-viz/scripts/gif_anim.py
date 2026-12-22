@@ -1,99 +1,82 @@
-"""Zero-install pure-Python-stdlib animated GIF89a + identical-dimension reduced-motion PNG generator for GitHub README.md."""
+"""Animate a step sequence as a GIF, with a still picture for readers who turned animation off.
+
+Python 3.9 or later, standard library only. Use it only when the order of the steps is the message.
+"""
 import argparse
-import html
 import json
-import os
 from pathlib import Path
-import re
 import struct
 import sys
-from urllib.parse import quote
 import zlib
 
-SLOT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
-HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+sys.dont_write_bytecode = True  # Leave no cache files in the installed plugin.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import mdviz_core as core  # noqa: E402
+from mdviz_core import prepare_readme_slot, update_readme_slot  # noqa: E402,F401
+from svg_chart import PAD, Canvas, check_keys, rows_of, whole  # noqa: E402
 
-# Fixed 16-color NEON ENCORE palette (4-bit indexed color for compact GIF89a & PNG PLTE)
-PALETTE_HEX = (
-    "#0B0F1A",  # 0: obsidian background
-    "#131621",  # 1: panel dark
-    "#1E293B",  # 2: inactive cell
-    "#27304A",  # 3: border / grid
-    "#475569",  # 4: muted rail
-    "#F8FAFC",  # 5: bright white playhead / highlight
-    "#00F5D4",  # 6: electric cyan
-    "#FF2E93",  # 7: hot magenta
-    "#C8FF00",  # 8: acid lime
-    "#FFBB54",  # 9: solar amber
-    "#C084FC",  # 10: ultraviolet
-    "#38BDF8",  # 11: sky neon
-    "#FF3864",  # 12: crimson pulse
-    "#0E4A4B",  # 13: dim cyan glow
-    "#571238",  # 14: dim magenta glow
-    "#3B4D07",  # 15: dim lime glow
+KEYS = "title tracks steps labels duration_ms loops width height"
+OLD_PNG = b"PLTE\x0b\x0f\x1a\x13\x16\x21\x1e\x29\x3b"  # Still pictures of version 0.5 had no name in the file.
+# Pixel letters of 5 by 9 for U+0020 to U+007E and U+2026, 12 hex digits each, row by row from the top left.
+FONT = (
+    "0000000000000421084010000a52800000000a57d5f52800047d1c5f100018c888898c000c9511593400042000000000022210820800"
+    "08208422200000255d52000000213e42000000000006308800003e0000000000000630000108888840000e8ceb98b800046108423800"
+    "0e8844447c001f110418b8000232a5f108001f878218b80006443d18b8001f08888420000e8c5d18b8000e8c5e113000006300c60000"
+    "006300c611000222208208000007c1f000000820822220000e88444010000e8deb7838000e8c7f18c4001e8c7d18f8000e8c2108b800"
+    "1e8c6318f8001f843d087c001f843d0840000e8c2f18b800118c7f18c4000e2108423800071084293000119531494400108421087c00"
+    "11dd6b18c40011ce6b39c4000e8c6318b8001e8c7d0840000e8c635934001e8c7d4944000f841c10f8001f2108421000118c6318b800"
+    "118c63151000118c6b5dc400118a88a8c400118a884210001f0888887c000e42108438001082082084000e1084213800045440000000"
+    "0000000003e0082000000000000382f8bc001085b318f8000003a108b800010b6718bc000003a3f83800064a388420000003e318bc2e"
+    "1085b318c400040308423800020184210a4c1084a98a48000c21084238000006ab58c4000005b318c4000003a318b8000007a318fa10"
+    "0003e318bc210005b30840000003e0e0f80008471084980000046319b4000004631510000004635aa80000045445440000046318bc2e"
+    "0007c4447c0002211042080004210842100008210442200000022a200000000000005400"
 )
 
-COLOR_INDEX = {h.upper(): i for i, h in enumerate(PALETTE_HEX)}
-ACCENT_INDICES = (6, 7, 8, 9, 10, 11, 12)
-DIM_FOR_ACCENT = {6: 13, 7: 14, 8: 15, 9: 3, 10: 3, 11: 13, 12: 14}
+
+def pixel_width(text, scale):
+    return max(0, 6 * len(text) - 1) * scale
 
 
-def hex_to_rgb(h):
-    return (int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16))
+def glyph(char):
+    code = 95 if char == "\u2026" else ord(char) - 32
+    return int(FONT[code * 12:code * 12 + 12], 16) if 0 <= code <= 95 else None
 
 
-PALETTE_RGB = tuple(hex_to_rgb(h) for h in PALETTE_HEX)
+class Frame:
+    """An indexed picture. A pixel holds the number of its color in the palette."""
 
+    def __init__(self, width, height):
+        self.width, self.height, self.data = width, height, bytearray(width * height)
 
-def nearest_palette_index(hex_color, fallback=6):
-    if not hex_color:
-        return fallback
-    val = str(hex_color).upper()
-    if not HEX_RE.fullmatch(val):
-        raise ValueError(f"Invalid hex color: {hex_color!r}")
-    if val in COLOR_INDEX:
-        return COLOR_INDEX[val]
-    r, g, b = hex_to_rgb(val)
-    best_i, best_d = fallback, 10**9
-    for idx in ACCENT_INDICES:
-        pr, pg, pb = PALETTE_RGB[idx]
-        d = (r - pr) ** 2 + (g - pg) ** 2 + (b - pb) ** 2
-        if d < best_d:
-            best_i, best_d = idx, d
-    return best_i
+    def rect(self, x0, y0, x1, y1, color):
+        x0, x1 = (max(0, min(self.width, round(v))) for v in (x0, x1))
+        y0, y1 = (max(0, min(self.height, round(v))) for v in (y0, y1))
+        for y in range(y0, y1):
+            self.data[y * self.width + x0:y * self.width + x1] = bytes([color]) * max(0, x1 - x0)
 
+    def text(self, x, y, value, scale, color):
+        for i, char in enumerate(value):
+            bits = glyph(char)
+            for spot in range(45):
+                if bits >> (44 - spot) & 1:
+                    left, top = x + (i * 6 + spot % 5) * scale, y + spot // 5 * scale
+                    self.rect(left, top, left + scale, top + scale, color)
 
-def fill_rect(buf, width, height, x0, y0, x1, y1, color_idx):
-    x0 = max(0, min(width, int(x0)))
-    x1 = max(0, min(width, int(x1)))
-    y0 = max(0, min(height, int(y0)))
-    y1 = max(0, min(height, int(y1)))
-    if x1 <= x0 or y1 <= y0:
-        return
-    span = bytes([color_idx]) * (x1 - x0)
-    for y in range(y0, y1):
-        row = y * width
-        buf[row + x0 : row + x1] = span
-
-
-def stroke_rect(buf, width, height, x0, y0, x1, y1, color_idx, thickness=2):
-    fill_rect(buf, width, height, x0, y0, x1, y0 + thickness, color_idx)
-    fill_rect(buf, width, height, x0, y1 - thickness, x1, y1, color_idx)
-    fill_rect(buf, width, height, x0, y0, x0 + thickness, y1, color_idx)
-    fill_rect(buf, width, height, x1 - thickness, y0, x1, y1, color_idx)
+    def copy(self):
+        twin = Frame(self.width, self.height)
+        twin.data[:] = self.data
+        return twin
 
 
 def lzw_encode_gif(pixels, min_code_size=4):
-    """Spec-compliant GIF89a variable-width LSB-first LZW encoder (Python stdlib only)."""
+    """Variable-width LZW codes, least significant bit first, as GIF89a asks for."""
     clear_code = 1 << min_code_size
     eoi_code = clear_code + 1
     next_code = eoi_code + 1
     code_size = min_code_size + 1
     max_code_for_size = 1 << code_size
-
     out = bytearray()
-    bit_buf = 0
-    bit_cnt = 0
+    bit_buf = bit_cnt = 0
 
     def emit(code):
         nonlocal bit_buf, bit_cnt
@@ -112,22 +95,21 @@ def lzw_encode_gif(pixels, min_code_size=4):
         found = table.get(key)
         if found is not None:
             prefix = found
-        else:
-            emit(prefix)
-            if next_code < 4096:
-                table[key] = next_code
-                next_code += 1
-                if next_code > max_code_for_size and code_size < 12:
-                    code_size += 1
-                    max_code_for_size = 1 << code_size
-            else:
-                emit(clear_code)
-                table.clear()
-                next_code = eoi_code + 1
-                code_size = min_code_size + 1
+            continue
+        emit(prefix)
+        if next_code < 4096:
+            table[key] = next_code
+            next_code += 1
+            if next_code > max_code_for_size and code_size < 12:
+                code_size += 1
                 max_code_for_size = 1 << code_size
-            prefix = k
-
+        else:
+            emit(clear_code)
+            table.clear()
+            next_code = eoi_code + 1
+            code_size = min_code_size + 1
+            max_code_for_size = 1 << code_size
+        prefix = k
     emit(prefix)
     emit(eoi_code)
     if bit_cnt > 0:
@@ -135,209 +117,175 @@ def lzw_encode_gif(pixels, min_code_size=4):
     return bytes(out)
 
 
-def encode_gif89a(frames, width, height, delay_cs=26):
-    """Encode indexed 16-color frames into a looping GIF89a byte stream."""
-    out = bytearray()
-    out.extend(b"GIF89a")
-    # Logical Screen Descriptor: 16-color Global Color Table (GCT flag=1, res=7, size=3 -> 0xF3)
-    out.extend(struct.pack("<HHBBB", width, height, 0xF3, 0, 0))
-    for r, g, b in PALETTE_RGB:
-        out.extend((r, g, b))
-    # Netscape 2.0 infinite loop Application Extension
-    out.extend(b"\x21\xFF\x0BNETSCAPE2.0\x03\x01\x00\x00\x00")
-
-    for pixels in frames:
-        # Graphic Control Extension (disposal=1 keep, delay in centiseconds)
-        out.extend(struct.pack("<BBBBHB", 0x21, 0xF9, 4, 0x04, delay_cs, 0))
-        out.append(0x00)
-        # Image Descriptor
-        out.extend(struct.pack("<BHHHHB", 0x2C, 0, 0, width, height, 0))
-        # LZW Minimum Code Size = 4
-        out.append(4)
-        compressed = lzw_encode_gif(pixels, min_code_size=4)
-        for i in range(0, len(compressed), 255):
-            chunk = compressed[i : i + 255]
-            out.append(len(chunk))
-            out.extend(chunk)
-        out.append(0x00)  # block terminator
-    out.append(0x3B)  # GIF trailer
-    return bytes(out)
+def encode_gif89a(frames, palette, delays_cs, loops):
+    """loops: how often the animation plays, 0 for without end."""
+    width, height = frames[0].width, frames[0].height
+    out = bytearray(b"GIF89a" + struct.pack("<HHBBB", width, height, 0xF3, 0, 0))  # 0xF3: 16 colors for all frames.
+    out += b"".join(bytes(rgb) for rgb in palette) + b"\x21\xFE\x06md-viz\x00"
+    if loops != 1:  # The number in the file counts the repetitions after the first pass.
+        out += b"\x21\xFF\x0BNETSCAPE2.0\x03\x01" + struct.pack("<H", max(0, loops - 1)) + b"\x00"
+    for frame, delay in zip(frames, delays_cs):
+        out += struct.pack("<BBBBHBB", 0x21, 0xF9, 4, 0x04, delay, 0, 0)
+        out += struct.pack("<BHHHHBB", 0x2C, 0, 0, width, height, 0, 4)
+        codes = lzw_encode_gif(frame.data)
+        for i in range(0, len(codes), 255):
+            out += bytes([len(codes[i:i + 255])]) + codes[i:i + 255]
+        out.append(0)
+    return bytes(out + b"\x3B")
 
 
-def _png_chunk(tag, payload):
-    crc = zlib.crc32(tag + payload) & 0xFFFFFFFF
-    return struct.pack(">I", len(payload)) + tag + payload + struct.pack(">I", crc)
+def encode_png(frame, palette):
+    def chunk(tag, payload):
+        return struct.pack(">I", len(payload)) + tag + payload + struct.pack(">I", zlib.crc32(tag + payload) & 0xFFFFFFFF)
+
+    rows = b"".join(b"\0" + bytes(frame.data[y * frame.width:(y + 1) * frame.width]) for y in range(frame.height))
+    return b"".join([b"\x89PNG\r\n\x1a\n", chunk(b"IHDR", struct.pack(">IIBBBBB", frame.width, frame.height, 8, 3, 0, 0, 0)),
+                     chunk(b"PLTE", b"".join(bytes(rgb) for rgb in palette)), chunk(b"tEXt", b"Software\0md-viz"),
+                     chunk(b"IDAT", zlib.compress(rows, 9)), chunk(b"IEND", b"")])
 
 
-def encode_indexed_png(pixels, width, height):
-    """Encode an indexed 16-color frame as a standard 8-bit paletted PNG (stdlib zlib only)."""
-    ihdr = struct.pack(">IIBBBBB", width, height, 8, 3, 0, 0, 0)
-    plte = b"".join(struct.pack("BBB", *rgb) for rgb in PALETTE_RGB)
-    raw_rows = bytearray()
-    for y in range(height):
-        raw_rows.append(0)  # filter type 0 (None)
-        row = y * width
-        raw_rows.extend(pixels[row : row + width])
-    idat = zlib.compress(bytes(raw_rows), level=9)
-    return b"".join((
-        b"\x89PNG\r\n\x1a\n",
-        _png_chunk(b"IHDR", ihdr),
-        _png_chunk(b"PLTE", plte),
-        _png_chunk(b"IDAT", idat),
-        _png_chunk(b"IEND", b""),
-    ))
+def drawable(canvas, text, room, scale):
+    """The text in pixel letters, shortened to the room. Nothing for a script that the pixel letters do not have."""
+    text = " ".join(core.clean_text(text).split())
+    if any(glyph(char) is None for char in text):
+        canvas.warn(f"The GIF has only the characters of an English keyboard, so {text!r} is not in the picture. Write it in "
+                    "English, or use svg_chart.py --type timeline, which shows every script.")
+        return ""
+    if pixel_width(text, scale) > room:
+        cut = text
+        while cut and pixel_width(cut + "\u2026", scale) > room:
+            cut = cut[:-1]
+        canvas.warn(f"{text!r} is cut to {cut + chr(0x2026)!r}. Use a shorter text.")
+        return cut.rstrip() + "\u2026"
+    return text
 
 
-def build_sequencer_frames(spec):
-    width = int(spec.get("width", 760))
-    height = int(spec.get("height", 196))
-    steps = max(4, min(32, int(spec.get("steps", 16))))
-    tracks = spec.get("tracks") or [
-        {"label": "NATIVE", "color": "#00F5D4", "active": [0, 1, 2, 3, 8, 9, 10, 11]},
-        {"label": "SVG", "color": "#FF2E93", "active": [2, 3, 4, 5, 6, 10, 11, 12, 13]},
-        {"label": "GIF", "color": "#C8FF00", "active": [5, 6, 7, 12, 13, 14, 15]},
-    ]
-    if width < 240 or height < 96:
-        raise ValueError("Minimum animation size is 240x96")
+def checked(spec):
+    """The spec when all its keys are known. null means that a key is missing."""
+    check_keys(spec, KEYS, "the GIF")
+    tracks = rows_of(spec, "tracks", "the GIF")
+    for i, track in enumerate(tracks):
+        check_keys(track, "label color active", f"tracks[{i}]")
+    spec, *tracks = ({key: value for key, value in row.items() if value is not None} for row in (spec, *tracks))
+    return {**spec, "tracks": tracks}
 
-    pad_x = 24
-    pad_top = 34
-    pad_bot = 26
-    gap_x = 6
-    gap_y = 10
-    n_tracks = len(tracks)
-    cell_w = max(10, (width - pad_x * 2 - gap_x * (steps - 1)) // steps)
-    row_h = max(18, (height - pad_top - pad_bot - gap_y * (n_tracks - 1)) // n_tracks)
-    total_grid_w = steps * cell_w + (steps - 1) * gap_x
-    start_x = (width - total_grid_w) // 2
 
-    parsed_tracks = []
-    for idx, tr in enumerate(tracks):
-        c_idx = nearest_palette_index(tr.get("color"), ACCENT_INDICES[idx % len(ACCENT_INDICES)])
-        parsed_tracks.append((c_idx, DIM_FOR_ACCENT.get(c_idx, 3), set(tr.get("active", []))))
-
+def draw_frames(spec, theme):
+    """Returns (frames, palette, canvas). The last frame has no play head and is also the still picture."""
+    spec = checked(spec)
+    tracks, names = spec["tracks"], spec.get("labels")
+    steps = whole(spec.get("steps", len(names) if isinstance(names, list) else 16), "steps", 2, 32)
+    if names is not None and (not isinstance(names, list) or len(names) != steps):
+        raise ValueError(f"labels needs {steps} names, one for each step")
+    for i, track in enumerate(tracks):
+        active = track.get("active", [])
+        if not isinstance(active, list) or any(type(s) is not int or not 0 <= s < steps for s in active):
+            raise ValueError(f"tracks[{i}].active must list step numbers from 0 to {steps - 1}")
+    canvas = Canvas("gif", {"width": spec.get("width", 640)}, theme)
+    width, inner = canvas.width, canvas.inner
+    colors = [canvas.color(t.get("color")) or canvas.accent for t in tracks]
+    palette = [canvas.t[name] for name in ("bg", "grid", "rest", "text", "muted")] + sorted(set(colors))
+    if len(palette) > 16:
+        raise ValueError("The GIF shows at most 11 different track colors")
+    title = drawable(canvas, spec["title"], inner, 3) if spec.get("title") else ""
+    labels = [drawable(canvas, t.get("label", ""), inner * 0.4, 2) for t in tracks]
+    side = max(pixel_width(label, 2) for label in labels)
+    left = PAD + (side + 14 if side else 0)
+    gap = 4 if steps <= 20 else 2
+    cell = (width - PAD - left - gap * (steps - 1)) // steps
+    if cell < 5:
+        raise ValueError(f"{steps} steps are too narrow. Use shorter labels or fewer steps.")
+    heads = [drawable(canvas, name, cell, 2) for name in names] if names and max(pixel_width(str(n), 2) for n in names) <= cell else []
+    if names and not heads:
+        canvas.warn("The step labels are wider than the steps and are left out. Use shorter labels.")
+    top = PAD + (36 if title else 0)
+    grid = top + (26 if heads else 0) + 12
+    row = 28 if "height" not in spec else (whole(spec["height"], "height", 60, 1200) - grid - PAD - 10 * (len(tracks) - 1)) // len(tracks)
+    if row < 18:
+        raise ValueError(f"{len(tracks)} tracks do not fit into this height. Leave out 'height'.")
+    base = Frame(width, grid + len(tracks) * (row + 10) - 10 + PAD)
+    base.text(PAD, PAD, title, 3, 3)
+    xs = [left + s * (cell + gap) for s in range(steps)]
+    for x, head in zip(xs, heads):
+        base.text(x + (cell - pixel_width(head, 2)) // 2, top, head, 2, 4)
+    for t, track in enumerate(tracks):
+        y = grid + t * (row + 10)
+        base.text(PAD, y + (row - 14) // 2, labels[t], 2, 3)
+        for s, x in enumerate(xs):
+            base.rect(x, y, x + cell, y + row, palette.index(colors[t]) if s in track.get("active", []) else 1)
     frames = []
-    for head in range(steps):
-        buf = bytearray(width * height)
-        # Outer border + neon top bar + progress rail
-        stroke_rect(buf, width, height, 0, 0, width, height, 3, thickness=2)
-        fill_rect(buf, width, height, 2, 2, width - 2, 7, 6)
-        # Step indicator dots along top bar
-        for s in range(steps):
-            cx0 = start_x + s * (cell_w + gap_x)
-            dot_c = 5 if s == head else (6 if s < head else 3)
-            fill_rect(buf, width, height, cx0, 16, cx0 + cell_w, 22, dot_c)
-
-        # Sequencer cells
-        for r_idx, (on_c, dim_c, active) in enumerate(parsed_tracks):
-            y0 = pad_top + r_idx * (row_h + gap_y)
-            y1 = y0 + row_h
-            for s in range(steps):
-                x0 = start_x + s * (cell_w + gap_x)
-                x1 = x0 + cell_w
-                is_on = s in active
-                is_head = s == head
-                if is_on and is_head:
-                    fill_rect(buf, width, height, x0, y0, x1, y1, 5)
-                    stroke_rect(buf, width, height, x0, y0, x1, y1, on_c, thickness=3)
-                elif is_on:
-                    fill_rect(buf, width, height, x0, y0, x1, y1, on_c)
-                elif is_head:
-                    fill_rect(buf, width, height, x0, y0, x1, y1, dim_c)
-                    stroke_rect(buf, width, height, x0, y0, x1, y1, 5, thickness=2)
-                else:
-                    fill_rect(buf, width, height, x0, y0, x1, y1, 2)
-                    stroke_rect(buf, width, height, x0, y0, x1, y1, 3, thickness=1)
-
-        # Vertical playhead hairline at bottom rail
-        hx = start_x + head * (cell_w + gap_x) + cell_w // 2
-        fill_rect(buf, width, height, start_x, height - 14, start_x + total_grid_w, height - 10, 3)
-        fill_rect(buf, width, height, start_x, height - 14, hx + 2, height - 10, 8)
-        fill_rect(buf, width, height, hx - 2, height - 17, hx + 3, height - 7, 5)
-        frames.append(bytes(buf))
-    return frames, width, height
+    for s, x in enumerate(xs):
+        frame = base.copy()
+        frame.rect(x, grid - 9, x + cell, grid - 4, 3)
+        for t, track in enumerate(tracks):
+            y = grid + t * (row + 10)
+            frame.rect(x, y, x + cell, y + row, 3 if s in track.get("active", []) else 2)
+            if s in track.get("active", []):
+                frame.rect(x + 3, y + 3, x + cell - 3, y + row - 3, palette.index(colors[t]))
+        frames.append(frame)
+    rgb = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in palette]
+    return frames + [base], rgb + [(0, 0, 0)] * (16 - len(rgb)), canvas
 
 
-def _prepare_slot(*args):
-    # Also works when a host loads this script by filename outside sys.path.
-    from runpy import run_path
-
-    shared = run_path(str(Path(__file__).with_name("tree_gen.py")))
-    return shared["prepare_readme_slot"](*args)
-
-
-def update_readme_slot(readme_path, slot, snippet, append_if_missing=True):
-    return _prepare_slot(readme_path, slot, append_if_missing)(snippet)
-
-
-def generate_gif_pair(spec, out_gif):
-    frames, width, height = build_sequencer_frames(spec)
-    delay_ms = int(spec.get("duration_ms", 240))
-    delay_cs = max(4, round(delay_ms / 10))
-    gif_bytes = encode_gif89a(frames, width, height, delay_cs=delay_cs)
-    png_bytes = encode_indexed_png(frames[0], width, height)
-
-    gif_path = Path(out_gif)
-    if gif_path.suffix.lower() != ".gif":
-        raise ValueError("Output path must end with .gif")
-    png_path = gif_path.with_suffix(".png")
-    gif_path.parent.mkdir(parents=True, exist_ok=True)
-    gif_path.write_bytes(gif_bytes)
-    png_path.write_bytes(png_bytes)
-
-    return {
-        "gif_path": str(gif_path.resolve()),
-        "png_path": str(png_path.resolve()),
-        "width": width,
-        "height": height,
-        "frames": len(frames),
-        "gif_bytes": len(gif_bytes),
-        "png_bytes": len(png_bytes),
-    }
+def draw_files(spec, out, theme="pair"):
+    """Returns ({role: path}, {path: bytes}, canvas, size). Files of others with the same names are not replaced."""
+    spec = checked(spec)
+    delay = max(4, round(whole(spec.get("duration_ms", 240), "duration_ms", 40, 5000) / 10))
+    loops = whole(spec.get("loops", 3), "loops", 0, 1000)
+    paths, files = {}, {}
+    for name in ("light", "dark") if theme == "pair" else (theme,):
+        gif = out.with_name(f"{out.stem}-dark{out.suffix}") if name == "dark" and theme == "pair" else out
+        frames, palette, canvas = draw_frames(spec, name)
+        files[gif] = encode_gif89a(frames, palette, [delay] * (len(frames) - 1) + [max(delay, 120)], loops)
+        files[gif.with_suffix(".png")] = encode_png(frames[-1], palette)
+        role = "dark" if gif != out else "gif"
+        paths[role], paths["still" if role == "gif" else "still_dark"] = gif, gif.with_suffix(".png")
+    for path in files:
+        if path != out and path.exists() and not any(mark in path.read_bytes()[:900] for mark in (b"md-viz", OLD_PNG)):
+            raise ValueError(f"{path} exists and was not made by md-viz. Choose another --out.")
+    return paths, files, canvas, (frames[0].width, frames[0].height, len(frames))
 
 
 def main():
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--spec", type=Path, required=True, help="JSON input file describing tracks & steps")
-    parser.add_argument("--out", type=Path, required=True, help="Output .gif path (companion .png written alongside)")
-    parser.add_argument("--readme", type=Path, default=None, help="Optional README.md to embed <picture> into")
-    parser.add_argument("--slot", default=None, help="Slot id for <!-- md-viz:start:<slot> -->")
-    parser.add_argument("--alt", default="", help="Accessible alt text")
-    parser.add_argument("--no-append", action="store_true", help="Fail if slot is missing instead of appending")
-    parser.add_argument("--json", action="store_true", help="Print JSON summary")
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--spec", type=Path, required=True, help="JSON file with the tracks and steps")
+    parser.add_argument("--out", type=Path, required=True, help="Output .gif. The still picture gets the same name with .png")
+    parser.add_argument("--theme", choices=("pair", "light", "dark", "neon"), default="pair",
+                        help="pair: a light and a dark animation (default). neon: one in the dark colors of version 0.5")
+    parser.add_argument("--readme", type=Path, help="README to put the picture into")
+    parser.add_argument("--slot", help="Name of the place in the README: <!-- md-viz:start:NAME -->")
+    parser.add_argument("--no-append", action="store_true", help="Fail if the slot is missing instead of adding it at the end")
+    parser.add_argument("--alt", default="", help="Text for readers who cannot see the picture (default: title and steps)")
+    parser.add_argument("--link", help="Address that opens when the picture is clicked")
+    parser.add_argument("--json", action="store_true", help="Print a JSON report instead of the Markdown")
     args = parser.parse_args()
     if not args.readme and (args.slot is not None or args.no_append):
         parser.error("--slot and --no-append require --readme")
-
-    if args.spec.resolve() == args.out.resolve():
-        parser.error("The output cannot replace the input specification")
-    spec = json.loads(args.spec.read_text(encoding="utf-8"))
-    if not isinstance(spec, dict):
-        parser.error("Expected a JSON object for --spec")
-    if args.readme:
-        write_slot = _prepare_slot(args.readme, args.slot, not args.no_append, (args.out, args.out.with_suffix(".png")))
-    meta = generate_gif_pair(spec, args.out)
-    base_dir = args.readme.resolve().parent if args.readme else Path.cwd().resolve()
-    rel_gif = quote(Path(os.path.relpath(Path(meta["gif_path"]), start=base_dir)).as_posix())
-    rel_png = quote(Path(os.path.relpath(Path(meta["png_path"]), start=base_dir)).as_posix())
-    alt = str(args.alt or spec.get("title") or args.out.stem).replace("\n", " ").strip()
-    snippet = (
-        "<picture>\n"
-        f'  <source media="(prefers-reduced-motion: reduce)" srcset="{html.escape(rel_png, quote=True)}">\n'
-        f'  <img src="{html.escape(rel_gif, quote=True)}" width="{meta["width"]}" alt="{html.escape(alt, quote=True)}">\n'
-        "</picture>"
-    )
-    meta["markdown"] = snippet
-    if args.readme:
-        meta["readme_action"] = write_slot(snippet)
-        meta["readme"] = str(args.readme.resolve())
-
-    if args.json:
-        print(json.dumps(meta, ensure_ascii=False, indent=2))
-    else:
-        print(snippet)
+    core.check_output(args.out, ".gif")
+    spec = checked(json.loads(args.spec.read_text(encoding="utf-8-sig")))
+    paths, files, canvas, (width, height, count) = draw_files(spec, args.out, args.theme)
+    if any(core.same_file(path, args.spec) for path in files):
+        parser.error("The output cannot replace the input")
+    write_readme = prepare_readme_slot(args.readme, args.slot, not args.no_append, tuple(files)) if args.readme else None
+    urls = {role: core.relative_url(path, args.readme.parent if args.readme else Path.cwd()) for role, path in paths.items()}
+    names = [str(n) for n in spec["labels"]] if spec.get("labels") else None
+    steps = "; ".join(f"{t.get('label') or f'Track {i + 1}'}: " + (", ".join(names[s] if names else str(s + 1) for s in sorted(set(t.get("active", [])))) or "–")
+                      for i, t in enumerate(spec["tracks"]))
+    alt = args.alt or ". ".join(filter(None, [str(spec.get("title") or ""), steps]))
+    snippet = core.picture_html(urls["gif"], alt, width, urls.get("dark"), urls["still"], args.link, urls.get("still_dark"))
+    for path in core.ignored_by_git(*files):
+        canvas.warn(f"{path} is ignored by git, so the picture will be missing on GitHub.")
+    action = core.publish(files, write_readme, snippet)
+    report = {"gif_path": str(paths["gif"].resolve()), "png_path": str(paths["still"].resolve()), "files": [str(p.resolve()) for p in files],
+              "width": width, "height": height, "frames": count, "gif_bytes": len(files[paths["gif"]]),
+              "png_bytes": len(files[paths["still"]]), "warnings": canvas.warnings, "markdown": snippet,
+              **({"readme": str(args.readme.resolve()), "readme_action": action} if args.readme else {})}
+    print(json.dumps(report, ensure_ascii=False, indent=2) if args.json else snippet)
+    for warning in canvas.warnings:
+        print(f"Warning: {warning}", file=sys.stderr)
 
 
 if __name__ == "__main__":

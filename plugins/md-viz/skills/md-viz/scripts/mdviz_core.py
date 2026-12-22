@@ -1,0 +1,659 @@
+"""Shared parts of the md-viz scripts: README slots, text size, number format and safe files. Standard library only."""
+import html
+import os
+from decimal import Decimal
+from pathlib import Path
+import re
+import stat
+import subprocess
+import tempfile
+import unicodedata
+from urllib.parse import quote, urlsplit
+import xml.etree.ElementTree as ET
+
+SLOT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+# A README column on github.com is about 838 px wide on a desktop and 358 px on a 390 px phone.
+PHONE_WIDTH = 358
+MIN_PHONE_TEXT = 9.0
+
+
+# --- Text size ---------------------------------------------------------------------------------------------------
+# Advance widths of U+0020 to U+007E in 1/100 em: the wider of Arial and Segoe UI for each character.
+_REGULAR = (
+    28, 28, 39, 59, 56, 89, 80, 23, 33, 33, 42, 68, 28, 40, 28, 39, 56, 56, 56, 56, 56, 56, 56, 56, 56, 56, 28, 28,
+    68, 68, 68, 56, 102, 67, 67, 72, 72, 67, 61, 78, 72, 28, 50, 67, 56, 90, 75, 78, 67, 78, 72, 67, 61, 72, 67, 94,
+    67, 67, 61, 30, 38, 30, 68, 56, 33, 56, 59, 50, 59, 56, 31, 59, 57, 24, 24, 50, 24, 86, 57, 59, 59, 59, 35, 50,
+    34, 57, 50, 72, 50, 50, 50, 33, 26, 33, 68,
+)
+_BOLD = (
+    28, 33, 49, 59, 58, 89, 85, 29, 37, 37, 46, 71, 28, 40, 28, 44, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 33, 33,
+    71, 71, 71, 61, 98, 72, 72, 72, 74, 67, 61, 78, 77, 32, 56, 72, 61, 96, 79, 78, 67, 78, 72, 67, 61, 72, 67, 100,
+    67, 67, 61, 37, 44, 37, 71, 56, 33, 56, 62, 56, 62, 56, 38, 62, 61, 28, 28, 56, 28, 92, 61, 61, 62, 62, 40, 56,
+    39, 61, 56, 80, 56, 56, 50, 39, 33, 39, 71,
+)
+
+
+def char_width(char, bold=False):
+    """Width of one character in em."""
+    code = ord(char)
+    if 32 <= code <= 126:
+        return (_BOLD if bold else _REGULAR)[code - 32] / 100
+    if unicodedata.category(char) in ("Mn", "Me", "Cf"):
+        return 0.0
+    if unicodedata.east_asian_width(char) in ("W", "F"):
+        return 1.35 if code >= 0x1F000 else 1.0
+    if 0x24EB <= code <= 0x24FF or 0x2776 <= code <= 0x2793 or char in "\u2030\u2116":  # Numbers in black circles, per mille, numero.
+        return 1.35
+    if 0x2190 <= code <= 0x27BF or char in "\u2014\u2026\u2122\u00a9\u00ae\u00bc\u00bd\u00be":  # Arrows, signs, long dash, dots.
+        return 1.0
+    if char.isupper():  # Greek, Cyrillic and Latin letters with accents.
+        return 0.9 if bold else 0.85
+    return 0.68 if bold else 0.64
+
+
+def text_width(text, size, bold=False, mono=False):
+    """Width in px that is safe on Windows, macOS, Linux and phones for Latin, Greek, Cyrillic, Korean, Chinese and Japanese."""
+    if mono:
+        return sum(1.0 if ord(c) > 0x2122 and char_width(c) >= 1 else 0.61 if char_width(c) else 0 for c in str(text)) * size
+    return sum(char_width(c, bold) for c in str(text)) * size * 1.04
+
+
+def display_width(text):
+    """Width in terminal cells."""
+    return sum(0 if unicodedata.category(c) in ("Mn", "Me", "Cf") else
+               2 if unicodedata.east_asian_width(c) in ("F", "W") else 1 for c in str(text))
+
+
+_CJK = "\u2e80-\u9fff\uf900-\ufaff"  # Ideographs and kana may break anywhere. Hangul breaks at spaces.
+_PIECE = re.compile(rf"[{_CJK}]\s*|[^\s/\-_.,\u00b7{_CJK}]*[/\-_.,\u00b7]?\s*")
+
+
+def _tokens(text):
+    """Parts that may start a new line."""
+    out = []
+    for word in re.findall(r"\S+\s*", text):
+        out += [p for p in _PIECE.findall(word) if p] if re.search(f"[{_CJK}]", word) else [word]
+    return out
+
+
+def wrap(text, width, size, bold=False, mono=False, lines=2):
+    """Break text into at most `lines` lines. Returns (lines, whole text shown)."""
+    def fits(value):
+        return text_width(value.rstrip(), size, bold, mono) <= width
+
+    out = []  # Lines with the spaces at their end, so that the rest can be joined again.
+    for paragraph in str(text).split("\n"):
+        current = ""
+        for token in _tokens(paragraph):
+            if fits(current + token):
+                current += token
+                continue
+            if current:
+                out.append(current)
+            current = ""
+            # A name that is wider than the line breaks after / - _ . and, if it has to, anywhere.
+            for piece in [token] if fits(token) else [p for p in _PIECE.findall(token) if p]:
+                if not fits(current + piece) and current:
+                    out.append(current)
+                    current = ""
+                while not fits(piece):
+                    cut = next((n for n in range(len(piece) - 1, 1, -1) if fits(piece[:n])), 1)
+                    out.append(piece[:cut])
+                    piece = piece[cut:]
+                current += piece
+        out.append(current.rstrip() + " ")
+    shown = [line.rstrip() for line in out]
+    last = "".join(out[lines - 1:]).rstrip()
+    if len(out) <= lines or fits(last):  # Short paragraphs may share the last line.
+        return shown if len(out) <= lines else [*shown[:lines - 1], last], True
+    while last and not fits(last + "\u2026"):
+        last = last[:-1]
+    return shown[:lines - 1] + [last.rstrip() + "\u2026"], False
+
+
+# --- Values and names --------------------------------------------------------------------------------------------
+def finite(value, field="value"):
+    try:
+        number = float(value)
+    except (ValueError, TypeError, OverflowError):
+        raise ValueError(f"{field} must be a finite number, not {value!r}") from None
+    if isinstance(value, bool) or number != number or number in (float("inf"), float("-inf")):
+        raise ValueError(f"{field} must be a finite number, not {value!r}")
+    return number
+
+
+def exact(value):
+    """The number as it was written, so that sums get no rounding errors: 0.1 + 0.2 is 0.3."""
+    if isinstance(value, float):
+        number = Decimal(repr(value))  # A 16th digit comes from the calculation: 0.30000000000000004 is 0.3.
+        return number if len(number.as_tuple().digits) <= 15 or not number.is_finite() else Decimal(f"{value:.15g}")
+    return Decimal(str(value).strip())
+
+
+def number_text(value, sign=False):
+    """Every digit that was given, with thousands separators and without an exponent: 1234567.5 -> 1,234,567.5"""
+    if isinstance(value, str):
+        return value
+    if isinstance(value, bool) or not isinstance(value, (int, float, Decimal)):
+        raise ValueError(f"A value must be a number or a text, not {value!r}")
+    number = exact(value)
+    if not number.is_finite():
+        raise ValueError(f"A value must be a finite number, not {value!r}")
+    text = f"{number or Decimal(0):{'+' if sign else ''},f}"
+    text = text.rstrip("0").rstrip(".") if "." in text else text
+    return text.replace("-", "\u2212") if sign else text
+
+
+def clean_text(value, field="text"):
+    """Text for a picture. XML has no way to write control characters."""
+    text = str(value)
+    bad = next((c for c in text if (ord(c) < 32 and c not in "\n\t") or 0xD800 <= ord(c) <= 0xDFFF
+                or ord(c) in (0x7F, 0xFFFE, 0xFFFF)), None)
+    if bad is not None:
+        raise ValueError(f"{field} contains the control character U+{ord(bad):04X}")
+    return text.replace("\t", " ")
+
+
+def esc(value):
+    return html.escape(clean_text(value), quote=True)
+
+
+# --- Markdown lines ----------------------------------------------------------------------------------------------
+_HTML_BLOCK = ("address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|"
+               "dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|"
+               "link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|"
+               "tfoot|th|thead|title|tr|track|ul")
+_QUOTE = re.compile(r" {0,3}> ?")
+_ITEM = re.compile(r"( {0,3})([-+*]|\d{1,9}[.)])( +|$)")
+_RULE = re.compile(r" {0,3}([-*_])(?: *\1){2,} *$")
+_FENCE = re.compile(r" {0,3}(`{3,}(?=[^`]*$)|~{3,}).*$")
+_HEADING = re.compile(r" {0,3}#{1,6}(?: |$)")
+_UNDERLINE = re.compile(r" {0,3}(?:=+|-+) *$")
+_RAW_START = re.compile(r" {0,3}<(?:(script|pre|style|textarea)(?:[ >]|$)|(!--)|(\?)|(!\[CDATA\[)|(![A-Za-z]))", re.I)
+_RAW_END = (re.compile(r"</(?:script|pre|style|textarea)>", re.I), re.compile("-->"), re.compile(r"\?>"),
+            re.compile(r"\]\]>"), re.compile(">"))
+_TAG_LINE = re.compile(rf" {{0,3}}</?(?:{_HTML_BLOCK})(?: |/?>|$)", re.I)
+_ATTRIBUTE = r"""(?: +[A-Za-z_:][\w.:-]*(?: *= *(?:[^ "'=<>`]+|'[^']*'|"[^"]*"))?)*"""
+_LONE_TAG = re.compile(rf" {{0,3}}(?:<[A-Za-z][A-Za-z0-9-]*{_ATTRIBUTE} */?>|</[A-Za-z][A-Za-z0-9-]* *>) *$")
+
+
+class Line:
+    """One Markdown line: kind is text, blank, code, raw (comment, <pre>) or html. nested: inside a list or quotation.
+
+    fence: opens or closes a code block. begins: the first line of a raw block."""
+    __slots__ = ("kind", "body", "nested", "fence", "begins")
+
+    def __init__(self, kind, body, nested, fence=False, begins=False):
+        self.kind, self.body, self.nested, self.fence, self.begins = kind, body, nested, fence, begins
+
+
+def scan_markdown(lines):
+    """Classify lines by the block rules of CommonMark. Returns the lines and what is still open at the end."""
+    out, stack = [], []  # The stack holds 0 for a quotation and the content offset for a list item.
+    fence = raw = None   # (mark, length, first line) and (end pattern, first line)
+    tag = paragraph = hollow = False  # hollow: the line before opened a list item and had nothing in it.
+    for number, source in enumerate(lines, 1):
+        rest = source.rstrip("\r\n").expandtabs(4)
+        depth = 0
+        for offset in stack:
+            if offset:
+                if rest.strip() and len(rest) - len(rest.lstrip(" ")) < offset:
+                    break
+                rest = rest[offset:]
+            else:
+                quoted = _QUOTE.match(rest)
+                if not quoted:
+                    break
+                rest = rest[quoted.end():]
+            depth += 1
+        inside = depth == len(stack)
+        if not inside:
+            fence, raw, tag = None, None, False
+        if fence:
+            closing = re.fullmatch(r" {0,3}(`{3,}|~{3,}) *", rest)
+            ends = bool(closing) and closing[1][0] == fence[0] and len(closing[1]) >= fence[1]
+            out.append(Line("code", rest, bool(stack), ends))
+            fence = None if ends else fence
+            continue
+        if raw:
+            out.append(Line("raw", rest, bool(stack)))
+            raw = None if raw[0].search(rest) else raw
+            continue
+        if tag and rest.strip():
+            out.append(Line("html", rest, bool(stack)))
+            continue
+        tag = False
+        if not rest.strip():
+            del stack[depth - (hollow and inside):]
+            paragraph = hollow = False
+            out.append(Line("blank", rest, bool(stack)))
+            continue
+        hollow = False
+        if paragraph and inside and _UNDERLINE.match(rest):
+            paragraph = False
+            out.append(Line("text", rest, bool(stack)))
+            continue
+        starts = (_QUOTE.match(rest) or _FENCE.match(rest) or _HEADING.match(rest) or _RULE.match(rest)
+                  or _RAW_START.match(rest) or _TAG_LINE.match(rest))
+        item = _ITEM.match(rest)
+        if item and paragraph and (not rest[item.end():].strip() or item[2] not in ("-", "+", "*", "1.", "1)")) and inside:
+            item = None  # Such an item cannot interrupt a paragraph.
+        if not inside:
+            if paragraph and not starts and not item:
+                out.append(Line("text", rest, True))  # A lazy line continues the paragraph.
+                continue
+            del stack[depth:]
+            paragraph = False
+        while True:
+            quoted = _QUOTE.match(rest)
+            item = None if _RULE.match(rest) else _ITEM.match(rest)
+            if item and paragraph and (not rest[item.end():].strip() or item[2] not in ("-", "+", "*", "1.", "1)")):
+                item = None
+            if not paragraph and rest.startswith("    "):
+                break
+            if quoted:
+                stack.append(0)
+                rest = rest[quoted.end():]
+            elif item:
+                spaces = len(item[3])
+                offset = len(item[1]) + len(item[2]) + (spaces if 1 <= spaces <= 4 and rest[item.end():].strip() else 1)
+                stack.append(offset)
+                rest = rest[offset:]
+            else:
+                break
+            paragraph = False
+        opener = _FENCE.match(rest)
+        start = _RAW_START.match(rest)
+        if not rest.strip():
+            hollow = bool(stack) and stack[-1] > 0
+            out.append(Line("blank", rest, bool(stack)))
+        elif not paragraph and rest.startswith("    "):
+            out.append(Line("code", rest, bool(stack)))
+        elif opener:
+            fence, paragraph = (opener[1][0], len(opener[1]), number), False
+            out.append(Line("code", rest, bool(stack), True))
+        elif start:
+            end = _RAW_END[next(i for i, group in enumerate(start.groups()) if group)]
+            raw, paragraph = None if end.search(rest) else (end, number), False  # The end may be on the first line, also in <!-->.
+            out.append(Line("raw", rest, bool(stack), begins=True))
+        elif _TAG_LINE.match(rest) or (not paragraph and _LONE_TAG.match(rest)):
+            tag, paragraph = True, False
+            out.append(Line("html", rest, bool(stack)))
+        else:
+            paragraph = not (_HEADING.match(rest) or _RULE.match(rest))
+            out.append(Line("text", rest, bool(stack)))
+    return out, (("code block", fence[2]) if fence else ("HTML comment or raw block", raw[1]) if raw else None)
+
+
+# --- README slots ------------------------------------------------------------------------------------------------
+_MARKER = re.compile(r" {0,3}<!--[ \t]*md-viz:")
+_EXACT_MARKER = re.compile(r" {0,3}<!-- md-viz:(start|end):([^ ]+) -->[ \t]*")
+
+
+def markdown_lines(text):
+    """Lines with their ends. Only LF, CRLF and CR end a line in Markdown, unlike in str.splitlines."""
+    return re.findall(r"[^\r\n]*(?:\r\n|\n|\r)|[^\r\n]+$", text)
+
+
+def find_slots(lines):
+    """Marker pairs outside code. Returns {slot: (start line index, end line index)} and what is still open."""
+    scanned, still_open = scan_markdown(lines)
+    pairs, active, begin = {}, None, 0
+    for i, line in enumerate(scanned):
+        if line.kind == "code" or not _MARKER.match(line.body):
+            continue
+        if line.kind == "raw" and not line.begins:
+            continue  # Inside a longer comment, <pre> or the like.
+        marker = _EXACT_MARKER.fullmatch(line.body)
+        if not marker or not SLOT_RE.fullmatch(marker[2]):
+            raise ValueError(f"Malformed md-viz marker on line {i + 1}")
+        if line.nested:
+            raise ValueError(f"The md-viz marker on line {i + 1} is inside a list or quotation. Move it to the left margin.")
+        kind, key = marker.groups()
+        if kind == "start":
+            if active or key in pairs:
+                raise ValueError(f"Nested or duplicate md-viz slot on line {i + 1}")
+            active, begin = key, i
+        elif active != key:
+            raise ValueError(f"Unmatched md-viz end on line {i + 1}")
+        else:
+            pairs[key] = (begin, i)
+            active = None
+    if active:
+        raise ValueError(f"The md-viz slot {active!r} on line {begin + 1} is never closed")
+    return pairs, still_open
+
+
+def is_linked(path):
+    """Symbolic links and Windows reparse points, including junctions."""
+    mode = os.lstat(path)
+    return stat.S_ISLNK(mode.st_mode) or bool(getattr(mode, "st_reparse_tag", 0) & 0x20000000)  # Tags of names for other places.
+
+
+def check_writable(path):
+    if path.exists() and not os.access(path, os.W_OK):
+        raise ValueError(f"{path} is read-only. Allow writing or choose another file.")
+
+
+def replace_bytes(path, data):
+    """Write next to the target first, so that a failed write leaves the old file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    staged = None
+    try:
+        handle, name = tempfile.mkstemp(dir=str(path.parent), prefix=".md-viz-")
+        staged = Path(name)
+        with os.fdopen(handle, "wb") as stream:
+            stream.write(data)
+        staged.chmod(path.stat().st_mode if path.exists() else 0o644)
+        staged.replace(path)
+    except OSError as exc:  # Its own text names the file with the unknown name.
+        raise type(exc)(f"{path} cannot be written: {exc.strerror or exc}") from exc
+    finally:
+        if staged and staged.exists():
+            staged.chmod(0o600)  # Windows does not delete a file that is read-only.
+            staged.unlink()
+
+
+def prepare_readme_slot(readme_path, slot, append_if_missing=True, outputs=()):
+    """Validate before generating assets. The returned writer refuses to overwrite a competing edit."""
+    if not slot or not SLOT_RE.fullmatch(slot):
+        raise ValueError(f"Invalid slot name {slot!r}")
+    path = Path(readme_path)
+    if not path.parent.is_dir():
+        raise ValueError("README parent directory does not exist")
+    if path.is_symlink() or (path.exists() and is_linked(path)):
+        raise ValueError("Refusing a linked README")
+    check_writable(path)
+    top = repository(path.parent) if outputs else None
+    for out in outputs:
+        if same_file(path, out):
+            raise ValueError("An asset cannot overwrite the README")
+        if relative_path(out, path.parent) is None:
+            raise ValueError(f"{out} is on another drive than the README")
+        if top and path_below(top, out) is None:
+            raise ValueError(f"{out} is outside the repository of the README. Choose another --out.")
+    original = path.read_bytes() if path.exists() else None
+    text = (original or b"").decode("utf-8")
+    bom = text[:1] if text.startswith("\ufeff") else ""
+    text = text[len(bom):]
+    lines = markdown_lines(text)
+    slots, still_open = find_slots(lines)
+    match = slots.get(slot)
+    if not match and not append_if_missing:
+        raise ValueError(f"Slot {slot!r} not found in {path}")
+    for out in outputs if slots else ():
+        shown = rf"(?<![\w./%-])\.?/?{re.escape(relative_url(out, path.parent))}(?![\w%-])"
+        for other, (first, last) in slots.items():
+            if other != slot and re.search(shown, "".join(lines[first:last])):
+                raise ValueError(f"Slot {other!r} already shows {out.name}. Choose another --out.")
+    if match:
+        begin, end = match
+        prefix, suffix = "".join(lines[:begin + 1]), "".join(lines[end:])
+        scanned = scan_markdown(lines)[0]
+        newline = "\r\n" if prefix.endswith("\r\n") else "\n"
+    else:
+        if still_open:
+            raise ValueError(f"The {still_open[0]} that opens on line {still_open[1]} never closes. Close it first.")
+        newline = "\r\n" if text.partition("\n")[0].endswith("\r") else "\n"
+        sep = ""
+        if text and not text.endswith(newline * 2):
+            sep = newline if text.endswith("\n") else newline * 2
+        prefix = f"{text}{sep}<!-- md-viz:start:{slot} -->{newline}"
+        suffix = f"<!-- md-viz:end:{slot} -->{newline}"
+
+    def write(snippet):
+        body = snippet.replace("\r\n", "\n").replace("\r", "\n")
+        first = next(iter(scan_markdown(markdown_lines(body))[0]), None)
+        # HTML goes on until an empty line, and GitHub shows Markdown in it as plain text.
+        apart = bool(match) and scanned[begin].kind == "html" and bool(first) and first.kind not in ("html", "raw")
+        body = (f"\n{body}\n" if apart else body).replace("\n", newline)
+        updated = prefix + body + newline + suffix
+        after, _ = find_slots(markdown_lines(updated))
+        if set(after) != set(slots) | {slot}:
+            raise ValueError("The new content would break the md-viz markers")
+        if apart:
+            below = scan_markdown(markdown_lines(updated))[0][after[slot][1]:]
+            for number, (old, new) in enumerate(zip(scanned[end:], below), end + 1):
+                if old.kind == "html" and new.kind == "code":
+                    raise ValueError(f"GitHub would show line {number} as code, because it is indented below the Markdown of slot {slot!r}. "
+                                     "Remove the spaces at its start.")
+        data = (bom + updated).encode("utf-8")
+        if data != original:
+            if path.is_symlink() or (path.read_bytes() if path.exists() else None) != original:
+                raise ValueError("README changed since validation")
+            replace_bytes(path, data)
+        return "replaced" if match else "appended"
+
+    return write
+
+
+def update_readme_slot(readme_path, slot, snippet, append_if_missing=True):
+    return prepare_readme_slot(readme_path, slot, append_if_missing)(snippet)
+
+
+# --- Files, links and pictures -----------------------------------------------------------------------------------
+def git_program():
+    """The full path of git. For the bare name, Windows would first start a git.exe in the current folder, which may be a download."""
+    for folder in os.environ.get("PATH", "").split(os.pathsep):
+        program = os.path.join(folder.strip('"'), "git.exe" if os.name == "nt" else "git")
+        if os.path.isabs(program) and os.path.isfile(program) and os.access(program, os.X_OK):
+            return program
+    return None
+
+
+def git(folder, *args, data=b""):
+    """Output of a read-only git command, or None without git, a repository or an answer. data goes to its standard input."""
+    # Variables of a running hook would point to another repository.
+    env = {k: v for k, v in os.environ.items() if k not in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_PREFIX")}
+    # .git/config can name programs: fsmonitor, and the ones that fetch missing files of a partial clone. None of them is started.
+    env.update(GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="none")
+    program = git_program()
+    try:
+        done = subprocess.run([program, "-C", str(folder), "-c", "core.fsmonitor=false", *args], input=data,
+                              capture_output=True, timeout=30, env=env) if program else None
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return done.stdout if done and done.returncode == 0 else None
+
+
+def repository(folder):
+    """The top folder of the repository that holds this folder, or None. .git/config may name a folder in another place."""
+    top = git(folder, "rev-parse", "--show-toplevel")
+    top = Path(os.fsdecode(top).rstrip("\r\n")) if top else None
+    return top if top and path_below(top, folder) is not None else None
+
+
+def ignored_by_git(*paths):
+    """Those of the paths that git ignores."""
+    names = {os.path.abspath(path): path for path in paths}
+    folder = next((parent for parent in Path(next(iter(names))).parents if parent.exists()), ".")
+    listed = git(folder, "check-ignore", "-z", "--stdin", data=b"\0".join(map(os.fsencode, names))) or b""
+    return [names[name] for name in map(os.fsdecode, listed.split(b"\0")) if name in names]
+
+
+def full_path(path):
+    """The absolute path with the names that the disk has. Links are not followed, and nothing has to exist."""
+    path = Path(os.path.abspath(path))
+    full = Path(path.anchor)
+    for part in path.parts[1:]:
+        try:
+            names = os.listdir(full) if os.path.lexists(full / part) else [part]
+        except OSError:
+            names = [part]
+        full = full / (part if part in names else next((n for n in names if n.lower() == part.lower()), part))
+    return full
+
+
+def same_file(one, other):
+    """Whether two paths mean the same place, also when nothing is there yet."""
+    try:
+        return os.path.samefile(one, other)
+    except OSError:
+        return os.path.normcase(os.path.realpath(one)) == os.path.normcase(os.path.realpath(other))
+
+
+def path_below(folder, path):
+    """The way from a folder to a path, or None when the path is outside. A link on the way keeps its own name."""
+    for full in dict.fromkeys((full_path(path), Path(os.path.realpath(path)))):  # The second one for a link that leads into the folder.
+        for parent in reversed((full, *full.parents)):
+            if same_file(parent, folder):
+                return full.relative_to(parent)
+    return None
+
+
+def relative_path(path, base):
+    """The way from a folder to a path, with .. where it is needed, or None on another drive of Windows."""
+    found = []
+    for start in dict.fromkeys((full_path(base), Path(os.path.realpath(base)))):
+        for up, folder in enumerate((start, *start.parents)):
+            below = path_below(folder, path)
+            if below is not None:
+                found.append(Path(os.path.normpath("../" * up + below.as_posix())).as_posix())
+                break
+    return min(found, key=lambda way: way.count("/"), default=None)
+
+
+def relative_url(path, base):
+    way = relative_path(path, base)
+    return quote(full_path(path).as_posix(), safe="/:") if way is None else quote(way)
+
+
+def find_file(root, path):
+    """(file or None, message). The names must match exactly, because GitHub tells README from readme."""
+    if root != path and root not in path.parents:
+        return None, "is outside the folder"
+    current = root
+    for part in path.relative_to(root).parts:
+        try:
+            names = os.listdir(current)
+        except OSError:
+            return None, "does not exist"
+        if part not in names:
+            other = next((n for n in names if unicodedata.normalize("NFC", n).lower() == unicodedata.normalize("NFC", part).lower()), None)
+            return None, f"does not exist. There is {other!r}, and GitHub treats these as different names" if other else "does not exist"
+        current = current / part
+    return current, ""
+
+
+def check_output(path, *suffixes):
+    if path.suffix.lower() not in suffixes:
+        raise ValueError(f"The output must end with {' or '.join(suffixes)}, not {path.name!r}")
+    if path.is_dir():
+        raise ValueError(f"The output is a folder: {path}")
+
+
+def check_link(url):
+    parts = urlsplit(url)
+    if re.search(r"[\s<>\"'`\\]", url) or parts.scheme.lower() not in ("", "http", "https", "mailto"):
+        raise ValueError(f"Unsafe link: {url!r}. Use https, mailto, a relative path or #heading, and write spaces as %20.")
+    return url
+
+
+def publish(files, write_readme=None, snippet=""):
+    """Write all files, then the README. When anything fails, put the earlier files back."""
+    before = {path: path.read_bytes() if path.exists() else None for path in files}
+    for path, data in files.items():
+        if before[path] != data:
+            check_writable(path)
+    done = []
+    try:
+        for path, data in files.items():
+            done.append(path)
+            if before[path] != data:
+                replace_bytes(path, data)
+        return write_readme(snippet) if write_readme else None
+    except BaseException:
+        for path in done:
+            if before[path] is None:
+                if path.exists():
+                    path.unlink()
+            elif path.read_bytes() != before[path]:
+                replace_bytes(path, before[path])
+        raise
+
+
+def picture_html(src, alt, width, dark=None, still=None, link=None, still_dark=None):
+    """An image for GitHub. dark: file for the dark theme. still: file for readers who turned animation off."""
+    alt = html.escape(" ".join(clean_text(alt, "alt text").split()), quote=True)
+    lines = []
+    if still_dark:  # The first source that fits is used.
+        lines.append('  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" '
+                     f'srcset="{html.escape(still_dark)}">')
+    if still:
+        lines.append(f'  <source media="(prefers-reduced-motion: reduce)" srcset="{html.escape(still)}">')
+    if dark:
+        lines.append(f'  <source media="(prefers-color-scheme: dark)" srcset="{html.escape(dark)}">')
+    lines.append(f'  <img src="{html.escape(src)}" width="{width}" alt="{alt}">')
+    lines = ["<picture>", *lines, "</picture>"]
+    if link:
+        lines = [f'<a href="{html.escape(check_link(link))}">', *lines, "</a>"]
+    return "\n".join(lines)
+
+
+def image_markdown(src, alt, link=None):
+    alt = " ".join(clean_text(alt, "alt text").split()).replace("\\", "\\\\").replace("[", "\\[").replace("]", "\\]")
+    image = f"![{alt}]({src})"
+    return f"[{image}]({check_link(link)})" if link else image
+
+
+FORBIDDEN_SVG_TAGS = {"script", "foreignobject", "iframe", "embed", "object", "audio", "video", "handler", "listener"}
+XML_NS, XHTML_NS = "{http://www.w3.org/XML/1998/namespace}", "{http://www.w3.org/1999/xhtml}"
+# The attributes in which url() works, and those with which an animation sets them.
+_CSS_ATTRIBUTES = {"style", "fill", "stroke", "filter", "clip-path", "mask", "marker", "marker-start", "marker-mid", "marker-end", "cursor",
+                   "from", "to", "by", "values"}
+_DOCTYPE = re.compile(r"""<!DOCTYPE\s+[\w:.-]+(?:\s+(?:SYSTEM|PUBLIC\s+(?:"[^"]*"|'[^']*'))\s+["']https?://www\.w3\.org/[^"'<>]*["'])?\s*>""")
+_CSS_ESCAPE = re.compile(r"\\(?:([0-9a-f]{1,6})(?:\r\n|[ \t\r\n\f])?|(.))", re.I | re.S)
+_CSS_INSIDE = re.compile(r"#|data:(?:image/(?!svg)|font/|application/(?:octet-stream|[\w.-]*font))", re.I)
+
+
+def style_text(elem):
+    """The CSS of a <style> as a browser reads it: also what stands after an element inside it."""
+    return (elem.text or "") + "".join(part.tail or "" for part in elem)
+
+
+def css_loads(css):
+    """Whether CSS loads something from outside. Its escapes are read first: u\\72l( is url( and @\\69mport is @import."""
+    def char(found):
+        code = int(found[1] or "0", 16)
+        value = (chr(code) if 0 < code < 0x110000 else "\ufffd") if found[1] else found[2].strip("\n")
+        return "\ufffd" if value in ("'", '"') else value  # An escaped quotation mark does not begin or end a text.
+    css = _CSS_ESCAPE.sub(char, css)
+    return bool(re.search(r"@import|\b(?:image|image-set|src)\(", css, re.I)) or any(
+        not _CSS_INSIDE.match(css, found.end()) for found in re.finditer(r"url\([ \t\r\n\f]*['\"]?[ \t\r\n\f]*", css, re.I))
+
+
+def verify_github_safe_svg(svg_text):
+    """Refuse what GitHub blocks or what would run or load something when the file is shown as an image or opened."""
+    # Without its DOCTYPE a file cannot use names such as &lpar; that a browser knows and this check would not see.
+    text = _DOCTYPE.sub(lambda found: "\n" * found[0].count("\n"), svg_text, count=1)
+    if re.search(r"<!(DOCTYPE|ENTITY)", text, re.I):
+        raise ValueError("The SVG has a DOCTYPE or ENTITY declaration that defines or loads something. Remove it: a drawing works without")
+    if re.search(r"<\?xml-stylesheet", text, re.I):
+        raise ValueError("The SVG loads a style sheet from outside")
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError as exc:
+        raise ValueError(f"Not valid XML: {exc}") from None
+    if root.tag != "{http://www.w3.org/2000/svg}svg":
+        raise ValueError(f"Expected an <svg> root with the SVG namespace, got {root.tag}")
+    for elem in root.iter():
+        local = elem.tag.rsplit("}", 1)[-1].lower()
+        if local in FORBIDDEN_SVG_TAGS:
+            raise ValueError(f"Forbidden GitHub SVG element: <{local}>")
+        if elem.tag.startswith(XHTML_NS):
+            raise ValueError(f"The SVG holds the HTML element <{local}>. Remove it or draw it with SVG elements")
+        for attr, val in elem.attrib.items():
+            name, low = attr.rsplit("}", 1)[-1].lower(), re.sub(r"[\s\x00-\x1f]", "", val).lower()
+            link = name in ("href", "src", "ping")
+            if re.fullmatch("on[a-z]{3,}", name) or attr == f"{XML_NS}base" or ("javascript:" in low and (link or name in _CSS_ATTRIBUTES)):
+                raise ValueError(f"Forbidden SVG attribute: {attr.replace(XML_NS, 'xml:')}")
+            if name == "href" and local == "a":
+                if not low.startswith(("#", "http://", "https://", "mailto:")):
+                    raise ValueError(f"The link {val[:60]!r} in the SVG must begin with https://, http://, mailto: or #")
+            elif (link and not low.startswith(("#", "data:image/") if local in ("image", "feimage") else "#")) \
+                    or (name == "attributename" and low.endswith("href")) or (name in _CSS_ATTRIBUTES and css_loads(val)):
+                raise ValueError(f"The SVG loads something from outside: {attr}={val[:60]!r}")
+        if local == "style" and css_loads(style_text(elem)):
+            raise ValueError("The SVG style loads something from outside")
+    return True
