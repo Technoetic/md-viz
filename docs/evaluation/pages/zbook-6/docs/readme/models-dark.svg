@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="434" viewBox="0 0 640 434" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz bar dark -->
+<title>9B는 36건 중 5건을 더 맞히고, 4B는 1초 넘게 빨리 답한다</title>
+<desc>9B는 36건 중 5건을 더 맞히고, 4B는 1초 넘게 빨리 답한다. 문서 전체를 맞힌 비율, 9B Q8_0: 32/36 (88.9%); 문서 전체를 맞힌 비율, 4B Q8_0: 27/36 (75.0%); 요청 지연 중앙값, 9B Q8_0: 2.8379초; 요청 지연 중앙값, 4B Q8_0: 1.5767초</desc>
+<rect x="0.75" y="0.75" width="638.5" height="432.5" rx="12" fill="#0d1117"/>
+<text x="20" y="39.52" font-size="24" fill="#f0f6fc" font-weight="600">9B는 36건 중 5건을 더 맞히고, 4B는 1초 넘게 빨리</text>
+<text x="20" y="69.52" font-size="24" fill="#f0f6fc" font-weight="600">답한다</text>
+<text x="20" y="109.6" font-size="20" fill="#f0f6fc" font-weight="600">문서 전체를 맞힌 비율</text>
+<text x="20" y="133.64" font-size="18" fill="#9198a1">길수록 좋음, 합성 한국어 추출 36건</text>
+<text x="102.58" y="165" font-size="20" fill="#f0f6fc" text-anchor="end">9B Q8_0</text>
+<rect x="116.58" y="148" width="354.27" height="20" fill="#262c36" rx="4"/>
+<path data-from="116.58" data-to="431.52" d="M116.58 148H427.52Q431.52 148 431.52 152V164Q431.52 168 427.52 168H116.58Z" fill="#4493f8"/>
+<text x="478.85" y="165" font-size="20" fill="#f0f6fc" font-weight="600">32/36 (88.9%)</text>
+<text x="102.58" y="202" font-size="20" fill="#f0f6fc" text-anchor="end">4B Q8_0</text>
+<rect x="116.58" y="185" width="354.27" height="20" fill="#262c36" rx="4"/>
+<path data-from="116.58" data-to="382.28" d="M116.58 185H378.28Q382.28 185 382.28 189V201Q382.28 205 378.28 205H116.58Z" fill="#767e89"/>
+<text x="478.85" y="202" font-size="20" fill="#f0f6fc" font-weight="600">27/36 (75.0%)</text>
+<line x1="116.58" y1="144" x2="116.58" y2="213" stroke="#767e89" stroke-width="1.5"/>
+<line x1="20" y1="224" x2="620" y2="224" stroke="#3d444d" stroke-width="1"/>
+<text x="20" y="257.6" font-size="20" fill="#f0f6fc" font-weight="600">요청 지연 중앙값</text>
+<text x="20" y="281.64" font-size="18" fill="#9198a1">짧을수록 좋음</text>
+<text x="102.58" y="313" font-size="20" fill="#f0f6fc" text-anchor="end">9B Q8_0</text>
+<path data-from="116.58" data-to="523.06" d="M116.58 296H519.06Q523.06 296 523.06 300V312Q523.06 316 519.06 316H116.58Z" fill="#767e89"/>
+<text x="531.06" y="313" font-size="20" fill="#f0f6fc" font-weight="600">2.8379초</text>
+<text x="102.58" y="350" font-size="20" fill="#f0f6fc" text-anchor="end">4B Q8_0</text>
+<path data-from="116.58" data-to="342.41" d="M116.58 333H338.41Q342.41 333 342.41 337V349Q342.41 353 338.41 353H116.58Z" fill="#4493f8"/>
+<text x="350.41" y="350" font-size="20" fill="#f0f6fc" font-weight="600">1.5767초</text>
+<line x1="116.58" y1="292" x2="116.58" y2="361" stroke="#767e89" stroke-width="1.5"/>
+<text x="20" y="389.64" font-size="18" fill="#9198a1">2026-09-05 측정. 1슬롯·8192 컨텍스트, 모델별 2회. 실제 업무 자료의</text>
+<text x="20" y="413.64" font-size="18" fill="#9198a1">결과가 아님.</text>
+</svg>

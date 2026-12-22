@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 496" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg light -->
+  <title>Every key becomes one file, and your function picks its folder</title>
+  <desc>Without a function, alpha is stored as alpha. With a folder for every 3 characters, abcabc is stored as abc/abc/abcabc. With .txt added, alpha/beta/gamma becomes alpha/beta/gamma.txt.</desc>
+  <rect width="640" height="496" rx="12" fill="#ffffff"/>
+  <text x="20" y="38" font-size="24" text-anchor="start" fill="#1f2328" font-weight="600">Every key becomes one file.</text>
+  <text x="20" y="68" font-size="24" text-anchor="start" fill="#1f2328" font-weight="600">Your function picks its folder.</text>
+  <text x="20" y="106" font-size="18" text-anchor="start" fill="#59636e">Key</text>
+  <text x="290" y="106" font-size="18" text-anchor="start" fill="#59636e">File below BasePath</text>
+  <text x="20" y="142" font-size="18" text-anchor="start" fill="#1f2328">No function: the file is named like the key</text>
+  <rect x="20" y="152" width="222" height="42" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
+  <text x="33" y="179" font-size="19" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">alpha</text>
+  <path d="M249 173H274" stroke="#59636e" stroke-width="2.5" fill="none"/>
+  <path d="M272 166L283 173L272 180Z" fill="#59636e"/>
+  <rect x="290" y="152" width="330" height="42" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+  <text x="303" y="179" font-size="19" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace"><tspan fill="#1f2328" font-weight="600">alpha</tspan></text>
+  <text x="20" y="234" font-size="18" text-anchor="start" fill="#1f2328">One folder for every 3 characters</text>
+  <rect x="20" y="244" width="222" height="42" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
+  <text x="33" y="271" font-size="19" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">abcabc</text>
+  <path d="M249 265H274" stroke="#59636e" stroke-width="2.5" fill="none"/>
+  <path d="M272 258L283 265L272 272Z" fill="#59636e"/>
+  <rect x="290" y="244" width="330" height="42" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+  <text x="303" y="271" font-size="19" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">abc/abc/<tspan fill="#1f2328" font-weight="600">abcabc</tspan></text>
+  <text x="20" y="326" font-size="18" text-anchor="start" fill="#1f2328">Folders at each slash, .txt added</text>
+  <rect x="20" y="336" width="222" height="42" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
+  <text x="33" y="363" font-size="19" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">alpha/beta/gamma</text>
+  <path d="M249 357H274" stroke="#59636e" stroke-width="2.5" fill="none"/>
+  <path d="M272 350L283 357L272 364Z" fill="#59636e"/>
+  <rect x="290" y="336" width="330" height="42" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+  <text x="303" y="363" font-size="19" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">alpha/beta/<tspan fill="#1f2328" font-weight="600">gamma.txt</tspan></text>
+  <text x="20" y="418" font-size="18" text-anchor="start" fill="#1f2328">Like Git: hashes go into objects/</text>
+  <rect x="20" y="428" width="222" height="42" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/>
+  <text x="33" y="455" font-size="19" text-anchor="start" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">1bd8…95d7</text>
+  <path d="M249 449H274" stroke="#59636e" stroke-width="2.5" fill="none"/>
+  <path d="M272 442L283 449L272 456Z" fill="#59636e"/>
+  <rect x="290" y="428" width="330" height="42" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+  <text x="303" y="455" font-size="19" fill="#59636e" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace">objects/1b/<tspan fill="#1f2328" font-weight="600">1bd8…95d7</tspan></text>
+</svg>

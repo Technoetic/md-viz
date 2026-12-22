@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 556" width="720" height="556" role="img">
+<title>zbook-llm 구성: 두 클라이언트, 공용 스킬 3개, 로컬 서버와 HP BIOS</title>
+<!-- light/dark 두 파일은 style 블록의 색만 다르다. 내용을 고칠 때는 둘 다 고친다. -->
+<style>
+  text { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif; fill: #1f2328; }
+  .h { font-size: 30px; font-weight: 700; }
+  .b { font-size: 26px; }
+  .m { font-size: 26px; fill: #59636e; }
+  .c { text-anchor: middle; }
+  .e { text-anchor: end; }
+  .bg { fill: #ffffff; }
+  .box { fill: #f6f8fa; stroke: #d1d9e0; stroke-width: 2; }
+  .group { fill: #ddf4ff; stroke: #0969da; stroke-width: 2; }
+  .card { fill: #ffffff; stroke: #0969da; stroke-width: 2; }
+  .wire { fill: none; stroke: #59636e; stroke-width: 3; }
+  .tip { fill: #59636e; }
+  .track { fill: #eaeef2; }
+  .q9 { fill: #0969da; }
+  .q4 { fill: #818b98; }
+</style>
+<rect class="bg" width="720" height="556"/>
+<rect class="box" x="10" y="10" width="340" height="96" rx="12"/>
+<text class="h c" x="180" y="48">Claude Code</text>
+<text class="m c" x="180" y="86">/zbook-llm:이름</text>
+<rect class="box" x="370" y="10" width="340" height="96" rx="12"/>
+<text class="h c" x="540" y="48">Codex</text>
+<text class="m c" x="540" y="86">$zbook-llm:이름</text>
+<path class="wire" d="M180 106V138"/>
+<path class="tip" d="M171 136h18l-9 14z"/>
+<path class="wire" d="M540 106V138"/>
+<path class="tip" d="M531 136h18l-9 14z"/>
+<rect class="group" x="10" y="150" width="700" height="216" rx="12"/>
+<text class="h c" x="360" y="192">zbook-llm 플러그인 · 공용 스킬 3개</text>
+<rect class="card" x="26" y="214" width="216" height="136" rx="12"/>
+<text class="h c" x="134" y="254">llm-up</text>
+<text class="b c" x="134" y="294">서버를</text>
+<text class="b c" x="134" y="328">켠다</text>
+<rect class="card" x="252" y="214" width="216" height="136" rx="12"/>
+<text class="h c" x="360" y="254">llm-check</text>
+<text class="b c" x="360" y="294">3단계로</text>
+<text class="b c" x="360" y="328">검증한다</text>
+<rect class="card" x="478" y="214" width="216" height="136" rx="12"/>
+<text class="h c" x="586" y="254">vgm-check</text>
+<text class="b c" x="586" y="294">GPU 메모리</text>
+<text class="b c" x="586" y="328">16GB 확인</text>
+<path class="wire" d="M134 350V398"/>
+<path class="tip" d="M125 396h18l-9 14z"/>
+<path class="wire" d="M360 350V398"/>
+<path class="tip" d="M351 396h18l-9 14z"/>
+<path class="wire" d="M586 350V398"/>
+<path class="tip" d="M577 396h18l-9 14z"/>
+<rect class="box" x="10" y="410" width="450" height="136" rx="12"/>
+<rect class="box" x="478" y="410" width="232" height="136" rx="12"/>
+<text class="h c" x="235" y="450">llama-server + Qwen GGUF</text>
+<text class="b c" x="235" y="490">127.0.0.1:8080</text>
+<text class="m c" x="235" y="526">별도 패키지로 먼저 설치</text>
+<text class="h c" x="594" y="450">HP BIOS</text>
+<text class="b c" x="594" y="490">읽기 전용</text>
+<text class="m c" x="594" y="526">설정 변경 없음</text>
+</svg>

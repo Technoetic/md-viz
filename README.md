@@ -11,7 +11,7 @@ md-viz is a skill for Claude Code, Codex and Antigravity that makes a GitHub REA
 </picture>
 <!-- md-viz:end:idea -->
 
-This is a real result. Open the page of [files-to-prompt](https://github.com/simonw/files-to-prompt) [before](https://github.com/simonw/files-to-prompt/blob/1b234ff6dccb2ca3e56b5c256696558fb85306dc/README.md) and [after](docs/evaluation/pages/files-5/README.md) and compare. [All pages of our test](docs/evaluation.md#open-the-pages-and-judge) · [All types of pictures](docs/gallery.md)
+This is a real result, the best rated of 12 pages. Open the page of [files-to-prompt](https://github.com/simonw/files-to-prompt) [before](https://github.com/simonw/files-to-prompt/blob/1b234ff6dccb2ca3e56b5c256696558fb85306dc/README.md) and [after](docs/evaluation/pages/files-5/README.md) and compare. The [page with the lowest rating](docs/evaluation/pages/xsv-7/README.md) is there too. [All pages of our test](docs/evaluation.md#open-the-pages-and-judge) · [All types of pictures](docs/gallery.md)
 
 [Start](#start) · [What you get](#what-you-get) · [Does it help?](#does-it-help) · [Check any README](#check-any-readme) · [Other tools](#when-something-else-fits-better) · [Limits](#limits)
 
@@ -73,7 +73,7 @@ Remove: `claude plugin uninstall md-viz@technoetic-md-viz`, `codex plugin remove
 
 - **One main picture.** It shows the project at work on one small real example. The agent draws it for your project, like the one below.
 - **Charts and diagrams where they help.** There are [12 types](docs/gallery.md) for comparisons, trends, steps and parts. For sequences, states and maps the agent uses the diagrams that GitHub already has.
-- **Light, dark and phone.** Every picture is a pair of SVG files in GitHub's own colors. The smallest text is still 10 px high on a phone.
+- **Light, dark and phone.** Every picture is a pair of SVG files in GitHub's own colors. The text of the charts is still 10 px high on a phone. For a drawing, a warning names every text that gets smaller than 9 px.
 - **A page in the right order.** What the project is, its main idea, the first command, then the details. Long output is folded.
 - **No silent losses.** The agent compares the new page with the last commit and gets a list of every heading, link, number and line of code that is gone.
 - **Pictures that you can change.** A chart comes from a small JSON file in your repository, a drawing is a plain SVG. Change a number and run one command: the light and the dark picture and the text for screen readers are up to date again.
@@ -85,9 +85,29 @@ An agent drew this one for [webhook](https://github.com/adnanh/webhook), a serve
   <img src="docs/evaluation/pages/webhook-2/docs/images/idea.svg" width="640" alt="A push to master runs redeploy.sh with the commit id, a push to dev runs nothing. Two pushes are sent to http://yourserver:9000/hooks/redeploy-webhook. The hook has the rule &quot;only master&quot;. Commit a1b2c3d on master passes and webhook runs redeploy.sh a1b2c3d. Commit e4f5a6b on dev is stopped and no command runs">
 </picture>
 
+<details>
+<summary>What the agent tells you at the end: its report about files-to-prompt</summary>
+
+> The README now opens with one command and a picture of what it does to a small folder. A second picture shows which files four of the options let in. Both come from real runs. A table lists all options, and the page is 168 lines instead of 271.
+>
+> Corrected after running the tool:
+> - The old example left `temp.log` out of the plain output, but the tool prints it. A new example replaces it.
+> - `.md` files get no `markdown` tag with `--markdown`.
+> - `find . -mtime -1` also lists folders, so files were added repeatedly. It now has `-type f`.
+>
+> The "Example" heading is gone, so links to `#example` no longer jump there.
+>
+> **Before a release:** PyPI uses this README too, and the relative picture paths will probably not load there. Absolute URLs would fix that.
+>
+> Not checked: the page on GitHub or in a browser, the web links, and the test suite (pytest is not installed here). Nothing is committed. The pictures are in `docs/`: `idea.svg`, `choose.svg` and a dark version of each.
+
+By its own count it had worked for 10 minutes. [The reports about all pages](docs/evaluation/reports.json)
+
+</details>
+
 ## Does it help?
 
-Agents reworked the README files of six repositories after the same request, half of them with md-viz and half without. Judges who did not know which was which rated the pages as GitHub shows them: on a desktop, on a phone and in the dark theme.
+Agents reworked the README files of six repositories after the same request: 12 pages with md-viz and 12 without. 24 judges, who did not know which was which, rated the pages as GitHub shows them: on a desktop, on a phone and in the dark theme.
 
 <!-- md-viz:start:trial -->
 <picture>
@@ -96,7 +116,7 @@ Agents reworked the README files of six repositories after the same request, hal
 </picture>
 <!-- md-viz:end:trial -->
 
-In 90 of 96 direct comparisons the page made with version 0.6.0 stood above the one made without it. Version 0.5.0 and a draft of 0.6.0 had lost. The agents and the judges were Claude models, not people, so read this as a hint and not as proof. [All pages, all ratings and what the judges criticized](docs/evaluation.md)
+In 90 of 96 direct comparisons the page made with version 0.6.0 stood above the one made without it. Version 0.5.0 had lost its own test on two of these repositories, and a draft of 0.6.0 had lost too. The agents and the judges were Claude models, not people, so read this as a hint and not as proof. [All 46 pages, all ratings and what the judges criticized](docs/evaluation.md)
 
 ## Check any README
 
@@ -120,7 +140,18 @@ README.md: in the version HEAD, but not in this one (line numbers of the old pag
 README.md: 1 errors, 2 warnings; checked 1 links, 1 pictures, 0 web addresses (not opened)
 ```
 
-It ends with 1 when it finds an error, so it can run in CI. It does not open web addresses. We compared its rule for links to headings with GitHub's own pages: [3,328 headings in 70 README files, no difference](docs/evaluation.md#headings-and-links-compared-with-github).
+It ends with 1 when it finds an error. In GitHub Actions these lines run it, and the findings appear at the lines of the pull request:
+
+```yaml
+- uses: actions/checkout@v4
+- uses: Technoetic/md-viz@v0.6.0
+  with:
+    files: |
+      README.md
+      docs/*.md
+```
+
+`strict: true` also fails on warnings. The check does not open web addresses. We compared its rule for links to headings with GitHub's own pages: [3,328 headings in 70 README files, no difference](docs/evaluation.md#headings-and-links-compared-with-github).
 
 ## Draw without an agent
 
@@ -140,6 +171,8 @@ python plugins/md-viz/skills/md-viz/scripts/svg_chart.py --type bar --spec docs/
 | The current state of a build or a version | [shields.io](https://shields.io) or the badge of your CI. A badge of md-viz is a fixed file |
 | Statistics with thousands of points | Matplotlib, ggplot2 or Vega-Lite |
 | How a program looks while it runs | A screenshot or a terminal recording |
+| A first README for a project that has none | A generator such as [readme-ai](https://github.com/eli64s/readme-ai) or an editor such as [readme.so](https://readme.so). md-viz improves a page that is there |
+| A hero image and section headers in a style of your own | [beautify-github-readme](https://github.com/oil-oil/beautify-github-readme), another skill for agents. md-viz draws facts and keeps to the colors of GitHub |
 
 ## Limits
 
@@ -152,7 +185,6 @@ python plugins/md-viz/skills/md-viz/scripts/svg_chart.py --type bar --spec docs/
 
 - [Version 0.6.0](https://github.com/Technoetic/md-viz/releases/tag/v0.6.0) with its checksum, and [what changed](CHANGELOG.md). You can [build the same file yourself](CONTRIBUTING.md#release).
 - The scripts write only the files you name, open no network connection and start no program except `git`. [Report a security problem](SECURITY.md)
-- [Ask, report a mistake or help](CONTRIBUTING.md). A picture that came out wrong is the most useful report.
-- Pages from earlier versions: 25 drawings with external tools for [structure](docs/structure.md), [data](docs/data.md) and [code and formulas](docs/notation.md) (in Korean).
+- [Ask a question or report a mistake](https://github.com/Technoetic/md-viz/issues/new/choose). A picture that came out wrong is the most useful report. [Help with the code](CONTRIBUTING.md)
 
 [MIT license](LICENSE)

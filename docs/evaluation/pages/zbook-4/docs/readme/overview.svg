@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="570" viewBox="0 0 640 570" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz layers light -->
+<title>Claude Code와 Codex에서 로컬 AI 서버를 켜고 검사한다</title>
+<desc>Claude Code와 Codex에서 로컬 AI 서버를 켜고 검사한다. Claude Code 또는 Codex: 명령을 고르거나 말로 요청한다, → llm-up, llm-check, vgm-check; llm-up: 서버를 켠다, → llama-server; llm-check: 답까지 검사, → llama-server; vgm-check: 설정을 읽는다, → HP BIOS; llama-server: Qwen 모델 · 127.0.0.1:8080 먼저 설치되어 있어야 함; HP BIOS: GPU 메모리 16GB인지 확인</desc>
+<rect x="0.75" y="0.75" width="638.5" height="568.5" rx="12" fill="#ffffff"/>
+<text x="20" y="39.52" font-size="24" fill="#1f2328" font-weight="600">Claude Code와 Codex에서 로컬 AI 서버를 켜고</text>
+<text x="20" y="69.52" font-size="24" fill="#1f2328" font-weight="600">검사한다</text>
+<text x="20" y="94.64" font-size="18" fill="#59636e">두 앱이 같은 스킬 세 개를 함께 쓴다</text>
+<rect x="20" y="115" width="600" height="72" fill="#f6f8fa" rx="10" stroke="#d1d9e0" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="320" y="144.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">Claude Code 또는 Codex</text>
+<text x="320" y="168.64" font-size="18" fill="#59636e" text-anchor="middle">명령을 고르거나 말로 요청한다</text>
+<rect x="20" y="249" width="600" height="127" fill="#ddf4ff" rx="12" stroke="#0969da" stroke-width="1.5"/>
+<text x="320" y="278.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">zbook-llm 플러그인</text>
+<rect x="34" y="290" width="181.33" height="72" fill="#ffffff" rx="10" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="124.67" y="319.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">llm-up</text>
+<text x="124.67" y="343.64" font-size="18" fill="#59636e" text-anchor="middle">서버를 켠다</text>
+<rect x="229.33" y="290" width="181.33" height="72" fill="#ffffff" rx="10" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="320" y="319.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">llm-check</text>
+<text x="320" y="343.64" font-size="18" fill="#59636e" text-anchor="middle">답까지 검사</text>
+<rect x="424.67" y="290" width="181.33" height="72" fill="#ffffff" rx="10" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="515.33" y="319.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">vgm-check</text>
+<text x="515.33" y="343.64" font-size="18" fill="#59636e" text-anchor="middle">설정을 읽는다</text>
+<path d="M296 190L296 199L199.33 199L199.33 243" fill="none" stroke="#59636e" stroke-width="2" stroke-linejoin="round"/><path d="M193.33 237H205.33L199.33 245Z" fill="#59636e"/>
+<path d="M320 190L320 243" fill="none" stroke="#59636e" stroke-width="2" stroke-linejoin="round"/><path d="M314 237H326L320 245Z" fill="#59636e"/>
+<path d="M344 190L344 213L440.67 213L440.67 243" fill="none" stroke="#59636e" stroke-width="2" stroke-linejoin="round"/><path d="M434.67 237H446.67L440.67 245Z" fill="#59636e"/>
+<rect x="20" y="424" width="395.33" height="96" fill="#f6f8fa" rx="10" stroke="#d1d9e0" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="217.67" y="453.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">llama-server</text>
+<text x="217.67" y="477.64" font-size="18" fill="#59636e" text-anchor="middle">Qwen 모델 · 127.0.0.1:8080</text>
+<text x="217.67" y="501.64" font-size="18" fill="#59636e" text-anchor="middle">먼저 설치되어 있어야 함</text>
+<rect x="429.33" y="424" width="190.67" height="96" fill="#f6f8fa" rx="10" stroke="#d1d9e0" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="524.67" y="453.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">HP BIOS</text>
+<text x="524.67" y="477.64" font-size="18" fill="#59636e" text-anchor="middle">GPU 메모리</text>
+<text x="524.67" y="501.64" font-size="18" fill="#59636e" text-anchor="middle">16GB인지 확인</text>
+<path d="M124.67 379L124.67 418" fill="none" stroke="#59636e" stroke-width="2" stroke-linejoin="round"/><path d="M118.67 412H130.67L124.67 420Z" fill="#59636e"/>
+<path d="M320 379L320 418" fill="none" stroke="#59636e" stroke-width="2" stroke-linejoin="round"/><path d="M314 412H326L320 420Z" fill="#59636e"/>
+<path d="M515.33 379L515.33 418" fill="none" stroke="#59636e" stroke-width="2" stroke-linejoin="round"/><path d="M509.33 412H521.33L515.33 420Z" fill="#59636e"/>
+<text x="20" y="549.64" font-size="18" fill="#59636e">점선: 이 저장소에 들어 있지 않은 부분</text>
+</svg>

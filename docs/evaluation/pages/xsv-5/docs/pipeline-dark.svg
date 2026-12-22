@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="572" viewBox="0 0 640 572" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz flow dark -->
+<title>Four small commands: 3 million rows in, 10 out</title>
+<desc>Four small commands: 3 million rows in, 10 out. worldcitiespop.csv: cities of the world, 3,173,958 rows, 7 columns; xsv search: keeps rows with a population, 47,980 rows, 7 columns; xsv select: keeps the columns you name, 47,980 rows, 3 columns; xsv sample 10: draws rows at random, 10 rows, 3 columns; xsv table: lines up the columns (first 4 of 10 rows)</desc>
+<rect x="0.75" y="0.75" width="638.5" height="570.5" rx="12" fill="#0d1117"/>
+<text x="20" y="39.52" font-size="24" fill="#f0f6fc" font-weight="600">Four small commands: 3 million rows in, 10 out</text>
+<text x="20" y="64.64" font-size="18" fill="#9198a1">Which cities have a known population? Show 10 random ones.</text>
+<text x="50" y="104.6" font-size="20" fill="#f0f6fc" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">worldcitiespop.csv</text>
+<text x="50" y="128.64" font-size="18" fill="#9198a1">cities of the world</text>
+<text x="620" y="106.52" font-size="24" fill="#f0f6fc" text-anchor="end" font-weight="600">3,173,958 rows</text>
+<text x="620" y="128.64" font-size="18" fill="#9198a1" text-anchor="end">7 columns</text>
+<text x="50" y="170.6" font-size="20" fill="#f0f6fc" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">xsv search</text>
+<text x="50" y="194.64" font-size="18" fill="#9198a1">keeps rows with a population</text>
+<text x="620" y="172.52" font-size="24" fill="#f0f6fc" text-anchor="end" font-weight="600">47,980 rows</text>
+<text x="620" y="194.64" font-size="18" fill="#9198a1" text-anchor="end">7 columns</text>
+<text x="50" y="236.6" font-size="20" fill="#f0f6fc" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">xsv select</text>
+<text x="50" y="260.64" font-size="18" fill="#9198a1">keeps the columns you name</text>
+<text x="620" y="238.52" font-size="24" fill="#f0f6fc" text-anchor="end" font-weight="600">47,980 rows</text>
+<text x="620" y="260.64" font-size="18" fill="#9198a1" text-anchor="end">3 columns</text>
+<text x="50" y="302.6" font-size="20" fill="#f0f6fc" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">xsv sample 10</text>
+<text x="50" y="326.64" font-size="18" fill="#9198a1">draws rows at random</text>
+<text x="620" y="304.52" font-size="24" fill="#f0f6fc" text-anchor="end" font-weight="600">10 rows</text>
+<text x="620" y="326.64" font-size="18" fill="#9198a1" text-anchor="end">3 columns</text>
+<text x="50" y="368.6" font-size="20" fill="#f0f6fc" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">xsv table</text>
+<text x="50" y="392.64" font-size="18" fill="#9198a1">lines up the columns (first 4 of 10 rows)</text>
+<rect x="50" y="405" width="570" height="139" fill="#151b23" rx="6" stroke="#3d444d" stroke-width="1"/>
+<text x="64" y="430" font-size="18" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">Country</text>
+<text x="64" y="455" font-size="18" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">es</text>
+<text x="64" y="480" font-size="18" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">es</text>
+<text x="64" y="505" font-size="18" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">at</text>
+<text x="64" y="530" font-size="18" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">hu</text>
+<text x="158.86" y="430" font-size="18" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">AccentCity</text>
+<text x="158.86" y="455" font-size="18" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">Barañáin</text>
+<text x="158.86" y="480" font-size="18" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">Puerto Real</text>
+<text x="158.86" y="505" font-size="18" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">Moosburg</text>
+<text x="158.86" y="530" font-size="18" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">Hejobaba</text>
+<text x="297.64" y="430" font-size="18" fill="#9198a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">Population</text>
+<text x="297.64" y="455" font-size="18" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">22264</text>
+<text x="297.64" y="480" font-size="18" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">36946</text>
+<text x="297.64" y="505" font-size="18" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">4602</text>
+<text x="297.64" y="530" font-size="18" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">1949</text>
+<path d="M28 106L28 152" fill="none" stroke="#9198a1" stroke-width="2" stroke-linejoin="round"/><path d="M22 146H34L28 154Z" fill="#9198a1"/>
+<path d="M28 172L28 218" fill="none" stroke="#9198a1" stroke-width="2" stroke-linejoin="round"/><path d="M22 212H34L28 220Z" fill="#9198a1"/>
+<path d="M28 238L28 284" fill="none" stroke="#9198a1" stroke-width="2" stroke-linejoin="round"/><path d="M22 278H34L28 286Z" fill="#9198a1"/>
+<path d="M28 304L28 350" fill="none" stroke="#9198a1" stroke-width="2" stroke-linejoin="round"/><path d="M22 344H34L28 352Z" fill="#9198a1"/>
+<circle cx="28" cy="97" r="6" fill="#767e89"/>
+<circle cx="28" cy="163" r="6" fill="#4493f8"/>
+<circle cx="28" cy="229" r="6" fill="#4493f8"/>
+<circle cx="28" cy="295" r="6" fill="#4493f8"/>
+<circle cx="28" cy="361" r="6" fill="#4493f8"/>
+</svg>

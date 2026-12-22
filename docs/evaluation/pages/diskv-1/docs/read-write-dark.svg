@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 462" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+  <title>Repeated reads do not touch the disk</title>
+  <desc>With cache and compression on: a write goes compressed to the file and drops the old cached copy. The first read takes the file and keeps a copy in the cache. The next read comes from the cache. Each read decompresses.</desc>
+  <rect width="640" height="462" rx="12" fill="#0d1117"/>
+  <text x="20" y="38" font-size="24" font-weight="600" fill="#f0f6fc">Repeated reads do not touch the disk</text>
+  <text x="20" y="68" font-size="18" fill="#9198a1">With the optional cache and compression switched on</text>
+
+  <text x="84" y="106" font-size="18" font-weight="600" text-anchor="middle" fill="#f0f6fc">Your code</text>
+  <text x="240" y="106" font-size="18" font-weight="600" text-anchor="middle" fill="#f0f6fc">Compression</text>
+  <text x="400" y="106" font-size="18" font-weight="600" text-anchor="middle" fill="#f0f6fc">Cache</text>
+  <text x="556" y="106" font-size="18" font-weight="600" text-anchor="middle" fill="#f0f6fc">File on disk</text>
+
+  <rect x="12" y="120" width="616" height="104" rx="10" fill="#151b23" stroke="#3d444d"/>
+  <text x="28" y="148" font-size="18" font-weight="600" fill="#f0f6fc">Write</text>
+  <path d="M84 176H540" stroke="#9198a1" stroke-width="3"/>
+  <path d="M538 168L552 176L538 184Z" fill="#9198a1"/>
+  <circle cx="84" cy="176" r="7" fill="#9198a1"/>
+  <circle cx="240" cy="176" r="7" fill="#9198a1"/>
+  <text x="240" y="208" font-size="18" text-anchor="middle" fill="#9198a1">compress</text>
+  <text x="400" y="208" font-size="18" text-anchor="middle" fill="#9198a1">drops old copy</text>
+  <text x="556" y="208" font-size="18" text-anchor="middle" fill="#9198a1">stored</text>
+
+  <rect x="12" y="232" width="616" height="104" rx="10" fill="#151b23" stroke="#3d444d"/>
+  <text x="28" y="260" font-size="18" font-weight="600" fill="#f0f6fc">First read</text>
+  <path d="M100 288H556" stroke="#9198a1" stroke-width="3"/>
+  <path d="M102 280L88 288L102 296Z" fill="#9198a1"/>
+  <circle cx="556" cy="288" r="7" fill="#9198a1"/>
+  <circle cx="400" cy="288" r="7" fill="#9198a1"/>
+  <circle cx="240" cy="288" r="7" fill="#9198a1"/>
+  <text x="240" y="320" font-size="18" text-anchor="middle" fill="#9198a1">decompress</text>
+  <text x="400" y="320" font-size="18" text-anchor="middle" fill="#9198a1">keeps a copy</text>
+  <text x="556" y="320" font-size="18" text-anchor="middle" fill="#9198a1">read</text>
+
+  <rect x="12" y="344" width="616" height="104" rx="10" fill="#121d2f" stroke="#4493f8"/>
+  <text x="28" y="372" font-size="18" font-weight="600" fill="#f0f6fc">Next read</text>
+  <path d="M100 400H400" stroke="#4493f8" stroke-width="3"/>
+  <path d="M102 392L88 400L102 408Z" fill="#4493f8"/>
+  <circle cx="400" cy="400" r="7" fill="#4493f8"/>
+  <circle cx="240" cy="400" r="7" fill="#4493f8"/>
+  <text x="240" y="432" font-size="18" text-anchor="middle" fill="#9198a1">decompress</text>
+  <text x="400" y="432" font-size="18" text-anchor="middle" fill="#9198a1">from memory</text>
+  <text x="556" y="432" font-size="18" text-anchor="middle" fill="#9198a1">not touched</text>
+</svg>

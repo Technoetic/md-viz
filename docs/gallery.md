@@ -385,3 +385,7 @@ A title card, for example for a social preview. On the page itself the heading a
 ```
 
 </details>
+
+## From earlier versions
+
+25 drawings that external tools made for earlier versions of this page, in Korean: [structure](structure.md), [data](data.md), [code and formulas](notation.md).

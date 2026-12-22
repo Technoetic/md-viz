@@ -17,6 +17,10 @@ INTRO = """# Gallery
 
 The picture types of md-viz. Each picture is drawn from the example below it by [`examples/gallery.py`](../examples/gallery.py), and the tests draw them again. All keys: [pictures.md](../plugins/md-viz/skills/md-viz/references/pictures.md). [Back to the README](../README.md)
 """
+OUTRO = """## From earlier versions
+
+25 drawings that external tools made for earlier versions of this page, in Korean: [structure](structure.md), [data](data.md), [code and formulas](notation.md).
+"""
 
 
 def examples():
@@ -59,7 +63,7 @@ def build():
         files.update(made)
         page.append(f"{picture(paths, alt, width)}\n\n<details><summary>{'SVG' if language == 'svg' else 'JSON'} of this picture</summary>\n\n"
                     f"```{language}\n{source}```\n\n</details>\n")
-    files[ROOT / "docs/gallery.md"] = "\n".join(page).encode("utf-8")
+    files[ROOT / "docs/gallery.md"] = "\n".join([*page, OUTRO]).encode("utf-8")
     return files
 
 

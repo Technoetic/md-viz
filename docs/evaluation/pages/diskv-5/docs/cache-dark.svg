@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 372" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+  <title>The first Read opens the file, the next one stays in memory</title>
+  <desc>With CacheSizeMax set: Write goes to the file and drops the old cached copy. The first Read comes from the file and leaves a copy in the cache. The next Read comes from the cache and does not touch the disk.</desc>
+  <rect width="640" height="372" rx="12" fill="#0d1117"/>
+  <text x="20" y="38" font-size="22" font-weight="600" fill="#f0f6fc">The next Read of a key stays in memory</text>
+  <text x="20" y="66" font-size="18" fill="#9198a1">With CacheSizeMax set and a value that fits</text>
+
+  <path d="M95 130V352M340 130V352M560 130V352" stroke="#3d444d" stroke-width="2"/>
+  <rect x="20" y="86" width="150" height="44" rx="8" fill="#151b23" stroke="#3d444d"/>
+  <rect x="250" y="86" width="180" height="44" rx="8" fill="#121d2f" stroke="#4493f8"/>
+  <rect x="500" y="86" width="120" height="44" rx="8" fill="#151b23" stroke="#3d444d"/>
+  <g font-size="18" fill="#f0f6fc">
+    <text x="95" y="114" text-anchor="middle">Your program</text>
+    <text x="340" y="114" text-anchor="middle">Cache (memory)</text>
+    <text x="560" y="114" text-anchor="middle">File (disk)</text>
+  </g>
+
+  <path d="M95 186H546" stroke="#9198a1" stroke-width="2"/>
+  <path d="M546 180L558 186L546 192Z" fill="#9198a1"/>
+  <circle cx="340" cy="186" r="7" fill="#0d1117" stroke="#9198a1" stroke-width="2"/>
+  <path d="M560 258H109" stroke="#9198a1" stroke-width="2"/>
+  <path d="M109 252L97 258L109 264Z" fill="#9198a1"/>
+  <circle cx="340" cy="258" r="7" fill="#4493f8"/>
+  <path d="M340 330H109" stroke="#4493f8" stroke-width="3"/>
+  <path d="M109 323L97 330L109 337Z" fill="#4493f8"/>
+  <circle cx="340" cy="330" r="7" fill="#4493f8"/>
+
+  <g font-size="18" fill="#f0f6fc">
+    <text x="112" y="174" font-weight="600">Write</text>
+    <text x="112" y="246" font-weight="600">First Read</text>
+    <text x="112" y="318" font-weight="600">Next Read</text>
+  </g>
+  <g font-size="18" fill="#9198a1">
+    <text x="354" y="174">drops old copy</text>
+    <text x="354" y="246">keeps a copy</text>
+    <text x="354" y="336">disk not touched</text>
+  </g>
+</svg>

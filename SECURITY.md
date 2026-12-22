@@ -20,7 +20,7 @@ There is no guaranteed time for an answer. When the problem is confirmed, the fi
 The plugin holds instructions for a coding agent and Python scripts in `plugins/md-viz/skills/md-viz/scripts/`. The scripts
 
 - read the files that you name, and the files that the checked README links to in the same repository;
-- list the names of files and folders in the repository;
+- list the names of files and folders in the repository. To find out whether a name has the right upper and lower case, they also look at the names in the folders above it. Nothing of that is printed or written;
 - write the output and the README that you name. `svg_chart.py` also writes `NAME-dark.svg`, and `gif_anim.py` also writes the still PNG and the dark versions next to it. In the README they change only the text between the md-viz markers, or add a section at the end;
 - run one other program, `git`, with four commands that only read: `git ls-files`, `git check-ignore`, `git rev-parse` and, for `readme_check.py --since`, `git cat-file`;
 - open no network connection, install nothing and need no password or key.

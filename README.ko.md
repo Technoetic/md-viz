@@ -11,7 +11,7 @@ md-viz는 GitHub README를 이해하기 쉽게 고치는 스킬입니다. Claude
 </picture>
 <!-- md-viz:end:idea -->
 
-실제로 나온 결과입니다. 요청은 같은 뜻의 영어 문장으로 했습니다. [files-to-prompt](https://github.com/simonw/files-to-prompt) 페이지의 [바꾸기 전](https://github.com/simonw/files-to-prompt/blob/1b234ff6dccb2ca3e56b5c256696558fb85306dc/README.md)과 [바꾼 뒤](docs/evaluation/pages/files-5/README.md)를 열어 비교해 보세요. [시험에 쓴 페이지 전부](docs/evaluation.md#open-the-pages-and-judge) · [그림 유형 전부](docs/gallery.md) (영어)
+실제로 나온 결과이고, 12개 페이지 가운데 점수가 가장 높았던 것입니다. 요청은 같은 뜻의 영어 문장으로 했습니다. [files-to-prompt](https://github.com/simonw/files-to-prompt) 페이지의 [바꾸기 전](https://github.com/simonw/files-to-prompt/blob/1b234ff6dccb2ca3e56b5c256696558fb85306dc/README.md)과 [바꾼 뒤](docs/evaluation/pages/files-5/README.md)를 열어 비교해 보세요. [점수가 가장 낮았던 페이지](docs/evaluation/pages/xsv-7/README.md)도 볼 수 있습니다. [시험에 쓴 페이지 전부](docs/evaluation.md#open-the-pages-and-judge) · [그림 유형 전부](docs/gallery.md) (영어)
 
 [시작하기](#시작하기) · [무엇이 달라지나](#무엇이-달라지나) · [효과가 있나](#효과가-있나) · [아무 README나 검사하기](#아무-readme나-검사하기) · [다른 도구](#다른-도구가-나은-경우) · [한계](#한계)
 
@@ -72,8 +72,8 @@ codex plugin marketplace upgrade technoetic-md-viz
 ## 무엇이 달라지나
 
 - **핵심을 보여 주는 그림 한 장.** 작은 실제 예 하나로 프로젝트가 하는 일을 보여 줍니다. 아래 그림처럼 에이전트가 그 프로젝트에 맞춰 직접 그립니다.
-- **필요한 곳에만 넣는 차트와 도식.** 비교, 추세, 단계, 구성을 위한 [12가지 유형](docs/gallery.md)이 있습니다. 순서도, 상태도, 지도는 GitHub에 이미 있는 기능을 씁니다.
-- **밝은 화면, 어두운 화면, 휴대폰.** 그림마다 GitHub 색에 맞춘 SVG가 두 장씩 나옵니다. 휴대폰에서도 가장 작은 글자가 10px입니다.
+- **필요한 곳에만 넣는 차트와 도식.** 비교, 추세, 단계, 구성을 위한 [12가지 유형](docs/gallery.md)이 있습니다. 시퀀스 다이어그램, 상태도, 지도는 GitHub에 이미 있는 기능을 씁니다.
+- **밝은 화면, 어두운 화면, 휴대폰.** 그림마다 GitHub 색에 맞춘 SVG가 두 장씩 나옵니다. 차트의 글자는 휴대폰에서도 10px 이상이고, 직접 그린 그림에서 9px보다 작아지는 글자는 경고로 알려 줍니다.
 - **읽는 순서대로 놓인 페이지.** 무엇을 하는 프로젝트인지, 핵심이 무엇인지, 처음에 무엇을 입력하는지가 먼저 나오고 자세한 내용이 뒤따릅니다. 긴 출력은 접어 둡니다.
 - **말없이 사라지는 내용이 없습니다.** 에이전트는 새 페이지를 마지막 커밋과 비교해 없어진 제목, 링크, 숫자, 코드를 목록으로 받습니다.
 - **고칠 수 있는 그림.** 차트는 저장소 안의 작은 JSON 파일로, 직접 그린 그림은 평범한 SVG로 남습니다. 숫자를 고치고 명령을 한 번 실행하면 밝은 그림, 어두운 그림, 화면 낭독기용 설명이 함께 바뀝니다.
@@ -85,9 +85,26 @@ codex plugin marketplace upgrade technoetic-md-viz
   <img src="docs/evaluation/pages/zbook-7/docs/skills.svg" width="640" alt="세 명령이 ZBook에서 하는 일. llm-up은 설치된 모델 중 Qwen3.5-9B를 먼저 골라 127.0.0.1:8080에 서버를 켠다. llm-check는 서버 준비, 틀린 키 거부, 1+1의 답 2를 확인하면 PASS를 낸다. vgm-check는 BIOS의 GPU 메모리 16GB, 설치 RAM 64GiB, Windows에서 보이는 RAM 47.78GiB를 읽는다">
 </picture>
 
+<details>
+<summary>에이전트가 일을 마치고 남기는 보고 (이 페이지를 고친 뒤의 원문)</summary>
+
+> README 첫 화면을 두 문장 소개, 설치 패키지가 먼저 필요하다는 알림, 세 명령이 하는 일을 그린 그림, 4단계 시작하기 순으로 바꿨습니다.
+>
+> - 그림은 2개이고 밝은·어두운 테마용이 따로 있습니다. `docs/skills.svg`는 세 명령의 동작, `docs/models.svg`는 4B·9B의 정답 수와 지연입니다. 수치는 저장소의 정책 문서와 기존 README에서 가져왔습니다.
+> - 종료코드는 할 일을 붙인 표로 바꾸고, 측정 조건·저장소 구조·테스트 설명은 접었습니다.
+> - `llm-up` 중단 메시지를 스크립트의 실제 문구로 고쳤습니다. 제목 `zbook-llm`은 없앴습니다.
+>
+> 확인할 것: `docs/vgm-32gb.md`는 `/vgm-32gb`가 아직 별칭이라고 적지만 0.5.0에서 제거된 명령입니다. 이 파일은 고치지 않았습니다.
+>
+> 링크 검사는 오류 0건입니다. 실제 서버 기동, 설치 명령, 외부 링크 2개, GitHub 화면은 확인하지 못했습니다. 커밋하지 않았습니다.
+
+에이전트가 적은 작업 시간은 7분입니다. [모든 페이지의 보고](docs/evaluation/reports.json) (대부분 영어)
+
+</details>
+
 ## 효과가 있나
 
-여러 에이전트가 같은 요청을 받고 저장소 여섯 곳의 README를 고쳤습니다. 절반은 md-viz를 썼고 절반은 쓰지 않았습니다. 어느 쪽인지 모르는 심사자가 데스크톱, 휴대폰, 어두운 화면에서 GitHub에 보이는 모습 그대로 점수를 매겼습니다.
+여러 에이전트가 같은 요청을 받고 저장소 여섯 곳의 README를 고쳤습니다. md-viz를 쓴 페이지가 12개, 쓰지 않은 페이지가 12개입니다. 어느 쪽인지 모르는 심사자 24명이 데스크톱, 휴대폰, 어두운 화면에서 GitHub에 보이는 모습 그대로 점수를 매겼습니다.
 
 <!-- md-viz:start:trial -->
 <picture>
@@ -96,7 +113,7 @@ codex plugin marketplace upgrade technoetic-md-viz
 </picture>
 <!-- md-viz:end:trial -->
 
-둘씩 견준 96번 가운데 90번은 0.6.0으로 만든 페이지가 쓰지 않은 페이지보다 위였습니다. 0.5.0과 0.6.0의 초안 하나는 졌습니다. 작업한 쪽도 심사한 쪽도 사람이 아니라 Claude 모델이었으므로, 증명이 아니라 참고 자료로 읽어 주세요. [페이지 전부, 전체 점수, 심사자가 지적한 점](docs/evaluation.md) (영어)
+둘씩 견준 96번 가운데 90번은 0.6.0으로 만든 페이지가 쓰지 않은 페이지보다 위였습니다. 0.5.0은 그 가운데 저장소 두 곳에서 따로 한 시험에서 졌고, 0.6.0의 초안 하나도 졌습니다. 작업한 쪽도 심사한 쪽도 사람이 아니라 Claude 모델이었으므로, 증명이 아니라 참고 자료로 읽어 주세요. [페이지 46개, 전체 점수, 심사자가 지적한 점](docs/evaluation.md) (영어)
 
 ## 아무 README나 검사하기
 
@@ -120,7 +137,18 @@ README.md: in the version HEAD, but not in this one (line numbers of the old pag
 README.md: 1 errors, 2 warnings; checked 1 links, 1 pictures, 0 web addresses (not opened)
 ```
 
-위에서부터 대소문자가 다른 링크, 휴대폰에서 글자가 너무 작은 그림, 어두운 화면용이 없는 그림, 옛 판에는 있었는데 사라진 제목·숫자·명령입니다. 오류가 있으면 종료 코드가 1이라 CI에서도 쓸 수 있습니다. 웹 주소는 열어 보지 않습니다. 제목으로 가는 링크를 판정하는 규칙은 GitHub의 실제 페이지와 견줘 보았습니다. [README 70개의 제목 3,328개에서 차이가 없었습니다](docs/evaluation.md#headings-and-links-compared-with-github) (영어).
+위에서부터 대소문자가 다른 링크, 휴대폰에서 글자가 너무 작은 그림, 어두운 화면용이 없는 그림, 옛 판에는 있었는데 사라진 제목·숫자·명령입니다. 오류가 있으면 종료 코드가 1입니다. GitHub Actions에서는 아래처럼 쓰고, 결과는 풀 리퀘스트의 해당 줄에 표시됩니다.
+
+```yaml
+- uses: actions/checkout@v4
+- uses: Technoetic/md-viz@v0.6.0
+  with:
+    files: |
+      README.md
+      docs/*.md
+```
+
+`strict: true`를 넣으면 경고에도 실패로 끝납니다. 웹 주소는 열어 보지 않습니다. 제목으로 가는 링크를 판정하는 규칙은 GitHub의 실제 페이지와 견줘 보았습니다. [README 70개의 제목 3,328개에서 차이가 없었습니다](docs/evaluation.md#headings-and-links-compared-with-github) (영어).
 
 ## 에이전트 없이 그리기
 
@@ -136,10 +164,12 @@ python plugins/md-viz/skills/md-viz/scripts/svg_chart.py --type bar --spec docs/
 
 | 필요한 것 | 알맞은 도구 |
 |---|---|
-| 순서도, 상태도, 서로 엇갈리는 화살표 | README 안의 [Mermaid](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams). md-viz도 이럴 때는 Mermaid를 씁니다 |
+| 시퀀스 다이어그램, 상태도, 서로 엇갈리는 화살표 | README 안의 [Mermaid](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams). md-viz도 이럴 때는 Mermaid를 씁니다 |
 | 지금의 빌드 상태나 버전 | [shields.io](https://shields.io)나 CI가 주는 배지. md-viz의 배지는 바뀌지 않는 파일입니다 |
 | 점이 수천 개인 통계 그림 | Matplotlib, ggplot2, Vega-Lite |
 | 실행 중인 프로그램의 모습 | 화면 캡처나 터미널 녹화 |
+| README가 아직 없는 프로젝트의 첫 README | [readme-ai](https://github.com/eli64s/readme-ai) 같은 생성기나 [readme.so](https://readme.so) 같은 편집기. md-viz는 이미 있는 페이지를 고칩니다 |
+| 프로젝트만의 분위기로 꾸민 대표 그림과 절 제목 그림 | 다른 에이전트 스킬인 [beautify-github-readme](https://github.com/oil-oil/beautify-github-readme). md-viz는 사실을 그림으로 보여 주고 GitHub의 색을 씁니다 |
 
 ## 한계
 
@@ -152,7 +182,6 @@ python plugins/md-viz/skills/md-viz/scripts/svg_chart.py --type bar --spec docs/
 
 - [0.6.0 받기](https://github.com/Technoetic/md-viz/releases/tag/v0.6.0)에 체크섬이 있고, [바뀐 점](CHANGELOG.md)이 따로 있습니다. [같은 파일을 직접 만들어 볼 수도](CONTRIBUTING.md#release) 있습니다.
 - 스크립트는 지정한 파일에만 쓰고, 네트워크에 연결하지 않으며, `git` 말고는 다른 프로그램을 실행하지 않습니다. [보안 문제 알리기](SECURITY.md)
-- [질문, 오류 제보, 기여](CONTRIBUTING.md). 잘못 나온 그림을 보내 주시면 가장 큰 도움이 됩니다.
-- 이전 버전의 페이지: 외부 도구 25개로 그린 [구조](docs/structure.md), [데이터](docs/data.md), [코드와 수식](docs/notation.md)
+- [질문하거나 오류 알리기](https://github.com/Technoetic/md-viz/issues/new/choose). 잘못 나온 그림을 보내 주시면 가장 큰 도움이 됩니다. [코드에 기여하기](CONTRIBUTING.md)
 
 [MIT 라이선스](LICENSE)

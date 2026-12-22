@@ -22,6 +22,7 @@ REPOSITORIES = {  # name: (what it is, the commit of the README before the chang
     "adnanh/webhook": ("a server that runs commands", "2bbdeb9f90b5f98c7b7b8976881efd6da9f69571"),
 }
 ROUNDS = {"0.5.0": "Version 0.5.0", "first draft": "First draft of 0.6.0", "second draft": "Second draft of 0.6.0", "0.6.0": "**Version 0.6.0**"}
+MAIN = "0.6.0"  # The numbers of this round stand in the README files and at the top of docs/evaluation.md.
 VIEWS = {"light and phone": "light, phone", "dark": "dark"}
 CHARTS = {
     "trial": ("Version 0.5 fell behind pages made without it, version 0.6 is ahead", "Rating by blind AI judges, 1 to 5. Longer is better",
@@ -67,15 +68,35 @@ def questions(rows):
     return "\n".join(out + [row(label, of=two_means(rows, question)) for question, label in QUESTIONS.items()])
 
 
+def page_means(rows):
+    """{page: its mean overall rating}"""
+    return {page: mean(r["overall"] for r in rows if r["page"] == page) + 1e-9 for page in sorted({r["page"] for r in rows})}
+
+
+def cells(rows):
+    """Links to the pages in these rows with their ratings: a cell with md-viz and one without it."""
+    means = page_means(rows)
+    return " | ".join("<br>".join(f"[{page}](evaluation/pages/{page}/README.md) {value:.2f}" for page, value in means.items()
+                                  if any(r["page"] == page and r["md_viz"] is used for r in rows)) for used in (True, False))
+
+
 def pages(rows):
     """One line for each repository, with a link to every page and its mean overall rating."""
     out = ["| Repository | Before | With md-viz | Without |", "|:--|:--|:--|:--|"]
     for name, (about, commit) in REPOSITORIES.items():
-        cells = []
-        for used in (True, False):
-            chosen = sorted({r["page"] for r in rows if r["repository"] == name and r["md_viz"] is used})
-            cells.append("<br>".join(f"[{page}](evaluation/pages/{page}/README.md) {mean(r['overall'] for r in rows if r['page'] == page) + 1e-9:.2f}" for page in chosen))
-        out.append(f"| [{name.split('/')[1]}](https://github.com/{name}): {about} | [README](https://github.com/{name}/blob/{commit}/README.md) | {cells[0]} | {cells[1]} |")
+        before = f"[README](https://github.com/{name}/blob/{commit}/README.md)"
+        out.append(f"| [{name.split('/')[1]}](https://github.com/{name}): {about} | {before} | {cells([r for r in rows if r['repository'] == name])} |")
+    return "\n".join(out)
+
+
+def earlier_pages(rows):
+    """One line for each repository of every round before MAIN."""
+    out = ["| Round | Repository | With md-viz | Without |", "|:--|:--|:--|:--|"]
+    for trial, label in list(ROUNDS.items())[:list(ROUNDS).index(MAIN)]:
+        for name in REPOSITORIES:
+            chosen = [r for r in rows if r["trial"] == trial and r["repository"] == name]
+            if chosen:
+                out.append(f"| {label} | {name.split('/')[1]} | {cells(chosen)} |")
     return "\n".join(out)
 
 
@@ -83,13 +104,13 @@ def chart(rows, name):
     title, subtitle, series, label = CHARTS[name]
     return {"title": title, "subtitle": subtitle, "max": 5, "series": list(series),
             "items": [{"label": label.format(trial), "values": list(means), "text": [f"{mean:.2f}" for mean in means]}
-                      for trial in ("0.5.0", "0.6.0") for means in [two_means([r for r in rows if r["trial"] == trial])]]}
+                      for trial in ("0.5.0", MAIN) for means in [two_means([r for r in rows if r["trial"] == trial])]]}
 
 
 def build():
     """(the files of the charts as {path: bytes}, the marked sections as {(page, name): text})"""
     rows, files, sections = ratings(), {}, {}
-    last = [r for r in rows if r["trial"] == "0.6.0"]
+    last = [r for r in rows if r["trial"] == MAIN]
     for name, readers in (("trial", ("README.md", "docs/evaluation.md")), ("trial-ko", ("README.ko.md",))):
         spec = chart(rows, name)
         made, canvas, _ = svg_chart.draw_files("bar", spec, ART / f"{name}.svg")
@@ -100,7 +121,7 @@ def build():
         for page in readers:
             light, dark = (core.relative_url(path, (ROOT / page).parent) for path in made)
             sections[page, "trial"] = core.picture_html(light, canvas.describe(320), canvas.width, dark=dark)
-    for name, text in (("summary", summary(rows)), ("questions", questions(last)), ("pages", pages(last))):
+    for name, text in (("summary", summary(rows)), ("questions", questions(last)), ("pages", pages(last)), ("earlier", earlier_pages(rows))):
         sections["docs/evaluation.md", name] = text
     return files, sections
 

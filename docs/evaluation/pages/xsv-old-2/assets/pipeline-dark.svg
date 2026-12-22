@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="758" viewBox="0 0 640 758" role="img"><title>From 3,173,958 rows to 10 readable ones</title><desc>search keeps rows with a population, select keeps 3 columns, sample draws 10 rows, table aligns them</desc><rect x="0.5" y="0.5" width="639" height="757" rx="10" fill="#0d1117" stroke="#3d444d"/><text x="28" y="48" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="27" font-weight="600" fill="#f0f6fc" text-anchor="start" xml:space="preserve">3 million rows in, 10 readable rows out</text>
+<text x="28" y="102" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="31" font-weight="600" fill="#f0f6fc" text-anchor="start" xml:space="preserve">3,173,958</text>
+<text x="28" y="129" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="21" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">rows in worldcitiespop.csv</text>
+<rect x="392" y="78" width="26.0" height="28" rx="3" fill="#768390"/>
+<rect x="424" y="78" width="26.0" height="28" rx="3" fill="#768390"/>
+<rect x="456" y="78" width="26.0" height="28" rx="3" fill="#768390"/>
+<rect x="488" y="78" width="26.0" height="28" rx="3" fill="#768390"/>
+<rect x="520" y="78" width="26.0" height="28" rx="3" fill="#768390"/>
+<rect x="552" y="78" width="26.0" height="28" rx="3" fill="#768390"/>
+<rect x="584" y="78" width="26.0" height="28" rx="3" fill="#768390"/>
+<text x="392" y="129" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="21" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">7 columns</text>
+<path d="M42 144V191M35 184L42 192L49 184" fill="none" stroke="#9198a1" stroke-width="2.5"/>
+<rect x="68" y="148" width="544.0" height="40" rx="6" fill="#151b23" stroke="#3d444d"/>
+<text x="82" y="175" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="20" font-weight="600" fill="#f0f6fc" text-anchor="start" xml:space="preserve">search -s Population '[0-9]'</text>
+<text x="28" y="230" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="31" font-weight="600" fill="#f0f6fc" text-anchor="start" xml:space="preserve">47,980</text>
+<text x="28" y="257" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="21" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">rows with a population</text>
+<rect x="392" y="206" width="26.0" height="28" rx="3" fill="#768390"/>
+<rect x="424" y="206" width="26.0" height="28" rx="3" fill="#768390"/>
+<rect x="456" y="206" width="26.0" height="28" rx="3" fill="#768390"/>
+<rect x="488" y="206" width="26.0" height="28" rx="3" fill="#768390"/>
+<rect x="520" y="206" width="26.0" height="28" rx="3" fill="#768390"/>
+<rect x="552" y="206" width="26.0" height="28" rx="3" fill="#768390"/>
+<rect x="584" y="206" width="26.0" height="28" rx="3" fill="#768390"/>
+<text x="392" y="257" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="21" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">7 columns</text>
+<path d="M42 272V319M35 312L42 320L49 312" fill="none" stroke="#9198a1" stroke-width="2.5"/>
+<rect x="68" y="276" width="544.0" height="40" rx="6" fill="#151b23" stroke="#3d444d"/>
+<text x="82" y="303" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="20" font-weight="600" fill="#f0f6fc" text-anchor="start" xml:space="preserve">select Country,AccentCity,Population</text>
+<text x="28" y="358" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="31" font-weight="600" fill="#f0f6fc" text-anchor="start" xml:space="preserve">47,980</text>
+<text x="28" y="385" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="21" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">rows</text>
+<rect x="392" y="334" width="26.0" height="28" rx="3" fill="#4493f8"/>
+<rect x="424" y="334" width="26.0" height="28" rx="3" fill="#0d1117" stroke="#3d444d"/>
+<rect x="456" y="334" width="26.0" height="28" rx="3" fill="#4493f8"/>
+<rect x="488" y="334" width="26.0" height="28" rx="3" fill="#0d1117" stroke="#3d444d"/>
+<rect x="520" y="334" width="26.0" height="28" rx="3" fill="#4493f8"/>
+<rect x="552" y="334" width="26.0" height="28" rx="3" fill="#0d1117" stroke="#3d444d"/>
+<rect x="584" y="334" width="26.0" height="28" rx="3" fill="#0d1117" stroke="#3d444d"/>
+<text x="392" y="385" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="21" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">3 columns</text>
+<path d="M42 400V447M35 440L42 448L49 440" fill="none" stroke="#9198a1" stroke-width="2.5"/>
+<rect x="68" y="404" width="544.0" height="40" rx="6" fill="#151b23" stroke="#3d444d"/>
+<text x="82" y="431" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="20" font-weight="600" fill="#f0f6fc" text-anchor="start" xml:space="preserve">sample 10</text>
+<text x="28" y="486" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="31" font-weight="600" fill="#f0f6fc" text-anchor="start" xml:space="preserve">10</text>
+<text x="28" y="513" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="21" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">random rows</text>
+<rect x="392" y="462" width="26.0" height="28" rx="3" fill="#4493f8"/>
+<rect x="424" y="462" width="26.0" height="28" rx="3" fill="#0d1117" stroke="#3d444d"/>
+<rect x="456" y="462" width="26.0" height="28" rx="3" fill="#4493f8"/>
+<rect x="488" y="462" width="26.0" height="28" rx="3" fill="#0d1117" stroke="#3d444d"/>
+<rect x="520" y="462" width="26.0" height="28" rx="3" fill="#4493f8"/>
+<rect x="552" y="462" width="26.0" height="28" rx="3" fill="#0d1117" stroke="#3d444d"/>
+<rect x="584" y="462" width="26.0" height="28" rx="3" fill="#0d1117" stroke="#3d444d"/>
+<text x="392" y="513" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="21" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">3 columns</text>
+<path d="M42 528V575M35 568L42 576L49 568" fill="none" stroke="#9198a1" stroke-width="2.5"/>
+<rect x="68" y="532" width="544.0" height="40" rx="6" fill="#151b23" stroke="#3d444d"/>
+<text x="82" y="559" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="20" font-weight="600" fill="#f0f6fc" text-anchor="start" xml:space="preserve">table</text>
+<rect x="28" y="592" width="584.0" height="142" rx="6" fill="#151b23" stroke="#3d444d"/>
+<text x="46" y="625" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="20" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">Country</text>
+<text x="190" y="625" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="20" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">AccentCity</text>
+<text x="390" y="625" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="20" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">Population</text>
+<text x="46" y="655" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="20" font-weight="400" fill="#f0f6fc" text-anchor="start" xml:space="preserve">es</text>
+<text x="190" y="655" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="20" font-weight="400" fill="#f0f6fc" text-anchor="start" xml:space="preserve">Puerto Real</text>
+<text x="390" y="655" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="20" font-weight="400" fill="#f0f6fc" text-anchor="start" xml:space="preserve">36946</text>
+<text x="46" y="685" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="20" font-weight="400" fill="#f0f6fc" text-anchor="start" xml:space="preserve">hu</text>
+<text x="190" y="685" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="20" font-weight="400" fill="#f0f6fc" text-anchor="start" xml:space="preserve">Hejobaba</text>
+<text x="390" y="685" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="20" font-weight="400" fill="#f0f6fc" text-anchor="start" xml:space="preserve">1949</text>
+<text x="46" y="715" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="20" font-weight="400" fill="#f0f6fc" text-anchor="start" xml:space="preserve">bg</text>
+<text x="190" y="715" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="20" font-weight="400" fill="#f0f6fc" text-anchor="start" xml:space="preserve">Sliven</text>
+<text x="390" y="715" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="20" font-weight="400" fill="#f0f6fc" text-anchor="start" xml:space="preserve">94252</text></svg>

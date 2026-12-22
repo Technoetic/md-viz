@@ -43,6 +43,9 @@ def load(name):
     return module
 
 
+LAST_ROUND = load("evaluation").MAIN  # The version of the last large comparison. Later versions may only hold corrections.
+
+
 def blocks(text, language):
     return re.findall(rf"^```{language}\n(.*?)^```", text, re.S | re.M)
 
@@ -102,7 +105,7 @@ class ReadmeTests(unittest.TestCase):
         request, = re.findall(r'one sentence from its maintainer: "([^"]+)"', method)
         self.assertIn(request, blocks(read("README.md"), "text")[0])
         self.assertIn(f'"{request}"', blocks(method, "text")[0])
-        for page in ("plugins/md-viz/README.md", "docs/releases/v0.6.0.md"):
+        for page in ("plugins/md-viz/README.md", f"docs/releases/v{LAST_ROUND}.md"):
             self.assertIn(f'"{request}"', read(page), page)
         self.assertEqual(json.loads(read("plugins/md-viz/plugin.json"))["suggestedPrompts"], [request])
         for name, words in (("before-after", request), ("before-after-ko", blocks(read("README.ko.md"), "text")[0].strip())):
@@ -111,12 +114,30 @@ class ReadmeTests(unittest.TestCase):
                 self.assertEqual(re.sub(r"[\s\u201c\u201d]", "", spoken), re.sub(r"\s", "", words))
 
     def test_every_install_link_and_heading_names_this_version(self):
+        address = re.compile(r"Technoetic/md-viz(?:/(?:tree|blob|releases/tag)/|@)v(\d+(?:\.\d+)*)")  # The last form is for GitHub Actions.
         for name in (*READMES, "plugins/md-viz/README.md"):
             with self.subTest(page=name):
-                self.assertEqual(set(re.findall(r"Technoetic/md-viz/(?:tree|blob|releases/tag)/v([\d.]+)", read(name))), {VERSION})
+                self.assertEqual(set(address.findall(read(name))), {VERSION})
+        for path in sorted((ROOT / "docs").glob("*.md")):  # Links to an old page may stay there.
+            with self.subTest(page=path.name):
+                self.assertLessEqual(set(re.findall(r"Technoetic/md-viz@v([\d.]+)", read(f"docs/{path.name}"))), {VERSION})
         self.assertTrue(read("plugins/md-viz/README.md").startswith(f"# md-viz {VERSION}\n"))
         for name in READMES:
-            self.assertIn(f"https://github.com/Technoetic/md-viz/releases/tag/v{VERSION}", read(name))
+            labels = re.findall(rf"\[([^\]]*)\]\(https://github\.com/Technoetic/md-viz/releases/tag/v{re.escape(VERSION)}\)", read(name))
+            self.assertTrue(labels)
+            self.assertLessEqual(set(re.findall(r"\d+(?:\.\d+)+", " ".join(labels))), {VERSION})
+
+    def test_the_lines_for_github_actions_name_inputs_and_files_that_exist(self):
+        action = read("action.yml")
+        english, korean = (blocks(read(name), "yaml") for name in READMES)
+        self.assertEqual(english, korean)
+        (lines,) = english
+        self.assertIn(f"- uses: Technoetic/md-viz@v{VERSION}\n  with:\n", lines)
+        given = re.findall(r"^    ([\w-]+):", lines, re.M)
+        self.assertTrue(given)
+        self.assertLessEqual(set(given), set(re.findall(r"^  ([\w-]+):\n    description: ", action, re.M)))
+        for pattern in re.findall(r"^      (\S+)$", lines, re.M):
+            self.assertTrue(list(ROOT.glob(pattern)), pattern)
 
     def test_the_drawing_command_makes_the_chart_of_the_page_again(self):
         command, = (line for block in blocks(read("README.md"), "sh") for line in block.splitlines() if "svg_chart.py" in line)
@@ -177,6 +198,21 @@ class PluginReadmeTests(unittest.TestCase):
             self.assertIn("docs/flow.svg", (folder / "README.md").read_text(encoding="utf-8"))
 
 
+class ContributingTests(unittest.TestCase):
+    def test_the_map_of_the_two_large_scripts_has_their_order(self):
+        section = read("CONTRIBUTING.md").partition("### Where to change something\n")[2].partition("\n## ")[0]
+        self.assertLessEqual(section.count("\n"), 25)
+        tables = re.findall(r"^\| `(\w+\.py)` \|.*\n\|.*\n((?:\|.*\n)+)", section, re.M)
+        self.assertEqual([script for script, _ in tables], ["svg_chart.py", "readme_check.py"])
+        for script, rows in tables:
+            names = [name for row in rows.splitlines() for name in re.findall(r"`(\w+)`", row.split("|")[1])]
+            code = (SCRIPTS / script).read_text(encoding="utf-8")
+            places = [found and found.start() for found in (re.search(rf"^(?:(?:def|class) {name}\b|{name} = )", code, re.M) for name in names)]
+            with self.subTest(script=script):
+                self.assertNotIn(None, places, [name for name, place in zip(names, places) if place is None])
+                self.assertEqual(places, sorted(places))
+
+
 class GeneratedFiles(unittest.TestCase):
     """Pictures and tables in the repository are what their commands write."""
 
@@ -225,7 +261,8 @@ class NumbersInTheText(unittest.TestCase):
     def setUpClass(cls):
         cls.data = load("evaluation")
         cls.rows = cls.data.ratings()
-        cls.last = [r for r in cls.rows if r["trial"] == VERSION]
+        cls.last = [r for r in cls.rows if r["trial"] == LAST_ROUND]
+        assert cls.last, f"docs/evaluation/ratings.json has no ratings for {LAST_ROUND!r}, the last name in ROUNDS of examples/evaluation.py"
         cls.report = " ".join(read(EVALUATION).split())
 
     def test_results(self):
@@ -237,7 +274,7 @@ class NumbersInTheText(unittest.TestCase):
                      f"{len({(r['repository'], r['view'], r['judge']) for r in self.last})} in the last round"):
             self.assertIn(text, self.report)
         self.assertIn(f"In {ahead} of {compared} direct comparisons", read("README.md"))
-        notes = read(f"docs/releases/v{VERSION}.md")
+        notes = read(f"docs/releases/v{LAST_ROUND}.md")
         old = self.data.two_means([r for r in self.rows if r["trial"] == "0.5.0"])
         for text in (f"{used:.2f} of 5 and the others {plain:.2f}", f"{ahead} of {compared} direct comparisons", f"{old[0]:.2f} to {old[1]:.2f}"):
             self.assertIn(text, notes)
@@ -248,12 +285,57 @@ class NumbersInTheText(unittest.TestCase):
 
     def test_pages(self):
         folder = ROOT / "docs/evaluation/pages"
-        judged = {r["page"] for r in self.last}
+        judged, last = {r["page"] for r in self.rows}, {r["page"] for r in self.last}
         self.assertEqual({path.name for path in folder.iterdir()}, judged | {"licenses"})
-        self.assertIn(f"These are the {len(judged)} pages of the last round", self.report)
+        self.assertIn(f"These are the {len(last)} pages of the last round", self.report)
+        self.assertIn(f"The {len(judged - last)} pages that were judged only in the earlier rounds", self.report)
+        self.assertIn(f"[All {len(judged)} pages, all ratings", read("README.md"))
+        self.assertIn(f"[페이지 {len(judged)}개, 전체 점수", read("README.ko.md"))
         projects = {name.split("/")[1] for name in {r["repository"] for r in self.last} if not name.startswith("Technoetic/")}
         self.assertEqual({path.stem.replace("-LICENSE-MIT", "").replace("-UNLICENSE", "").replace("-COPYING", "")
                           for path in (folder / "licenses").iterdir()}, projects)
+
+    def test_the_readme_says_how_good_its_examples_are(self):
+        means = self.data.page_means([r for r in self.last if r["md_viz"]])
+        best, lowest = max(means, key=means.get), min(means, key=means.get)
+        self.assertIn(f"the best rated of {len(means)} pages. ", read("README.md"))
+        self.assertIn(f"{len(means)}개 페이지 가운데 점수가 가장 높았던", read("README.ko.md"))
+        for name, after, low in (("README.md", "after", "page with the lowest rating"), ("README.ko.md", "바꾼 뒤", "점수가 가장 낮았던 페이지")):
+            self.assertIn(f"[{after}](docs/evaluation/pages/{best}/README.md)", read(name))
+            self.assertIn(f"[{low}](docs/evaluation/pages/{lowest}/README.md)", read(name))
+
+    def test_size_of_the_last_round(self):
+        used, plain = (len({r["page"] for r in self.last if r["md_viz"] is with_it}) for with_it in (True, False))
+        judges = len({(r["repository"], r["view"], r["judge"]) for r in self.last})
+        self.assertIn(f"{used} pages with md-viz and {plain} without. {judges} judges", read("README.md"))
+        self.assertIn(f"쓴 페이지가 {used}개, 쓰지 않은 페이지가 {plain}개입니다. 어느 쪽인지 모르는 심사자 {judges}명이", read("README.ko.md"))
+        self.assertIn(f"These are {used} pages on each side and {judges} judges", self.report)
+
+    def test_ratings_of_two_rounds(self):
+        """The report says why bars of different rounds cannot be compared."""
+        def mean(rows):
+            return f"{sum(r['overall'] for r in rows) / len(rows) + 1e-9:.2f}"
+        before = [r for r in self.rows if r["trial"] == "second draft" and not r["md_viz"]]
+        again = {r["page"] for r in before} & {r["page"] for r in self.last}
+        self.assertEqual((len(again), len({r["page"] for r in before})), (8, 8))
+        self.assertIn(f"the same eight pages without md-viz got {mean(before)} in one round and {mean([r for r in self.last if r['page'] in again])} in the next", self.report)
+        shared = {r["repository"] for r in self.rows if r["trial"] == "0.5.0"}
+        used, plain = self.data.two_means([r for r in self.last if r["repository"] in shared])
+        self.assertIn(f"On the two repositories that both rounds share, version 0.6.0 stands at {used:.2f} against {plain:.2f}", self.report)
+
+    def test_reports_of_the_agents(self):
+        reports = {r["page"]: r for r in json.loads(read("docs/evaluation/reports.json"))}
+        self.assertEqual({page: r["md_viz"] for page, r in reports.items()}, {r["page"]: r["md_viz"] for r in self.rows})
+        for name, page in (("README.md", "files-5"), ("README.ko.md", "zbook-7")):
+            quote = "\n".join(("> " + line).rstrip() for line in reports[page]["message"].split("\n"))
+            self.assertIn(f"</summary>\n\n{quote}\n\n", read(name))
+        minutes = [[reports[page]["minutes"] for page in {r["page"] for r in self.last if r["md_viz"] is used}] for used in (True, False)]
+        used, plain = (f"{sum(part) / len(part):.1f}" for part in minutes)
+        self.assertIn(f"the agents with md-viz took {used} minutes on average and the others {plain}", self.report)
+
+    def test_no_judge_names_md_viz(self):
+        self.assertIn("No judge mentions md-viz", self.report)
+        self.assertEqual([r["page"] for r in self.rows for key in ("best", "worst", "errors") if re.search("md-?viz", str(r[key]), re.I)], [])
 
     def test_criticism(self):
         notes = [r for r in self.last if r["md_viz"]]

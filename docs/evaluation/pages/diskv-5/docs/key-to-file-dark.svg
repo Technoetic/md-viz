@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 358" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<!-- md-viz svg dark -->
+  <title>Every key is one plain file, and your function picks its folder</title>
+  <desc>Three examples. A function that returns no folders stores the key alpha in base/alpha. A function that splits every 3 characters stores abcabc in base/abc/abc/abcabc. A function that splits at each slash and adds .txt stores alpha/beta/gamma in base/alpha/beta/gamma.txt.</desc>
+  <rect width="640" height="358" rx="12" fill="#0d1117"/>
+  <text x="20" y="38" font-size="22" font-weight="600" fill="#f0f6fc">Every key is one plain file</text>
+  <text x="20" y="66" font-size="18" fill="#9198a1">Your function picks the folder. Three examples:</text>
+
+  <text x="20" y="104" font-size="18" fill="#f0f6fc">No folders</text>
+  <rect x="20" y="114" width="204" height="44" rx="8" fill="#151b23" stroke="#3d444d"/>
+  <rect x="274" y="114" width="346" height="44" rx="8" fill="#121d2f" stroke="#4493f8"/>
+  <text x="20" y="194" font-size="18" fill="#f0f6fc">Split every 3 characters</text>
+  <rect x="20" y="204" width="204" height="44" rx="8" fill="#151b23" stroke="#3d444d"/>
+  <rect x="274" y="204" width="346" height="44" rx="8" fill="#121d2f" stroke="#4493f8"/>
+  <text x="20" y="284" font-size="18" fill="#f0f6fc">Split at each slash, add .txt</text>
+  <rect x="20" y="294" width="204" height="44" rx="8" fill="#151b23" stroke="#3d444d"/>
+  <rect x="274" y="294" width="346" height="44" rx="8" fill="#121d2f" stroke="#4493f8"/>
+
+  <text x="274" y="104" font-size="18" fill="#9198a1">File on disk</text>
+
+  <path d="M232 136H256M232 226H256M232 316H256" stroke="#9198a1" stroke-width="2"/>
+  <path d="M256 130L266 136L256 142ZM256 220L266 226L256 232ZM256 310L266 316L256 322Z" fill="#9198a1"/>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="18" fill="#f0f6fc">
+    <text x="32" y="142">alpha</text>
+    <text x="32" y="232">abcabc</text>
+    <text x="32" y="322">alpha/beta/gamma</text>
+    <text x="286" y="142"><tspan fill="#9198a1">&lt;base&gt;/</tspan><tspan font-weight="600">alpha</tspan></text>
+    <text x="286" y="232"><tspan fill="#9198a1">&lt;base&gt;/abc/abc/</tspan><tspan font-weight="600">abcabc</tspan></text>
+    <text x="286" y="322"><tspan fill="#9198a1">&lt;base&gt;/alpha/beta/</tspan><tspan font-weight="600">gamma.txt</tspan></text>
+  </g>
+</svg>

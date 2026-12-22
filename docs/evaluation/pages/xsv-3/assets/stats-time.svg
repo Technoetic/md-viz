@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz bar light -->
+<title>Full statistics in 12 seconds instead of 2 minutes</title>
+<desc>Full statistics in 12 seconds instead of 2 minutes. csvkit: about 2 min; xsv: about 12 s; xsv with index: about 8 s</desc>
+<rect x="0.75" y="0.75" width="638.5" height="260.5" rx="12" fill="#ffffff"/>
+<text x="20" y="39.52" font-size="24" fill="#1f2328" font-weight="600">Full statistics in 12 seconds instead of 2 minutes</text>
+<text x="20" y="64.64" font-size="18" fill="#59636e">3,173,958 rows, 7 columns. Shorter is better</text>
+<text x="152.91" y="104" font-size="20" fill="#1f2328" text-anchor="end">csvkit</text>
+<path data-from="166.91" data-to="490.61" d="M166.91 87H486.61Q490.61 87 490.61 91V103Q490.61 107 486.61 107H166.91Z" fill="#8c959f"/>
+<text x="498.61" y="104" font-size="20" fill="#1f2328" font-weight="600">about 2 min</text>
+<text x="152.91" y="141" font-size="20" fill="#1f2328" text-anchor="end">xsv</text>
+<path data-from="166.91" data-to="199.28" d="M166.91 124H195.28Q199.28 124 199.28 128V140Q199.28 144 195.28 144H166.91Z" fill="#0969da"/>
+<text x="207.28" y="141" font-size="20" fill="#1f2328" font-weight="600">about 12 s</text>
+<text x="152.91" y="178" font-size="20" fill="#1f2328" text-anchor="end">xsv with index</text>
+<path data-from="166.91" data-to="188.49" d="M166.91 161H184.49Q188.49 161 188.49 165V177Q188.49 181 184.49 181H166.91Z" fill="#0969da"/>
+<text x="196.49" y="178" font-size="20" fill="#1f2328" font-weight="600">about 8 s</text>
+<line x1="166.91" y1="83" x2="166.91" y2="189" stroke="#8c959f" stroke-width="1.5"/>
+<text x="20" y="217.64" font-size="18" fill="#59636e">Rough times from the author&#x27;s machine. csvkit computed similar, not</text>
+<text x="20" y="241.64" font-size="18" fill="#59636e">identical, statistics.</text>
+</svg>

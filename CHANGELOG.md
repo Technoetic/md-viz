@@ -8,9 +8,10 @@ What users of md-viz notice. The format follows [Keep a Changelog](https://keepa
 
 - Picture types `flow` (what goes in, what happens, what comes out) and `layers` (which parts there are and what they use).
 - A light and a dark version of every picture. GitHub shows the one that fits the theme of the reader.
-- `--type svg` for your own drawing: it makes the dark version and names every text that is too small for a phone, leaves its box or the picture, or lies on other text.
-- `readme_check.py` finds broken links and headings, files that git ignores, pictures without alt text or dark version, text that is too small on a phone, very tall pictures, long open code blocks, tables that repeat a picture and `**` that GitHub shows as stars, as in `**free (0 $)**ware`. It also finds links and Markdown that GitHub shows as plain text: inside HTML, with a space in the address, or with a name that has no address.
+- `--type svg` for your own drawing: it makes the dark version and names every text that is too small for a phone, leaves its box or the picture, or lies on other text. It needs a `<title>` or `--alt`.
+- `readme_check.py` finds broken links and headings, files that git ignores, pictures without alt text or dark version, text that is too small on a phone, very tall pictures, long open code blocks, tables that repeat a picture and `**` that GitHub shows as stars, as in `**free (0 $)**ware`. It also finds links and Markdown that GitHub shows as plain text (inside HTML, with a space in the address, or with a name that has no address), links into another repository such as a submodule, and maps that are not valid JSON. The last line says how many Mermaid diagrams, STL models and math blocks it did not check.
 - `readme_check.py README.md --since HEAD` lists the headings, links, numbers and lines of code that the last commit had and the page now lacks.
+- The same check as a GitHub Action, also for people who do not use an agent: `uses: Technoetic/md-viz@v0.6.0` with the inputs `files` and `strict`. It marks the lines in the pull request.
 - `svg_chart.py`: several values for each label and several panels in `bar`, `subtitle` and `note` in every type, `"show_title": false`, color names that fit both themes, `--table` for the numbers as a folded table. Without `--alt` the alt text holds the title and the numbers.
 - `tree_gen.py`: `--format list` writes links to the files, `--exclude` takes paths and patterns such as `'*.svg'`, `--limit` counts the rest of a long folder in one line, `--fold` folds the result, and `--name` and `--all` are new.
 - `gif_anim.py`: title, track names and step names inside the animation, `loops`, `--link` and `--theme`.
@@ -26,15 +27,16 @@ What users of md-viz notice. The format follows [Keep a Changelog](https://keepa
 - Unknown keys in the JSON stop the command and the message names the closest key. An old file with a key that never had an effect needs a correction.
 - Animations play three times and stop. `"loops": 0` lets them play without end, as before. `tracks` is required.
 - Badges are blue and gray by default. The old colors: `--color "#32c7a2" --label-bg "#23273a"`.
-- The tree lists what git tracks or would add, instead of everything on the disk. `--all` also lists ignored files. Folders and files without an entry in `--roles` no longer get a guessed description.
+- The tree lists the files that git tracks, instead of everything on the disk. A warning names new files that are not added yet. In a new repository without any added file it lists all new files and says so. `--all` also lists new and ignored files. Folders and files without an entry in `--roles` no longer get a guessed description.
 - A picture shows at most 8 colors. More series, sources or donut parts stop the command.
 - More input stops with a message instead of a misleading picture:
-  - `waterfall`: two items without a `type`, unless both are equal (0.5.0 drew the second one as a total; `bar` compares two values), and a `type` other than `total` or `change`,
+  - `waterfall`: a last item without a `type` that is not the sum of the items before it (0.5.0 drew it as a total; for two values use `bar`), and a `type` other than `total` or `change`,
   - `bar` and `line`: values outside `min` and `max`. These keys had no effect in 0.5.0, now they set the scale,
   - `radar`: more than 12 axes, and only zeros without `max`,
   - `sankey`: a name that is a source and a target,
   - `hero` without a `title`, and a `timeline` track without `active`, which may be an empty list,
-  - `true`, `false`, a list or an object at the place of a text,
+  - `true`, `false`, a list or an object at the place of a text, and anything but `true` and `false` for keys such as `show_title` and `arrows`,
+  - a spec, a README or a file with roles that is not UTF-8,
   - sizes: `width` must be from 320 to 2000, `height` of a `line` and of vertical bars from 200 to 1200, `columns` of `kpi` from 1 to 12, and the columns of a `heatmap` and long numbers must fit the width,
   - a name after `--out` that does not end with `.svg`, and with `--readme` a picture outside the repository of the README.
 - `accent` colors the main part of a picture. When a picture has no such part, a warning says so. The cards of `kpi` take a `color` each.
@@ -44,12 +46,14 @@ What users of md-viz notice. The format follows [Keep a Changelog](https://keepa
 
 - Labels that were cut off at the edge or drawn over each other. Long text now wraps. When it still does not fit, the command says which text it cut.
 - A `sankey` with many targets drew boxes outside the picture.
-- The last change of a `waterfall` was drawn as a total. Write `"type": "total"` for a total. A last item without a `type` counts as one only when it equals the sum, and a warning says so. A wrong sum stops the command.
+- The last change of a `waterfall` was drawn as a total. Write `"type": "total"` for a total. A last item without a `type` counts as one only when it equals the sum, and a warning says so. In every other case the command stops and asks for the type. A wrong sum stops it too; a rounding error of calculated numbers does not.
 - Large numbers appeared as `1.23457e+06`. They now appear as 1,234,567.
 - Misspelled JSON keys were ignored in silence.
-- The tree showed files that git ignores.
+- The tree showed files that git ignores or does not track yet.
 - `gif_anim.py` replaced a PNG of yours that had the same name as the GIF. It now stops. The same holds for a file at the place of a dark picture.
 - When one file cannot be written, the earlier files and the README are put back. A README or a picture that is read-only stops the command before anything is written.
+- A path typed in another letter case renamed the file on Windows and macOS. A file now keeps its name, and the links use it.
+- A picture directly above a heading, a list or a code block made GitHub show them as plain text.
 
 ## [0.5.0] - 2026-12-12
 
