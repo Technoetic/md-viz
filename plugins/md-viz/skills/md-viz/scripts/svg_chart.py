@@ -57,7 +57,7 @@ MM, DD, WEEK = r"(?:1[0-2]|0[1-9])", r"(?:3[01]|[12]\d|0[1-9])", r"(?:5[0-3]|[1-
 WORDS = "|".join([*MONTHS, "sept", *DAYS, "tues", "thurs?", *(name[:3] for name in (*MONTHS, *DAYS))])
 # What only a date or a time has. Bare numbers, versions such as 1.10 and 2025.1, and names such as gpt-4 have nothing of it.
 CALENDAR = re.compile("|".join([
-    rf"(?<![\d./-])(?:{YEAR}(?:- ?{MONTH}- ?|/ ?{MONTH}/ ?|\. ?{MONTH}\. ?){DAY}|(?:{DAY}[-/.]{MONTH}|{MONTH}[-/.]{DAY})[-/.]{YEAR}|\d\d-{MM}-{DD}|{MM}-{DD}|"
+    rf"(?<![\d./-])(?:{YEAR}(?:- ?{MONTH}- ?|/ ?{MONTH}/ ?|\. {MONTH}\. ){DAY}|{YEAR}\.{MM}\.{DD}|(?:{DAY}[-/.]{MONTH}|{MONTH}[-/.]{DAY})[-/.]{YEAR}|\d\d-{MM}-{DD}|{MM}-{DD}|"
     rf"(?:{MONTH}/{DAY}|{DAY}/{MONTH})(?:/\d\d)?|{YEAR}[-/]{MONTH}|{MONTH}/{YEAR}|{YEAR}\.{MM})(?![\d/-]|\.\d)",
     rf"(?<![\d.])(?:{DAY}\. ?{MONTH}|{YEAR}\. ?{MONTH})\.(?! ?\d)",
     r"(?:(?<=\d)T|(?<![\d:.]))(?:2[0-4]|[01]?\d):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z\b)?(?![\d:])",
@@ -930,7 +930,7 @@ def draw_line(c, spec):
     if len(series) > 1 or (series[0][2].get("name") is not None and not said(spec, "subtitle")):
         y = c.legend(y, list(zip(colors, (name for name, _, _ in series))))
     else:
-        c.about = said(series[0][2], "name")
+        c.about = said(series[0][2], "name") if said(series[0][2], "name") != said(spec, "title") else ""
     whole_ticks = [number_text(int(t) if float(t).is_integer() else t) + (str(unit) if str(unit) in ("%", "°") else "") for t in ticks]
     last = [unit_text(row["values"][-1], unit) for _, _, row in series]
     left = PAD + max(text_width(t, SMALL) for t in whole_ticks) + 10
@@ -1125,24 +1125,27 @@ def draw_waterfall(c, spec):
     if any(len(n.as_tuple().digits) >= 15 and n.as_tuple().exponent for n in numbers):  # Nobody writes so many digits: they were calculated.
         slack = max(slack, max(map(abs, numbers)) * exact(1e-9))
     roles = (None, "accent", "rest", "good", "warn", "bad")  # A loss may look like a bad item, but not like one that is orange by chance.
-    running, bars = exact(0), []
+    running, true, bars = exact(0), exact(0), []  # true: the sum without the rounding of the totals in between.
     for i, (it, value) in enumerate(zip(items, numbers)):
         kind = it.get("type")
-        near = max(slack, exact(0.5) / 10 ** max(0, -value.normalize().as_tuple().exponent))  # A total may be rounded to the digits that it shows.
+        # A total may be rounded to the digits that it shows, but not so much that its bar has a wrong length.
+        near = max(slack, min(exact(0.5) / 10 ** max(0, -value.normalize().as_tuple().exponent), max(map(abs, numbers)) / 20))
+        right = min(abs(value - running), abs(value - true)) <= near
         if kind not in (None, "total", "change"):
             raise ValueError(f"items[{i}].type is {kind!r}. Use \"total\" for a sum and \"change\" (or nothing) for a step.")
         if kind is None and i == len(items) - 1:  # The last one may be a sum or one more step.
-            if abs(value - running) > near:
+            if abs(value - running) > slack:
                 before = f"changes add up to {number_text(running)}" if i > 1 else f"item before it is {number_text(running)}"
                 raise ValueError(f"The last item is {number_text(it['value'])}, but the {before}. Add \"type\": \"change\" if it is another step. "
-                                 "If it is the total, correct a number and add \"type\": \"total\"."
+                                 f"If it is the total, {'' if right else 'correct a number and '}add \"type\": \"total\"."
                                  + ("" if i > 1 else " To compare two values, use the type bar."))
             kind = "total"
             c.warn(f"{it['label']!r} is drawn as the total, because it equals the sum. Add \"type\": \"total\" to say so, or \"change\" for a step.")
         kind = kind or ("change" if i else "total")
-        if kind == "total" and i and abs(value - running) > near:
+        if kind == "total" and i and not right:
             raise ValueError(f"The total {it['label']!r} is {number_text(it['value'])}, but the items before it add up to {number_text(running)}")
         start = 0.0 if kind == "total" else float(running)
+        true = true + value if kind == "change" or not i else true
         running = value if kind == "total" else running + value
         color = c.color(it.get("color")) or (c.t["rest"] if kind == "total" else None)
         bars.append((str(it["label"]), start, finite(running, "running total"), color, unit_text(it["value"], unit, kind == "change"), kind))

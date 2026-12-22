@@ -164,9 +164,13 @@ class Links(CheckCase):
             with self.subTest(text):
                 self.expect(text, [(line, "The link 'no.md' does not exist")])
         for text in ("<!-- a\n\n[x](no.md) -->\n", "   <!-- a\n\n[x](no.md) -->\n", "- <!-- a\n\n  [x](no.md) -->\n", "> <!-- a\n>\n> [x](no.md) -->\n", "text\n<!-- a\n\n[x](no.md) -->\n",
-                     "a <!-- b\n2. [x](no.md) -->\n", "> a <!-- b\n> [x](no.md) --> c\n", "| a |\n|---|\n| b <!-- [x](no.md) --> |\n", "a <!-- b -- [x](no.md) --> c\n"):
+                     "a <!-- b\n2. [x](no.md) -->\n", "> a <!-- b\n> [x](no.md) --> c\n", "| a |\n|---|\n| b <!-- [x](no.md) --> |\n", "a <!-- b -- [x](no.md) --> c\n",
+                     "a <!--\n| a | b | c |\n|---|---|\n| [x](no.md) | b |\n-->\n", "a <!-- a | b\n--- | --- | ---\n[x](no.md) -->\n"):  # Not a table: its first rows have different lengths.
             with self.subTest(text):
                 self.expect(text)
+        for table in ("| a | b |\n|---|---|\n| [x](no.md) | b |\n", "a | b\n---|---\n[x](no.md) | b\n", "| a \\| b | c |\n| :-- | --: |\n| [x](no.md) | b |\n"):
+            with self.subTest(table):
+                self.expect(f"a <!--\n{table}-->\n", [(4, "The link 'no.md' does not exist")])
 
     def test_escaped_parentheses_in_an_address(self):
         self.expect("[x](docs/a\\(1\\).md)\n")
@@ -456,6 +460,7 @@ class Anchors(CheckCase):
         text = "# T\n\n<a href=\"#readme\">top</a> [x](#README) [x](?tab=MIT-1-ov-file#readme) [x](README.md#readme)\n"
         self.expect(text)
         self.expect(text.replace("README.md", ""), name="docs/ReadMe.markdown")
+        self.expect("# T\n\n[x](#readme)\n", [(3, "No heading for '#readme'")], name="README.ko.md")  # No page shows it as its README.
         self.expect("[x](README.md#readme)\n[x](#readme)\n[x](docs/guide.md#readme)\n[x](README.md#readmes)\n",
                     [(2, "No heading for '#readme'"), (3, "No heading for 'docs/guide.md#readme'"), (4, "No heading for 'README.md#readmes'")], name="other.md")
 
@@ -582,7 +587,7 @@ class Shape(CheckCase):
             ("$$\nx\n$$\n", 1), ("$$x$$\n", 1), ("a $$x$$ b ($$y$$), $$z$$.\n", 3), ("$$ x $$\n", 1), ("$$a$$ and $$ b $$\n", 2), ("> $$\n> x\n> $$\n", 1), ("- $$x$$\n- a\n", 1),
             ("| $$a$$ | b |\n|---|---|\n| $$x$$ | $$y$$ z |\n", 3), ("## A $$x$$ b\n", 1), ("**$$x$$** a\n", 1), ("<p align=\"center\">\n$$x$$\n</p>\n", 1), ("$$\na $b$ c\n$$\n", 1),
             ("```math\nx\n```\n\n$$\ny\n$$\n\n$$z$$\n", 3), ("$$\nx\n\ny\n$$\n", 0), ("a $x$ b $5 and $6\n", 0), ("`$$x$$` and\n\n```\n$$x$$\n```\n", 0), ("<!-- $$x$$ -->\n", 0),
-            ("echo $$ and $$\n", 0), ("a$$x$$ $$y$$b 1$$z$$2\n", 0), ("$$x\n", 0), ("$$$$\n", 0), ("a [$$x$$](docs) b\n", 0), ("$$x `c` y$$\n", 0), ("# $$ x $$\n", 0), ("- $$ x $$\n", 0),
+            ("echo $$ and $$\n", 0), ("a$$x$$ $$y$$b 1$$z$$2\n", 0), ("$$x\n", 0), ("$$$$\n", 0), ("a [$$x$$](docs) b\n", 0), ("a <code>$$x$$</code> b\n", 0), ("$$x `c` y$$\n", 0), ("# $$ x $$\n", 0), ("- $$ x $$\n", 0),
         ):
             with self.subTest(text):
                 self.assertEqual(self.report(text)["not_checked"], {"math": count} if count else {})

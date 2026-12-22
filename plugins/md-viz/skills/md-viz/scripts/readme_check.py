@@ -91,10 +91,14 @@ def read_page(path):
 
 def table_rows(scanned):
     """The indexes of the lines that are rows of a table."""
+    def cells(line):
+        parts = _PIPE.split(line.body.strip().removeprefix("|"))
+        return len(parts) - (len(parts) > 1 and not parts[-1].strip())
+
     found = set()
     for number, line in enumerate(scanned[1:], 1):
         if line.kind == "text" and not line.begins and scanned[number - 1].kind == "text" and "|" in scanned[number - 1].body \
-                and re.fullmatch(r"\s*\|?(?:\s*:?-+:?\s*\|)+(?:\s*:?-+:?\s*)?", line.body):
+                and re.fullmatch(r"\s*\|?(?:\s*:?-+:?\s*\|)+(?:\s*:?-+:?\s*)?", line.body) and cells(line) == cells(scanned[number - 1]):
             found.add(number - 1)
             while number < len(scanned) and scanned[number].kind == "text" and not scanned[number].begins:
                 found.add(number)
@@ -406,7 +410,7 @@ def check(path):
                     known[file] = f"The headings of {file.name} are not checked. {exc}"
             if isinstance(known[file], str):
                 report.warn(line_of(offset), f"The {what} {url!r}: {known[file]}")
-            elif wanted not in known[file] | {"top"} and not (wanted == "readme" and file.name.lower().startswith("readme.")) \
+            elif wanted not in known[file] | {"top"} and not (wanted == "readme" and file.stem.lower() == "readme") \
                     and wanted.removeprefix("user-content-") not in known[file]:
                 near = sorted(known[file], key=lambda name: (wanted not in name and name not in wanted, abs(len(name) - len(wanted)), name))[:1]
                 hint = f". Closest: #{near[0]}" if near else ""
@@ -724,7 +728,7 @@ def formulas(page):
         after = line.kind in ("text", "html") and number not in tables
     count = 0
     for block, paragraph in blocks:
-        block = re.sub(r"<(?:a|b|em|div)\b[^<>]*>[^<]*", "\0", re.sub(r"<br\s*/?>", " ", block), flags=re.I)  # GitHub draws nothing in these.
+        block = re.sub(r"<(?:a|b|em|div|code)\b[^<>]*>[^<]*", "\0", re.sub(r"<br\s*/?>", " ", block), flags=re.I)  # GitHub draws nothing in these.
         block = written(_CLOSING.sub("\0", _TAG.sub("\0", re.sub(r"(\*\*|__|~~)(\$\$[^$]+\$\$)\1", "\0\\2\0", block))))
         whole = block.strip("\0 \n")
         alone = paragraph and len(whole) > 4 and whole.startswith("$$") and whole.endswith("$$") and "\1" not in whole

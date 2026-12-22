@@ -995,17 +995,18 @@ class HonestMarks(unittest.TestCase):
                     _, canvas, shown = self.axis_names(kind, names[:40])
                     self.assertEqual([w for w in canvas.warnings if "axis" in w], [])
                     self.assertTrue(1 < len(shown) < len(names[:40]))
-        for names in (["2025-01-31T10:00:00Z"], ["9:30 a.m.", "1 p.m."], ["2025. 1. 31.", "2025. 2. 28."], ["1Q25", "4Q25"], ["Q1'25"], ["12/30", "1/2"], ["2.1.", "5.1."],
+        for names in (["2025-01-31T10:00:00Z"], ["9:30 a.m.", "1 p.m."], ["2025. 1. 31.", "2025. 2. 28."], ["2025.01.31", "2025.02.28"], ["1Q25", "4Q25"], ["Q1'25"], ["12/30", "1/2"], ["2.1.", "5.1."],
                       ["1월 1일 목", "1월 5일 (월)"], ["25년 1분기"], ["Sept 3rd"], ["10:00-11:30"], ["Mon", "Wed"], ["Jan", "Mar"]):
             self.assertTrue(chart.dates_or_times(names), names)
         others = [[str(2 ** i) for i in range(30)], [f"1.{i + i // 5}" for i in range(60)], [f"gpt-{i * i}" for i in range(40)], [f"2024.{i}" for i in range(1, 60, 1) if i % 7],
-                  [f"1/{128 - i * i}" for i in range(11)] * 4, [f"{i * i}시간" for i in range(30)], [f"PM{i * i / 2}" for i in range(30)], [f"H{i * i}" for i in range(1, 30)]]
+                  [f"1/{128 - i * i}" for i in range(11)] * 4, [f"{i * i}시간" for i in range(30)], [f"PM{i * i / 2}" for i in range(30)], [f"H{i * i}" for i in range(1, 30)],
+                  [f"{2024 + i // 12}.{i % 12 + 1}.{patch}" for i in range(9, 15) for patch in (1, 2, 4)]]
         for names in others:
             with self.subTest(names[:3]):
                 _, canvas, shown = self.axis_names("line", names)
                 self.assertEqual(len([w for w in canvas.warnings if w.startswith("The axis has no room for the names ")]), 1)
         for names in (["1", "2", "5"], ["1.9", "1.10", "2.0"], ["2019", "2021"], ["1/8", "1/4", "1/2"], ["16:9", "4:3"], ["18-24", "25-34"], ["1년", "3년"], ["30일", "90일"],
-                      ["월", "화"], ["Jan", "total"], ["Q1", "Q7"], ["Marble"], ["May 5000"], ["", "Jan"], ["1.2.3"]):
+                      ["월", "화"], ["Jan", "total"], ["Q1", "Q7"], ["Marble"], ["May 5000"], ["", "Jan"], ["1.2.3"], ["2024.10.1", "2024.10.4"]):
             self.assertFalse(chart.dates_or_times(names), names)
 
     def test_the_name_of_a_line_that_is_not_drawn_is_in_the_text(self):
@@ -1017,6 +1018,7 @@ class HonestMarks(unittest.TestCase):
         self.assertEqual(("API" in drawn, text), (False, "Up. API. Jan: 1%; Feb: 2%"))
         self.assertEqual(one("API", subtitle="Period")[1], "API. Jan: 1%; Feb: 2%")
         for names, more, wanted in ((["API"], {"title": "Up"}, "Up. Jan: 1%; Feb: 2%"), ([None], {"title": "Up", "subtitle": "Period"}, "Up. Jan: 1%; Feb: 2%"),
+                                    (["Up"], {"title": "Up", "subtitle": "Period"}, "Up. Jan: 1%; Feb: 2%"),
                                     (["API", "Web"], {"title": "Up", "subtitle": "Period"}, "Up. Jan: API 1%, Web 1%; Feb: API 2%, Web 2%")):
             self.assertEqual(one(*names, **more)[1], wanted)
 
@@ -1762,16 +1764,37 @@ class Refusals(FolderCase):
         self.refuse("waterfall", {"items": [*rounded, {"label": "sum", "value": 100.3, "type": "total"}]}, "The total 'sum' is 100.3, but .* add up to 99.9")
 
     def test_a_total_is_right_when_every_digit_that_it_shows_is_right(self):
-        for values, right, wrong in (((540, 33.333333333333336), (573.33, 573.3, 573), (573.34, 573.4, 574)), ((12.5, 3.25), (15.75, 15.8, 15.7, 16), (15.6, 15.9, 15, 15.77)),
-                                     ((0.25, 0.25), (0.5, 0, 1), (0.6, 2)), ((540, -210), (330, 330.0), (331, 329, 330.5)), ((1000, 200.4), (1200, 1200.0), (1201, 1000))):
+        def chain(values, total, **last):
+            return draw("waterfall", items=[*items(*values), {"label": "end", "value": total, **last}])[1]
+        for values, right, wrong in (((540, 33.333333333333336), (573.33, 573.3, 573), (573.34, 573.4, 574)), ((12.5, 3.25), (15.8, 15.7, 16), (15.6, 15.9, 15, 15.77)),
+                                     ((5.2, 6.4), (12,), (11, 11.4)), ((1000, 200.4), (1200, 1200.0), (1201, 1000)),
+                                     ((0.25, 0.25), (), (0, 1, 0.6, 2)), ((0.8, -0.2), (), (1, 0, 0.8)), ((540, -210), (), (331, 329, 330.5))):
+            for total in right:
+                with self.subTest(values=values, total=total):
+                    canvas = chain(values, total, type="total")
+                    self.assertEqual((canvas.rows[-1], canvas.warnings), (["end", core.number_text(total)], []))
+                    # Without a type it may as well be one more step.
+                    with self.assertRaisesRegex(ValueError, 'The last item is .* another step. If it is the total, add "type": "total"'):
+                        chain(values, total)
+            for total in wrong:
+                with self.subTest(values=values, wrong=total):
+                    with self.assertRaisesRegex(ValueError, "The total 'end' is "):
+                        chain(values, total, type="total")
+                    with self.assertRaisesRegex(ValueError, "The last item is .* If it is the total, correct a number and add "):
+                        chain(values, total)
+        for values, total in (((12.5, 3.25), 15.75), ((0.25, 0.25), 0.5), ((540, -210), 330.0)):
             for last in ({"type": "total"}, {}):
-                for total in right:
-                    with self.subTest(values=values, total=total, last=last):
-                        _, canvas = draw("waterfall", items=[*items(*values), {"label": "end", "value": total, **last}])
-                        self.assertEqual((canvas.rows[-1], len(canvas.warnings)), (["end", core.number_text(total)], 0 if last else 1))
-                for total in wrong:
-                    with self.subTest(values=values, wrong=total, last=last), self.assertRaisesRegex(ValueError, "The total 'end' is |The last item is "):
-                        draw("waterfall", items=[*items(*values), {"label": "end", "value": total, **last}])
+                self.assertEqual((chain(values, total, **last).rows[-1], len(chain(values, total, **last).warnings)), (["end", core.number_text(total)], 0 if last else 1))
+
+    def test_a_rounded_total_in_between_does_not_change_the_next_sum(self):
+        def year(half, end):
+            return draw("waterfall", items=[*items(100, 20.4), {"label": "half", "value": half, "type": "total"}, *items(20.4), {"label": "end", "value": end, "type": "total"}])[1]
+        for half, end in ((120, 141), (120, 140.8), (120.4, 140.8), (120, 140)):  # From 120 on the picture shows 140.4.
+            with self.subTest(half=half, end=end):
+                self.assertEqual((year(half, end).rows[-1], year(half, end).warnings), (["end", core.number_text(end)], []))
+        for half, end in ((120, 142), (120.4, 140), (121, 141)):
+            with self.subTest(half=half, wrong=end), self.assertRaisesRegex(ValueError, "The total '(end|half)' is "):
+                year(half, end)
 
     def test_a_calculated_total_may_have_a_rounding_error(self):
         chance = random.Random(8)
@@ -2684,6 +2707,11 @@ class SafeSvg(unittest.TestCase):
                     core._CSS_NAMESPACES.sub("", f"@namespace {css}")
                     chart.dates_or_times([css])
                     self.assertLess(time.perf_counter() - start, 3)  # Well below 0.2 s. With a square of the length it is minutes.
+        for address in ("'{}' x;", "'{}", "url({} x);", "x{} 'a' x;"):
+            with self.subTest(address=address):  # A space behind an escape can be read in one way only.
+                start = time.perf_counter()
+                self.assertIsNone(core._CSS_NAMESPACES.match("@namespace " + address.format("\\20 " * 5000)))
+                self.assertLess(time.perf_counter() - start, 3)
 
     def test_less_common_ways_to_load_something(self):
         cases = ['<?xml version="1.0"?><?xml-stylesheet href="https://example.com/a.css"?>' + wrap_svg(""),

@@ -715,7 +715,7 @@ _CSS_PART = re.compile(r"""/\*.*?\*/|url\((?:[ \t\r\n\f]*(?:"[^"\\\r\n\f]*"|'[^'
 _CSS_LOADS = re.compile(r"@import|\b(?:image|image-set|src)\(|(url\([ \t\r\n\f]*['\"]?[ \t\r\n\f]*)", re.I)
 _CSS_INSIDE = re.compile(r"#|data:(?:image/(?!svg)|font/|application/(?:octet-stream|[\w.-]*font))", re.I)
 
-_ESCAPED = r"\\(?:(?:[0-9a-f]{6}|[0-9a-f]{1,5}(?![0-9a-f]))[ \t\r\n\f]?|[^0-9a-f\r\n\f])"
+_ESCAPED = r"\\(?:(?:[0-9a-f]{6}|[0-9a-f]{1,5}(?![0-9a-f]))(?:[ \t\r\n\f]|(?![ \t\r\n\f]))|[^0-9a-f\r\n\f])"  # A space behind it is a part of it.
 _SPACE, _GAP = r"[ \t\r\n\f]", r"(?:[ \t\r\n\f]|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)"
 _QUOTED = "(?:" + "|".join(rf"{mark}(?:[^{mark}\\\r\n\f]|{_ESCAPED}|\\(?:\r\n|[\r\n\f]))*{mark}" for mark in "\"'") + ")"
 _ADDRESS = rf"""(?:{_QUOTED}|(?<=[ \t\r\n\f/])url\({_SPACE}*(?:(?:{_QUOTED}|(?:[^"'()\\\x00-\x20\x7f]|{_ESCAPED})+){_SPACE}*)?\))"""
