@@ -447,6 +447,12 @@ class FilesAndLinks(FolderCase):
         path = self.root / "a.svg"
         path.write_bytes(b"old")
         name = str(self.root / ".md-viz-abc")
+        delete = Path.unlink
+
+        def unlink(staged, *args):  # Windows does not delete a file that is read-only. Here no system does.
+            if not staged.stat().st_mode & 0o200:
+                raise PermissionError(13, "Access is denied", str(staged))
+            delete(staged, *args)
         for method in ("replace", "chmod"):
             real = getattr(Path, method)
 
@@ -455,7 +461,8 @@ class FilesAndLinks(FolderCase):
                     return real(staged, *args)
                 os.chmod(staged, 0o444)
                 raise PermissionError(13, "Access is denied", name)
-            with self.subTest(method), patch.object(Path, method, fail), self.assertRaises(PermissionError) as caught:
+            with self.subTest(method), patch.object(Path, method, fail), patch.object(Path, "unlink", unlink), \
+                    self.assertRaises(PermissionError) as caught:
                 core.replace_bytes(path, b"new")
             self.assertEqual(str(caught.exception), f"{path} cannot be written: Access is denied")
             self.assertEqual({p.name: p.read_bytes() for p in self.root.iterdir()}, {"a.svg": b"old"})
