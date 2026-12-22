@@ -24,9 +24,9 @@ REPOSITORIES = {  # name: (what it is, the commit of the README before the chang
 ROUNDS = {"0.5.0": "Version 0.5.0", "first draft": "First draft of 0.6.0", "second draft": "Second draft of 0.6.0", "0.6.0": "**Version 0.6.0**"}
 VIEWS = {"light and phone": "light, phone", "dark": "dark"}
 CHARTS = {
-    "trial": ("Version 0.5 made pages worse, version 0.6 makes them better", "Rating by blind AI judges, 1 to 5. Longer is better",
+    "trial": ("Version 0.5 fell behind pages made without it, version 0.6 is ahead", "Rating by blind AI judges, 1 to 5. Longer is better",
               ("with md-viz", "without it"), "Version {}"),
-    "trial-ko": ("0.5 판은 페이지를 나쁘게 했고, 0.6 판은 좋게 합니다", "누구의 것인지 모르는 AI 심사자의 점수(1~5). 길수록 좋습니다",
+    "trial-ko": ("0.5 판은 md-viz 없이 만든 페이지에 뒤졌고, 0.6 판은 앞섭니다", "어느 쪽인지 모르고 매긴 AI 심사 점수(1~5). 길수록 좋습니다",
                  ("md-viz 사용", "사용 안 함"), "{} 판"),
 }
 

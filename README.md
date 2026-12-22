@@ -92,7 +92,7 @@ Agents reworked the README files of six repositories after the same request, hal
 <!-- md-viz:start:trial -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/art/readme/trial-dark.svg">
-  <img src="docs/art/readme/trial.svg" width="640" alt="Version 0.5 made pages worse, version 0.6 makes them better. Version 0.5.0: with md-viz 3.56, without it 4.43; Version 0.6.0: with md-viz 4.42, without it 3.90">
+  <img src="docs/art/readme/trial.svg" width="640" alt="Version 0.5 fell behind pages made without it, version 0.6 is ahead. Version 0.5.0: with md-viz 3.56, without it 4.43; Version 0.6.0: with md-viz 4.42, without it 3.90">
 </picture>
 <!-- md-viz:end:trial -->
 

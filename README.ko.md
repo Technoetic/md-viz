@@ -92,7 +92,7 @@ codex plugin marketplace upgrade technoetic-md-viz
 <!-- md-viz:start:trial -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/art/readme/trial-ko-dark.svg">
-  <img src="docs/art/readme/trial-ko.svg" width="640" alt="0.5 판은 페이지를 나쁘게 했고, 0.6 판은 좋게 합니다. 0.5.0 판: md-viz 사용 3.56, 사용 안 함 4.43; 0.6.0 판: md-viz 사용 4.42, 사용 안 함 3.90">
+  <img src="docs/art/readme/trial-ko.svg" width="640" alt="0.5 판은 md-viz 없이 만든 페이지에 뒤졌고, 0.6 판은 앞섭니다. 0.5.0 판: md-viz 사용 3.56, 사용 안 함 4.43; 0.6.0 판: md-viz 사용 4.42, 사용 안 함 3.90">
 </picture>
 <!-- md-viz:end:trial -->
 
