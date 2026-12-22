@@ -972,7 +972,7 @@ def draw_line(c, spec):
     if len(series) > 1 or (series[0][2].get("name") is not None and not said(spec, "subtitle")):
         y = c.legend(y, list(zip(colors, (name for name, _, _ in series))))
     else:
-        c.about = said(series[0][2], "name") if said(series[0][2], "name") != said(spec, "title") else ""
+        c.about = said(series[0][2], "name")
     whole_ticks = [number_text(int(t) if float(t).is_integer() else t) + (str(unit) if str(unit) in ("%", "°") else "") for t in ticks]
     parts = [measured_parts(row) for _, row, _ in series]
     ends = [part[-1][-1] for part in parts]  # The last measured point of each series.
