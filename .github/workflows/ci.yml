@@ -69,6 +69,8 @@ jobs:
           cat dist/SHA256SUMS.txt
         shell: bash
 
+      # That the action refuses a page with a broken link is a unit test (tests/test_action.py). Here it would put a red note on every
+      # pull request.
       - name: Check the pages of this repository with its own action
         uses: ./
         with:
@@ -76,26 +78,6 @@ jobs:
             README.md
             README.ko.md
             docs/*.md
-
-      - name: Write a page with a broken link
-        run: |
-          mkdir "broken page"
-          printf '# Page\n\n[Guide](missing-on-purpose.md)\n' > "broken page/README.md"
-        shell: bash
-
-      # This step shows an error on purpose, and so the pull request gets a red note about missing-on-purpose.md.
-      - name: Check the broken page
-        id: broken
-        uses: ./
-        continue-on-error: true
-        with:
-          files: broken page/*.md
-
-      - name: Fail unless the action refused the broken page
-        env:
-          OUTCOME: ${{ steps.broken.outcome }}
-        run: test "$OUTCOME" = failure
-        shell: bash
 
   versions:
     name: Tests on Python ${{ matrix.python }} (${{ matrix.os }})
