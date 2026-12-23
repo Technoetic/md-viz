@@ -102,6 +102,7 @@ Pages that keep the words also keep the facts: 4.63 in both tests, against 4.33 
 - **The lead of md-viz is clear for these repositories.** It is 0.46. When the eight repositories are drawn again and again at random, 95% of the differences lie between 0.34 and 0.59. The pages with md-viz are ahead in every one of the eight.
 - **"Keep the text" may be as good as no md-viz.** It is 0.13 behind, and the interval goes from −0.39 to +0.12.
 - **Other judges came to the same numbers.** Six of the pages with md-viz were rated in three rounds by different judges, and got 4.54, 4.51 and 4.53. The pages without md-viz for the same six repositories got between 3.90 and 4.08 in four rounds.
+- **The lower rating for the facts is clear too.** With md-viz it is 0.26 behind, and the interval goes from −0.41 to −0.07.
 - **The intervals cannot say** how it would be with other kinds of projects, with other agents or with people as readers.
 
 ## How it was done
@@ -168,9 +169,11 @@ The list of errors: "facts that are wrong, missing or misleading compared with t
 <!-- md-viz:start:rounds -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="art/readme/rounds-dark.svg">
-  <img src="art/readme/rounds.svg" width="640" alt="Version 0.5 fell behind pages made without it, 0.6 and 0.7 are ahead. Rating by blind AI judges, 1 to 5. Longer is better. Version 0.5.0: with md-viz 3.56, without it 4.43; Version 0.6.0: with md-viz 4.42, without it 3.90; Version 0.7.0: with md-viz 4.51, without it 4.05">
+  <img src="art/readme/rounds.svg" width="640" alt="Version 0.5 fell behind pages made without it, 0.6 is ahead. Rating by blind AI judges, 1 to 5. Longer is better. Version 0.5.0: with md-viz 3.56, without it 4.43; Version 0.6.0: with md-viz 4.42, without it 3.90; 0.6.0, last round: with md-viz 4.51, without it 4.05">
 </picture>
 <!-- md-viz:end:rounds -->
+
+Version 0.7.0 is not in this picture, because it has the same instructions as 0.6.0 and no pages of its own. In the last round new judges rated pages made with 0.6.0.
 
 Compare numbers only inside one round. Every round had other judges and other pages next to each other: the same eight pages without md-viz got 4.26 in one round and 3.96 in the next.
 
@@ -191,10 +194,10 @@ Compare numbers only inside one round. Every round had other judges and other pa
 | Draft of 0.7.0 | dark | 4.14 | 3.94 | +0.20 | 44 of 64 |
 | Version 0.6.0 on the same lists | light, phone | 4.49 | 3.98 | +0.51 | 30 of 32 |
 | Version 0.6.0 on the same lists | dark | 4.48 | 3.94 | +0.54 | 30 of 32 |
-| **Version 0.7.0** | light, phone | 4.50 | 4.05 | +0.45 | 30 of 32 |
-| **Version 0.7.0** | dark | 4.53 | 4.05 | +0.48 | 30 of 32 |
-| **Version 0.7.0, “Keep the text”** | light, phone | 3.92 | 4.05 | −0.13 | 26 of 64 |
-| **Version 0.7.0, “Keep the text”** | dark | 3.92 | 4.05 | −0.13 | 27 of 64 |
+| **Version 0.6.0, last round** | light, phone | 4.50 | 4.05 | +0.45 | 30 of 32 |
+| **Version 0.6.0, last round** | dark | 4.53 | 4.05 | +0.48 | 30 of 32 |
+| **“Keep the text”, last round** | light, phone | 3.92 | 4.05 | −0.13 | 26 of 64 |
+| **“Keep the text”, last round** | dark | 3.92 | 4.05 | −0.13 | 27 of 64 |
 <!-- md-viz:end:summary -->
 
 "Ahead" counts how often a page with md-viz stood above a page without it on the list of one judge.
