@@ -1,5 +1,5 @@
 {
-  "title": "Version 0.5 fell behind pages made without it, 0.6 and 0.7 are ahead",
+  "title": "Version 0.5 fell behind pages made without it, 0.6 is ahead",
   "subtitle": "Rating by blind AI judges, 1 to 5. Longer is better",
   "max": 5,
   "series": [
@@ -30,7 +30,7 @@
       ]
     },
     {
-      "label": "Version 0.7.0",
+      "label": "0.6.0, last round",
       "values": [
         4.51,
         4.05

@@ -308,14 +308,19 @@ class NumbersInTheText(unittest.TestCase):
         """When a number gets better, this test has to be changed on purpose."""
         used, keep, plain = (self.means()[way] for way in (self.data.DEFAULT, self.data.KEEP, self.data.PLAIN))
         self.assertLess(keep, plain)
-        self.says(" ".join(read("README.md").split()), "so we do not recommend it", "version 0.5.0 lost this comparison", "Agents and judges were Claude models", "No people rated the pages")
-        self.says(" ".join(read("README.ko.md").split()), "점수가 낮아서 권하지 않습니다", "0.5.0은 같은 비교에서 졌습니다", "모두 Claude 모델입니다", "사람이 매긴 점수는 없고")
+        self.says(" ".join(read("README.md").split()), f"no higher than pages made without md-viz ({keep} against {plain}), so we do not recommend it", "version 0.5.0 lost this comparison", "Agents and judges were Claude models", "No people rated the pages")
+        self.says(" ".join(read("README.ko.md").split()), f"높지 않아서({keep} 대 {plain}) 권하지 않습니다", "0.5.0은 같은 비교에서 졌습니다", "모두 Claude 모델입니다", "사람이 매긴 점수는 없고")
         self.says(self.notes, "Both missed it", "not people", "still rewrites your text")
         facts = self.means(question="facts")
         self.assertLess(facts[self.data.DEFAULT], facts[self.data.PLAIN])
-        self.says(self.report, "For the facts the pages with md-viz are behind.", "We have no ratings from people.")
+        used, plain = facts[self.data.DEFAULT], facts[self.data.PLAIN]
+        self.says(self.report, "For the facts the pages with md-viz are behind.", "We have no ratings from people.",
+                  "With md-viz it is {:.2f} behind, and the interval goes from {} to {}.".format(float(plain) - float(used), *map(self.data.signed, self.data.interval(self.last, self.data.DEFAULT, question="facts"))))
+        self.says(" ".join(read("README.md").split()), f"gave {used} to pages made with it and {plain} to pages made without it", "The pages with md-viz come from version 0.6.0")
+        self.says(" ".join(read("README.ko.md").split()), f"쓴 페이지는 {used}점, 쓰지 않은 페이지는 {plain}점", "md-viz를 쓴 페이지는 0.6.0으로 만들었고")
+        self.assertLessEqual({r["way"] for r in self.last}, {"0.6.0", self.data.KEEP, None})  # No page was made with 0.7.0.
         lost = [name for (trial, way), name in self.data.ROUNDS.items() if self.means(trial)[way] < self.means(trial)[None]]
-        self.assertEqual(lost, ["Version 0.5.0", "Second draft of 0.6.0", "**Version 0.7.0, \u201cKeep the text\u201d**"])
+        self.assertEqual(lost, ["Version 0.5.0", "Second draft of 0.6.0", "**\u201cKeep the text\u201d, last round**"])
         self.assertEqual(self.data.pairs(self.data.of_round(self.rows, "0.5.0"), "0.5.0")[0], 0)
         self.says(self.report, "**Version 0.5.0 lost every comparison.**", "**The second draft of 0.6.0 lost.**")
 

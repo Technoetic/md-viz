@@ -17,7 +17,7 @@ There is no guaranteed time for an answer. When the problem is confirmed, the fi
 
 ## What you install
 
-- **Claude Code and Codex** install what is on the branch `main` of this repository. A commit gets there only after the tests have passed. With `Technoetic/md-viz@v0.7.0` in the first command they take this release and keep it.
+- **Claude Code and Codex** install what is on the branch `main` of this repository. A commit gets there only after the tests on Linux and Windows have passed. The tests on macOS run as well, but they are not required, because GitHub sometimes has no computer for them. With `Technoetic/md-viz@v0.7.0` in the first command they take this release and keep it.
 - **Antigravity** installs the version in the address.
 - The files and the tag of a published release cannot be changed. GitHub calls that an immutable release.
 

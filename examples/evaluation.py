@@ -36,7 +36,8 @@ REPOSITORIES = {  # name: (what it is, the commit of the README before the chang
 # A way is how a page was made, see "way" in reports.json. It names the text of the skill. None: without md-viz.
 DEFAULT, KEEP, PLAIN = "0.6.0", "keep the text", None  # Version 0.7.0 has the skill text of 0.6.0.
 WAYS = {DEFAULT: "With md-viz", KEEP: "\u201cKeep the text\u201d", PLAIN: "Without"}
-MAIN = "0.7.0"  # This round stands in the README files and at the top of docs/evaluation.md.
+# The round of the plans for 0.7.0, with pages made by 0.6.0. The README files and docs/evaluation.md show it first.
+MAIN = "0.7.0"
 ROUNDS = {  # (round, way): the name of the line in the table of all rounds
     ("0.5.0", "0.5.0"): "Version 0.5.0",
     ("first draft", "first draft"): "First draft of 0.6.0",
@@ -45,8 +46,8 @@ ROUNDS = {  # (round, way): the name of the line in the table of all rounds
     ("0.6.0 again", DEFAULT): "Version 0.6.0, repeat",
     ("0.7.0 draft", "0.7.0 draft"): "Draft of 0.7.0",
     ("0.7.0 draft", DEFAULT): "Version 0.6.0 on the same lists",
-    (MAIN, DEFAULT): "**Version 0.7.0**",
-    (MAIN, KEEP): "**Version 0.7.0, \u201cKeep the text\u201d**",
+    (MAIN, DEFAULT): "**Version 0.6.0, last round**",
+    (MAIN, KEEP): "**\u201cKeep the text\u201d, last round**",
 }
 VIEWS = {"light and phone": "light, phone", "dark": "dark"}
 DRAWS = 10000  # Random draws of the repositories for an interval.
@@ -237,12 +238,13 @@ def main_chart(rows, words):
 
 
 def rounds_chart(rows):
-    """The released versions, each with its own judges."""
+    """The released skill texts, each round with its own judges."""
     items = []
-    for trial, way in (("0.5.0", "0.5.0"), ("0.6.0", DEFAULT), (MAIN, DEFAULT)):
+    for trial, way, label in (("0.5.0", "0.5.0", "Version 0.5.0"), ("0.6.0", DEFAULT, "Version 0.6.0"),
+                              (MAIN, DEFAULT, "0.6.0, last round")):
         means = [average(of_round(rows, trial), wanted) for wanted in (way, PLAIN)]
-        items.append({"label": f"Version {trial}", "values": means, "text": [f"{value:.2f}" for value in means]})
-    return {"title": "Version 0.5 fell behind pages made without it, 0.6 and 0.7 are ahead",
+        items.append({"label": label, "values": means, "text": [f"{value:.2f}" for value in means]})
+    return {"title": "Version 0.5 fell behind pages made without it, 0.6 is ahead",
             "subtitle": "Rating by blind AI judges, 1 to 5. Longer is better", "max": 5,
             "series": ["with md-viz", "without it"], "items": items}
 

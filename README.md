@@ -47,7 +47,7 @@ Make this README easier to take in at a glance on GitHub: visualize it.
 
 **The agent also rewrites your text.** In our test it reworded or cut 65% of the old sentences. It changes files in your working copy and does not commit. Look at the diff before you do, and let it put back what you miss.
 
-You can add "Keep the text." to the request. Then almost every sentence stays. But judges rated these pages lower than pages made without md-viz, so we do not recommend it.
+You can add "Keep the text." to the request. Then almost every sentence stays. But judges rated these pages no higher than pages made without md-viz (3.92 against 4.05), so we do not recommend it.
 
 Claude Code and Codex install what is on the branch `main`. To stay on this release, write `Technoetic/md-viz@v0.7.0` in the first command.
 
@@ -86,7 +86,7 @@ Remove: `claude plugin uninstall md-viz@technoetic-md-viz`, `codex plugin remove
 
 ## Does it help?
 
-We gave agents the README files of eight repositories and the request above, with and without md-viz. 32 judges who did not know how a page was made rated the 40 results from 1 to 5. Agents and judges were Claude models.
+We gave agents the README files of eight repositories and the request above, with and without md-viz. 32 judges who did not know how a page was made rated the 40 results from 1 to 5. Agents and judges were Claude models. The pages with md-viz come from version 0.6.0, which has the same instructions as 0.7.0.
 
 <!-- md-viz:start:trial -->
 <picture>
@@ -97,7 +97,7 @@ We gave agents the README files of eight repositories and the request above, wit
 
 In 60 of 64 direct comparisons the page with md-viz stood higher than the page without it. The lead is 0.46, with a 95% interval from 0.34 to 0.59.
 
-Other results speak against md-viz. A judge wrote down 2.3 errors for a page made with it and 1.1 for a page made without it. More than half of these errors are examples and details that the agent shortened or left out. The agents worked longer, 10.8 minutes against 6.0. No people rated the pages, and version 0.5.0 lost this comparison. [All pages, all ratings and what the judges criticized](docs/evaluation.md)
+Other results speak against md-viz. When asked whether the facts are kept and correct, the judges gave 4.36 to pages made with it and 4.62 to pages made without it. A judge wrote down 2.3 errors for a page made with it and 1.1 for a page made without it. More than half of these errors are examples and details that the agent shortened or left out. The agents worked longer, 10.8 minutes against 6.0. No people rated the pages, and version 0.5.0 lost this comparison. [All pages, all ratings and what the judges criticized](docs/evaluation.md)
 
 ## Check any README
 
