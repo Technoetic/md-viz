@@ -93,12 +93,12 @@ class ReadmeTests(unittest.TestCase):
                 self.assertTrue(commands[0])
         self.assertEqual(*(len(re.findall(r"^#+ ", text, re.M)) for text in (english, korean)))
         # Each shows a page in its own language. All other targets are the same.
-        own = re.compile(r"zbook|files-|trial|before-after|^#|^README")
+        own = re.compile(r"zbook|files-|trial|workflow|architecture|before-after|^#|^README")
         targets = [{t for t in re.findall(r'\]\(([^)\s]+)\)|(?:src|srcset)="([^"]+)"', text) for t in t if t and not own.search(t)} for text in (english, korean)]
         self.assertEqual(*targets)
         for text in (english, korean):
-            self.assertLessEqual(text.count("\n"), 180)
-            self.assertEqual(len(re.findall(r"^<picture>$", text, re.M)), 2)
+            self.assertLessEqual(text.count("\n"), 195)
+            self.assertEqual(len(re.findall(r"^<picture>$", text, re.M)), 4)
             self.assertIn("<kbd>$md-viz:md-viz</kbd>", text)
 
     def test_the_request_is_the_one_that_was_tested(self):
@@ -248,6 +248,8 @@ class GeneratedFiles(unittest.TestCase):
         files, sections = load("evaluation").build()
         self.assert_same(files)
         self.assertEqual({page for page, _ in sections}, {*READMES, EVALUATION})
+        for page in READMES:
+            self.assertEqual({name for target, name in sections if target == page}, {"workflow", "trial", "architecture"})
         for (page, name), text in sections.items():
             with self.subTest(page=page, section=name):
                 self.assertIn(f"<!-- md-viz:start:{name} -->\n{text}\n<!-- md-viz:end:{name} -->", read(page))

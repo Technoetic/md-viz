@@ -224,6 +224,80 @@ WORDS = {  # The chart of the README files: what the judges say and how much of 
                  "rows": ("md-viz", "md-viz, \u201c본문은 그대로 둬\u201d", "md-viz 없이")},
 }
 
+ARCH_WORDS = {  # Callers, zero-install Python 3.9+ stdlib scripts and generated outputs.
+    "architecture": {
+        "title": "Agents & GitHub Actions run Python 3.9+ stdlib",
+        "agents_note": "skill plugin \u00b7 local CLI",
+        "middle": "md-viz \u00b7 Python 3.9+ stdlib only (no installs)",
+        "scripts": (
+            ("Draw SVG", ["svg_chart.py", "badge.py"]),
+            ("Steps & tree", ["gif_anim.py", "tree_gen.py"]),
+            ("README check", ["readme_check.py", "--since \u00b7 --strict"]),
+        ),
+        "outputs": (
+            ("SVG & badges", "SVG pairs, 1 badge"),
+            ("GIF+PNG & tree", "README slots"),
+            ("Check report", "CLI diff \u00b7 PR notes"),
+        ),
+    },
+    "architecture-ko": {
+        "title": "에이전트\u00b7GitHub Actions가 쓰는 표준 스크립트",
+        "agents_note": "스킬 플러그인 \u00b7 로컬 CLI",
+        "middle": "md-viz \u00b7 Python 3.9+ 표준 라이브러리 (설치 없음)",
+        "scripts": (
+            ("그림\u00b7배지", ["svg_chart.py", "badge.py"]),
+            ("애니\u00b7트리", ["gif_anim.py", "tree_gen.py"]),
+            ("링크\u00b7대비 검사", ["readme_check.py", "--since \u00b7 --strict"]),
+        ),
+        "outputs": (
+            ("SVG 쌍\u00b7배지", "쌍 SVG\u00b7단일 배지"),
+            ("GIF+PNG\u00b7트리", "README 슬롯 반영"),
+            ("오류\u00b7경고\u00b7누락", "CLI 보고 \u00b7 PR 주석"),
+        ),
+    },
+}
+
+WORKFLOW_WORDS = {  # Custom working-example SVG for the verified slowlog sample of readme_check.py --since HEAD.
+    "workflow": {
+        "title": "readme_check.py --since HEAD on the slowlog README catches 1 error, 2 warnings and 3 lost items",
+        "desc": ("Line 5 speed.svg raises 2 warnings (5.6 px on a phone, no dark version), "
+                 "line 9 docs/setup.md raises 1 error (file is Setup.md, exit 1), and --since HEAD lists "
+                 "lost Speed heading, 1.5767, brew install slowlog and 1 of 2 sentences (50%)."),
+        "left_head": "slowlog README.md",
+        "right_head": "readme_check.py --since HEAD",
+        "l5_note": "900 px wide, 14 px text",
+        "l9_note": "file on disk: Setup.md",
+        "head_note": "dropped since HEAD",
+        "warn_head": "2 warnings",
+        "warn_1": "5.6 px text on a phone",
+        "warn_2": "no dark-theme picture",
+        "err_head": "1 error (exit 1)",
+        "err_1": "case mismatch on GitHub",
+        "diff_head": "3 lost since HEAD",
+        "diff_1": "Speed, 1.5767, command",
+        "diff_2": "1 of 2 sentences (50%)",
+    },
+    "workflow-ko": {
+        "title": "slowlog README에 readme_check.py --since HEAD를 실행하면 오류 1건, 경고 2건, 누락 3건을 잡습니다",
+        "desc": ("5행 speed.svg는 경고 2건(휴대폰 5.6 px, 다크 버전 없음), "
+                 "9행 docs/setup.md는 오류 1건(실제 파일 Setup.md, 종료 1)을 내고 --since HEAD는 "
+                 "빠진 Speed 제목\u00b71.5767\u00b7brew install slowlog와 문장 2개 중 1개(50%)를 보고합니다."),
+        "left_head": "slowlog README.md",
+        "right_head": "readme_check.py --since HEAD",
+        "l5_note": "폭 900 px, 글자 14 px",
+        "l9_note": "실제 파일: Setup.md",
+        "head_note": "HEAD에서 빠진 내용",
+        "warn_head": "경고 2건",
+        "warn_1": "휴대폰 글자 5.6 px",
+        "warn_2": "어두운 화면용 없음",
+        "err_head": "오류 1건 (종료 1)",
+        "err_1": "GitHub 대소문자 불일치",
+        "diff_head": "HEAD 대비 누락 3건",
+        "diff_1": "Speed\u00b71.5767\u00b7설치 명령",
+        "diff_2": "문장 2개 중 1개 (50%)",
+    },
+}
+
 
 def main_chart(rows, words):
     last, labels = of_round(rows, MAIN), words["rows"]
@@ -235,6 +309,81 @@ def main_chart(rows, words):
                "items": [{"label": label, "value": round(value, 1), "text": f"{value:.{int(value < 1)}f}%"}
                          for label, value in zip(labels, cut)]}]
     return {"title": words["title"], "panels": panels}
+
+
+def architecture_chart(words):
+    """Callers, zero-install Python 3.9+ stdlib scripts and generated outputs."""
+    callers = [
+        {"label": "Claude Code, Codex, Antigravity", "note": words["agents_note"], "span": 3, "outside": True},
+        {"label": "GitHub Actions", "note": "action.yml \u00b7 files, strict", "span": 2, "outside": True},
+    ]
+    scripts = [{"label": label, "note": note} for label, note in words["scripts"]]
+    outputs = [{"label": label, "note": note} for label, note in words["outputs"]]
+    return {
+        "title": words["title"],
+        "layers": [
+            {"boxes": callers},
+            {"title": words["middle"], "highlight": True, "boxes": scripts},
+            {"boxes": outputs},
+        ],
+    }
+
+
+def workflow_svg(w):
+    """Custom light-theme SVG showing readme_check.py --since HEAD on the verified slowlog sample."""
+    esc = core.esc
+    sans = "-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Malgun Gothic', sans-serif"
+    mono = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+    lines = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="338" viewBox="0 0 640 338"'
+        f' role="img" font-size="18" font-family="{sans}">',
+        f'  <title>{esc(w["title"])}</title>',
+        f'  <desc>{esc(w["desc"])}</desc>',
+        '  <rect width="640" height="338" rx="12" fill="#ffffff"/>',
+        f'  <g fill="#59636e"><text x="20" y="30">{esc(w["left_head"])}</text>'
+        f'<text x="620" y="30" text-anchor="end">{esc(w["right_head"])}</text></g>',
+        '  <rect x="20" y="42" width="294" height="276" rx="10" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>',
+        '  <rect x="30" y="54" width="274" height="68" rx="6" fill="#fff8c5" stroke="#9a6700" stroke-width="1.2"/>',
+        '  <rect x="30" y="134" width="274" height="68" rx="6" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"/>',
+        '  <rect x="30" y="214" width="274" height="92" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>',
+        f'  <g font-family="{mono}" fill="#1f2328">',
+        '    <text x="38" y="81">L5: ![…](speed.svg)</text>',
+        '    <text x="38" y="161">L9: (docs/setup.md)</text>',
+        '    <text x="38" y="241">- ## Speed \u00b7 1.5767</text>',
+        '    <text x="38" y="267">- brew install slowlog</text>',
+        '  </g>',
+        '  <g fill="#59636e">',
+        f'    <text x="38" y="109">{esc(w["l5_note"])}</text>',
+        f'    <text x="38" y="189">{esc(w["l9_note"])}</text>',
+        f'    <text x="38" y="294">{esc(w["head_note"])}</text>',
+        '  </g>',
+        '  <g fill="none" stroke-width="2.5">',
+        '    <path d="M304 88C330 88 326 86 348 86" stroke="#9a6700"/>',
+        '    <path d="M304 168C330 168 326 173 348 173" stroke="#cf222e"/>',
+        '    <path d="M304 260C330 260 326 267 348 267" stroke="#0969da"/>',
+        '  </g>',
+        '  <path d="M344 80L354 86L344 92Z" fill="#9a6700"/>',
+        '  <path d="M344 167L354 173L344 179Z" fill="#cf222e"/>',
+        '  <path d="M344 261L354 267L344 273Z" fill="#0969da"/>',
+        '  <g fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5">',
+        '    <rect x="356" y="42" width="264" height="88" rx="8"/>',
+        '    <rect x="356" y="140" width="264" height="66" rx="8"/>',
+        '    <rect x="356" y="216" width="264" height="102" rx="8"/>',
+        '  </g>',
+        '  <rect x="356" y="48" width="5" height="76" rx="2.5" fill="#9a6700"/>',
+        '  <rect x="356" y="146" width="5" height="54" rx="2.5" fill="#cf222e"/>',
+        '  <rect x="356" y="222" width="5" height="90" rx="2.5" fill="#0969da"/>',
+        f'  <text x="370" y="69" font-weight="600" fill="#9a6700">{esc(w["warn_head"])}</text>',
+        f'  <text x="370" y="95" fill="#1f2328">{esc(w["warn_1"])}</text>',
+        f'  <text x="370" y="120" fill="#1f2328">{esc(w["warn_2"])}</text>',
+        f'  <text x="370" y="168" font-weight="600" fill="#cf222e">{esc(w["err_head"])}</text>',
+        f'  <text x="370" y="194" fill="#1f2328">{esc(w["err_1"])}</text>',
+        f'  <text x="370" y="244" font-weight="600" fill="#0969da">{esc(w["diff_head"])}</text>',
+        f'  <text x="370" y="271" fill="#1f2328">{esc(w["diff_1"])}</text>',
+        f'  <text x="370" y="298" fill="#1f2328">{esc(w["diff_2"])}</text>',
+        '</svg>',
+    ]
+    return "\n".join(lines) + "\n"
 
 
 def rounds_chart(rows):
@@ -252,19 +401,27 @@ def rounds_chart(rows):
 def build():
     """(the files of the charts as {path: bytes}, the marked sections as {(page, name): text})"""
     rows, files, sections = ratings(), {}, {}
-    charts = {"trial": (main_chart(rows, WORDS["trial"]), ("README.en.md", "docs/evaluation.md")),
-              "trial-ko": (main_chart(rows, WORDS["trial-ko"]), ("README.md",)),
-              "rounds": (rounds_chart(rows), ("docs/evaluation.md",))}
-    for name, (spec, readers) in charts.items():
-        made, canvas, _ = svg_chart.draw_files("bar", spec, ART / f"{name}.svg")
+    charts = {
+        "trial": ("bar", main_chart(rows, WORDS["trial"]), ("README.en.md", "docs/evaluation.md")),
+        "trial-ko": ("bar", main_chart(rows, WORDS["trial-ko"]), ("README.md",)),
+        "workflow": ("svg", workflow_svg(WORKFLOW_WORDS["workflow"]), ("README.en.md",)),
+        "workflow-ko": ("svg", workflow_svg(WORKFLOW_WORDS["workflow-ko"]), ("README.md",)),
+        "architecture": ("layers", architecture_chart(ARCH_WORDS["architecture"]), ("README.en.md",)),
+        "architecture-ko": ("layers", architecture_chart(ARCH_WORDS["architecture-ko"]), ("README.md",)),
+        "rounds": ("bar", rounds_chart(rows), ("docs/evaluation.md",)),
+    }
+    for name, (kind, spec, readers) in charts.items():
+        made, canvas, _ = svg_chart.draw_files(kind, spec, ART / f"{name}.svg")
+        alt = canvas.describe(320)
         if canvas.warnings:
-            raise SystemExit(str(canvas.warnings))
+            raise SystemExit(f"{name}: {canvas.warnings}")
         files.update(made)
-        files[ART / f"{name}.json"] = (json.dumps(spec, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+        if kind != "svg":
+            files[ART / f"{name}.json"] = (json.dumps(spec, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+        slot = name[:-3] if name.endswith("-ko") else name
         for page in readers:
             light, dark = (core.relative_url(path, (ROOT / page).parent) for path in made)
-            sections[page, name.partition("-")[0]] = core.picture_html(light, canvas.describe(320), canvas.width,
-                                                                       dark=dark)
+            sections[page, slot] = core.picture_html(light, alt, canvas.width, dark=dark)
     last = of_round(rows, MAIN)
     for name, text in (("pages", pages(last)), ("questions", questions(last)), ("repositories", by_repository(last)),
                        ("summary", summary(rows)), ("earlier", earlier_pages(rows))):

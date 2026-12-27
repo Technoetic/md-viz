@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="338" viewBox="0 0 640 338" role="img" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Malgun Gothic', sans-serif">
+<!-- md-viz svg dark -->
+  <title>slowlog README에 readme_check.py --since HEAD를 실행하면 오류 1건, 경고 2건, 누락 3건을 잡습니다</title>
+  <desc>5행 speed.svg는 경고 2건(휴대폰 5.6 px, 다크 버전 없음), 9행 docs/setup.md는 오류 1건(실제 파일 Setup.md, 종료 1)을 내고 --since HEAD는 빠진 Speed 제목·1.5767·brew install slowlog와 문장 2개 중 1개(50%)를 보고합니다.</desc>
+  <rect width="640" height="338" rx="12" fill="#0d1117"/>
+  <g fill="#9198a1"><text x="20" y="30">slowlog README.md</text><text x="620" y="30" text-anchor="end">readme_check.py --since HEAD</text></g>
+  <rect x="20" y="42" width="294" height="276" rx="10" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+  <rect x="30" y="54" width="274" height="68" rx="6" fill="#342a13" stroke="#d29922" stroke-width="1.2"/>
+  <rect x="30" y="134" width="274" height="68" rx="6" fill="#392126" stroke="#f85149" stroke-width="1.2"/>
+  <rect x="30" y="214" width="274" height="92" rx="6" fill="#172840" stroke="#4493f8" stroke-width="1.2"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">
+    <text x="38" y="81">L5: ![…](speed.svg)</text>
+    <text x="38" y="161">L9: (docs/setup.md)</text>
+    <text x="38" y="241">- ## Speed · 1.5767</text>
+    <text x="38" y="267">- brew install slowlog</text>
+  </g>
+  <g fill="#9198a1">
+    <text x="38" y="109">폭 900 px, 글자 14 px</text>
+    <text x="38" y="189">실제 파일: Setup.md</text>
+    <text x="38" y="294">HEAD에서 빠진 내용</text>
+  </g>
+  <g fill="none" stroke-width="2.5">
+    <path d="M304 88C330 88 326 86 348 86" stroke="#d29922"/>
+    <path d="M304 168C330 168 326 173 348 173" stroke="#f85149"/>
+    <path d="M304 260C330 260 326 267 348 267" stroke="#4493f8"/>
+  </g>
+  <path d="M344 80L354 86L344 92Z" fill="#d29922"/>
+  <path d="M344 167L354 173L344 179Z" fill="#f85149"/>
+  <path d="M344 261L354 267L344 273Z" fill="#4493f8"/>
+  <g fill="#151b23" stroke="#3d444d" stroke-width="1.5">
+    <rect x="356" y="42" width="264" height="88" rx="8"/>
+    <rect x="356" y="140" width="264" height="66" rx="8"/>
+    <rect x="356" y="216" width="264" height="102" rx="8"/>
+  </g>
+  <rect x="356" y="48" width="5" height="76" rx="2.5" fill="#d29922"/>
+  <rect x="356" y="146" width="5" height="54" rx="2.5" fill="#f85149"/>
+  <rect x="356" y="222" width="5" height="90" rx="2.5" fill="#4493f8"/>
+  <text x="370" y="69" font-weight="600" fill="#d29922">경고 2건</text>
+  <text x="370" y="95" fill="#f0f6fc">휴대폰 글자 5.6 px</text>
+  <text x="370" y="120" fill="#f0f6fc">어두운 화면용 없음</text>
+  <text x="370" y="168" font-weight="600" fill="#f85149">오류 1건 (종료 1)</text>
+  <text x="370" y="194" fill="#f0f6fc">GitHub 대소문자 불일치</text>
+  <text x="370" y="244" font-weight="600" fill="#4493f8">HEAD 대비 누락 3건</text>
+  <text x="370" y="271" fill="#f0f6fc">Speed·1.5767·설치 명령</text>
+  <text x="370" y="298" fill="#f0f6fc">문장 2개 중 1개 (50%)</text>
+</svg>

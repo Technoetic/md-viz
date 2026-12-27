@@ -77,6 +77,13 @@ Remove: `claude plugin uninstall md-viz@technoetic-md-viz`, `codex plugin remove
 
 ## What you get
 
+<!-- md-viz:start:architecture -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/art/readme/architecture-dark.svg">
+  <img src="docs/art/readme/architecture.svg" width="640" alt="Agents &amp; GitHub Actions run Python 3.9+ stdlib. Claude Code, Codex, Antigravity, GitHub Actions → md-viz · Python 3.9+ stdlib only (no installs): Draw SVG, Steps &amp; tree, README check → SVG &amp; badges, GIF+PNG &amp; tree, Check report">
+</picture>
+<!-- md-viz:end:architecture -->
+
 - **One main picture.** It shows the project at work on one small real example. The agent draws it for your project.
 - **Charts and diagrams where they help.** There are [12 types](docs/gallery.md) for comparisons, trends, steps and parts. For sequences, states and maps the agent uses the diagrams that GitHub already has.
 - **Light, dark and phone.** Every picture is a pair of SVG files in GitHub's own colors. Warnings name text that gets too small on a phone or is hard to read on its background.
@@ -109,6 +116,13 @@ python3 ../md-viz/plugins/md-viz/skills/md-viz/scripts/readme_check.py README.md
 ```
 
 This is what it says about a page that was rewritten too quickly:
+
+<!-- md-viz:start:workflow -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/art/readme/workflow-dark.svg">
+  <img src="docs/art/readme/workflow.svg" width="640" alt="readme_check.py --since HEAD on the slowlog README catches 1 error, 2 warnings and 3 lost items. Line 5 speed.svg raises 2 warnings (5.6 px on a phone, no dark version), line 9 docs/setup.md raises 1 error (file is Setup.md, exit 1), and --since HEAD lists lost Speed heading, 1.5767, brew install slowlog and 1 of 2 sentences (50%)">
+</picture>
+<!-- md-viz:end:workflow -->
 
 ```text
 README.md:9: error: The link 'docs/setup.md' does not exist. There is 'Setup.md', and GitHub treats these as different names

@@ -77,6 +77,13 @@ codex plugin marketplace upgrade technoetic-md-viz
 
 ## 무엇이 달라지나
 
+<!-- md-viz:start:architecture -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/art/readme/architecture-ko-dark.svg">
+  <img src="docs/art/readme/architecture-ko.svg" width="640" alt="에이전트·GitHub Actions가 쓰는 표준 스크립트. Claude Code, Codex, Antigravity, GitHub Actions → md-viz · Python 3.9+ 표준 라이브러리 (설치 없음): 그림·배지, 애니·트리, 링크·대비 검사 → SVG 쌍·배지, GIF+PNG·트리, 오류·경고·누락">
+</picture>
+<!-- md-viz:end:architecture -->
+
 - **핵심을 보여 주는 그림 한 장.** 작은 실제 예 하나로 프로젝트가 하는 일을 보여 줍니다. 에이전트가 그 프로젝트에 맞춰 직접 그립니다.
 - **필요한 곳에만 넣는 차트와 도식.** 비교, 추세, 단계, 구성을 위한 [12가지 유형](docs/gallery.md)이 있습니다. 시퀀스 다이어그램, 상태도, 지도는 GitHub에 이미 있는 기능을 씁니다.
 - **밝은 화면, 어두운 화면, 휴대폰.** 그림마다 GitHub 색에 맞춘 SVG가 두 장씩 나옵니다. 휴대폰에서 너무 작아지는 글자와 배경에 묻히는 글자는 경고로 알려 줍니다.
@@ -109,6 +116,13 @@ python3 ../md-viz/plugins/md-viz/skills/md-viz/scripts/readme_check.py README.md
 ```
 
 급하게 고친 페이지에는 이렇게 알려 줍니다.
+
+<!-- md-viz:start:workflow -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/art/readme/workflow-ko-dark.svg">
+  <img src="docs/art/readme/workflow-ko.svg" width="640" alt="slowlog README에 readme_check.py --since HEAD를 실행하면 오류 1건, 경고 2건, 누락 3건을 잡습니다. 5행 speed.svg는 경고 2건(휴대폰 5.6 px, 다크 버전 없음), 9행 docs/setup.md는 오류 1건(실제 파일 Setup.md, 종료 1)을 내고 --since HEAD는 빠진 Speed 제목·1.5767·brew install slowlog와 문장 2개 중 1개(50%)를 보고합니다">
+</picture>
+<!-- md-viz:end:workflow -->
 
 ```text
 README.md:9: error: The link 'docs/setup.md' does not exist. There is 'Setup.md', and GitHub treats these as different names

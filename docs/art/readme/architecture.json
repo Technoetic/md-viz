@@ -1,0 +1,64 @@
+{
+  "title": "Agents & GitHub Actions run Python 3.9+ stdlib",
+  "layers": [
+    {
+      "boxes": [
+        {
+          "label": "Claude Code, Codex, Antigravity",
+          "note": "skill plugin · local CLI",
+          "span": 3,
+          "outside": true
+        },
+        {
+          "label": "GitHub Actions",
+          "note": "action.yml · files, strict",
+          "span": 2,
+          "outside": true
+        }
+      ]
+    },
+    {
+      "title": "md-viz · Python 3.9+ stdlib only (no installs)",
+      "highlight": true,
+      "boxes": [
+        {
+          "label": "Draw SVG",
+          "note": [
+            "svg_chart.py",
+            "badge.py"
+          ]
+        },
+        {
+          "label": "Steps & tree",
+          "note": [
+            "gif_anim.py",
+            "tree_gen.py"
+          ]
+        },
+        {
+          "label": "README check",
+          "note": [
+            "readme_check.py",
+            "--since · --strict"
+          ]
+        }
+      ]
+    },
+    {
+      "boxes": [
+        {
+          "label": "SVG & badges",
+          "note": "SVG pairs, 1 badge"
+        },
+        {
+          "label": "GIF+PNG & tree",
+          "note": "README slots"
+        },
+        {
+          "label": "Check report",
+          "note": "CLI diff · PR notes"
+        }
+      ]
+    }
+  ]
+}

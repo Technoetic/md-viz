@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="445" viewBox="0 0 640 445" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz layers light -->
+<title>Agents &amp; GitHub Actions run Python 3.9+ stdlib</title>
+<desc>Agents &amp; GitHub Actions run Python 3.9+ stdlib. Claude Code, Codex, Antigravity: skill plugin · local CLI; GitHub Actions: action.yml · files, strict; Draw SVG: svg_chart.py badge.py; Steps &amp; tree: gif_anim.py tree_gen.py; README check: readme_check.py --since · --strict; SVG &amp; badges: SVG pairs, 1 badge; GIF+PNG &amp; tree: README slots; Check report: CLI diff · PR notes</desc>
+<rect x="0.75" y="0.75" width="638.5" height="443.5" rx="12" fill="#ffffff"/>
+<text x="20" y="39.52" font-size="24" fill="#1f2328" font-weight="600">Agents &amp; GitHub Actions run Python 3.9+ stdlib</text>
+<rect x="20" y="60" width="354.4" height="72" fill="#f6f8fa" rx="10" stroke="#d1d9e0" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="197.2" y="89.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">Claude Code, Codex, Antigravity</text>
+<text x="197.2" y="113.64" font-size="18" fill="#59636e" text-anchor="middle">skill plugin · local CLI</text>
+<rect x="388.4" y="60" width="231.6" height="72" fill="#f6f8fa" rx="10" stroke="#d1d9e0" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="504.2" y="89.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">GitHub Actions</text>
+<text x="504.2" y="113.64" font-size="18" fill="#59636e" text-anchor="middle">action.yml · files, strict</text>
+<path d="M197.2 135L197.2 160" fill="none" stroke="#59636e" stroke-width="2" stroke-linejoin="round"/><path d="M191.2 154H203.2L197.2 162Z" fill="#59636e"/>
+<path d="M504.2 135L504.2 160" fill="none" stroke="#59636e" stroke-width="2" stroke-linejoin="round"/><path d="M498.2 154H510.2L504.2 162Z" fill="#59636e"/>
+<rect x="20" y="166" width="600" height="151" fill="#ddf4ff" rx="12" stroke="#0969da" stroke-width="1.5"/>
+<text x="320" y="195.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">md-viz · Python 3.9+ stdlib only (no installs)</text>
+<rect x="34" y="207" width="181.33" height="96" fill="#ffffff" rx="10" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="124.67" y="236.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">Draw SVG</text>
+<text x="124.67" y="260.64" font-size="18" fill="#59636e" text-anchor="middle">svg_chart.py</text>
+<text x="124.67" y="284.64" font-size="18" fill="#59636e" text-anchor="middle">badge.py</text>
+<rect x="229.33" y="207" width="181.33" height="96" fill="#ffffff" rx="10" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="320" y="236.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">Steps &amp; tree</text>
+<text x="320" y="260.64" font-size="18" fill="#59636e" text-anchor="middle">gif_anim.py</text>
+<text x="320" y="284.64" font-size="18" fill="#59636e" text-anchor="middle">tree_gen.py</text>
+<rect x="424.67" y="207" width="181.33" height="96" fill="#ffffff" rx="10" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="515.33" y="236.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">README check</text>
+<text x="515.33" y="260.64" font-size="18" fill="#59636e" text-anchor="middle">readme_check.py</text>
+<text x="515.33" y="284.64" font-size="18" fill="#59636e" text-anchor="middle">--since · --strict</text>
+<path d="M124.67 320L124.67 345" fill="none" stroke="#59636e" stroke-width="2" stroke-linejoin="round"/><path d="M118.67 339H130.67L124.67 347Z" fill="#59636e"/>
+<path d="M320 320L320 345" fill="none" stroke="#59636e" stroke-width="2" stroke-linejoin="round"/><path d="M314 339H326L320 347Z" fill="#59636e"/>
+<path d="M515.33 320L515.33 345" fill="none" stroke="#59636e" stroke-width="2" stroke-linejoin="round"/><path d="M509.33 339H521.33L515.33 347Z" fill="#59636e"/>
+<rect x="20" y="351" width="190.67" height="72" fill="#f6f8fa" rx="10" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="115.33" y="380.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">SVG &amp; badges</text>
+<text x="115.33" y="404.64" font-size="18" fill="#59636e" text-anchor="middle">SVG pairs, 1 badge</text>
+<rect x="224.67" y="351" width="190.67" height="72" fill="#f6f8fa" rx="10" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="320" y="380.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">GIF+PNG &amp; tree</text>
+<text x="320" y="404.64" font-size="18" fill="#59636e" text-anchor="middle">README slots</text>
+<rect x="429.33" y="351" width="190.67" height="72" fill="#f6f8fa" rx="10" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="524.67" y="380.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">Check report</text>
+<text x="524.67" y="404.64" font-size="18" fill="#59636e" text-anchor="middle">CLI diff · PR notes</text>
+</svg>

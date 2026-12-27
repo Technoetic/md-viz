@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="338" viewBox="0 0 640 338" role="img" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Malgun Gothic', sans-serif">
+<!-- md-viz svg light -->
+  <title>readme_check.py --since HEAD on the slowlog README catches 1 error, 2 warnings and 3 lost items</title>
+  <desc>Line 5 speed.svg raises 2 warnings (5.6 px on a phone, no dark version), line 9 docs/setup.md raises 1 error (file is Setup.md, exit 1), and --since HEAD lists lost Speed heading, 1.5767, brew install slowlog and 1 of 2 sentences (50%).</desc>
+  <rect width="640" height="338" rx="12" fill="#ffffff"/>
+  <g fill="#59636e"><text x="20" y="30">slowlog README.md</text><text x="620" y="30" text-anchor="end">readme_check.py --since HEAD</text></g>
+  <rect x="20" y="42" width="294" height="276" rx="10" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <rect x="30" y="54" width="274" height="68" rx="6" fill="#fff8c5" stroke="#9a6700" stroke-width="1.2"/>
+  <rect x="30" y="134" width="274" height="68" rx="6" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"/>
+  <rect x="30" y="214" width="274" height="92" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.2"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1f2328">
+    <text x="38" y="81">L5: ![…](speed.svg)</text>
+    <text x="38" y="161">L9: (docs/setup.md)</text>
+    <text x="38" y="241">- ## Speed · 1.5767</text>
+    <text x="38" y="267">- brew install slowlog</text>
+  </g>
+  <g fill="#59636e">
+    <text x="38" y="109">900 px wide, 14 px text</text>
+    <text x="38" y="189">file on disk: Setup.md</text>
+    <text x="38" y="294">dropped since HEAD</text>
+  </g>
+  <g fill="none" stroke-width="2.5">
+    <path d="M304 88C330 88 326 86 348 86" stroke="#9a6700"/>
+    <path d="M304 168C330 168 326 173 348 173" stroke="#cf222e"/>
+    <path d="M304 260C330 260 326 267 348 267" stroke="#0969da"/>
+  </g>
+  <path d="M344 80L354 86L344 92Z" fill="#9a6700"/>
+  <path d="M344 167L354 173L344 179Z" fill="#cf222e"/>
+  <path d="M344 261L354 267L344 273Z" fill="#0969da"/>
+  <g fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5">
+    <rect x="356" y="42" width="264" height="88" rx="8"/>
+    <rect x="356" y="140" width="264" height="66" rx="8"/>
+    <rect x="356" y="216" width="264" height="102" rx="8"/>
+  </g>
+  <rect x="356" y="48" width="5" height="76" rx="2.5" fill="#9a6700"/>
+  <rect x="356" y="146" width="5" height="54" rx="2.5" fill="#cf222e"/>
+  <rect x="356" y="222" width="5" height="90" rx="2.5" fill="#0969da"/>
+  <text x="370" y="69" font-weight="600" fill="#9a6700">2 warnings</text>
+  <text x="370" y="95" fill="#1f2328">5.6 px text on a phone</text>
+  <text x="370" y="120" fill="#1f2328">no dark-theme picture</text>
+  <text x="370" y="168" font-weight="600" fill="#cf222e">1 error (exit 1)</text>
+  <text x="370" y="194" fill="#1f2328">case mismatch on GitHub</text>
+  <text x="370" y="244" font-weight="600" fill="#0969da">3 lost since HEAD</text>
+  <text x="370" y="271" fill="#1f2328">Speed, 1.5767, command</text>
+  <text x="370" y="298" fill="#1f2328">1 of 2 sentences (50%)</text>
+</svg>
