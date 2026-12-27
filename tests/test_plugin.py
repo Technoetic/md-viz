@@ -92,7 +92,7 @@ class PluginPackagingTests(unittest.TestCase):
 
     def test_install_commands_name_the_current_version(self):
         version = manifest(ROOT / "plugins/md-viz/plugin.json")["version"]
-        for name in ("README.md", "README.ko.md", "plugins/md-viz/README.md"):
+        for name in ("README.md", "README.en.md", "plugins/md-viz/README.md"):
             with self.subTest(doc=name):
                 text = (ROOT / name).read_text(encoding="utf-8")
                 self.assertEqual(set(re.findall(r"md-viz/tree/v([^/\s]+)/plugins", text)), {version})
@@ -114,7 +114,7 @@ class PluginPackagingTests(unittest.TestCase):
         self.assertGreaterEqual(checked, 2)
 
     def test_local_links_of_the_project_pages_exist(self):
-        for doc_name in ("README.md", "README.ko.md", "CONTRIBUTING.md", "SECURITY.md", "CHANGELOG.md"):
+        for doc_name in ("README.md", "README.en.md", "CONTRIBUTING.md", "SECURITY.md", "CHANGELOG.md"):
             doc = ROOT / doc_name
             visible = FENCE_RE.sub("", doc.read_text(encoding="utf-8"))
             refs = re.findall(r"\]\(([^)\s]+)\)", visible)

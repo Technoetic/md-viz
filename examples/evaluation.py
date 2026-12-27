@@ -252,8 +252,8 @@ def rounds_chart(rows):
 def build():
     """(the files of the charts as {path: bytes}, the marked sections as {(page, name): text})"""
     rows, files, sections = ratings(), {}, {}
-    charts = {"trial": (main_chart(rows, WORDS["trial"]), ("README.md", "docs/evaluation.md")),
-              "trial-ko": (main_chart(rows, WORDS["trial-ko"]), ("README.ko.md",)),
+    charts = {"trial": (main_chart(rows, WORDS["trial"]), ("README.en.md", "docs/evaluation.md")),
+              "trial-ko": (main_chart(rows, WORDS["trial-ko"]), ("README.md",)),
               "rounds": (rounds_chart(rows), ("docs/evaluation.md",))}
     for name, (spec, readers) in charts.items():
         made, canvas, _ = svg_chart.draw_files("bar", spec, ART / f"{name}.svg")
