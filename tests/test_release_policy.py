@@ -343,7 +343,7 @@ class WorkflowTests(unittest.TestCase):
     def test_the_action_checks_the_pages_of_this_repository(self):
         job = workflow_jobs()["verify"]
         self.assertEqual(job.count("        uses: ./\n"), 1)
-        self.assertIn("          files: |\n            README.md\n            README.ko.md\n            docs/*.md\n", job)
+        self.assertIn("          files: |\n            README.md\n            README.en.md\n            docs/*.md\n", job)
         self.assertNotIn("continue-on-error", workflow())  # A step that may fail puts a red note on a green run.
 
     def test_every_package_that_ci_uses_is_looked_after(self):

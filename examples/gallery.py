@@ -22,7 +22,7 @@ INTRO = (
     "Each picture is drawn from the example below it by [`examples/gallery.py`](../examples/gallery.py), "
     "and the tests draw them again. "
     "All keys: [pictures.md](../plugins/md-viz/skills/md-viz/references/pictures.md). "
-    "[Back to the README](../README.md)\n"
+    "[Back to the README](../README.md) ([English](../README.en.md))\n"
 )
 OUTRO = (
     "## From earlier versions\n\n"

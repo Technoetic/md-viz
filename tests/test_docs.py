@@ -18,7 +18,7 @@ import zlib
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / "plugins/md-viz"
 SCRIPTS = PLUGIN / "skills/md-viz/scripts"
-READMES = ("README.md", "README.ko.md")
+READMES = ("README.en.md", "README.md")
 EVALUATION = "docs/evaluation.md"
 VERSION = json.loads((PLUGIN / "plugin.json").read_bytes())["version"]
 
@@ -104,7 +104,7 @@ class ReadmeTests(unittest.TestCase):
     def test_the_request_is_the_one_that_was_tested(self):
         method = read(EVALUATION)
         request, = re.findall(r'one sentence from its maintainer: "([^"]+)"', method)
-        self.assertIn(request, blocks(read("README.md"), "text")[0])
+        self.assertIn(request, blocks(read("README.en.md"), "text")[0])
         self.assertIn(f'"{request}"', blocks(method, "text")[0])
         for page in ("plugins/md-viz/README.md", f"docs/releases/v{LAST_ROUND}.md"):
             self.assertIn(f'"{request}"', read(page), page)
@@ -112,8 +112,8 @@ class ReadmeTests(unittest.TestCase):
 
     def test_the_screenshots_show_the_pages_that_the_text_links_to(self):
         """Each README has its picture in four files: light, dark, and both for a phone."""
-        for name, picture, page, repository in (("README.md", "before-after", "files-7", "simonw/files-to-prompt"),
-                                                ("README.ko.md", "before-after-ko", "zbook-9", "Technoetic/zbook-llm-plugin")):
+        for name, picture, page, repository in (("README.en.md", "before-after", "files-7", "simonw/files-to-prompt"),
+                                                ("README.md", "before-after-ko", "zbook-9", "Technoetic/zbook-llm-plugin")):
             with self.subTest(page=name):
                 text, first = read(name), read(name).partition("</picture>")[0]
                 self.assertEqual(re.findall(r'(?:srcset|src)="docs/art/readme/([^"]+)"', first),
@@ -151,7 +151,7 @@ class ReadmeTests(unittest.TestCase):
             self.assertTrue(list(ROOT.glob(pattern)), pattern)
 
     def test_the_drawing_command_makes_the_chart_of_the_page_again(self):
-        command, = (line for block in blocks(read("README.md"), "sh") for line in block.splitlines() if "svg_chart.py" in line)
+        command, = (line for block in blocks(read("README.en.md"), "sh") for line in block.splitlines() if "svg_chart.py" in line)
         _, *args = shlex.split(command)
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder) / args[args.index("--out") + 1]
@@ -177,7 +177,7 @@ class ReadmeTests(unittest.TestCase):
             for args in (["init", "-q"], ["add", "."], ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "x"]):
                 subprocess.run(["git", *args], cwd=folder, check=True, capture_output=True)
             (folder / "README.md").write_bytes(new.encode("utf-8"))
-            command, = (line for block in blocks(read("README.md"), "sh") for line in block.splitlines() if "readme_check.py" in line)
+            command, = (line for block in blocks(read("README.en.md"), "sh") for line in block.splitlines() if "readme_check.py" in line)
             _, script, *args = shlex.split(command)
             self.assertTrue(script.startswith("../md-viz/"))  # The copy of this repository that the line above makes.
             result = run(ROOT / script[len("../md-viz/"):], *args, cwd=folder)
@@ -297,10 +297,10 @@ class NumbersInTheText(unittest.TestCase):
                   f"The {compared} comparisons stand on {len(data.lists(last))} lists, two on each")
         low, high = (f"{abs(value):.2f}" for value in data.interval(last, data.DEFAULT))
         lead = f"{float(used) - float(plain):.2f}"
-        self.says(" ".join(read("README.md").split()), f"In {ahead} of {compared} direct comparisons", f"reworded or cut {cut:.0f}% of the old sentences",
+        self.says(" ".join(read("README.en.md").split()), f"In {ahead} of {compared} direct comparisons", f"reworded or cut {cut:.0f}% of the old sentences",
                   f"The lead is {lead}, with a 95% interval from {low} to {high}.", f"wrote down {errors[0]} errors for a page made with it and {errors[1]} for a page made without it",
                   f"worked longer, {minutes[0]} minutes against {minutes[1]}")
-        self.says(" ".join(read("README.ko.md").split()), f"{compared}번 가운데 {ahead}번", f"원래 문장의 {cut:.0f}%", f"점수 차이는 {lead}이고, 95% 신뢰 구간은 {low}에서 {high}까지",
+        self.says(" ".join(read("README.md").split()), f"{compared}번 가운데 {ahead}번", f"원래 문장의 {cut:.0f}%", f"점수 차이는 {lead}이고, 95% 신뢰 구간은 {low}에서 {high}까지",
                   f"평균 {errors[0]}개", f"페이지의 {errors[1]}개", f"{minutes[0]}분", f"{minutes[1]}분")
         self.says(self.notes, f"| md-viz | {used} | {cut:.0f}% |", f"| {keep} | {kept:.1f}% |", f"| no md-viz | {plain} | {normal:.0f}% |", f"{errors[0]} against {errors[1]}")
 
@@ -308,16 +308,16 @@ class NumbersInTheText(unittest.TestCase):
         """When a number gets better, this test has to be changed on purpose."""
         used, keep, plain = (self.means()[way] for way in (self.data.DEFAULT, self.data.KEEP, self.data.PLAIN))
         self.assertLess(keep, plain)
-        self.says(" ".join(read("README.md").split()), f"no higher than pages made without md-viz ({keep} against {plain}), so we do not recommend it", "version 0.5.0 lost this comparison", "Agents and judges were Claude models", "No people rated the pages")
-        self.says(" ".join(read("README.ko.md").split()), f"높지 않아서({keep} 대 {plain}) 권하지 않습니다", "0.5.0은 같은 비교에서 졌습니다", "모두 Claude 모델입니다", "사람이 매긴 점수는 없고")
+        self.says(" ".join(read("README.en.md").split()), f"no higher than pages made without md-viz ({keep} against {plain}), so we do not recommend it", "version 0.5.0 lost this comparison", "Agents and judges were Claude models", "No people rated the pages")
+        self.says(" ".join(read("README.md").split()), f"높지 않아서({keep} 대 {plain}) 권하지 않습니다", "0.5.0은 같은 비교에서 졌습니다", "모두 Claude 모델입니다", "사람이 매긴 점수는 없고")
         self.says(self.notes, "Both missed it", "not people", "still rewrites your text")
         facts = self.means(question="facts")
         self.assertLess(facts[self.data.DEFAULT], facts[self.data.PLAIN])
         used, plain = facts[self.data.DEFAULT], facts[self.data.PLAIN]
         self.says(self.report, "For the facts the pages with md-viz are behind.", "We have no ratings from people.",
                   "With md-viz it is {:.2f} behind, and the interval goes from {} to {}.".format(float(plain) - float(used), *map(self.data.signed, self.data.interval(self.last, self.data.DEFAULT, question="facts"))))
-        self.says(" ".join(read("README.md").split()), f"gave {used} to pages made with it and {plain} to pages made without it", "The pages with md-viz come from version 0.6.0")
-        self.says(" ".join(read("README.ko.md").split()), f"쓴 페이지는 {used}점, 쓰지 않은 페이지는 {plain}점", "md-viz를 쓴 페이지는 0.6.0으로 만들었고")
+        self.says(" ".join(read("README.en.md").split()), f"gave {used} to pages made with it and {plain} to pages made without it", "The pages with md-viz come from version 0.6.0")
+        self.says(" ".join(read("README.md").split()), f"쓴 페이지는 {used}점, 쓰지 않은 페이지는 {plain}점", "md-viz를 쓴 페이지는 0.6.0으로 만들었고")
         self.assertLessEqual({r["way"] for r in self.last}, {"0.6.0", self.data.KEEP, None})  # No page was made with 0.7.0.
         lost = [name for (trial, way), name in self.data.ROUNDS.items() if self.means(trial)[way] < self.means(trial)[None]]
         self.assertEqual(lost, ["Version 0.5.0", "Second draft of 0.6.0", "**\u201cKeep the text\u201d, last round**"])
@@ -374,8 +374,8 @@ class NumbersInTheText(unittest.TestCase):
         self.assertEqual(set(self.reports), judged)
         judges = len(data.lists(self.last))
         self.says(self.report, f"These are the {len(last)} pages of the last round", f"holds all {len(self.rows)} ratings", f"{judges} in the last round")
-        self.says(" ".join(read("README.md").split()), f"{judges} judges who did not know how a page was made rated the {len(last)} results")
-        self.says(" ".join(read("README.ko.md").split()), f"AI 심사자 {judges}명이 결과 {len(last)}쪽을")
+        self.says(" ".join(read("README.en.md").split()), f"{judges} judges who did not know how a page was made rated the {len(last)} results")
+        self.says(" ".join(read("README.md").split()), f"AI 심사자 {judges}명이 결과 {len(last)}쪽을")
         names = {name.split("/")[1] for name in data.REPOSITORIES}
         self.assertEqual({path.stem for path in (ROOT / "docs/evaluation/before").iterdir()}, names)
         self.assertEqual({r["repository"] for r in self.last}, set(data.REPOSITORIES))
@@ -393,7 +393,7 @@ class NumbersInTheText(unittest.TestCase):
         found = sum(len(r["errors"]) for r in rows)
         self.says(self.report, f"They stand first on {first} of the {len(rows)} lists. But {rewritten} of the {len(rows)} judges name as the weakest point that the agent rewrote much of the text.",
                   f"They wrote down {found} errors. By our count 44 of these")
-        self.assertGreater(44, found / 2)  # README.md says: more than half of them.
+        self.assertGreater(44, found / 2)  # README.en.md says: more than half of them.
         for page in {r["page"] for r in rows}:
             self.assertIn(f"- [{page}](evaluation/pages/{page}/README.md) ", self.report)
         best = sorted({r["page"] for r in self.judged(self.data.KEEP)}, key=lambda page: -sum(r["overall"] for r in self.last if r["page"] == page))[:3]
@@ -435,15 +435,15 @@ class NumbersInTheText(unittest.TestCase):
         self.assertEqual(sum(p["other_anchor"] for p in pages) + sum(p["not_dead_on_github"] for p in pages), 0)
         self.assertIn(f"README files of {len(pages)} repositories: **{headings:,} headings, no difference.**", self.report)
         self.assertIn(f"found {sum(dead)} links to headings that do not exist, in {len(dead)} of the {len(pages)} files", self.report)
-        self.assertIn(f"[{headings:,} headings in {len(pages)} README files, no difference]", read("README.md"))
-        self.assertIn(f"[README {len(pages)}개의 제목 {headings:,}개에서 차이가 없었습니다]", read("README.ko.md"))
+        self.assertIn(f"[{headings:,} headings in {len(pages)} README files, no difference]", read("README.en.md"))
+        self.assertIn(f"[README {len(pages)}개의 제목 {headings:,}개에서 차이가 없었습니다]", read("README.md"))
 
     def test_picture_types(self):
         sys.path.insert(0, str(SCRIPTS))
         self.addCleanup(sys.path.remove, str(SCRIPTS))
         import svg_chart
-        self.assertIn(f"[{len(svg_chart.CHART_TYPES)} types](docs/gallery.md)", read("README.md"))
-        self.assertIn(f"[{len(svg_chart.CHART_TYPES)}가지 유형](docs/gallery.md)", read("README.ko.md"))
+        self.assertIn(f"[{len(svg_chart.CHART_TYPES)} types](docs/gallery.md)", read("README.en.md"))
+        self.assertIn(f"[{len(svg_chart.CHART_TYPES)}가지 유형](docs/gallery.md)", read("README.md"))
 
 
 class ArchivePages(unittest.TestCase):

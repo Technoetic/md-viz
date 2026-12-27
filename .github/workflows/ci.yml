@@ -76,7 +76,7 @@ jobs:
         with:
           files: |
             README.md
-            README.ko.md
+            README.en.md
             docs/*.md
 
   versions:
