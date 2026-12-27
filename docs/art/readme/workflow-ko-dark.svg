@@ -1,31 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
-<!-- md-viz flow dark -->
-<title>저장소 사실 확인부터 README 검사까지 한 번에</title>
-<desc>저장소 사실 확인부터 README 검사까지 한 번에. 1. 저장소 사실 확인: README, 코드, 테스트, 측정 결과, 실제 예 1개, 출처 파일·줄 기록; 2. 밝은·어두운 SVG 그리기: 차트 12가지 유형과 직접 그린 SVG, SVG 1~3쌍, 폭 640 px, 18 px 이상; 3. 첫 두 화면 중심으로 정리: 소개, 핵심 그림, 4단계, 긴 글 접기, 20초 이해, 심사 4.51 대 4.05; readme_check.py --since HEAD: 링크, 휴대폰 글자, 다크 쌍, 빠진 사실, 오류 시 종료 1, 제목 3,328개 차이 0</desc>
-<rect x="0.75" y="0.75" width="638.5" height="358.5" rx="12" fill="#0d1117"/>
-<text x="20" y="39.52" font-size="24" fill="#f0f6fc" font-weight="600">저장소 사실 확인부터 README 검사까지 한 번에</text>
-<text x="50" y="79.6" font-size="20" fill="#f0f6fc" font-weight="600">1. 저장소 사실 확인</text>
-<text x="50" y="103.64" font-size="18" fill="#9198a1">README, 코드, 테스트, 측정 결과</text>
-<text x="620" y="81.52" font-size="24" fill="#f0f6fc" text-anchor="end" font-weight="600">실제 예 1개</text>
-<text x="620" y="103.64" font-size="18" fill="#9198a1" text-anchor="end">출처 파일·줄 기록</text>
-<text x="50" y="145.6" font-size="20" fill="#f0f6fc" font-weight="600">2. 밝은·어두운 SVG 그리기</text>
-<text x="50" y="169.64" font-size="18" fill="#9198a1">차트 12가지 유형과 직접 그린 SVG</text>
-<text x="620" y="147.52" font-size="24" fill="#f0f6fc" text-anchor="end" font-weight="600">SVG 1~3쌍</text>
-<text x="620" y="169.64" font-size="18" fill="#9198a1" text-anchor="end">폭 640 px, 18 px 이상</text>
-<text x="50" y="211.6" font-size="20" fill="#f0f6fc" font-weight="600">3. 첫 두 화면 중심으로 정리</text>
-<text x="50" y="235.64" font-size="18" fill="#9198a1">소개, 핵심 그림, 4단계, 긴 글 접기</text>
-<text x="620" y="213.52" font-size="24" fill="#f0f6fc" text-anchor="end" font-weight="600">20초 이해</text>
-<text x="620" y="235.64" font-size="18" fill="#9198a1" text-anchor="end">심사 4.51 대 4.05</text>
-<text x="50" y="277.6" font-size="20" fill="#f0f6fc" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace" xml:space="preserve">readme_check.py --since HEAD</text>
-<text x="50" y="301.64" font-size="18" fill="#9198a1">링크, 휴대폰 글자, 다크 쌍, 빠진 사실</text>
-<text x="620" y="279.52" font-size="24" fill="#f0f6fc" text-anchor="end" font-weight="600">오류 시 종료 1</text>
-<text x="620" y="301.64" font-size="18" fill="#9198a1" text-anchor="end">제목 3,328개 차이 0</text>
-<path d="M28 81L28 127" fill="none" stroke="#9198a1" stroke-width="2" stroke-linejoin="round"/><path d="M22 121H34L28 129Z" fill="#9198a1"/>
-<path d="M28 147L28 193" fill="none" stroke="#9198a1" stroke-width="2" stroke-linejoin="round"/><path d="M22 187H34L28 195Z" fill="#9198a1"/>
-<path d="M28 213L28 259" fill="none" stroke="#9198a1" stroke-width="2" stroke-linejoin="round"/><path d="M22 253H34L28 261Z" fill="#9198a1"/>
-<circle cx="28" cy="72" r="6" fill="#767e89"/>
-<circle cx="28" cy="138" r="6" fill="#4493f8"/>
-<circle cx="28" cy="204" r="6" fill="#4493f8"/>
-<circle cx="28" cy="270" r="6" fill="#4493f8"/>
-<text x="20" y="339.64" font-size="18" fill="#9198a1">블라인드 시험: 저장소 8곳 64번 중 60번 우세, 원래 문장 65% 변경.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="338" viewBox="0 0 640 338" role="img" font-size="18" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Malgun Gothic', sans-serif">
+<!-- md-viz svg dark -->
+  <title>slowlog README에 readme_check.py --since HEAD를 실행하면 오류 1건, 경고 2건, 누락 3건을 잡습니다</title>
+  <desc>5행 speed.svg는 경고 2건(휴대폰 5.6 px, 다크 버전 없음), 9행 docs/setup.md는 오류 1건(실제 파일 Setup.md, 종료 1)을 내고 --since HEAD는 빠진 Speed 제목·1.5767·brew install slowlog와 문장 2개 중 1개(50%)를 보고합니다.</desc>
+  <rect width="640" height="338" rx="12" fill="#0d1117"/>
+  <g fill="#9198a1"><text x="20" y="30">slowlog README.md</text><text x="620" y="30" text-anchor="end">readme_check.py --since HEAD</text></g>
+  <rect x="20" y="42" width="294" height="276" rx="10" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+  <rect x="30" y="54" width="274" height="68" rx="6" fill="#342a13" stroke="#d29922" stroke-width="1.2"/>
+  <rect x="30" y="134" width="274" height="68" rx="6" fill="#392126" stroke="#f85149" stroke-width="1.2"/>
+  <rect x="30" y="214" width="274" height="92" rx="6" fill="#172840" stroke="#4493f8" stroke-width="1.2"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#f0f6fc">
+    <text x="38" y="81">L5: ![…](speed.svg)</text>
+    <text x="38" y="161">L9: (docs/setup.md)</text>
+    <text x="38" y="241">- ## Speed · 1.5767</text>
+    <text x="38" y="267">- brew install slowlog</text>
+  </g>
+  <g fill="#9198a1">
+    <text x="38" y="109">폭 900 px, 글자 14 px</text>
+    <text x="38" y="189">실제 파일: Setup.md</text>
+    <text x="38" y="294">HEAD에서 빠진 내용</text>
+  </g>
+  <g fill="none" stroke-width="2.5">
+    <path d="M304 88C330 88 326 86 348 86" stroke="#d29922"/>
+    <path d="M304 168C330 168 326 173 348 173" stroke="#f85149"/>
+    <path d="M304 260C330 260 326 267 348 267" stroke="#4493f8"/>
+  </g>
+  <path d="M344 80L354 86L344 92Z" fill="#d29922"/>
+  <path d="M344 167L354 173L344 179Z" fill="#f85149"/>
+  <path d="M344 261L354 267L344 273Z" fill="#4493f8"/>
+  <g fill="#151b23" stroke="#3d444d" stroke-width="1.5">
+    <rect x="356" y="42" width="264" height="88" rx="8"/>
+    <rect x="356" y="140" width="264" height="66" rx="8"/>
+    <rect x="356" y="216" width="264" height="102" rx="8"/>
+  </g>
+  <rect x="356" y="48" width="5" height="76" rx="2.5" fill="#d29922"/>
+  <rect x="356" y="146" width="5" height="54" rx="2.5" fill="#f85149"/>
+  <rect x="356" y="222" width="5" height="90" rx="2.5" fill="#4493f8"/>
+  <text x="370" y="69" font-weight="600" fill="#d29922">경고 2건</text>
+  <text x="370" y="95" fill="#f0f6fc">휴대폰 글자 5.6 px</text>
+  <text x="370" y="120" fill="#f0f6fc">어두운 화면용 없음</text>
+  <text x="370" y="168" font-weight="600" fill="#f85149">오류 1건 (종료 1)</text>
+  <text x="370" y="194" fill="#f0f6fc">GitHub 대소문자 불일치</text>
+  <text x="370" y="244" font-weight="600" fill="#4493f8">HEAD 대비 누락 3건</text>
+  <text x="370" y="271" fill="#f0f6fc">Speed·1.5767·설치 명령</text>
+  <text x="370" y="298" fill="#f0f6fc">문장 2개 중 1개 (50%)</text>
 </svg>

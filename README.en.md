@@ -77,12 +77,12 @@ Remove: `claude plugin uninstall md-viz@technoetic-md-viz`, `codex plugin remove
 
 ## What you get
 
-<!-- md-viz:start:workflow -->
+<!-- md-viz:start:architecture -->
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/art/readme/workflow-dark.svg">
-  <img src="docs/art/readme/workflow.svg" width="640" alt="From repo facts to a checked GitHub README. 1. Read repository facts: README, code, tests, real outputs, 1 real example, file and line cited; 2. Draw light and dark SVGs: 12 chart types or custom SVG, 1–3 SVG pairs, 640 px, 18 px+ text; …">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/art/readme/architecture-dark.svg">
+  <img src="docs/art/readme/architecture.svg" width="640" alt="Agents &amp; GitHub Actions run Python 3.9+ stdlib. Claude Code, Codex, Antigravity, GitHub Actions → md-viz · Python 3.9+ stdlib only (no installs): Draw SVG, Steps &amp; tree, README check → SVG &amp; badges, GIF+PNG &amp; tree, Check report">
 </picture>
-<!-- md-viz:end:workflow -->
+<!-- md-viz:end:architecture -->
 
 - **One main picture.** It shows the project at work on one small real example. The agent draws it for your project.
 - **Charts and diagrams where they help.** There are [12 types](docs/gallery.md) for comparisons, trends, steps and parts. For sequences, states and maps the agent uses the diagrams that GitHub already has.
@@ -117,6 +117,13 @@ python3 ../md-viz/plugins/md-viz/skills/md-viz/scripts/readme_check.py README.md
 
 This is what it says about a page that was rewritten too quickly:
 
+<!-- md-viz:start:workflow -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/art/readme/workflow-dark.svg">
+  <img src="docs/art/readme/workflow.svg" width="640" alt="readme_check.py --since HEAD on the slowlog README catches 1 error, 2 warnings and 3 lost items. Line 5 speed.svg raises 2 warnings (5.6 px on a phone, no dark version), line 9 docs/setup.md raises 1 error (file is Setup.md, exit 1), and --since HEAD lists lost Speed heading, 1.5767, brew install slowlog and 1 of 2 sentences (50%)">
+</picture>
+<!-- md-viz:end:workflow -->
+
 ```text
 README.md:9: error: The link 'docs/setup.md' does not exist. There is 'Setup.md', and GitHub treats these as different names
 README.md:5: warning: On a phone the smallest text of speed.svg is 5.6 px high. Use larger text
@@ -142,13 +149,6 @@ It ends with 1 when it finds an error. In GitHub Actions these lines run it, and
 ```
 
 `strict: true` also fails on warnings. The check does not open web addresses, [lychee](https://github.com/lycheeverse/lychee) does. We compared its rule for links to headings with GitHub's own pages: [3,328 headings in 70 README files, no difference](docs/evaluation.md#headings-and-links-compared-with-github).
-
-<!-- md-viz:start:architecture -->
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/art/readme/architecture-dark.svg">
-  <img src="docs/art/readme/architecture.svg" width="640" alt="Three agents share one Python 3.9+ stdlib skill. Claude Code, Codex, Antigravity → md-viz skill · Python 3.9+ stdlib only: SVG &amp; badges, Steps &amp; tree, Page check → Light / dark SVG, GIF + PNG &amp; tree, GitHub Action">
-</picture>
-<!-- md-viz:end:architecture -->
 
 <details>
 <summary>Draw without an agent</summary>

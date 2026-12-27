@@ -1,31 +1,28 @@
 {
-  "title": "Three agents share one Python 3.9+ stdlib skill",
+  "title": "Agents & GitHub Actions run Python 3.9+ stdlib",
   "layers": [
     {
       "boxes": [
         {
-          "label": "Claude Code",
-          "note": "/md-viz:md-viz",
+          "label": "Claude Code, Codex, Antigravity",
+          "note": "skill plugin · local CLI",
+          "span": 3,
           "outside": true
         },
         {
-          "label": "Codex",
-          "note": "$md-viz:md-viz",
-          "outside": true
-        },
-        {
-          "label": "Antigravity",
-          "note": "/md-viz",
+          "label": "GitHub Actions",
+          "note": "action.yml · files, strict",
+          "span": 2,
           "outside": true
         }
       ]
     },
     {
-      "title": "md-viz skill · Python 3.9+ stdlib only",
+      "title": "md-viz · Python 3.9+ stdlib only (no installs)",
       "highlight": true,
       "boxes": [
         {
-          "label": "SVG & badges",
+          "label": "Draw SVG",
           "note": [
             "svg_chart.py",
             "badge.py"
@@ -39,10 +36,10 @@
           ]
         },
         {
-          "label": "Page check",
+          "label": "README check",
           "note": [
             "readme_check.py",
-            "--since HEAD"
+            "--since · --strict"
           ]
         }
       ]
@@ -50,19 +47,18 @@
     {
       "boxes": [
         {
-          "label": "Light / dark SVG",
-          "note": "12 types & badges"
+          "label": "SVG & badges",
+          "note": "SVG pairs, 1 badge"
         },
         {
-          "label": "GIF + PNG & tree",
+          "label": "GIF+PNG & tree",
           "note": "README slots"
         },
         {
-          "label": "GitHub Action",
-          "note": "PR annotations"
+          "label": "Check report",
+          "note": "CLI diff · PR notes"
         }
       ]
     }
-  ],
-  "note": "Scripts also run without an agent. No installs, no network, only git."
+  ]
 }
