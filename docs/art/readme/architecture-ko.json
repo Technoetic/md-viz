@@ -1,0 +1,68 @@
+{
+  "title": "세 에이전트가 Python 3.9+ 표준 스킬을 함께 씁니다",
+  "layers": [
+    {
+      "boxes": [
+        {
+          "label": "Claude Code",
+          "note": "/md-viz:md-viz",
+          "outside": true
+        },
+        {
+          "label": "Codex",
+          "note": "$md-viz:md-viz",
+          "outside": true
+        },
+        {
+          "label": "Antigravity",
+          "note": "/md-viz",
+          "outside": true
+        }
+      ]
+    },
+    {
+      "title": "md-viz 스킬 · Python 3.9+ 표준 라이브러리만 사용",
+      "highlight": true,
+      "boxes": [
+        {
+          "label": "차트·배지",
+          "note": [
+            "svg_chart.py",
+            "badge.py"
+          ]
+        },
+        {
+          "label": "애니·파일 트리",
+          "note": [
+            "gif_anim.py",
+            "tree_gen.py"
+          ]
+        },
+        {
+          "label": "페이지 검사",
+          "note": [
+            "readme_check.py",
+            "--since HEAD"
+          ]
+        }
+      ]
+    },
+    {
+      "boxes": [
+        {
+          "label": "밝은·어두운 SVG",
+          "note": "12가지 유형·배지"
+        },
+        {
+          "label": "GIF+PNG·트리",
+          "note": "README 슬롯 반영"
+        },
+        {
+          "label": "GitHub Action",
+          "note": "PR 줄별 경고·오류"
+        }
+      ]
+    }
+  ],
+  "note": "에이전트 없이도 실행됩니다. 추가 설치·네트워크 없이 git만 씁니다."
+}

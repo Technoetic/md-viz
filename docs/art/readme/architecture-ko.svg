@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="473" viewBox="0 0 640 473" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<!-- md-viz layers light -->
+<title>세 에이전트가 Python 3.9+ 표준 스킬을 함께 씁니다</title>
+<desc>세 에이전트가 Python 3.9+ 표준 스킬을 함께 씁니다. Claude Code: /md-viz:md-viz; Codex: $md-viz:md-viz; Antigravity: /md-viz; 차트·배지: svg_chart.py badge.py; 애니·파일 트리: gif_anim.py tree_gen.py; 페이지 검사: readme_check.py --since HEAD; 밝은·어두운 SVG: 12가지 유형·배지; GIF+PNG·트리: README 슬롯 반영; GitHub Action: PR 줄별 경고·오류</desc>
+<rect x="0.75" y="0.75" width="638.5" height="471.5" rx="12" fill="#ffffff"/>
+<text x="20" y="39.52" font-size="24" fill="#1f2328" font-weight="600">세 에이전트가 Python 3.9+ 표준 스킬을 함께 씁니다</text>
+<rect x="20" y="60" width="190.67" height="72" fill="#f6f8fa" rx="10" stroke="#d1d9e0" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="115.33" y="89.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">Claude Code</text>
+<text x="115.33" y="113.64" font-size="18" fill="#59636e" text-anchor="middle">/md-viz:md-viz</text>
+<rect x="224.67" y="60" width="190.67" height="72" fill="#f6f8fa" rx="10" stroke="#d1d9e0" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="320" y="89.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">Codex</text>
+<text x="320" y="113.64" font-size="18" fill="#59636e" text-anchor="middle">$md-viz:md-viz</text>
+<rect x="429.33" y="60" width="190.67" height="72" fill="#f6f8fa" rx="10" stroke="#d1d9e0" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="524.67" y="89.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">Antigravity</text>
+<text x="524.67" y="113.64" font-size="18" fill="#59636e" text-anchor="middle">/md-viz</text>
+<path d="M115.33 135L115.33 160" fill="none" stroke="#59636e" stroke-width="2" stroke-linejoin="round"/><path d="M109.33 154H121.33L115.33 162Z" fill="#59636e"/>
+<path d="M320 135L320 160" fill="none" stroke="#59636e" stroke-width="2" stroke-linejoin="round"/><path d="M314 154H326L320 162Z" fill="#59636e"/>
+<path d="M524.67 135L524.67 160" fill="none" stroke="#59636e" stroke-width="2" stroke-linejoin="round"/><path d="M518.67 154H530.67L524.67 162Z" fill="#59636e"/>
+<rect x="20" y="166" width="600" height="151" fill="#ddf4ff" rx="12" stroke="#0969da" stroke-width="1.5"/>
+<text x="320" y="195.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">md-viz 스킬 · Python 3.9+ 표준 라이브러리만 사용</text>
+<rect x="34" y="207" width="181.33" height="96" fill="#ffffff" rx="10" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="124.67" y="236.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">차트·배지</text>
+<text x="124.67" y="260.64" font-size="18" fill="#59636e" text-anchor="middle">svg_chart.py</text>
+<text x="124.67" y="284.64" font-size="18" fill="#59636e" text-anchor="middle">badge.py</text>
+<rect x="229.33" y="207" width="181.33" height="96" fill="#ffffff" rx="10" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="320" y="236.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">애니·파일 트리</text>
+<text x="320" y="260.64" font-size="18" fill="#59636e" text-anchor="middle">gif_anim.py</text>
+<text x="320" y="284.64" font-size="18" fill="#59636e" text-anchor="middle">tree_gen.py</text>
+<rect x="424.67" y="207" width="181.33" height="96" fill="#ffffff" rx="10" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="515.33" y="236.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">페이지 검사</text>
+<text x="515.33" y="260.64" font-size="18" fill="#59636e" text-anchor="middle">readme_check.py</text>
+<text x="515.33" y="284.64" font-size="18" fill="#59636e" text-anchor="middle">--since HEAD</text>
+<path d="M124.67 320L124.67 345" fill="none" stroke="#59636e" stroke-width="2" stroke-linejoin="round"/><path d="M118.67 339H130.67L124.67 347Z" fill="#59636e"/>
+<path d="M320 320L320 345" fill="none" stroke="#59636e" stroke-width="2" stroke-linejoin="round"/><path d="M314 339H326L320 347Z" fill="#59636e"/>
+<path d="M515.33 320L515.33 345" fill="none" stroke="#59636e" stroke-width="2" stroke-linejoin="round"/><path d="M509.33 339H521.33L515.33 347Z" fill="#59636e"/>
+<rect x="20" y="351" width="190.67" height="72" fill="#f6f8fa" rx="10" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="115.33" y="380.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">밝은·어두운 SVG</text>
+<text x="115.33" y="404.64" font-size="18" fill="#59636e" text-anchor="middle">12가지 유형·배지</text>
+<rect x="224.67" y="351" width="190.67" height="72" fill="#f6f8fa" rx="10" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="320" y="380.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">GIF+PNG·트리</text>
+<text x="320" y="404.64" font-size="18" fill="#59636e" text-anchor="middle">README 슬롯 반영</text>
+<rect x="429.33" y="351" width="190.67" height="72" fill="#f6f8fa" rx="10" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="524.67" y="380.6" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">GitHub Action</text>
+<text x="524.67" y="404.64" font-size="18" fill="#59636e" text-anchor="middle">PR 줄별 경고·오류</text>
+<text x="20" y="452.64" font-size="18" fill="#59636e">에이전트 없이도 실행됩니다. 추가 설치·네트워크 없이 git만 씁니다.</text>
+</svg>

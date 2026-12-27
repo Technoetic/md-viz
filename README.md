@@ -77,6 +77,13 @@ codex plugin marketplace upgrade technoetic-md-viz
 
 ## 무엇이 달라지나
 
+<!-- md-viz:start:workflow -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/art/readme/workflow-ko-dark.svg">
+  <img src="docs/art/readme/workflow-ko.svg" width="640" alt="저장소 사실 확인부터 README 검사까지 한 번에. 1. 저장소 사실 확인: README, 코드, 테스트, 측정 결과, 실제 예 1개, 출처 파일·줄 기록; 2. 밝은·어두운 SVG 그리기: 차트 12가지 유형과 직접 그린 SVG, SVG 1~3쌍, 폭 640 px, 18 px 이상; 3. 첫 두 화면 중심으로 정리: 소개, 핵심 그림, 4단계, 긴 글 접기, 20초 이해, 심사 4.51 대 4.05; readme_check.py --since HEAD: 링크, 휴대폰 글자, 다크 쌍, 빠진 사실, 오류 시 종료 1, 제목 3,328개 차이 0">
+</picture>
+<!-- md-viz:end:workflow -->
+
 - **핵심을 보여 주는 그림 한 장.** 작은 실제 예 하나로 프로젝트가 하는 일을 보여 줍니다. 에이전트가 그 프로젝트에 맞춰 직접 그립니다.
 - **필요한 곳에만 넣는 차트와 도식.** 비교, 추세, 단계, 구성을 위한 [12가지 유형](docs/gallery.md)이 있습니다. 시퀀스 다이어그램, 상태도, 지도는 GitHub에 이미 있는 기능을 씁니다.
 - **밝은 화면, 어두운 화면, 휴대폰.** 그림마다 GitHub 색에 맞춘 SVG가 두 장씩 나옵니다. 휴대폰에서 너무 작아지는 글자와 배경에 묻히는 글자는 경고로 알려 줍니다.
@@ -135,6 +142,13 @@ README.md: 1 errors, 2 warnings; checked 1 links, 1 pictures, 0 web addresses (n
 ```
 
 `strict: true`를 넣으면 경고에도 실패로 끝납니다. 웹 주소는 열어 보지 않습니다. 그 일은 [lychee](https://github.com/lycheeverse/lychee)가 합니다. 제목으로 가는 링크를 판정하는 규칙은 GitHub의 실제 페이지와 견줘 보았습니다. [README 70개의 제목 3,328개에서 차이가 없었습니다](docs/evaluation.md#headings-and-links-compared-with-github) (영어).
+
+<!-- md-viz:start:architecture -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/art/readme/architecture-ko-dark.svg">
+  <img src="docs/art/readme/architecture-ko.svg" width="640" alt="세 에이전트가 Python 3.9+ 표준 스킬을 함께 씁니다. Claude Code, Codex, Antigravity → md-viz 스킬 · Python 3.9+ 표준 라이브러리만 사용: 차트·배지, 애니·파일 트리, 페이지 검사 → 밝은·어두운 SVG, GIF+PNG·트리, GitHub Action">
+</picture>
+<!-- md-viz:end:architecture -->
 
 <details>
 <summary>에이전트 없이 그리기</summary>

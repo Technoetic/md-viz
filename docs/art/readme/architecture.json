@@ -1,0 +1,68 @@
+{
+  "title": "Three agents share one Python 3.9+ stdlib skill",
+  "layers": [
+    {
+      "boxes": [
+        {
+          "label": "Claude Code",
+          "note": "/md-viz:md-viz",
+          "outside": true
+        },
+        {
+          "label": "Codex",
+          "note": "$md-viz:md-viz",
+          "outside": true
+        },
+        {
+          "label": "Antigravity",
+          "note": "/md-viz",
+          "outside": true
+        }
+      ]
+    },
+    {
+      "title": "md-viz skill · Python 3.9+ stdlib only",
+      "highlight": true,
+      "boxes": [
+        {
+          "label": "SVG & badges",
+          "note": [
+            "svg_chart.py",
+            "badge.py"
+          ]
+        },
+        {
+          "label": "Steps & tree",
+          "note": [
+            "gif_anim.py",
+            "tree_gen.py"
+          ]
+        },
+        {
+          "label": "Page check",
+          "note": [
+            "readme_check.py",
+            "--since HEAD"
+          ]
+        }
+      ]
+    },
+    {
+      "boxes": [
+        {
+          "label": "Light / dark SVG",
+          "note": "12 types & badges"
+        },
+        {
+          "label": "GIF + PNG & tree",
+          "note": "README slots"
+        },
+        {
+          "label": "GitHub Action",
+          "note": "PR annotations"
+        }
+      ]
+    }
+  ],
+  "note": "Scripts also run without an agent. No installs, no network, only git."
+}

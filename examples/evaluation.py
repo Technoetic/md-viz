@@ -224,6 +224,70 @@ WORDS = {  # The chart of the README files: what the judges say and how much of 
                  "rows": ("md-viz", "md-viz, \u201c본문은 그대로 둬\u201d", "md-viz 없이")},
 }
 
+FLOW_WORDS = {  # How md-viz turns a repository into a checked README, in both languages.
+    "workflow": {
+        "title": "From repo facts to a checked GitHub README",
+        "steps": (
+            ("1. Read repository facts", "README, code, tests, real outputs",
+             "1 real example", "file and line cited"),
+            ("2. Draw light and dark SVGs", "{types} chart types or custom SVG",
+             "1\u20133 SVG pairs", "640 px, 18 px+ text"),
+            ("3. Rework the first 2 screens", "Intro, picture, 4 steps, fold rest",
+             "20 s goal", "{used:.2f} vs {plain:.2f} in trial"),
+            ("readme_check.py --since HEAD", "Links, phone text, dark, lost facts",
+             "Exit 0 / 1", "0 diff on {headings:,} headings"),
+        ),
+        "note": "Blind trial: {ahead} of {compared} wins across {repos} repos; {cut:.0f}% of sentences changed.",
+    },
+    "workflow-ko": {
+        "title": "저장소 사실 확인부터 README 검사까지 한 번에",
+        "steps": (
+            ("1. 저장소 사실 확인", "README, 코드, 테스트, 측정 결과",
+             "실제 예 1개", "출처 파일\u00b7줄 기록"),
+            ("2. 밝은\u00b7어두운 SVG 그리기", "차트 {types}가지 유형과 직접 그린 SVG",
+             "SVG 1~3쌍", "폭 640 px, 18 px 이상"),
+            ("3. 첫 두 화면 중심으로 정리", "소개, 핵심 그림, 4단계, 긴 글 접기",
+             "20초 이해", "심사 {used:.2f} 대 {plain:.2f}"),
+            ("readme_check.py --since HEAD", "링크, 휴대폰 글자, 다크 쌍, 빠진 사실",
+             "오류 시 종료 1", "제목 {headings:,}개 차이 0"),
+        ),
+        "note": "블라인드 시험: 저장소 {repos}곳 {compared}번 중 {ahead}번 우세, 원래 문장 {cut:.0f}% 변경.",
+    },
+}
+
+ARCH_WORDS = {  # Supported agents, zero-install stdlib scripts and generated outputs.
+    "architecture": {
+        "title": "Three agents share one Python 3.9+ stdlib skill",
+        "middle": "md-viz skill \u00b7 Python 3.9+ stdlib only",
+        "scripts": (
+            ("SVG & badges", ["svg_chart.py", "badge.py"]),
+            ("Steps & tree", ["gif_anim.py", "tree_gen.py"]),
+            ("Page check", ["readme_check.py", "--since HEAD"]),
+        ),
+        "outputs": (
+            ("Light / dark SVG", "{types} types & badges"),
+            ("GIF + PNG & tree", "README slots"),
+            ("GitHub Action", "PR annotations"),
+        ),
+        "note": "Scripts also run without an agent. No installs, no network, only git.",
+    },
+    "architecture-ko": {
+        "title": "세 에이전트가 Python 3.9+ 표준 스킬을 함께 씁니다",
+        "middle": "md-viz 스킬 \u00b7 Python 3.9+ 표준 라이브러리만 사용",
+        "scripts": (
+            ("차트\u00b7배지", ["svg_chart.py", "badge.py"]),
+            ("애니\u00b7파일 트리", ["gif_anim.py", "tree_gen.py"]),
+            ("페이지 검사", ["readme_check.py", "--since HEAD"]),
+        ),
+        "outputs": (
+            ("밝은\u00b7어두운 SVG", "{types}가지 유형\u00b7배지"),
+            ("GIF+PNG\u00b7트리", "README 슬롯 반영"),
+            ("GitHub Action", "PR 줄별 경고\u00b7오류"),
+        ),
+        "note": "에이전트 없이도 실행됩니다. 추가 설치\u00b7네트워크 없이 git만 씁니다.",
+    },
+}
+
 
 def main_chart(rows, words):
     last, labels = of_round(rows, MAIN), words["rows"]
@@ -235,6 +299,50 @@ def main_chart(rows, words):
                "items": [{"label": label, "value": round(value, 1), "text": f"{value:.{int(value < 1)}f}%"}
                          for label, value in zip(labels, cut)]}]
     return {"title": words["title"], "panels": panels}
+
+
+def workflow_chart(rows, words):
+    """Concrete md-viz workflow grounded in the repository's verified numbers."""
+    last = of_round(rows, MAIN)
+    ahead, compared = pairs(last, DEFAULT)
+    facts = {
+        "types": len(svg_chart.CHART_TYPES),
+        "used": average(last, DEFAULT),
+        "plain": average(last, PLAIN),
+        "ahead": ahead,
+        "compared": compared,
+        "repos": len(REPOSITORIES),
+        "cut": percent(last, DEFAULT),
+        "headings": sum(page["headings"] for page in load("readmes.json")),
+    }
+    steps = []
+    for i, (label, note, value, detail) in enumerate(words["steps"]):
+        step = {"label": label, "note": note.format(**facts), "value": value, "detail": detail.format(**facts)}
+        if i == len(words["steps"]) - 1:
+            step["code"] = True
+        steps.append(step)
+    return {"title": words["title"], "steps": steps, "note": words["note"].format(**facts)}
+
+
+def architecture_chart(words):
+    """Three supported agents, zero-install stdlib scripts and generated outputs."""
+    types = len(svg_chart.CHART_TYPES)
+    agents = [
+        {"label": "Claude Code", "note": "/md-viz:md-viz", "outside": True},
+        {"label": "Codex", "note": "$md-viz:md-viz", "outside": True},
+        {"label": "Antigravity", "note": "/md-viz", "outside": True},
+    ]
+    scripts = [{"label": label, "note": note} for label, note in words["scripts"]]
+    outputs = [{"label": label, "note": note.format(types=types)} for label, note in words["outputs"]]
+    return {
+        "title": words["title"],
+        "layers": [
+            {"boxes": agents},
+            {"title": words["middle"], "highlight": True, "boxes": scripts},
+            {"boxes": outputs},
+        ],
+        "note": words["note"],
+    }
 
 
 def rounds_chart(rows):
@@ -252,11 +360,17 @@ def rounds_chart(rows):
 def build():
     """(the files of the charts as {path: bytes}, the marked sections as {(page, name): text})"""
     rows, files, sections = ratings(), {}, {}
-    charts = {"trial": (main_chart(rows, WORDS["trial"]), ("README.en.md", "docs/evaluation.md")),
-              "trial-ko": (main_chart(rows, WORDS["trial-ko"]), ("README.md",)),
-              "rounds": (rounds_chart(rows), ("docs/evaluation.md",))}
-    for name, (spec, readers) in charts.items():
-        made, canvas, _ = svg_chart.draw_files("bar", spec, ART / f"{name}.svg")
+    charts = {
+        "trial": ("bar", main_chart(rows, WORDS["trial"]), ("README.en.md", "docs/evaluation.md")),
+        "trial-ko": ("bar", main_chart(rows, WORDS["trial-ko"]), ("README.md",)),
+        "workflow": ("flow", workflow_chart(rows, FLOW_WORDS["workflow"]), ("README.en.md",)),
+        "workflow-ko": ("flow", workflow_chart(rows, FLOW_WORDS["workflow-ko"]), ("README.md",)),
+        "architecture": ("layers", architecture_chart(ARCH_WORDS["architecture"]), ("README.en.md",)),
+        "architecture-ko": ("layers", architecture_chart(ARCH_WORDS["architecture-ko"]), ("README.md",)),
+        "rounds": ("bar", rounds_chart(rows), ("docs/evaluation.md",)),
+    }
+    for name, (kind, spec, readers) in charts.items():
+        made, canvas, _ = svg_chart.draw_files(kind, spec, ART / f"{name}.svg")
         if canvas.warnings:
             raise SystemExit(str(canvas.warnings))
         files.update(made)
